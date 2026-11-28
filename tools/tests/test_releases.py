@@ -1,15 +1,39 @@
 """Release download links depend on actual uploaded, published attachments."""
 
 import os
+from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+from types import SimpleNamespace
 
 from tbook import releases
 
 
 class ReleaseAssetsTest(unittest.TestCase):
+    def test_pages_shares_one_catalog_without_drafts_or_consumer_refresh(self):
+        published = {"tag_name": "v1", "draft": False, "published_at": "2026-11-28"}
+        draft = {"tag_name": "draft", "draft": True, "published_at": None}
+        pages = [[draft], [published]]
+        with (TemporaryDirectory() as directory,
+              patch.dict(os.environ, {"RUNNER_TEMP": directory, "TBOOK_RELEASE_CACHE": f"{directory}/cache"}),
+              patch("tbook.config.load_site", return_value=SimpleNamespace(repo="owner/books")),
+              patch("tbook.config.load_books", return_value=[object()]),
+              patch.object(releases.time, "time", return_value=1000),
+              patch.object(releases, "read_json", return_value=pages) as fetch):
+            releases.prepare_pages_catalog()
+            fetch.assert_called_once()
+            shared = Path(directory) / "pages-release-catalog"
+            with (patch.dict(os.environ, {"TBOOK_RELEASE_CACHE": str(shared),
+                                          "TBOOK_RELEASE_CACHE_READ_ONLY": "1"}),
+                  patch.object(releases.time, "time", return_value=1600)):
+                self.assertEqual(releases._release_pages("owner/books"), [[], [published]])
+                self.assertEqual(releases.cached_release_pages("owner/books"), [[], [published]])
+                with self.assertRaisesRegex(ValueError, "no valid shared Release catalog"):
+                    releases._release_pages("owner/missing")
+            fetch.assert_called_once()
+
     def test_catalog_is_reused_across_runs_and_only_falls_back_for_rate_limits(self):
         pages = [[{"tag_name": "v1"}]]
         with (TemporaryDirectory() as directory,

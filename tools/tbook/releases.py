@@ -55,14 +55,30 @@ def _save_snapshot(snapshot: Path, pages: list) -> None:
                 pass
 
 
-def _release_pages(repo: str) -> list:
-    endpoint = f"repos/{repo}/releases?per_page=100"
+def _catalog_path(repo: str) -> Path | None:
     directory = os.environ.get("TBOOK_RELEASE_CACHE")
     if not directory:
-        return read_json(endpoint, paginate=True, timeout=90)
+        return None
     key = hashlib.sha256(repo.lower().encode()).hexdigest()
-    snapshot = Path(directory) / f"{key}.json"
+    return Path(directory) / f"{key}.json"
+
+
+def cached_release_pages(repo: str) -> list | None:
+    snapshot = _catalog_path(repo)
+    cached = _read_snapshot(snapshot) if snapshot is not None else None
+    return cached[1] if cached is not None else None
+
+
+def _release_pages(repo: str) -> list:
+    endpoint = f"repos/{repo}/releases?per_page=100"
+    snapshot = _catalog_path(repo)
+    if snapshot is None:
+        return read_json(endpoint, paginate=True, timeout=90)
     cached = _read_snapshot(snapshot)
+    if os.environ.get("TBOOK_RELEASE_CACHE_READ_ONLY") == "1":
+        if cached is None:
+            raise ValueError(f"no valid shared Release catalog for {repo}")
+        return cached[1]
     if cached is not None and cached[0] <= FRESH_FOR:
         return cached[1]
     try:
@@ -126,3 +142,26 @@ def asset_digest(assets: dict[str, ReleaseAsset]) -> str:
 
 
 pdf_digest = asset_digest
+
+
+def prepare_pages_catalog() -> None:
+    """Fetch the Pages catalog once, then export published entries to this run's artifact."""
+    from .config import load_books, load_site
+
+    site = load_site()
+    if not site.repo or not load_books():
+        return
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", site.repo):
+        raise ValueError(f"invalid GitHub repository: {site.repo!r}")
+    pages = _release_pages(site.repo)
+    snapshot = _catalog_path(site.repo)
+    if snapshot is None:
+        raise ValueError("TBOOK_RELEASE_CACHE is required for Pages")
+    public_pages = [[release for release in page if not release["draft"] and release["published_at"]]
+                    for page in pages]
+    directory = Path(os.environ["RUNNER_TEMP"]) / "pages-release-catalog"
+    _save_snapshot(directory / snapshot.name, public_pages)
+
+
+if __name__ == "__main__":
+    prepare_pages_catalog()
