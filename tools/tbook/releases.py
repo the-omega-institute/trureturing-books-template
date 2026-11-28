@@ -28,22 +28,23 @@ STALE_FOR = 24 * 60 * 60
 def _read_snapshot(snapshot: Path) -> tuple[float, list] | None:
     try:
         data = json.loads(snapshot.read_text(encoding="utf-8"))
-        age = time.time() - data["fetched_at"]
+        fetched_at = data["fetched_at"]
+        age = time.time() - fetched_at
         pages = data["pages"]
         if 0 <= age <= STALE_FOR and isinstance(pages, list) and all(isinstance(page, list) for page in pages):
-            return age, pages
+            return fetched_at, pages
     except (OSError, ValueError, TypeError, KeyError):
         pass
     return None
 
 
-def _save_snapshot(snapshot: Path, pages: list) -> None:
+def _save_snapshot(snapshot: Path, pages: list, *, fetched_at: float) -> None:
     temporary = None
     try:
         snapshot.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=snapshot.parent, delete=False) as output:
             temporary = Path(output.name)
-            json.dump({"fetched_at": time.time(), "pages": pages}, output)
+            json.dump({"fetched_at": fetched_at, "pages": pages}, output)
         temporary.replace(snapshot)
     except OSError as error:
         print(f"Could not save the Release catalog: {error}", file=sys.stderr)
@@ -69,27 +70,30 @@ def cached_release_pages(repo: str) -> list | None:
     return cached[1] if cached is not None else None
 
 
-def _release_pages(repo: str) -> list:
+def _release_snapshot(repo: str) -> tuple[float, list]:
     endpoint = f"repos/{repo}/releases?per_page=100"
     snapshot = _catalog_path(repo)
-    if snapshot is None:
-        return read_json(endpoint, paginate=True, timeout=90)
-    cached = _read_snapshot(snapshot)
-    if os.environ.get("TBOOK_RELEASE_CACHE_READ_ONLY") == "1":
-        if cached is None:
-            raise ValueError(f"no valid shared Release catalog for {repo}")
-        return cached[1]
-    if cached is not None and cached[0] <= FRESH_FOR:
-        return cached[1]
+    cached = _read_snapshot(snapshot) if snapshot is not None else None
+    read_only = os.environ.get("TBOOK_RELEASE_CACHE_READ_ONLY") == "1"
+    if cached is not None and (read_only or time.time() - cached[0] <= FRESH_FOR):
+        return cached
     try:
         pages = read_json(endpoint, paginate=True, timeout=90)
     except subprocess.CalledProcessError as error:
         if cached is None or not rate_limited(error.stderr or ""):
             raise
         print(f"GitHub rate limit for {repo}. Using the last successful Release catalog.", file=sys.stderr)
-        return cached[1]
-    _save_snapshot(snapshot, pages)
-    return pages
+        return cached
+    fetched_at = time.time()
+    pages = [[release for release in page if not release["draft"] and release["published_at"]]
+             for page in pages]
+    if snapshot is not None and not read_only:
+        _save_snapshot(snapshot, pages, fetched_at=fetched_at)
+    return fetched_at, pages
+
+
+def _release_pages(repo: str) -> list:
+    return _release_snapshot(repo)[1]
 
 
 @lru_cache(maxsize=1)
@@ -153,14 +157,12 @@ def prepare_pages_catalog() -> None:
         return
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", site.repo):
         raise ValueError(f"invalid GitHub repository: {site.repo!r}")
-    pages = _release_pages(site.repo)
+    fetched_at, pages = _release_snapshot(site.repo)
     snapshot = _catalog_path(site.repo)
     if snapshot is None:
         raise ValueError("TBOOK_RELEASE_CACHE is required for Pages")
-    public_pages = [[release for release in page if not release["draft"] and release["published_at"]]
-                    for page in pages]
     directory = Path(os.environ["RUNNER_TEMP"]) / "pages-release-catalog"
-    _save_snapshot(directory / snapshot.name, public_pages)
+    _save_snapshot(directory / snapshot.name, pages, fetched_at=fetched_at)
 
 
 if __name__ == "__main__":

@@ -4,9 +4,9 @@ import os
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
-from types import SimpleNamespace
 
 from tbook import releases
 
@@ -24,18 +24,28 @@ class ReleaseAssetsTest(unittest.TestCase):
               patch.object(releases, "read_json", return_value=pages) as fetch):
             releases.prepare_pages_catalog()
             fetch.assert_called_once()
+            self.assertEqual(releases.cached_release_pages("owner/books"), [[], [published]])
             shared = Path(directory) / "pages-release-catalog"
+            with (patch.object(releases.time, "time", return_value=1600),
+                  patch.object(releases, "read_json", side_effect=subprocess.CalledProcessError(
+                      1, ["gh"], stderr="API rate limit exceeded"))):
+                releases.prepare_pages_catalog()
+            self.assertEqual(releases._read_snapshot(next(shared.glob("*.json")))[0], 1000)
             with (patch.dict(os.environ, {"TBOOK_RELEASE_CACHE": str(shared),
                                           "TBOOK_RELEASE_CACHE_READ_ONLY": "1"}),
                   patch.object(releases.time, "time", return_value=1600)):
                 self.assertEqual(releases._release_pages("owner/books"), [[], [published]])
                 self.assertEqual(releases.cached_release_pages("owner/books"), [[], [published]])
-                with self.assertRaisesRegex(ValueError, "no valid shared Release catalog"):
-                    releases._release_pages("owner/missing")
             fetch.assert_called_once()
+            with (patch.dict(os.environ, {"TBOOK_RELEASE_CACHE": str(shared),
+                                          "TBOOK_RELEASE_CACHE_READ_ONLY": "1"}),
+                  patch.object(releases.time, "time", return_value=1000 + releases.STALE_FOR + 1)):
+                self.assertEqual(releases._release_pages("owner/books"), [[], [published]])
+                self.assertIsNone(releases.cached_release_pages("owner/books"))
+            self.assertEqual(fetch.call_count, 2)
 
     def test_catalog_is_reused_across_runs_and_only_falls_back_for_rate_limits(self):
-        pages = [[{"tag_name": "v1"}]]
+        pages = [[{"tag_name": "v1", "draft": False, "published_at": "2026-11-28"}]]
         with (TemporaryDirectory() as directory,
               patch.dict(os.environ, {"TBOOK_RELEASE_CACHE": directory}),
               patch.object(releases.time, "time", return_value=1000),

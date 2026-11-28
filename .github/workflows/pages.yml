@@ -58,12 +58,24 @@ jobs:
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
+      - name: Restore the GitHub Release catalog
+        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        uses: actions/cache/restore@v5
+        with:
+          path: .cache/github-release-catalog
+          key: pages-release-catalog-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: pages-release-catalog-v2-
+      - name: Record the restored catalog digest
+        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        id: release-catalog
+        run: echo "digest=${{ hashFiles('.cache/github-release-catalog/*.json') }}" >> "$GITHUB_OUTPUT"
       - name: Compare this queued commit with the live site
         id: eligible
         env:
           GH_TOKEN: ${{ github.token }}
           PAGES_SCHEDULE: ${{ github.event.schedule }}
           TRURETURING_TOKEN: ${{ secrets.TRURETURING_TOKEN }}
+          TBOOK_RELEASE_CACHE: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && '.cache/github-release-catalog' || '' }}
         run: PYTHONPATH=tools python3 -m ci.pages_schedule
       - name: Resolve the trureturing branch
         if: steps.eligible.outputs.publish == 'true'
@@ -85,17 +97,6 @@ jobs:
           TBOOK_TRURETURING_SHA: ${{ steps.lock.outputs.sha }}
         run: python3 tools/ci/plan.py --workflow pages
 
-      - name: Restore the GitHub Release catalog
-        if: steps.plan.outputs.site == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        uses: actions/cache/restore@v5
-        with:
-          path: .cache/github-release-catalog
-          key: pages-release-catalog-v1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: pages-release-catalog-v1-
-      - name: Record the restored catalog digest
-        if: steps.plan.outputs.site == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        id: release-catalog
-        run: echo "digest=${{ hashFiles('.cache/github-release-catalog/*.json') }}" >> "$GITHUB_OUTPUT"
       - name: Prepare one catalog for the site and its film shards
         if: steps.plan.outputs.site == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         id: prepare-catalog
@@ -106,15 +107,17 @@ jobs:
         run: PYTHONPATH=tools python3 -m tbook.releases
       - name: Save the GitHub Release catalog
         if: >-
-          steps.prepare-catalog.outcome == 'success' && hashFiles('.cache/github-release-catalog/*.json') != '' &&
+          github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+          hashFiles('.cache/github-release-catalog/*.json') != '' &&
           hashFiles('.cache/github-release-catalog/*.json') != steps.release-catalog.outputs.digest
         uses: actions/cache/save@v5
         with:
           path: .cache/github-release-catalog
-          key: pages-release-catalog-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          key: pages-release-catalog-v2-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Share the prepared catalog
         if: steps.prepare-catalog.outcome == 'success'
         id: share-catalog
+        continue-on-error: true
         uses: actions/upload-artifact@v6
         with:
           name: tbook-pages-release-catalog-${{ github.run_attempt }}

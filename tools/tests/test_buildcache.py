@@ -914,7 +914,7 @@ class RemoteTests(unittest.TestCase):
         with (tempfile.TemporaryDirectory() as directory,
               mock.patch.dict(os.environ, {"TBOOK_RELEASE_CACHE": directory})):
             releases = buildcache.releases
-            releases._save_snapshot(releases._catalog_path("o/r"), [listing])
+            releases._save_snapshot(releases._catalog_path("o/r"), [listing], fetched_at=time.time())
             results, _, _ = self.build_all(repo="o/r")
         self.assertEqual(results, ["release", "release"])
         self.assertFalse(any(request[1] == path for request in self.gh.requests))

@@ -64,6 +64,8 @@ def due(root, repo, sha, event, schedule, *, get=api, read_live=live_manifest):
             if (deployed.get("repo"), deployed.get("branch"), deployed.get("commit")) != (
                     spec.repo, spec.branch, pin.branch_head(spec)):
                 return True
+    if not config.load_books():
+        return False
     for enabled, key, assets in (
         (site.pdf_release_only, "release_pdf_digest", releases.pdf_assets),
         (site.epub_release_only, "release_epub_digest", releases.epub_assets),
