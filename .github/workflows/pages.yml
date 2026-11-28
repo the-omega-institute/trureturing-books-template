@@ -95,6 +95,7 @@ jobs:
           RELEASE_REFRESH_SHA: ${{ github.event_name == 'schedule' && github.sha || '' }}
           CI_WORKFLOW_REF: ${{ github.workflow_ref }}
           SELECTION_MODE: ${{ inputs.selection_mode || 'auto' }}
+          TBOOK_PAGES_LIVE_SHA: ${{ steps.eligible.outputs.live_sha }}
           TBOOK_TRURETURING_SHA: ${{ steps.lock.outputs.sha }}
         run: python3 tools/ci/plan.py --workflow pages
 

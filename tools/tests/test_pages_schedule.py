@@ -30,10 +30,9 @@ class PagesScheduleTests(unittest.TestCase):
         return self.git("rev-parse", "HEAD")
 
     def due(self, sha, event="push", schedule="", manifest=None):
-        with patch.object(pages_schedule, "live_commit", return_value=self.live):
-            return pages_schedule.due(self.root, "owner/books", sha, event, schedule,
-                                      get=lambda _: {"html_url": "https://books.example.org"},
-                                      read_live=lambda _: manifest or {})
+        return pages_schedule.due(self.root, "owner/books", sha, event, schedule, live=self.live,
+                                  get=lambda _: {"html_url": "https://books.example.org"},
+                                  read_live=lambda _: manifest or {})
 
     def test_queued_tip_includes_changes_in_replaced_pushes(self):
         self.assertTrue(self.due(self.head))
