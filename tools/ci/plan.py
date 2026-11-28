@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+from functools import cache, partial
 import hashlib
 import io
 import json
@@ -882,7 +883,7 @@ def active_deployment(root, repo, limit, get=api):
     return None
 
 
-def trusted_baseline(root, repo, branch, workflow, profile, sig, limit, *, get=api, download=None):
+def trusted_baseline(root, repo, branch, workflow, profile, sig, limit, *, get=api, download=None, pages_live_sha=None):
     """Only successful own-repository producers of the requested branch. Never PR artifacts/caches.
 
     PR/main/schedule consumers request the default branch. A manual branch's records
@@ -891,6 +892,8 @@ def trusted_baseline(root, repo, branch, workflow, profile, sig, limit, *, get=a
     Retention or API/history misses cause full fallback. A record in a failed/cancelled run
     cannot advance coverage, even when that run managed to upload an artifact before failing.
     """
+    if profile == "pages" and pages_live_sha == "":
+        return None
     wf = get(f"repos/{repo}/actions/workflows/{workflow}.yml")
     if wf.get("path") != f".github/workflows/{workflow}.yml":
         return None
@@ -923,9 +926,16 @@ def trusted_baseline(root, repo, branch, workflow, profile, sig, limit, *, get=a
             if (record.get("schema") == SCHEMA and record.get("profile") == profile and comparable and
                     record.get("sha") == run["head_sha"] and record.get("run_id") == str(run["id"]) and
                     record.get("repository") == repo and record.get("ref") == f"refs/heads/{branch}" and
-                    record.get("selector_version") == VERSION and record.get("run_attempt") == str(run.get("run_attempt", 1)) and
-                    (profile != "pages" or (record.get("deployed") is True and
-                                            deployed(repo, record.get("deployment_sha", ""), get)))):
+                    record.get("selector_version") == VERSION and record.get("run_attempt") == str(run.get("run_attempt", 1))):
+                if profile == "pages":
+                    deployment_sha = record.get("deployment_sha")
+                    if record.get("deployed") is not True or not deployment_sha:
+                        continue
+                    if pages_live_sha is not None:
+                        if deployment_sha != pages_live_sha:
+                            continue
+                    elif not deployed(repo, deployment_sha, get):
+                        continue
                 return dict(record, source_run=run["id"], artifact_id=a["id"])
     return None
 
@@ -938,13 +948,14 @@ def event_profiles(event, own, slow=False, workflow="ci"):
     return ["normal", "films", *(["slow"] if slow else [])]
 
 
-def trusted_revision(root, repo, branch, workflow, limit):
+def trusted_revision(root, repo, branch, workflow, limit, *, get=None):
     """A successful producer tree remains a diff baseline after artifacts expire."""
-    wf = api(f"repos/{repo}/actions/workflows/{workflow}.yml")
+    get = get or api
+    wf = get(f"repos/{repo}/actions/workflows/{workflow}.yml")
     if wf.get("path") != f".github/workflows/{workflow}.yml":
         return None
     query = urlencode(dict(branch=branch, status="success", per_page=100))
-    for run in api(f"repos/{repo}/actions/workflows/{workflow}.yml/runs?{query}")["workflow_runs"]:
+    for run in get(f"repos/{repo}/actions/workflows/{workflow}.yml/runs?{query}")["workflow_runs"]:
         if (run.get("workflow_id") == wf["id"] and run.get("head_repository", {}).get("full_name") == repo and
                 run.get("head_branch") == branch and
                 (trusted_cache.pages_producer(run) if workflow == "pages" else run.get("event") in ("push", "workflow_dispatch", "schedule")) and
@@ -956,7 +967,7 @@ def trusted_revision(root, repo, branch, workflow, limit):
 
 def plan(root, *, event, payload, repo, branch, ref, workflow="ci", own=True, slow=False,
          mode="auto", base="", head="", get_baseline=trusted_baseline, get_revision=None, get_deployment=None,
-         runtime="local", pages_branch_head="", release_refresh_sha=""):
+         runtime="local", pages_branch_head="", release_refresh_sha="", pages_live_sha=None):
     if mode not in ("auto", "full"):
         raise ValueError("mode must be auto or full")
     current = Tree(root, "HEAD")
@@ -1026,7 +1037,7 @@ def plan(root, *, event, payload, repo, branch, ref, workflow="ci", own=True, sl
             revision = comparison
             if profile == "pages" and not revision and get_deployment:
                 try:
-                    deployed_sha = get_deployment(root, repo, limit)
+                    deployed_sha = get_deployment(root, repo, limit) if pages_live_sha is None else pages_live_sha
                 except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
                     reasons.append(f"deployment lookup unavailable ({type(exc).__name__}); assemble the site")
                 revision = deployed_sha
@@ -1180,10 +1191,15 @@ def main():
     workflow_ref = os.environ.get("CI_WORKFLOW_REF", "")
     own = not workflow_ref or f"/.github/workflows/{args.workflow}.yml@" in workflow_ref
     runtime = {k: os.environ.get(k, "") for k in ("ImageOS", "ImageVersion", "TBOOK_TOOLCHAIN")}
+    # Multiple coverage profiles can read the same successful workflow runs.
+    get = cache(api)
+    pages_live_sha = os.environ.get("TBOOK_PAGES_LIVE_SHA") if args.workflow == "pages" else None
     result = plan(Path.cwd(), event=event, payload=payload, repo=os.environ.get("GITHUB_REPOSITORY", "local/repo"),
                   branch=branch, ref=os.environ.get("GITHUB_REF", "local"), workflow=args.workflow, own=own,
                   slow=os.environ.get("SLOW_FRAMES") == "true", mode=args.mode, base=args.base, head=args.head, runtime=runtime,
-                  get_revision=trusted_revision, get_deployment=active_deployment,
+                  get_baseline=partial(trusted_baseline, get=get, pages_live_sha=pages_live_sha),
+                  get_revision=partial(trusted_revision, get=get), get_deployment=partial(active_deployment, get=get),
+                  pages_live_sha=pages_live_sha,
                   pages_branch_head=os.environ.get("TBOOK_TRURETURING_SHA", "") if args.workflow == "pages" else "",
                   release_refresh_sha=os.environ.get("RELEASE_REFRESH_SHA", "") if args.workflow == "pages" else "")
     Path("ci-plan.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")

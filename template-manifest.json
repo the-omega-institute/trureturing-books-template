@@ -56,7 +56,7 @@
       "mode": "100644"
     },
     ".github/workflows/pages.yml": {
-      "sha256": "27c511c4358964afcf5c9b970b6225c8291d329422bd92173ce76f608380d4ac",
+      "sha256": "7a7d5443098bd4fa24782aa71dcd0be13a0e9be55e0e43b8dcf817477f2733ff",
       "mode": "100644"
     },
     ".github/workflows/pr-conventions.yml": {
@@ -108,7 +108,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "776f712016b4b1ecfa4364503f7f10a1d67f5e10148228d8a16be006cf57266b",
+      "sha256": "20113c6ab4b66adaef0349216e46fa3bc6bc2fe4b94fe39ba13b5e8f7ea74666",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -588,11 +588,11 @@
       "mode": "100644"
     },
     "tools/ci/pages_schedule.py": {
-      "sha256": "82c99ab2613b461e342afebfdfcc72f4596bbcb9504efcf768a1a7691772973a",
+      "sha256": "94e60edea5fc742b62289f2b49cf5d57cb2a96ec39365da47ea25f2601960ebc",
       "mode": "100644"
     },
     "tools/ci/plan.py": {
-      "sha256": "75eafb5e94304a8e014a2476afb34083efe95fd8ee0ed6b401ff3af8ab52ee94",
+      "sha256": "78b9fc83a6a7654db1ab407c86c105e78ef6d622aa074f1218cc75d0ef57d8e8",
       "mode": "100644"
     },
     "tools/ci/pr_conventions.py": {
@@ -964,7 +964,7 @@
       "mode": "100644"
     },
     "tools/tests/test_ci_performance.py": {
-      "sha256": "8a76b3c663b98453afcc8996f9fa3853c17e943c35d8bc38e26fdd2e0f7799cd",
+      "sha256": "cb04796a84f51019a321277d9997144d4b8c6cc8a2851d2943afd2d9846feb94",
       "mode": "100644"
     },
     "tools/tests/test_ci_stills.py": {
@@ -1080,7 +1080,7 @@
       "mode": "100644"
     },
     "tools/tests/test_pages_schedule.py": {
-      "sha256": "8c63690a2ce04cde0e1ed4ef1bcaa51a500a7e4dbf26708ec1e46565620df283",
+      "sha256": "361b3a5be4ec2fdeb19533ee0d28a7b01268307da3d6e6b07088af798b8c0ae1",
       "mode": "100644"
     },
     "tools/tests/test_pandoc.py": {
