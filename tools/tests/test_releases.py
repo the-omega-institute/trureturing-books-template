@@ -66,6 +66,10 @@ class ReleaseAssetsTest(unittest.TestCase):
                 fetch.side_effect = failure
                 with self.assertRaises(subprocess.CalledProcessError):
                     releases._release_pages("owner/books")
+            expiry = 1000 + releases.STALE_FOR
+            with patch.object(releases.time, "time", side_effect=[expiry - 1, expiry - 1, expiry + 1]):
+                with self.assertRaises(subprocess.CalledProcessError):
+                    releases._release_pages("owner/books")
 
     def test_newest_uploaded_asset_wins_and_drafts_and_daily_previews_do_not_count(self):
         def asset(tag, name, state="uploaded"):

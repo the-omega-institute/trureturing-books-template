@@ -80,7 +80,8 @@ def _release_snapshot(repo: str) -> tuple[float, list]:
     try:
         pages = read_json(endpoint, paginate=True, timeout=90)
     except subprocess.CalledProcessError as error:
-        if cached is None or not rate_limited(error.stderr or ""):
+        if (cached is None or not rate_limited(error.stderr or "")
+                or not 0 <= time.time() - cached[0] <= STALE_FOR):
             raise
         print(f"GitHub rate limit for {repo}. Using the last successful Release catalog.", file=sys.stderr)
         return cached

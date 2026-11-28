@@ -872,7 +872,7 @@
       "mode": "100644"
     },
     "tools/tbook/releases.py": {
-      "sha256": "a45a895a1cac3481be415c24810a757a65817a46c9c28c67939ca3c1139de876",
+      "sha256": "a32d60a459bf8252df5bf760852b770bb253b902b784dbb1786ead7f6fe89705",
       "mode": "100644"
     },
     "tools/tbook/render.py": {
@@ -1104,7 +1104,7 @@
       "mode": "100644"
     },
     "tools/tests/test_releases.py": {
-      "sha256": "ad46bc6dedd8c34dcf459bd04ef3cfaf52eba598d6ed7d89d3e382489cba11ae",
+      "sha256": "b23eaac90dc0c6130e79f880e8ddf8d007e37ab9a8d5ead738231cf6dfae019f",
       "mode": "100644"
     },
     "tools/tests/test_serve.py": {
