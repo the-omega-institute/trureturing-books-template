@@ -56,7 +56,7 @@
       "mode": "100644"
     },
     ".github/workflows/pages.yml": {
-      "sha256": "9eb1fc683a34a9c84e5ff3306136bcadaa2fe840665501ee9a8b27bb3c40fe18",
+      "sha256": "0332e5957f9a06a015bf2bd1d921fdb14a210d5ddbae7e6a583ab3898999a841",
       "mode": "100644"
     },
     ".github/workflows/pr-conventions.yml": {
@@ -588,7 +588,7 @@
       "mode": "100644"
     },
     "tools/ci/pages_schedule.py": {
-      "sha256": "eec5ca93191f9094b540b054f683408501896e7dab61b62841d0941a44351166",
+      "sha256": "82c99ab2613b461e342afebfdfcc72f4596bbcb9504efcf768a1a7691772973a",
       "mode": "100644"
     },
     "tools/ci/plan.py": {
@@ -872,7 +872,7 @@
       "mode": "100644"
     },
     "tools/tbook/releases.py": {
-      "sha256": "88e9da019807eb44073bafbf65e1e8e45d75cdf6cfd1065831cec0d591381988",
+      "sha256": "9bc2e0bda79b33d0025873cbeca25abb50b59a200a193e2579c2f09c7e7276f8",
       "mode": "100644"
     },
     "tools/tbook/render.py": {
@@ -1080,7 +1080,7 @@
       "mode": "100644"
     },
     "tools/tests/test_pages_schedule.py": {
-      "sha256": "dfe0638646d91fa32fa03393eb340e9bf716592334bc6cfa93f74b7128232df4",
+      "sha256": "8c63690a2ce04cde0e1ed4ef1bcaa51a500a7e4dbf26708ec1e46565620df283",
       "mode": "100644"
     },
     "tools/tests/test_pandoc.py": {
@@ -1104,7 +1104,7 @@
       "mode": "100644"
     },
     "tools/tests/test_releases.py": {
-      "sha256": "2d302fc28d56e864baa3884617039df25ccb6d5f55618904d160669f3ba8ac27",
+      "sha256": "82e5e1ee70567606054b7433d17430e81d2bb76ec6a28c1066267f00db0fe228",
       "mode": "100644"
     },
     "tools/tests/test_serve.py": {

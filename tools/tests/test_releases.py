@@ -16,15 +16,25 @@ class ReleaseAssetsTest(unittest.TestCase):
         pages = [[{"tag_name": "v1", "draft": False, "published_at": "2026-11-28"}]]
         with (TemporaryDirectory() as directory,
               patch.dict(os.environ, {"RUNNER_TEMP": directory, "TBOOK_RELEASE_CACHE": f"{directory}/cache"}),
-              patch.object(releases.time, "time", return_value=1000),
+              patch.object(releases.time, "time", return_value=2000),
               patch.object(releases, "read_json", return_value=pages) as fetch):
-            releases._release_pages("owner/books")
-            releases.share_pages_catalog("owner/books", cached_only=True)
-            with patch.object(releases.time, "time", return_value=1000 + releases.FRESH_FOR + 1):
+            cached = releases._catalog_path("owner/books")
+            releases._save_snapshot(cached, [[]], fetched_at=1000)
+            replace = Path.replace
+
+            def deny_cache_write(source, destination):
+                if destination == cached:
+                    raise PermissionError("cache directory is read-only")
+                return replace(source, destination)
+
+            with (patch.dict(os.environ, {"TBOOK_STAGE_RELEASE_CATALOG": "1"}),
+                  patch.object(Path, "replace", deny_cache_write)):
+                self.assertEqual(releases._release_pages("owner/books"), pages)
+            with patch.object(releases.time, "time", return_value=2000 + releases.FRESH_FOR + 1):
                 releases.share_pages_catalog("owner/books")
             fetch.assert_called_once()
             shared = next((Path(directory) / "pages-release-catalog").glob("*.json"))
-            self.assertEqual(releases._read_snapshot(shared), (1000, pages))
+            self.assertEqual(releases._read_snapshot(shared), (2000, pages))
 
     def test_pages_shares_one_catalog_without_drafts_or_consumer_refresh(self):
         published = {"tag_name": "v1", "draft": False, "published_at": "2026-11-28"}

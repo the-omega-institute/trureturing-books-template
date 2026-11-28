@@ -29,11 +29,11 @@ class PagesScheduleTests(unittest.TestCase):
         self.git("-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-qm", path)
         return self.git("rev-parse", "HEAD")
 
-    def due(self, sha, event="push", schedule="", manifest=None, *, share_catalog=None):
+    def due(self, sha, event="push", schedule="", manifest=None):
         with patch.object(pages_schedule, "live_commit", return_value=self.live):
             return pages_schedule.due(self.root, "owner/books", sha, event, schedule,
                                       get=lambda _: {"html_url": "https://books.example.org"},
-                                      read_live=lambda _: manifest or {}, share_catalog=share_catalog)
+                                      read_live=lambda _: manifest or {})
 
     def test_queued_tip_includes_changes_in_replaced_pushes(self):
         self.assertTrue(self.due(self.head))
@@ -67,16 +67,13 @@ class PagesScheduleTests(unittest.TestCase):
         self.live = self.head
         opts = Mock(repo="owner/publications", pdf_release_only=False, epub_release_only=True, film_release_only=False)
         manifest = {"release_epub_digest": releases.asset_digest({})}
-        share_catalog = Mock()
         with (patch.object(pages_schedule.config, "load_site", return_value=opts),
               patch.object(pages_schedule.config, "load_books", return_value=[object()]),
               patch.object(releases, "epub_assets", return_value={}) as fetch):
-            self.assertFalse(self.due(self.head, "schedule", "34 * * * *", manifest, share_catalog=share_catalog))
-            share_catalog.assert_not_called()
+            self.assertFalse(self.due(self.head, "schedule", "34 * * * *", manifest))
             fetch.return_value = {"book-1.0.0-en.epub": releases.ReleaseAsset("https://example.org/book.epub", 42)}
-            self.assertTrue(self.due(self.head, "schedule", "34 * * * *", manifest, share_catalog=share_catalog))
+            self.assertTrue(self.due(self.head, "schedule", "34 * * * *", manifest))
             fetch.assert_called_with("owner/publications")
-            share_catalog.assert_called_once_with("owner/publications")
 
     def test_hourly_release_refresh_skips_an_empty_site(self):
         self.live = self.head

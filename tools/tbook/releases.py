@@ -95,7 +95,10 @@ def _release_snapshot(repo: str) -> tuple[float, list]:
 
 
 def _release_pages(repo: str) -> list:
-    return _release_snapshot(repo)[1]
+    data = _release_snapshot(repo)
+    if os.environ.get("TBOOK_STAGE_RELEASE_CATALOG") == "1":
+        share_pages_catalog(repo, data)
+    return data[1]
 
 
 @lru_cache(maxsize=1)
@@ -150,18 +153,18 @@ def asset_digest(assets: dict[str, ReleaseAsset]) -> str:
 pdf_digest = asset_digest
 
 
-def share_pages_catalog(repo: str, *, cached_only: bool = False) -> None:
+def share_pages_catalog(repo: str, data: tuple[float, list] | None = None) -> None:
     """Stage the run's catalog without refreshing a snapshot already selected by scheduling."""
     snapshot = _catalog_path(repo)
     if snapshot is None:
         return
     shared = Path(os.environ["RUNNER_TEMP"]) / "pages-release-catalog" / snapshot.name
-    if _read_snapshot(shared) is not None:
-        return
-    data = _read_snapshot(snapshot) if cached_only else _release_snapshot(repo)
-    if data is not None:
-        fetched_at, pages = data
-        _save_snapshot(shared, pages, fetched_at=fetched_at)
+    if data is None:
+        if _read_snapshot(shared) is not None:
+            return
+        data = _release_snapshot(repo)
+    fetched_at, pages = data
+    _save_snapshot(shared, pages, fetched_at=fetched_at)
 
 
 def prepare_pages_catalog() -> None:

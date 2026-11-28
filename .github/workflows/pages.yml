@@ -76,6 +76,7 @@ jobs:
           PAGES_SCHEDULE: ${{ github.event.schedule }}
           TRURETURING_TOKEN: ${{ secrets.TRURETURING_TOKEN }}
           TBOOK_RELEASE_CACHE: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && '.cache/github-release-catalog' || '' }}
+          TBOOK_STAGE_RELEASE_CATALOG: '1'
         run: PYTHONPATH=tools python3 -m ci.pages_schedule
       - name: Resolve the trureturing branch
         if: steps.eligible.outputs.publish == 'true'

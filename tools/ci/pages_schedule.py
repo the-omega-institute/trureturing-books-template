@@ -43,7 +43,7 @@ def live_manifest(url):
         return json.load(response)
 
 
-def due(root, repo, sha, event, schedule, *, get=api, read_live=live_manifest, share_catalog=None):
+def due(root, repo, sha, event, schedule, *, get=api, read_live=live_manifest):
     live = live_commit(repo, get)
     if live and not ancestor(root, live, sha):
         print("A newer or divergent commit is already live.")
@@ -73,8 +73,6 @@ def due(root, repo, sha, event, schedule, *, get=api, read_live=live_manifest, s
         (site.film_release_only, "release_film_digest", releases.film_assets),
     ):
         if enabled and key in manifest and manifest[key] != releases.asset_digest(assets(release_repo)):
-            if share_catalog is not None:
-                share_catalog(release_repo)
             return True
     return False
 
@@ -109,8 +107,7 @@ def probe():
 
 def schedule():
     selected = due(Path.cwd(), os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_SHA"],
-                   os.environ["GITHUB_EVENT_NAME"], os.environ.get("PAGES_SCHEDULE", ""), get=read_pages,
-                   share_catalog=partial(releases.share_pages_catalog, cached_only=True))
+                   os.environ["GITHUB_EVENT_NAME"], os.environ.get("PAGES_SCHEDULE", ""), get=read_pages)
     print("Publication is due." if selected else "No Pages update is due.")
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
         output.write(f"publish={str(selected).lower()}\n")
