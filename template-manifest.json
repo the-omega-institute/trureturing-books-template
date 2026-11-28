@@ -588,7 +588,7 @@
       "mode": "100644"
     },
     "tools/ci/pages_schedule.py": {
-      "sha256": "8d1607f542da4d2841517af748a498ba24182fa9d5f7e1cdf2a7294fee44c86f",
+      "sha256": "eec5ca93191f9094b540b054f683408501896e7dab61b62841d0941a44351166",
       "mode": "100644"
     },
     "tools/ci/plan.py": {
@@ -872,7 +872,7 @@
       "mode": "100644"
     },
     "tools/tbook/releases.py": {
-      "sha256": "a32d60a459bf8252df5bf760852b770bb253b902b784dbb1786ead7f6fe89705",
+      "sha256": "5f6c44cc6bfd1d515a295861dbdea031aa4921813c6f37fa839e588905a91f25",
       "mode": "100644"
     },
     "tools/tbook/render.py": {
@@ -1080,7 +1080,7 @@
       "mode": "100644"
     },
     "tools/tests/test_pages_schedule.py": {
-      "sha256": "e0262fa8464b10265510884d99a181e6f1e654f9fbf9232334f905d554e4e615",
+      "sha256": "dfe0638646d91fa32fa03393eb340e9bf716592334bc6cfa93f74b7128232df4",
       "mode": "100644"
     },
     "tools/tests/test_pandoc.py": {
@@ -1104,7 +1104,7 @@
       "mode": "100644"
     },
     "tools/tests/test_releases.py": {
-      "sha256": "b23eaac90dc0c6130e79f880e8ddf8d007e37ab9a8d5ead738231cf6dfae019f",
+      "sha256": "b4f555daceadcb2b4861dfa5c45a171a266a121c97c07d111ba1b1cbd479129b",
       "mode": "100644"
     },
     "tools/tests/test_serve.py": {

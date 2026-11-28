@@ -12,6 +12,20 @@ from tbook import releases
 
 
 class ReleaseAssetsTest(unittest.TestCase):
+    def test_pages_keeps_the_catalog_that_triggered_scheduled_publication(self):
+        pages = [[{"tag_name": "v1", "draft": False, "published_at": "2026-11-28"}]]
+        with (TemporaryDirectory() as directory,
+              patch.dict(os.environ, {"RUNNER_TEMP": directory, "TBOOK_RELEASE_CACHE": f"{directory}/cache"}),
+              patch.object(releases.time, "time", return_value=1000),
+              patch.object(releases, "read_json", return_value=pages) as fetch):
+            releases._release_pages("owner/books")
+            releases.share_pages_catalog("owner/books", cached_only=True)
+            with patch.object(releases.time, "time", return_value=1000 + releases.FRESH_FOR + 1):
+                releases.share_pages_catalog("owner/books")
+            fetch.assert_called_once()
+            shared = next((Path(directory) / "pages-release-catalog").glob("*.json"))
+            self.assertEqual(releases._read_snapshot(shared), (1000, pages))
+
     def test_pages_shares_one_catalog_without_drafts_or_consumer_refresh(self):
         published = {"tag_name": "v1", "draft": False, "published_at": "2026-11-28"}
         draft = {"tag_name": "draft", "draft": True, "published_at": None}
@@ -26,6 +40,7 @@ class ReleaseAssetsTest(unittest.TestCase):
             fetch.assert_called_once()
             self.assertEqual(releases.cached_release_pages("owner/books"), [[], [published]])
             shared = Path(directory) / "pages-release-catalog"
+            next(shared.glob("*.json")).unlink()
             with (patch.object(releases.time, "time", return_value=1600),
                   patch.object(releases, "read_json", side_effect=subprocess.CalledProcessError(
                       1, ["gh"], stderr="API rate limit exceeded"))):

@@ -149,6 +149,20 @@ def asset_digest(assets: dict[str, ReleaseAsset]) -> str:
 pdf_digest = asset_digest
 
 
+def share_pages_catalog(repo: str, *, cached_only: bool = False) -> None:
+    """Stage the run's catalog without refreshing a snapshot already selected by scheduling."""
+    snapshot = _catalog_path(repo)
+    if snapshot is None:
+        return
+    shared = Path(os.environ["RUNNER_TEMP"]) / "pages-release-catalog" / snapshot.name
+    if _read_snapshot(shared) is not None:
+        return
+    data = _read_snapshot(snapshot) if cached_only else _release_snapshot(repo)
+    if data is not None:
+        fetched_at, pages = data
+        _save_snapshot(shared, pages, fetched_at=fetched_at)
+
+
 def prepare_pages_catalog() -> None:
     """Fetch the Pages catalog once, then export published entries to this run's artifact."""
     from .config import load_books, load_site
@@ -158,12 +172,7 @@ def prepare_pages_catalog() -> None:
         return
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", site.repo):
         raise ValueError(f"invalid GitHub repository: {site.repo!r}")
-    fetched_at, pages = _release_snapshot(site.repo)
-    snapshot = _catalog_path(site.repo)
-    if snapshot is None:
-        raise ValueError("TBOOK_RELEASE_CACHE is required for Pages")
-    directory = Path(os.environ["RUNNER_TEMP"]) / "pages-release-catalog"
-    _save_snapshot(directory / snapshot.name, pages, fetched_at=fetched_at)
+    share_pages_catalog(site.repo)
 
 
 if __name__ == "__main__":
