@@ -56,7 +56,7 @@
       "mode": "100644"
     },
     ".github/workflows/pages.yml": {
-      "sha256": "4102c8cfd442278e11025e665d8185cc2c1269141b3419a6b9c8d76e62fb42a6",
+      "sha256": "0332e5957f9a06a015bf2bd1d921fdb14a210d5ddbae7e6a583ab3898999a841",
       "mode": "100644"
     },
     ".github/workflows/pr-conventions.yml": {
@@ -108,7 +108,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "f0c78017cd48df727daf9b9a531b8b053aea22f414c513be9160749d3d3504af",
+      "sha256": "a923d5427037805d2b932fb47cd9d316aafaa15e387fa8086305849ee67f8774",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -588,7 +588,7 @@
       "mode": "100644"
     },
     "tools/ci/pages_schedule.py": {
-      "sha256": "9e4bfc0f648d9991c8275a40ed9ef0d1d010d2658cb9a5f5bbbc3689d242c142",
+      "sha256": "82c99ab2613b461e342afebfdfcc72f4596bbcb9504efcf768a1a7691772973a",
       "mode": "100644"
     },
     "tools/ci/plan.py": {
@@ -772,7 +772,7 @@
       "mode": "100644"
     },
     "tools/tbook/buildcache.py": {
-      "sha256": "4d736c7a7863cf6d93d918e47219582e68f914df9b1a6be590d1cd15730d10f9",
+      "sha256": "8524bcee4346170bf580aa64fd1281fbec99f233ed339e53ff7ec679e3a672e7",
       "mode": "100644"
     },
     "tools/tbook/check.py": {
@@ -872,7 +872,7 @@
       "mode": "100644"
     },
     "tools/tbook/releases.py": {
-      "sha256": "e5bc04ac8c10a96ef2faaf2e7fad8d5913be94a3e99680717ea531d3b3a90e03",
+      "sha256": "9bc2e0bda79b33d0025873cbeca25abb50b59a200a193e2579c2f09c7e7276f8",
       "mode": "100644"
     },
     "tools/tbook/render.py": {
@@ -956,7 +956,7 @@
       "mode": "100644"
     },
     "tools/tests/test_buildcache.py": {
-      "sha256": "b31148bda14135e00eafad7469ecb9d0fe60c28fa43bef893dfabbf3800297de",
+      "sha256": "7be6e55990eb33e2af4942c7f1fa2a470c2df7e6f04e008c8550d9f65f724ffb",
       "mode": "100644"
     },
     "tools/tests/test_ci_cache_store.py": {
@@ -1080,7 +1080,7 @@
       "mode": "100644"
     },
     "tools/tests/test_pages_schedule.py": {
-      "sha256": "ff9bc4d5b77863775ec1954f036431a8dc98304594c3681d2a7c41d2a15bdc40",
+      "sha256": "8c63690a2ce04cde0e1ed4ef1bcaa51a500a7e4dbf26708ec1e46565620df283",
       "mode": "100644"
     },
     "tools/tests/test_pandoc.py": {
@@ -1104,7 +1104,7 @@
       "mode": "100644"
     },
     "tools/tests/test_releases.py": {
-      "sha256": "71ab819fb48d87c3258419b6a40dd7edef3ce2508d1057b2fb5cfa0cb297b716",
+      "sha256": "82e5e1ee70567606054b7433d17430e81d2bb76ec6a28c1066267f00db0fe228",
       "mode": "100644"
     },
     "tools/tests/test_serve.py": {

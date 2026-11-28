@@ -64,12 +64,15 @@ def due(root, repo, sha, event, schedule, *, get=api, read_live=live_manifest):
             if (deployed.get("repo"), deployed.get("branch"), deployed.get("commit")) != (
                     spec.repo, spec.branch, pin.branch_head(spec)):
                 return True
+    if not (site.pdf_release_only or site.epub_release_only or site.film_release_only) or not config.load_books():
+        return False
+    release_repo = site.repo or repo
     for enabled, key, assets in (
         (site.pdf_release_only, "release_pdf_digest", releases.pdf_assets),
         (site.epub_release_only, "release_epub_digest", releases.epub_assets),
         (site.film_release_only, "release_film_digest", releases.film_assets),
     ):
-        if enabled and key in manifest and manifest[key] != releases.asset_digest(assets(repo)):
+        if enabled and key in manifest and manifest[key] != releases.asset_digest(assets(release_repo)):
             return True
     return False
 

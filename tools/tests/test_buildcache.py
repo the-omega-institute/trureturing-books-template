@@ -907,6 +907,18 @@ class RemoteTests(unittest.TestCase):
                                    "set GITHUB_TOKEN)"), 1, out)
         self.assertEqual(len(out.strip().splitlines()), 1, "one line, once per process")
 
+    def test_shared_pages_catalog_avoids_a_release_list_request(self):
+        path = "/repos/o/r/releases?per_page=100"
+        self.gh.release("o/r", [("v1", False, self.assets)])
+        listing = json.loads(self.gh.routes.pop("api" + path)[2])
+        with (tempfile.TemporaryDirectory() as directory,
+              mock.patch.dict(os.environ, {"TBOOK_RELEASE_CACHE": directory})):
+            releases = buildcache.releases
+            releases._save_snapshot(releases._catalog_path("o/r"), [listing], fetched_at=time.time())
+            results, _, _ = self.build_all(repo="o/r")
+        self.assertEqual(results, ["release", "release"])
+        self.assertFalse(any(request[1] == path for request in self.gh.requests))
+
     def test_missing_asset_and_broken_manifest(self):
         zh = next(e for e in self.manifest["entries"] if e["unit"] == "demo/zh")
         self.gh.release("o/r", [("v2", False, {"build-cache.json": b"not json"}), ("v1", False, self.assets)])

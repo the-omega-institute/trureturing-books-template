@@ -52,17 +52,31 @@ jobs:
       publish: ${{ steps.plan.outputs.publish }}
       films: ${{ steps.plan.outputs.films }}
       film_matrix: ${{ steps.plan.outputs.film_matrix }}
+      release_catalog: ${{ steps.share-catalog.outputs.artifact-id }}
     steps:
       - name: Check out the tested tree and complete history
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
+      - name: Restore the GitHub Release catalog
+        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        uses: actions/cache/restore@v5
+        with:
+          path: .cache/github-release-catalog
+          key: pages-release-catalog-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: pages-release-catalog-v2-
+      - name: Record the restored catalog digest
+        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        id: release-catalog
+        run: echo "digest=${{ hashFiles('.cache/github-release-catalog/*.json') }}" >> "$GITHUB_OUTPUT"
       - name: Compare this queued commit with the live site
         id: eligible
         env:
           GH_TOKEN: ${{ github.token }}
           PAGES_SCHEDULE: ${{ github.event.schedule }}
           TRURETURING_TOKEN: ${{ secrets.TRURETURING_TOKEN }}
+          TBOOK_RELEASE_CACHE: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && '.cache/github-release-catalog' || '' }}
+          TBOOK_STAGE_RELEASE_CATALOG: '1'
         run: PYTHONPATH=tools python3 -m ci.pages_schedule
       - name: Resolve the trureturing branch
         if: steps.eligible.outputs.publish == 'true'
@@ -83,6 +97,34 @@ jobs:
           SELECTION_MODE: ${{ inputs.selection_mode || 'auto' }}
           TBOOK_TRURETURING_SHA: ${{ steps.lock.outputs.sha }}
         run: python3 tools/ci/plan.py --workflow pages
+
+      - name: Prepare one catalog for the site and its film shards
+        if: steps.plan.outputs.site == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        id: prepare-catalog
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TBOOK_RELEASE_CACHE: .cache/github-release-catalog
+        run: PYTHONPATH=tools python3 -m tbook.releases
+      - name: Save the GitHub Release catalog
+        if: >-
+          github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+          hashFiles('.cache/github-release-catalog/*.json') != '' &&
+          hashFiles('.cache/github-release-catalog/*.json') != steps.release-catalog.outputs.digest
+        uses: actions/cache/save@v5
+        with:
+          path: .cache/github-release-catalog
+          key: pages-release-catalog-v2-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Share the prepared catalog
+        if: steps.prepare-catalog.outcome == 'success'
+        id: share-catalog
+        continue-on-error: true
+        uses: actions/upload-artifact@v6
+        with:
+          name: tbook-pages-release-catalog-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pages-release-catalog/
+          if-no-files-found: ignore
+          retention-days: 7
 
   admit:
     name: Reserve a Pages publication slot
@@ -160,10 +202,19 @@ jobs:
           pages-url: ${{ needs.probe.outputs.base_url }}
       - name: Snapshot prior entries
         run: python3 tools/ci/cache_store.py snapshot "$RUNNER_TEMP/before.json"
+      - name: Restore the shared Release catalog
+        if: needs.plan.outputs.release_catalog != ''
+        continue-on-error: true
+        uses: actions/download-artifact@v7
+        with:
+          artifact-ids: ${{ needs.plan.outputs.release_catalog }}
+          path: .cache/github-release-catalog
       - name: Build selected film shard
         env:
           TBOOK_CACHE_REMOTE: '1'
           GITHUB_TOKEN: ${{ github.token }}
+          TBOOK_RELEASE_CACHE: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && '.cache/github-release-catalog' || '' }}
+          TBOOK_RELEASE_CACHE_SHARED: '1'
           FILMS_JSON: ${{ toJSON(matrix.items) }}
         run: python3 tools/ci/films.py --selection-env FILMS_JSON
       - name: Export selected complete film entries
@@ -258,16 +309,13 @@ jobs:
           TRURETURING_TOKEN: ${{ secrets.TRURETURING_TOKEN }}
         run: ./tbook check
 
-      - name: Restore the GitHub Release catalog
-        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        uses: actions/cache/restore@v5
+      - name: Restore the shared Release catalog
+        if: needs.plan.outputs.release_catalog != ''
+        continue-on-error: true
+        uses: actions/download-artifact@v7
         with:
+          artifact-ids: ${{ needs.plan.outputs.release_catalog }}
           path: .cache/github-release-catalog
-          key: pages-release-catalog-v1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: pages-release-catalog-v1-
-      - name: Record the restored catalog digest
-        id: release-catalog
-        run: echo "digest=${{ hashFiles('.cache/github-release-catalog/*.json') }}" >> "$GITHUB_OUTPUT"
 
       - name: Build everything
         id: build
@@ -278,20 +326,11 @@ jobs:
           # Units missing from the Actions cache are looked up in the newest published releases.
           TBOOK_CACHE_REMOTE: '1'
           TBOOK_RELEASE_CACHE: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && '.cache/github-release-catalog' || '' }}
+          TBOOK_RELEASE_CACHE_SHARED: '1'
           GITHUB_TOKEN: ${{ github.token }}
           # The site never goes out without a film: one that cannot be rendered fails the build.
           TBOOK_FILMS: require
         run: ./tbook build all
-
-      - name: Save the GitHub Release catalog
-        if: >-
-          ${{ !cancelled() && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
-          hashFiles('.cache/github-release-catalog/*.json') != '' &&
-          hashFiles('.cache/github-release-catalog/*.json') != steps.release-catalog.outputs.digest }}
-        uses: actions/cache/save@v5
-        with:
-          path: .cache/github-release-catalog
-          key: pages-release-catalog-v1-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Save the build cache
         # Also after a failed build: every unit that was built is stored complete (a film rendered before

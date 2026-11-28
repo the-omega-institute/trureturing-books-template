@@ -48,7 +48,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator
 
-from . import config, paths
+from . import config, paths, releases
 
 SCHEMA = "trureturing-books.build-cache.v1"
 MANIFEST = "build-cache.json"  # the release asset that lists the release's cache entries
@@ -927,14 +927,16 @@ def _remote_index(repo: str) -> dict[tuple[str, str, str], Found]:
     if not _REPO_RE.fullmatch(repo or ""):
         return index
     try:
-        releases = json.loads(_http(f"{_api()}/repos/{repo}/releases?per_page=100"))
-        if not isinstance(releases, list):
+        pages = releases.shared_release_pages(repo)
+        listing = (pages[0] if pages else []) if pages is not None else json.loads(
+            _http(f"{_api()}/repos/{repo}/releases?per_page=100"))
+        if not isinstance(listing, list):
             raise ValueError("unexpected answer")
     except Exception as exc:  # noqa: BLE001 - the build goes on without the releases
         _say(f"cache: cannot list the releases of {repo} ({_why(exc)}); building what is not stored")
         return index
     with_cache = []
-    for rel in releases:
+    for rel in listing:
         if not isinstance(rel, dict) or rel.get("draft"):
             continue
         listed = rel.get("assets")
