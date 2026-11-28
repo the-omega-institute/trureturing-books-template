@@ -1348,7 +1348,9 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(set(jobs), {"plan", "admit", "probe", "films", "build", "deploy", "coverage"})
         self.assertEqual(jobs["deploy"]["permissions"], {"contents": "read", "deployments": "write",
                                                       "pages": "write", "id-token": "write"})
-        self.assertTrue(any(u.startswith("actions/configure-pages@") for u in jobs["build"]["uses"]), jobs["build"]["uses"])
+        self.assertEqual(jobs["probe"]["permissions"], {"contents": "read", "pages": "read"})
+        self.assertTrue(any(u.startswith("actions/upload-pages-artifact@") for u in jobs["build"]["uses"]))
+        self.assertTrue(any(u.startswith("actions/deploy-pages@") for u in jobs["deploy"]["uses"]))
 
 
 class NoBooksTests(unittest.TestCase):
