@@ -64,18 +64,19 @@ def _catalog_path(repo: str) -> Path | None:
     return Path(directory) / f"{key}.json"
 
 
-def cached_release_pages(repo: str) -> list | None:
-    snapshot = _catalog_path(repo)
-    cached = _read_snapshot(snapshot) if snapshot is not None else None
-    return cached[1] if cached is not None else None
+def shared_release_pages(repo: str) -> list | None:
+    """Use the catalog for build-cache discovery when the workflow configures one."""
+    if _catalog_path(repo) is None:
+        return None
+    return _release_pages(repo)
 
 
 def _release_snapshot(repo: str) -> tuple[float, list]:
     endpoint = f"repos/{repo}/releases?per_page=100"
     snapshot = _catalog_path(repo)
     cached = _read_snapshot(snapshot) if snapshot is not None else None
-    read_only = os.environ.get("TBOOK_RELEASE_CACHE_READ_ONLY") == "1"
-    if cached is not None and (read_only or time.time() - cached[0] <= FRESH_FOR):
+    shared = os.environ.get("TBOOK_RELEASE_CACHE_SHARED") == "1"
+    if cached is not None and (shared or time.time() - cached[0] <= FRESH_FOR):
         return cached
     try:
         pages = read_json(endpoint, paginate=True, timeout=90)
@@ -88,7 +89,7 @@ def _release_snapshot(repo: str) -> tuple[float, list]:
     fetched_at = time.time()
     pages = [[release for release in page if not release["draft"] and release["published_at"]]
              for page in pages]
-    if snapshot is not None and not read_only:
+    if snapshot is not None:
         _save_snapshot(snapshot, pages, fetched_at=fetched_at)
     return fetched_at, pages
 

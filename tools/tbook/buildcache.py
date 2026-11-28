@@ -927,7 +927,7 @@ def _remote_index(repo: str) -> dict[tuple[str, str, str], Found]:
     if not _REPO_RE.fullmatch(repo or ""):
         return index
     try:
-        pages = releases.cached_release_pages(repo)
+        pages = releases.shared_release_pages(repo)
         listing = (pages[0] if pages else []) if pages is not None else json.loads(
             _http(f"{_api()}/repos/{repo}/releases?per_page=100"))
         if not isinstance(listing, list):

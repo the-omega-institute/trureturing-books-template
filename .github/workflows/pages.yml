@@ -203,7 +203,6 @@ jobs:
         run: python3 tools/ci/cache_store.py snapshot "$RUNNER_TEMP/before.json"
       - name: Restore the shared Release catalog
         if: needs.plan.outputs.release_catalog != ''
-        id: restore-catalog
         continue-on-error: true
         uses: actions/download-artifact@v7
         with:
@@ -213,8 +212,8 @@ jobs:
         env:
           TBOOK_CACHE_REMOTE: '1'
           GITHUB_TOKEN: ${{ github.token }}
-          TBOOK_RELEASE_CACHE: ${{ steps.restore-catalog.outcome == 'success' && '.cache/github-release-catalog' || '' }}
-          TBOOK_RELEASE_CACHE_READ_ONLY: '1'
+          TBOOK_RELEASE_CACHE: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && '.cache/github-release-catalog' || '' }}
+          TBOOK_RELEASE_CACHE_SHARED: '1'
           FILMS_JSON: ${{ toJSON(matrix.items) }}
         run: python3 tools/ci/films.py --selection-env FILMS_JSON
       - name: Export selected complete film entries
@@ -311,7 +310,6 @@ jobs:
 
       - name: Restore the shared Release catalog
         if: needs.plan.outputs.release_catalog != ''
-        id: restore-catalog
         continue-on-error: true
         uses: actions/download-artifact@v7
         with:
@@ -326,8 +324,8 @@ jobs:
         env:
           # Units missing from the Actions cache are looked up in the newest published releases.
           TBOOK_CACHE_REMOTE: '1'
-          TBOOK_RELEASE_CACHE: ${{ steps.restore-catalog.outcome == 'success' && '.cache/github-release-catalog' || '' }}
-          TBOOK_RELEASE_CACHE_READ_ONLY: '1'
+          TBOOK_RELEASE_CACHE: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && '.cache/github-release-catalog' || '' }}
+          TBOOK_RELEASE_CACHE_SHARED: '1'
           GITHUB_TOKEN: ${{ github.token }}
           # The site never goes out without a film: one that cannot be rendered fails the build.
           TBOOK_FILMS: require

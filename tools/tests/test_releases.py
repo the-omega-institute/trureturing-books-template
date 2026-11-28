@@ -38,7 +38,7 @@ class ReleaseAssetsTest(unittest.TestCase):
               patch.object(releases, "read_json", return_value=pages) as fetch):
             releases.prepare_pages_catalog()
             fetch.assert_called_once()
-            self.assertEqual(releases.cached_release_pages("owner/books"), [[], [published]])
+            self.assertEqual(releases.shared_release_pages("owner/books"), [[], [published]])
             shared = Path(directory) / "pages-release-catalog"
             next(shared.glob("*.json")).unlink()
             with (patch.object(releases.time, "time", return_value=1600),
@@ -47,16 +47,16 @@ class ReleaseAssetsTest(unittest.TestCase):
                 releases.prepare_pages_catalog()
             self.assertEqual(releases._read_snapshot(next(shared.glob("*.json")))[0], 1000)
             with (patch.dict(os.environ, {"TBOOK_RELEASE_CACHE": str(shared),
-                                          "TBOOK_RELEASE_CACHE_READ_ONLY": "1"}),
+                                          "TBOOK_RELEASE_CACHE_SHARED": "1"}),
                   patch.object(releases.time, "time", return_value=1600)):
                 self.assertEqual(releases._release_pages("owner/books"), [[], [published]])
-                self.assertEqual(releases.cached_release_pages("owner/books"), [[], [published]])
+                self.assertEqual(releases.shared_release_pages("owner/books"), [[], [published]])
             fetch.assert_called_once()
             with (patch.dict(os.environ, {"TBOOK_RELEASE_CACHE": str(shared),
-                                          "TBOOK_RELEASE_CACHE_READ_ONLY": "1"}),
+                                          "TBOOK_RELEASE_CACHE_SHARED": "1"}),
                   patch.object(releases.time, "time", return_value=1000 + releases.STALE_FOR + 1)):
+                self.assertEqual(releases.shared_release_pages("owner/books"), [[], [published]])
                 self.assertEqual(releases._release_pages("owner/books"), [[], [published]])
-                self.assertIsNone(releases.cached_release_pages("owner/books"))
             self.assertEqual(fetch.call_count, 2)
 
     def test_catalog_is_reused_across_runs_and_only_falls_back_for_rate_limits(self):
