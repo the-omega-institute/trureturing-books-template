@@ -56,7 +56,7 @@
       "mode": "100644"
     },
     ".github/workflows/pages.yml": {
-      "sha256": "0332e5957f9a06a015bf2bd1d921fdb14a210d5ddbae7e6a583ab3898999a841",
+      "sha256": "27c511c4358964afcf5c9b970b6225c8291d329422bd92173ce76f608380d4ac",
       "mode": "100644"
     },
     ".github/workflows/pr-conventions.yml": {
@@ -108,7 +108,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "a923d5427037805d2b932fb47cd9d316aafaa15e387fa8086305849ee67f8774",
+      "sha256": "776f712016b4b1ecfa4364503f7f10a1d67f5e10148228d8a16be006cf57266b",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
