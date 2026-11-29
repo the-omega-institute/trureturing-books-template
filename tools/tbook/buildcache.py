@@ -377,13 +377,16 @@ class Unit:
         return store_root().joinpath(*parts, key or self.key)
 
 
-def html_unit(site: config.Site, book: config.Book, lang: str, out_dir: Path) -> Unit:
+def html_unit(site: config.Site, book: config.Book, lang: str, out_dir: Path, *,
+              lock: Any = _DEFAULT_LOCK, model: Any = None) -> Unit:
     from . import doctor
 
     inputs = (site_inputs(site).add(_book_inputs(book))
               .files(paths.THEME / "mdbook", paths.GENERATED / "tokens.css")
-              .text("mdbook", tool_version(doctor.mdbook_path() or "")))
-    return Unit("html", f"{book.slug}/{lang}", inputs.text("node", node_version()), [Path(out_dir)])
+              .text("mdbook", tool_version(doctor.mdbook_path() or ""))
+              .text("node", node_version()))
+    _publication_snapshot_inputs(inputs, book, lang, lock, model)
+    return Unit("html", f"{book.slug}/{lang}", inputs, [Path(out_dir)])
 
 
 def _fonts() -> Inputs:
@@ -414,8 +417,9 @@ def _dated(inputs: Inputs) -> Inputs:
     return inputs.text("SOURCE_DATE_EPOCH", os.environ.get("SOURCE_DATE_EPOCH", ""))
 
 
-def pdf_unit(site: config.Site, book: config.Book, lang: str, variant: str, out_file: Path) -> Unit:
-    source = typst_unit(site, book, lang, Path(out_file))
+def pdf_unit(site: config.Site, book: config.Book, lang: str, variant: str, out_file: Path, *,
+             lock: Any = _DEFAULT_LOCK, model: Any = None) -> Unit:
+    source = typst_unit(site, book, lang, Path(out_file), lock=lock, model=model)
     inputs = Inputs().text("typst source", source.key).add(_staged_typst_theme()).add(_fonts())
     inputs.text("typst", series(package_version("typst")))
     return Unit("pdf", f"{book.slug}/{lang}/{variant}", _dated(inputs), [Path(out_file)])
@@ -451,20 +455,25 @@ def _publication_model_key(book: config.Book, lang: str, model: Any, inputs_key:
     return key
 
 
-def _pandoc_inputs(site: config.Site, book: config.Book, lang: str, lock: Any, model: Any) -> Inputs:
-    """Inputs to the staged manuscript, media and metadata read by both converters."""
+def _publication_snapshot_inputs(inputs: Inputs, book: config.Book, lang: str, lock: Any, model: Any) -> None:
+    """Hash the lock and manuscript being rendered, or read the current ones for cache discovery."""
     from . import lean
 
     if lock is _DEFAULT_LOCK:
         lock = lean.Lock.load()
+    inputs.text("resolved lock", asdict(lock) if lock is not None else None)
+    inputs.text("publication model", _publication_model_key(book, lang, model, inputs.key()))
+
+
+def _pandoc_inputs(site: config.Site, book: config.Book, lang: str, lock: Any, model: Any) -> Inputs:
+    """Inputs to the staged manuscript, media and metadata read by both converters."""
     # Static visualizations use images captured from the visualization theme.
     inputs = (site_inputs(site).add(_book_inputs(book))
               .files(paths.THEME / "viz", paths.GENERATED / "tokens.css").text("node", node_version()))
     inputs.text("book settings", {k: v for k, v in vars(book).items() if k not in ("dir", "editions", "raw")})
     inputs.text("book raw metadata", json.dumps(book.raw, sort_keys=True, ensure_ascii=False, default=str))
     inputs.text("site metadata", [site.title, site.trureturing_repo, site.trureturing_branch])
-    inputs.text("resolved lock", asdict(lock) if lock is not None else None)
-    inputs.text("publication model", _publication_model_key(book, lang, model, inputs.key()))
+    _publication_snapshot_inputs(inputs, book, lang, lock, model)
     return _dated(inputs)
 
 
@@ -514,8 +523,9 @@ def _epubcheck_mode() -> str:
     return mode
 
 
-def epub_unit(site: config.Site, book: config.Book, lang: str, out_file: Path) -> Unit:
-    inputs = (_pandoc_inputs(site, book, lang, _DEFAULT_LOCK, None)
+def epub_unit(site: config.Site, book: config.Book, lang: str, out_file: Path, *,
+              lock: Any = _DEFAULT_LOCK, model: Any = None) -> Unit:
+    inputs = (_pandoc_inputs(site, book, lang, lock, model)
               .files(paths.THEME / "epub" / "book.css", paths.THEME / "typst" / "cover.typ",
                      paths.GENERATED / "tokens.typ", paths.TOOLS / "filters")
               .add(_fonts()))
