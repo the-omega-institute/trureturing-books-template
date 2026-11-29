@@ -146,7 +146,7 @@ def build(targets: list[str], books: list[config.Book], langs: list[str] | None 
 
                 out = html_dir(book.slug, ed.lang)
                 _timed(f"html {ed.key}", lambda o=out: _cached(
-                    lambda: buildcache.html_unit(site, book, ed.lang, o),
+                    lambda: buildcache.html_unit(site, book, ed.lang, o, lock=lock, model=model),
                     lambda: html.build_edition(site, book, ed, model, lock, o), o), result)
             if "pdf" in want:
                 from . import pandoc
@@ -156,14 +156,14 @@ def build(targets: list[str], books: list[config.Book], langs: list[str] | None 
                         continue
                     out = dist_dir(book.slug) / book.artifact(ed.lang, "pdf", variant)
                     _timed(f"pdf {ed.key} {variant}", lambda v=variant, o=out: _cached(
-                        lambda: buildcache.pdf_unit(site, book, ed.lang, v, o),
+                        lambda: buildcache.pdf_unit(site, book, ed.lang, v, o, lock=lock, model=model),
                         lambda: pandoc.build_pdf(site, book, ed, model, lock, v, o), o), result)
             if "epub" in want and book.outputs_epub:
                 from . import pandoc
 
                 out = dist_dir(book.slug) / book.artifact(ed.lang, "epub")
                 _timed(f"epub {ed.key}", lambda o=out: _cached(
-                    lambda: buildcache.epub_unit(site, book, ed.lang, o),
+                    lambda: buildcache.epub_unit(site, book, ed.lang, o, lock=lock, model=model),
                     lambda: pandoc.build_epub(site, book, ed, model, lock, o), o), result)
         if "slides" in want:
             from . import slides

@@ -108,7 +108,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "b8c22bcc7d2b896edbd21b855edfe6f8f936cd195c43eed2f83d863dbaff74a0",
+      "sha256": "c6a4b16caa8662e974ba995db5a06918068f13390576a31a66382d98df122171",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -768,11 +768,11 @@
       "mode": "100644"
     },
     "tools/tbook/build.py": {
-      "sha256": "4fcb544d4df7bc2a62ee1b9a0a671194b31926de3a02202171d37ddb47554233",
+      "sha256": "54a3df666b61c5be4130b4169acc536d5ad7e977b84814111afae85ee930ce34",
       "mode": "100644"
     },
     "tools/tbook/buildcache.py": {
-      "sha256": "8524bcee4346170bf580aa64fd1281fbec99f233ed339e53ff7ec679e3a672e7",
+      "sha256": "07dca527cd9a202e270c2565b36972bb62be23aec9a7c7979f4ee992dc4e0ad3",
       "mode": "100644"
     },
     "tools/tbook/check.py": {
@@ -956,7 +956,7 @@
       "mode": "100644"
     },
     "tools/tests/test_buildcache.py": {
-      "sha256": "7be6e55990eb33e2af4942c7f1fa2a470c2df7e6f04e008c8550d9f65f724ffb",
+      "sha256": "988c854e6fb03580c6a3e4ce49b78586caaee59af44426babc6bc7c7cf998898",
       "mode": "100644"
     },
     "tools/tests/test_ci_cache_store.py": {
