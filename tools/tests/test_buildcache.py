@@ -29,7 +29,8 @@ REAL_ROOT = paths.ROOT
 MDBOOK = os.environ.get("MDBOOK") or shutil.which("mdbook")
 NODE = shutil.which("node")
 CACHE_ENV = ("TBOOK_CACHE", "TBOOK_CACHE_REMOTE", "GITHUB_TOKEN", "GH_TOKEN", "GITHUB_API_URL", "TBOOK_ROOT",
-             "TBOOK_REPO", "TBOOK_BASE_URL", "GITHUB_REPOSITORY", "SOURCE_DATE_EPOCH", "GITHUB_EVENT_NAME")
+             "TBOOK_REPO", "TBOOK_BASE_URL", "GITHUB_REPOSITORY", "SOURCE_DATE_EPOCH", "GITHUB_EVENT_NAME",
+             "TBOOK_CI_RELEASE_INDEX")
 
 
 def write(path: Path, data: str | bytes) -> Path:
@@ -828,6 +829,22 @@ class RemoteTests(unittest.TestCase):
 
     def forget_outputs_only(self):
         shutil.rmtree(self.s.root / "build")
+
+    def test_ci_shards_share_release_discovery_and_fall_back_on_a_corrupt_index(self):
+        self.gh.release("o/r", [("v1", False, self.assets)])
+        shared = self.s.root / "release-index.json"
+        buildcache.write_ci_release_index(shared, "o/r")
+        self.assertEqual(len(self.gh.requests), 2, self.gh.requests)
+        os.environ["TBOOK_CI_RELEASE_INDEX"] = str(shared)
+        for unit in self.units:
+            self.forget()
+            requests_before = len(self.gh.requests)
+            self.assertEqual(quiet(buildcache.run, unit, Builder(unit), repo="o/r")[0], "release")
+            self.assertEqual(len(self.gh.requests), requests_before + 1, self.gh.requests)
+        self.forget()
+        shared.write_text("{}", encoding="utf-8")
+        self.assertEqual(self.build_all(repo="o/r")[0], ["release", "release"])
+        self.assertEqual(sum("per_page" in p for _, p, _ in self.gh.requests), 2)
 
     def test_restore_without_a_token_uses_the_public_url(self):
         self.gh.release("o/r", [("v1", False, self.assets)])

@@ -67,6 +67,7 @@ jobs:
       plan_attempt: ${{ github.run_attempt }}
       plan: ${{ steps.plan.outputs.plan }}
       pages_url: ${{ steps.pages.outputs.base_url }}
+      release_index: ${{ steps.share-release-index.outputs.artifact-id }}
       trureturing_sha: ${{ steps.lock.outputs.sha }}
       lock_artifact: ${{ steps.share.outputs.artifact-id }}
       site: ${{ steps.plan.outputs.site }}
@@ -128,6 +129,26 @@ jobs:
           name: tbook-ci-lock-${{ github.run_attempt }}
           path: ${{ runner.temp }}/trureturing-lock.json
           if-no-files-found: error
+
+      - name: Prepare one Release cache index for selected builds
+        if: >-
+          steps.plan.outputs.build == 'true' || steps.plan.outputs.media == 'true' ||
+          steps.plan.outputs.films == 'true' || steps.plan.outputs.stills == 'true'
+        id: release-index
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: PYTHONPATH=tools timeout 45s python3 -m tbook.buildcache "$RUNNER_TEMP/release-index.json"
+      - name: Share the Release cache index in this run
+        if: steps.release-index.outcome == 'success'
+        id: share-release-index
+        continue-on-error: true
+        uses: actions/upload-artifact@v6
+        with:
+          name: tbook-ci-release-index-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release-index.json
+          if-no-files-found: ignore
+          retention-days: 7
 
   validate:
     name: Validate selected inputs
@@ -363,9 +384,19 @@ jobs:
         with:
           mode: restore
           scope: images
+      - &download-release-index
+        name: Download this plan's Release cache index
+        if: needs.plan.outputs.release_index != ''
+        continue-on-error: true
+        uses: actions/download-artifact@v7
+        with:
+          artifact-ids: ${{ needs.plan.outputs.release_index }}
+          path: ${{ runner.temp }}/release-cache
+          merge-multiple: true
       - name: Prepare selected images
         env:
           TBOOK_CACHE_REMOTE: '1'
+          TBOOK_CI_RELEASE_INDEX: ${{ runner.temp }}/release-cache/release-index.json
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           cat <<'TBOOK_IMAGES_JSON' > "$RUNNER_TEMP/images.json"
@@ -436,9 +467,11 @@ jobs:
         continue-on-error: true
         run: python3 tools/ci/cache_store.py snapshot "$RUNNER_TEMP/build-cache-before.json"
 
+      - *download-release-index
       - name: Build
         env:
           TBOOK_CACHE_REMOTE: '1'
+          TBOOK_CI_RELEASE_INDEX: ${{ runner.temp }}/release-cache/release-index.json
           GITHUB_TOKEN: ${{ github.token }}
           TARGET: ${{ matrix.target }}
           BOOKS_JSON: ${{ toJSON(matrix.books) }}
@@ -619,9 +652,11 @@ jobs:
         continue-on-error: true
         run: python3 tools/ci/cache_store.py snapshot "$RUNNER_TEMP/build-cache-before.json"
 
+      - *download-release-index
       - name: Build slides (HTML, browser checks, optional PDF)
         env:
           TBOOK_CACHE_REMOTE: '1'
+          TBOOK_CI_RELEASE_INDEX: ${{ runner.temp }}/release-cache/release-index.json
           GITHUB_TOKEN: ${{ github.token }}
         run: python tools/ci/run.py slides --plan-file "$RUNNER_TEMP/ci-plan.json"
 
@@ -708,9 +743,11 @@ jobs:
         continue-on-error: true
         run: python3 tools/ci/cache_store.py snapshot "$RUNNER_TEMP/build-cache-before.json"
 
+      - *download-release-index
       - name: Build film shard
         env:
           TBOOK_CACHE_REMOTE: '1'
+          TBOOK_CI_RELEASE_INDEX: ${{ runner.temp }}/release-cache/release-index.json
           GITHUB_TOKEN: ${{ github.token }}
           TBOOK_FILMS: require
           CI_ITEMS: ${{ toJSON(matrix.items) }}
