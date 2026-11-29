@@ -223,8 +223,6 @@ class CacheTransferWorkflowTest(unittest.TestCase):
                          for job in ("build", "media"))
         self.assertEqual(build["with"]["scope"], "${{ matrix.target == 'html' && 'none' || 'images' }}")
         self.assertEqual(slides["with"]["scope"], "none")
-        for step in (build, slides):
-            self.assertEqual(step["with"]["pages-url"], "${{ steps.pages.outputs.base_url }}")
         steps = action_steps("build-cache")
         for event, ref in (("push", "refs/heads/main"), ("pull_request", "refs/pull/1/merge")):
             context = {"inputs.mode": "restore", "inputs.scope": "none",
@@ -241,6 +239,22 @@ class CacheTransferWorkflowTest(unittest.TestCase):
                     self.assertFalse(gha_if(step["if"], event=event, ref=ref, context=context), step["name"])
             pages_url = next(s for s in steps if "TBOOK_BASE_URL" in s.get("run", ""))
             self.assertTrue(gha_if(pages_url["if"], event=event, ref=ref, context=context))
+
+    def test_ci_resolves_the_pages_url_only_for_selected_consumers(self):
+        workflow = GITHUB_DIR / "workflows" / "ci.yml"
+        jobs = workflow_jobs(workflow)
+        lookups = [(job, step) for job, steps in jobs.items() for step in steps
+                   if step.get("uses", "").startswith("actions/configure-pages@")]
+        self.assertEqual([job for job, _ in lookups], ["plan"])
+        lookup = lookups[0][1]
+        self.assertEqual(lookup["id"], "pages")
+        self.assertEqual(lookup["continue-on-error"], "true")
+        self.assertIn("pages_url: ${{ steps.pages.outputs.base_url }}", workflow.read_text())
+        for selected in ("", "build", "media", "films"):
+            context = {f"steps.plan.outputs.{job}": str(job == selected).lower()
+                       for job in ("build", "media", "films")}
+            self.assertEqual(gha_if(lookup["if"], event="pull_request", ref="refs/pull/1/merge",
+                                    context=context), bool(selected))
 
     def test_pages_film_shards_reuse_the_probed_url(self):
         jobs = workflow_jobs(GITHUB_DIR / "workflows" / "pages.yml")

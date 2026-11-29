@@ -1307,8 +1307,7 @@ class WorkflowTests(unittest.TestCase):
 
     def test_called_workflows_get_the_permissions_they_ask_for(self):
         """A reusable workflow's token has at most what its caller's job grants; a job of the called workflow
-        that asks for more makes the whole run fail (template-release.yml calls ci.yml, whose build and media
-        jobs read the Pages configuration)."""
+        that asks for more makes the whole run fail (the CI planner reads the Pages configuration)."""
         rank = {"none": 0, "read": 1, "write": 2}
         calls = 0
         for wf in sorted(WORKFLOWS.glob("*.yml")):

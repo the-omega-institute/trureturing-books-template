@@ -1403,6 +1403,10 @@ class BuildCacheWorkflowTests(unittest.TestCase):
                 self.assertEqual(pages, [], where)
                 self.assertEqual(steps[restores[0]]["with"].get("pages-url"),
                                  "${{ needs.probe.outputs.base_url }}", where)
+            elif wf == "ci.yml":
+                self.assertEqual(pages, [], where)
+                self.assertEqual(steps[restores[0]]["with"].get("pages-url"),
+                                 "${{ needs.plan.outputs.pages_url }}", where)
             else:
                 self.assertEqual(len(pages), 1, where)
                 self.assertEqual(steps[pages[0]].get("id"), "pages", where)
