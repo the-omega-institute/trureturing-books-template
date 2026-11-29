@@ -663,6 +663,20 @@ Real [B](b.md).
 class LuaFilterTest(unittest.TestCase):
     META = {"tr-punct-open": " (", "tr-punct-close": ")", "tr-lean-label": "Lean", "tr-badge-lean-title": "verified"}
 
+    def test_legacy_roman_label_in_body_and_environment_title(self):
+        source = ENV_MD.replace("Bound on $c$", r"$\overline{\rm MS}$")
+        source += "\n" + r"$J_{\rm c}+\overline{\rm MS}$" + "\n"
+        expected = source.replace(r"{\rm MS}", r"{\mathrm{MS}}").replace(r"{\rm c}", r"{\mathrm{c}}")
+        self.assertEqual(run_filters(source, "typst", self.META),
+                         run_filters(expected, "typst", self.META))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            (path / "roman.md").write_text(source, encoding="utf-8")
+            args = ["roman.md", "--from", tp.READER, "--to", "html5", "--mathml", *tp._filters()]
+            out = tp.run_pandoc(args, cwd=path)
+            self.assertIn('<mi mathvariant="normal">c</mi>', out)
+            self.assertGreaterEqual(out.count('<mi mathvariant="normal">M</mi>'), 2)
+
     def test_utf8_titles_do_not_depend_on_locale_whitespace(self):
         # These final UTF-8 bytes include A0, which some locales classify as whitespace.
         source = ('# 旋量自折叠 {.tr-chapter}\n\n'

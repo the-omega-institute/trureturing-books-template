@@ -108,7 +108,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "20113c6ab4b66adaef0349216e46fa3bc6bc2fe4b94fe39ba13b5e8f7ea74666",
+      "sha256": "b8c22bcc7d2b896edbd21b855edfe6f8f936cd195c43eed2f83d863dbaff74a0",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -644,15 +644,15 @@
       "mode": "100644"
     },
     "tools/filters/tr-book.lua": {
-      "sha256": "eb63e255a3f0fcf18eb3f2eded4a5fd44795c9c13adccc5ad3845e380a211fcf",
+      "sha256": "6897a0691ff33c44f7b56ac309e2796dae3ac092ba6b37db80863884320dac55",
       "mode": "100644"
     },
     "tools/filters/tr-env.lua": {
-      "sha256": "07091016409c1b36fb292bd1708bfa172fb59041bc3cb62fc6689410d5f0b3d0",
+      "sha256": "51cf49e01a500dbcc963b960a667ba5c3c82fde0a33887c37ab4d2b2c2eb0468",
       "mode": "100644"
     },
     "tools/filters/typst-compat.lua": {
-      "sha256": "4e2ebbf3ab54abbbc90ad24a205182ac5f6fde910e3b0a7cc787f44170433805",
+      "sha256": "9f6fe4c8c7c896e85b7cc44fe176c27355ce7632531562272ae7f5fc91f4494a",
       "mode": "100644"
     },
     "tools/install-tectonic.sh": {
@@ -1084,7 +1084,7 @@
       "mode": "100644"
     },
     "tools/tests/test_pandoc.py": {
-      "sha256": "3cbf07fe46a3a7133a54153bd09de9636bba9d4ecc0b0f5bf879611221a50a3f",
+      "sha256": "5e9c0e8b8de7dc3cb5a15708d2c4bc63bef21800ca89b91ca2c7024dcc7617b1",
       "mode": "100644"
     },
     "tools/tests/test_pdf_layout.py": {

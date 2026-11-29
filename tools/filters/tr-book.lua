@@ -303,7 +303,7 @@ end
 -- ------------------------------------------------------------------ filter
 
 function Pandoc(doc)
-  doc = doc:walk({ Header = function(h)
+  doc = doc:walk({ Math = compat.roman_label, Header = function(h)
     local marker = h.content[1]
     if not marker or marker.t ~= "Span" or #marker.content ~= 0
         or not marker.classes:includes("tr-heading-meta") then return nil end
