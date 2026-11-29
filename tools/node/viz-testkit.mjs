@@ -519,10 +519,12 @@ const railState = (page) => page.evaluate((sel) => {
   if (!range) bad.push('no slider');
   const tau = rail.querySelector('.clock .tau');
   const num = (s, empty) => (s === '' ? empty : parseFloat(s));   // an absent min is the default 0
+  const step = Number(range?.step);
   return {
     overflow: Math.max(root.scrollWidth - root.clientWidth, body.scrollWidth - body.clientWidth), bad,
     width: range ? range.getBoundingClientRect().width : 0, value: range ? parseFloat(range.value) : NaN, max: range ? parseFloat(range.max) : NaN,
     min: range ? num(range.min, 0) : NaN, disabled: !!range && range.matches(':disabled'),
+    step: range?.step === 'any' ? 0 : (Number.isFinite(step) && step > 0 ? step : 1),
     focused: !!range && document.activeElement === range, readout: tau ? tau.textContent.trim() : null
   };
 }, RAIL_RANGE);
@@ -604,8 +606,10 @@ async function railChecks(T, slug, id, lang, wait = 120) {
   const a = await railState(page);
   await page.mouse.move(at.x70, at.y, { steps: 6 }); await page.mouse.up(); await settle(page);
   const b = await railState(page);
-  const near = (s, f) => railDomain(s) && Math.abs(s.value / s.max - f) < 0.08;
-  check(`${tag}: dragging the slider moves the clock`, near(a, 0.25) && near(b, 0.7), `${a.value} → ${b.value} of ${b.max}`);
+  // The pointer coordinates include the thumb's end insets. A stepped slider then rounds to the nearest stop.
+  const near = (s, f) => railDomain(s) && Math.abs(s.value / s.max - f) < 0.08 + s.step / (2 * s.max);
+  check(`${tag}: dragging the slider moves the clock`, b.value > a.value && near(a, 0.25) && near(b, 0.7),
+    `${a.value} → ${b.value} of ${b.max} (step ${b.step || 'any'})`);
   await page.keyboard.press('Home'); await settle(page); const home = await railState(page);
   await page.keyboard.press('ArrowRight'); await settle(page); const right = await railState(page);
   await page.keyboard.press('End'); await settle(page); const end = await railState(page);
