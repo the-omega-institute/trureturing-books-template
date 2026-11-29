@@ -59,9 +59,14 @@ jobs:
     name: Plan affected work
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      pages: read
     outputs:
       plan_attempt: ${{ github.run_attempt }}
       plan: ${{ steps.plan.outputs.plan }}
+      pages_url: ${{ steps.pages.outputs.base_url }}
       trureturing_sha: ${{ steps.lock.outputs.sha }}
       lock_artifact: ${{ steps.share.outputs.artifact-id }}
       site: ${{ steps.plan.outputs.site }}
@@ -95,6 +100,12 @@ jobs:
           SELECTION_HEAD: ${{ inputs.head }}
           SLOW_FRAMES: ${{ inputs.slow_frames }}
         run: python3 tools/ci/plan.py
+
+      - name: Resolve one Pages URL for build cache keys
+        if: steps.plan.outputs.build == 'true' || steps.plan.outputs.media == 'true' || steps.plan.outputs.films == 'true'
+        id: pages
+        continue-on-error: true
+        uses: actions/configure-pages@v6
 
       - name: Resolve the branch lock once for selected jobs
         if: contains(fromJSON(steps.plan.outputs.plan).tasks.*, true)
@@ -384,8 +395,6 @@ jobs:
     permissions:
       contents: read
       actions: read
-      # actions/configure-pages reads the Pages configuration (private repositories refuse it without this).
-      pages: read
     env:
       TBOOK_TRURETURING_SHA: ${{ needs.plan.outputs.trureturing_sha }}
     steps:
@@ -401,13 +410,6 @@ jobs:
           fonts: 'true'
           mdbook: ${{ matrix.target == 'html' }}
 
-      - name: Configure Pages
-        # The site's address is part of every cache key. Without Pages (not enabled, or not readable) this
-        # step fails, the build uses site.toml's address, and so does pages.yml.
-        id: pages
-        continue-on-error: true
-        uses: actions/configure-pages@v6
-
       - name: Restore reusable export inputs (and use the Pages URL)
         uses: ./.github/actions/build-cache
         with:
@@ -415,7 +417,7 @@ jobs:
           # image inputs and let the builder look up exact unit keys in releases.
           mode: restore
           scope: ${{ matrix.target == 'html' && 'none' || 'images' }}
-          pages-url: ${{ steps.pages.outputs.base_url }}
+          pages-url: ${{ needs.plan.outputs.pages_url }}
 
       - name: Download prepared visualization images
         if: matrix.target != 'html' && needs.plan.outputs.stills == 'true'
@@ -580,7 +582,6 @@ jobs:
     permissions:
       contents: read
       actions: read
-      pages: read
     env:
       TBOOK_TRURETURING_SHA: ${{ needs.plan.outputs.trureturing_sha }}
     steps:
@@ -604,17 +605,12 @@ jobs:
           fonts: 'false'
           mdbook: 'false'
 
-      - name: Configure Pages
-        id: pages
-        continue-on-error: true
-        uses: actions/configure-pages@v6
-
       - name: Use the Pages URL for slide links and cache keys
         uses: ./.github/actions/build-cache
         with:
           mode: restore
           scope: none
-          pages-url: ${{ steps.pages.outputs.base_url }}
+          pages-url: ${{ needs.plan.outputs.pages_url }}
 
       - name: Snapshot restored build-cache entries
         if: >-
@@ -679,7 +675,6 @@ jobs:
     permissions:
       contents: read
       actions: read
-      pages: read
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.film_matrix) }}
@@ -699,17 +694,12 @@ jobs:
           mdbook: 'false'
           films: 'true'
 
-      - name: Configure Pages
-        id: pages
-        continue-on-error: true
-        uses: actions/configure-pages@v6
-
       - name: Restore the build cache (and use the Pages URL)
         uses: ./.github/actions/build-cache
         with:
           mode: restore
           scope: films
-          pages-url: ${{ steps.pages.outputs.base_url }}
+          pages-url: ${{ needs.plan.outputs.pages_url }}
 
       - name: Snapshot restored build-cache entries
         if: >-
