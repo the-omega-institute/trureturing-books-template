@@ -108,7 +108,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "3a25345a50dd67d031ecc4c2d14a1a84633fd95934cc1ef20cf5510232abadc7",
+      "sha256": "3e1109bcdbedc8026b854f1b28b1cfb8a709922366443c60940cb9aee9b3ea3b",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -740,7 +740,7 @@
       "mode": "100644"
     },
     "tools/node/viz-testkit.mjs": {
-      "sha256": "bccb0d010ac1b8f33bb629470982a4ede09afdbafa18d3dc56084e586e082696",
+      "sha256": "a7677b95a0298f898d3ae256198295742c5f98ec4950e4992c9609636808fe3b",
       "mode": "100644"
     },
     "tools/node/viz-thumbs.mjs": {
