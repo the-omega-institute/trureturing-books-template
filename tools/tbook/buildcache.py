@@ -36,6 +36,7 @@ import re
 import shutil
 import stat
 import subprocess
+import sys
 import tarfile
 import tempfile
 import time
@@ -858,15 +859,17 @@ class _NoAuthOnRedirect(urllib.request.HTTPRedirectHandler):
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         new = super().redirect_request(req, fp, code, msg, headers, newurl)
-        if new is not None and urllib.parse.urlsplit(newurl).netloc != urllib.parse.urlsplit(req.full_url).netloc:
+        if new is not None and urllib.parse.urlsplit(newurl)[:2] != urllib.parse.urlsplit(req.full_url)[:2]:
             new.remove_header("Authorization")
         return new
 
 
 def _open(url: str, *, accept: str, api: bool):
     headers = {"Accept": accept, "User-Agent": "tbook-build-cache"}
-    if api and _token():
-        headers["Authorization"] = f"Bearer {_token()}"
+    if api and (token := _token()):
+        if urllib.parse.urlsplit(url)[:2] != urllib.parse.urlsplit(_api())[:2]:
+            raise ValueError("Release asset is outside the GitHub API origin")
+        headers["Authorization"] = f"Bearer {token}"
     opener = urllib.request.build_opener(_NoAuthOnRedirect())
     return opener.open(urllib.request.Request(url, headers=headers), timeout=TIMEOUT)
 
@@ -927,15 +930,44 @@ def _why(exc: BaseException) -> str:
 Found = tuple[str, dict[str, Any], dict[str, Any]]  # (release tag, manifest entry, asset)
 
 
+def _read_remote_index(path: Path, repo: str) -> dict[tuple[str, str, str], Found] | None:
+    try:
+        with path.open("rb") as stream:
+            payload = stream.read(MAX_JSON + 1)
+        if len(payload) > MAX_JSON:
+            return None
+        data = json.loads(payload)
+        if data["schema"] != SCHEMA or data["repo"] != repo:
+            return None
+        index = {}
+        for tag, entry, asset in data["entries"]:
+            key = (entry["target"], entry["unit"], entry["key"])
+            if not all(isinstance(part, str) for part in key) or not isinstance(asset, dict):
+                return None
+            index[key] = (tag, entry, asset)
+        return index
+    except (OSError, ValueError, TypeError, KeyError):
+        return None
+
+
 @lru_cache(maxsize=8)
 def _remote_index(repo: str) -> dict[tuple[str, str, str], Found]:
     """(target, unit, key) → (release tag, manifest entry, asset) over the newest ``REMOTE_RELEASES``
     published releases that carry a ``build-cache.json`` (drafts and releases without one, such as a
     release made by hand, are skipped and do not count). Read once per process; a failure is reported once
     and gives an empty index."""
-    index: dict[tuple[str, str, str], Found] = {}
     if not _REPO_RE.fullmatch(repo or ""):
-        return index
+        return {}
+    shared = os.environ.get("TBOOK_CI_RELEASE_INDEX")
+    if shared:
+        index = _read_remote_index(Path(shared), repo)
+        if index is not None:
+            return index
+    return _fetch_remote_index(repo) or {}
+
+
+def _fetch_remote_index(repo: str) -> dict[tuple[str, str, str], Found] | None:
+    index: dict[tuple[str, str, str], Found] = {}
     try:
         pages = releases.shared_release_pages(repo)
         listing = (pages[0] if pages else []) if pages is not None else json.loads(
@@ -944,7 +976,7 @@ def _remote_index(repo: str) -> dict[tuple[str, str, str], Found]:
             raise ValueError("unexpected answer")
     except Exception as exc:  # noqa: BLE001 - the build goes on without the releases
         _say(f"cache: cannot list the releases of {repo} ({_why(exc)}); building what is not stored")
-        return index
+        return None
     with_cache = []
     for rel in listing:
         if not isinstance(rel, dict) or rel.get("draft"):
@@ -978,6 +1010,17 @@ def _remote_index(repo: str) -> dict[tuple[str, str, str], Found]:
             if asset and all(isinstance(x, str) for x in k) and k not in index:
                 index[k] = (tag, e, asset)  # type: ignore[index]
     return index
+
+
+def write_ci_release_index(path: Path, repo: str | None) -> None:
+    """Prepare one bounded release index for the current CI run's build jobs."""
+    if not enabled() or not repo or not _REPO_RE.fullmatch(repo):
+        return
+    index = _fetch_remote_index(repo)
+    if index is not None:
+        payload = json.dumps({"schema": SCHEMA, "repo": repo, "entries": list(index.values())}).encode()
+        if len(payload) <= MAX_JSON:
+            path.write_bytes(payload)
 
 
 def _safe_extract(tar_path: Path, dest: Path) -> None:
@@ -1228,3 +1271,9 @@ def export(dest: Path, current: Iterable[Unit], *, repo: str = "") -> Path:
     manifest.write_text(json.dumps({"schema": SCHEMA, "repo": repo, "generated": int(time.time()),
                                     "entries": entries}, indent=1) + "\n", encoding="utf-8")
     return manifest
+
+
+if __name__ == "__main__":
+    repo = config.load_site().repo
+    if repo and repo.lower() == os.environ.get("GITHUB_REPOSITORY", "").lower():
+        write_ci_release_index(Path(sys.argv[1]), repo)

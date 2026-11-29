@@ -48,7 +48,7 @@
       "mode": "100644"
     },
     ".github/workflows/ci.yml": {
-      "sha256": "764618ed2e32974342c45583fb9596b237b6c3d14578c5b41d03907b803267a5",
+      "sha256": "691283cee8710c4e30860d9b487194476873f77c55ad5a47061552aad1d241e7",
       "mode": "100644"
     },
     ".github/workflows/lean-verify.yml": {
@@ -108,7 +108,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "d0da779cbf66885b30c4780047e43b084c8c68f8e0b33d2e38674357fb58dcdb",
+      "sha256": "3a25345a50dd67d031ecc4c2d14a1a84633fd95934cc1ef20cf5510232abadc7",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -772,7 +772,7 @@
       "mode": "100644"
     },
     "tools/tbook/buildcache.py": {
-      "sha256": "07dca527cd9a202e270c2565b36972bb62be23aec9a7c7979f4ee992dc4e0ad3",
+      "sha256": "b440a5ace0a84ff0d63e5573286f3e9a2d35ed1d95cd3bc289619546fd4f6428",
       "mode": "100644"
     },
     "tools/tbook/check.py": {
@@ -956,11 +956,11 @@
       "mode": "100644"
     },
     "tools/tests/test_buildcache.py": {
-      "sha256": "988c854e6fb03580c6a3e4ce49b78586caaee59af44426babc6bc7c7cf998898",
+      "sha256": "e3c091881a8d66d29bf6861c69c26b7c9a60408949a4f3b2c8604a3990cb3fd6",
       "mode": "100644"
     },
     "tools/tests/test_ci_cache_store.py": {
-      "sha256": "c525e7aaf434de9b10ae1444b65a22bb39602862e951d4d2146cbd0f1f5f2237",
+      "sha256": "22917e5a37c6b0e9d99c0b2b8d95921b5a5256ab6903081f0d152724493725a3",
       "mode": "100644"
     },
     "tools/tests/test_ci_performance.py": {

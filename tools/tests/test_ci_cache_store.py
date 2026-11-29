@@ -10,7 +10,7 @@ from unittest import mock
 from tbook import buildcache
 from test_buildcache import Scratch, tree, write
 from test_ci_performance import ci_module
-from test_verification import GITHUB_DIR, action_steps, gha_if, workflow_jobs
+from test_verification import GITHUB_DIR, action_steps, gha_if, read_steps, workflow_jobs
 
 cache_store = ci_module("cache_store")
 
@@ -264,6 +264,27 @@ class CacheTransferWorkflowTest(unittest.TestCase):
             self.assertFalse(any(s.get("uses", "").startswith("actions/configure-pages@") for s in jobs[job]))
             restore = next(s for s in jobs[job] if s.get("with", {}).get("mode") == "restore")
             self.assertEqual(restore["with"]["pages-url"], "${{ needs.probe.outputs.base_url }}")
+
+    def test_ci_build_jobs_download_only_their_plans_release_index(self):
+        workflow = GITHUB_DIR / "workflows" / "ci.yml"
+        jobs = workflow_jobs(workflow)
+        producer = next(s for s in jobs["plan"] if s.get("id") == "release-index")
+        upload = next(s for s in jobs["plan"] if s.get("id") == "share-release-index")
+        self.assertEqual(producer["continue-on-error"], "true")
+        self.assertEqual(upload["continue-on-error"], "true")
+        source = workflow.read_text()
+        self.assertIn("release_index: ${{ steps.share-release-index.outputs.artifact-id }}", source)
+        self.assertEqual(source.count("- *download-release-index"), 3)
+        download = next(s for s in read_steps(source.replace("- &download-release-index\n        name:", "- name:"))
+                        if s.get("name") == "Download this plan's Release cache index")
+        self.assertEqual(download["with"]["artifact-ids"], "${{ needs.plan.outputs.release_index }}")
+        self.assertEqual(download["continue-on-error"], "true")
+        self.assertNotIn("run-id", download["with"])
+        self.assertNotIn("github-token", download["with"])
+        for job in ("stills", "build", "media", "films"):
+            consumer = next(s for s in jobs[job] if "TBOOK_CI_RELEASE_INDEX" in s.get("env", {}))
+            self.assertEqual(consumer["env"]["TBOOK_CI_RELEASE_INDEX"],
+                             f'{download["with"]["path"]}/release-index.json')
 
     def test_pages_publishes_stills_separately_from_the_complete_archive(self):
         steps = workflow_jobs(GITHUB_DIR / "workflows" / "pages.yml")["build"]
