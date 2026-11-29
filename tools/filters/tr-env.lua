@@ -75,7 +75,9 @@ local function parse_inlines(text)
   local ok, doc = pcall(pandoc.read, source, "markdown-auto_identifiers-citations")
   if ok then
     for _, block in ipairs(doc.blocks) do
-      if block.t == "Para" or block.t == "Plain" then return block.content end
+      if block.t == "Para" or block.t == "Plain" then
+        return block.content:walk({ Math = compat.roman_label })
+      end
       if block.t ~= "RawBlock" then break end
     end
   end

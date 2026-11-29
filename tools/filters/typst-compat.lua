@@ -45,6 +45,18 @@ checks that.
 
 local M = {}
 
+-- Pandoc's math writers accept \mathrm but reject the legacy font declaration
+-- in a braced label. Keep the group so a whole subscript or accent argument
+-- still belongs to its preceding operator.
+function M.roman_label(element)
+  element.text = element.text:gsub([[(\*){%s*\rm%s+([%w]+)%s*}]], function(slashes, label)
+    if #slashes % 2 == 0 then
+      return slashes .. [[{\mathrm{]] .. label .. "}}"
+    end
+  end)
+  return element
+end
+
 -- {name Pandoc writes, name Typst knows}; matched as whole names (a longer name is not touched), and the
 -- modifiers that follow (sect.big → inter.big) are kept.
 M.RENAMES = {
