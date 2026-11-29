@@ -108,7 +108,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "3e1109bcdbedc8026b854f1b28b1cfb8a709922366443c60940cb9aee9b3ea3b",
+      "sha256": "d8a762f005695f6df0f07937a747d149bb97d6a301eedfd6e2095eadc89afdbb",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -148,7 +148,7 @@
       "mode": "100644"
     },
     "requirements.txt": {
-      "sha256": "ead05d5f4bc2ce7098925cc3993ac7bfae9db0a4b35f0c22e0fddde61f1aef44",
+      "sha256": "ede70e54ae7b7008b0a07c7dec5e47a3a8dd7081ad9fbda94592e55a4aee844c",
       "mode": "100644"
     },
     "skills/book-export/SKILL.md": {
