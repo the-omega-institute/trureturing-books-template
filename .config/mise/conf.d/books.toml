@@ -1,0 +1,7 @@
+[tasks.harness-check]
+description = "按书库 FILEMAP 选择并运行受影响的检查"
+run = "python3 tools/ci/harness_check.py"
+
+[tasks.harness-accept]
+description = "按固定提交核验发布、下游模板和 Pages"
+run = "python3 tools/ci/harness_accept.py"

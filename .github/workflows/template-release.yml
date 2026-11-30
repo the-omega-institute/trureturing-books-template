@@ -75,6 +75,19 @@ jobs:
       - name: Manifest is up to date
         run: ./tbook template manifest --check
 
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          install: false
+      - name: Verify the tagged commit passed Harness setup on the default branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mise run harness-setup
+          mise run harness-accept --landed "$GITHUB_SHA"
+
       - name: Find successful default-branch CI for the tagged commit
         id: ci
         env:

@@ -4,7 +4,7 @@
 [template]
 name = "trureturing-books-template"
 repo = "the-omega-institute/trureturing-books-template"
-version = "1.27.0"
+version = "1.28.0"
 # 模板发布 tag 的格式（`v<version>`）。
 tag_prefix = "v"
 
@@ -23,6 +23,7 @@ paths = [
   ".github/pull_request_template.md",
   "CONTRIBUTING.md",
   # 只同步 Harness 的发行文件，宿主绑定和运行状态属于各检出。
+  ".chrono-harness/FILEMAP.json",
   ".chrono-harness/.gitignore",
   ".chrono-harness/USAGE.md",
   ".chrono-harness/check-template-host.sh",
@@ -33,6 +34,7 @@ paths = [
   ".chrono-harness/template-answers.yml",
   ".chrono-harness/verification/",
   ".config/mise/conf.d/.gitignore",
+  ".config/mise/conf.d/books.toml",
   ".config/mise/conf.d/chrono-harness.toml",
   ".config/mise/conf.d/selected-chrono-harness.toml",
   ".config/mise/conf.d/template-bootstrap.toml",
