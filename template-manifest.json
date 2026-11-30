@@ -1,7 +1,7 @@
 {
   "schema": "trureturing-books.template-manifest.v1",
   "template": "trureturing-books-template",
-  "version": "1.26.0",
+  "version": "1.27.0",
   "files": {
     ".chrono-harness/.gitignore": {
       "sha256": "04799f3e312c3101bf0d70e066a8ee84e079c556f8d58b1c01267579a89825af",
@@ -188,7 +188,7 @@
       "mode": "100644"
     },
     "docs/ARCHITECTURE.md": {
-      "sha256": "75f85bf4cc1f7370370a91f98795b61c98f0448a54545a221a915da96af82d41",
+      "sha256": "6e7416e681a3b58bb026bfb9b97e445c4a92e488b7f6b50c6f778296538294ff",
       "mode": "100644"
     },
     "docs/AUTHORING.md": {
@@ -196,7 +196,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "587f4f6d50cff63449a0a5976ad656060301722f4385f7f8faac3d995596a512",
+      "sha256": "2173eae2e1c79013bcd1db60fc1592e98008aa75e1ecaf46a1457c1ecafd668f",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -688,7 +688,7 @@
       "mode": "100644"
     },
     "tools/ci/plan.py": {
-      "sha256": "4c04c5c21b740be4acf921c5040a36c4e138e10b086f3a9baf96249beee7ccd2",
+      "sha256": "c69caddd138faa3b218af79801432b72b3a87a32c200cd72c5f419bf8ed844e4",
       "mode": "100644"
     },
     "tools/ci/pr_conventions.py": {
@@ -984,7 +984,7 @@
       "mode": "100644"
     },
     "tools/tbook/site.py": {
-      "sha256": "6e349a75802ba9d166e5ae3c94dd44d0c17a52264f26fba9243ae3fe4d20ca40",
+      "sha256": "39daf925a03f49ec41083501dac519d7acdc011f3f93b9ec28e8679027b14dab",
       "mode": "100644"
     },
     "tools/tbook/slides.py": {
@@ -1068,7 +1068,7 @@
       "mode": "100644"
     },
     "tools/tests/test_ci_testing.py": {
-      "sha256": "0ab157066adefb85b9754ea50a2bd67447a5bc70408bbf0a521ac2203438cf01",
+      "sha256": "4109af5f97ee4039d896c5011a8436e0c1aa686f793fec24072c08bc44ff3fa2",
       "mode": "100644"
     },
     "tools/tests/test_ci_transport.py": {
@@ -1208,7 +1208,7 @@
       "mode": "100644"
     },
     "tools/tests/test_site.py": {
-      "sha256": "b34d1d0262f216dd22927c3fe3ada7baa00cac4395c7fa8cb04ba81b1d0fc575",
+      "sha256": "0f0c54f244f45adb1a33ac6a23620da334e53c1d3f0d018a98c9932588349033",
       "mode": "100644"
     },
     "tools/tests/test_site_post_build.py": {

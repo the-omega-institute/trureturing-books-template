@@ -383,15 +383,15 @@ def _template_version_only(current, previous):
                 return False
             data = tomllib.loads(text)
             versions.append(data["template"].pop("version"))
-            # These paths describe collaboration metadata, never publication inputs.
+            # These entries describe ownership without changing build inputs.
             # Keep every other ownership change conservative, and still propagate
             # explicitly declared consumers before this classification.
             metadata_paths = {"CONTRIBUTING.md", ".github/ISSUE_TEMPLATE/", ".github/pull_request_template.md"}
             metadata_excludes = {".github/ISSUE_TEMPLATE/local-"}
             managed = data.get("managed", {})
             metadata_paths.update(p for p in managed.get("paths", []) if _harness_maintenance(p))
-            ownership.append((managed.get("paths", []), managed.get("exclude", [])))
-            for key, metadata in (("paths", metadata_paths), ("exclude", metadata_excludes)):
+            ownership.append((managed.get("paths", []), managed.get("exclude", []), managed.get("owned", [])))
+            for key, metadata in (("paths", metadata_paths), ("exclude", metadata_excludes), ("owned", {"static/"})):
                 if key in managed:
                     managed[key] = [p for p in managed[key] if p not in metadata]
                     if not managed[key]:
@@ -603,6 +603,10 @@ def impact(current, previous, paths, *, full=False, template=False):
             path_reason("", p, f" -> suite {suite}")
         for film in matched_films:
             path_reason("", p, f" -> film {film}")
+        if p == "static" or p.startswith("static/"):
+            site = True
+            path_reason("static site input: ", p)
+            continue
         if p.startswith(("docs/", "skills/", ".claude/")) or ("/" not in p and p.endswith(".md")) or p in ("LICENSE", "template-manifest.json"):
             continue
         if p.startswith(("tools/ci/", "tools/tests/", "tools/container/")) or p in (

@@ -4,7 +4,7 @@
 [template]
 name = "trureturing-books-template"
 repo = "the-omega-institute/trureturing-books-template"
-version = "1.26.0"
+version = "1.27.0"
 # 模板发布 tag 的格式（`v<version>`）。
 tag_prefix = "v"
 
@@ -56,6 +56,7 @@ owned = [
   "site.toml",
   "trureturing.lock.json",
   "books/",
+  "static/",
   "i18n/",
   "PROJECT.md",
   "README.md",
