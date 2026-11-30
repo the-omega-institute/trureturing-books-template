@@ -16,9 +16,47 @@ jobs:
           version: 2026.11.12
           cache: false
           install: false
-      - run: mise run harness-setup
+      - name: Restore verified Harness installations
+        id: harness-cache
+        if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        continue-on-error: true
+        with:
+          path: ~/.local/share/mise/installs/http-chrono-*
+          key: chrono-harness-installs-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.github/workflows/check.yml', '.chrono-harness/install-tools.sh', '.config/mise/conf.d/*.toml') }}-${{ github.run_id }}
+          restore-keys: |
+            chrono-harness-installs-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.github/workflows/check.yml', '.chrono-harness/install-tools.sh', '.config/mise/conf.d/*.toml') }}-
+      - name: Install and verify Harness tools
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          RESTORED_HARNESS_CACHE: ${{ steps.harness-cache.outputs.cache-matched-key }}
+        run: |
+          if mise run harness-setup; then
+            exit 0
+          else
+            setup_status=$?
+          fi
+          if [[ -z "$RESTORED_HARNESS_CACHE" ]]; then
+            exit "$setup_status"
+          fi
+          # A restored version can disagree with current release metadata.
+          mise_data="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}"
+          stale_tools=$(mktemp -d "$RUNNER_TEMP/harness-tools.XXXXXXXX")
+          shopt -s nullglob
+          for directory in installs downloads; do
+            mkdir "$stale_tools/$directory"
+            for tool in "$mise_data/$directory"/http-chrono-*; do
+              mv -- "$tool" "$stale_tools/$directory/"
+            done
+          done
+          mise run harness-setup
+      - name: Cache verified Harness installations
+        if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
+        continue-on-error: true
+        with:
+          path: ~/.local/share/mise/installs/http-chrono-*
+          key: chrono-harness-installs-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.github/workflows/check.yml', '.chrono-harness/install-tools.sh', '.config/mise/conf.d/*.toml') }}-${{ hashFiles('.chrono-harness/state/tool-selection/versions.toml') }}
       - name: Verify the host selected by this checkout
         env:
           HOST_BRANCH: ${{ github.event.repository.default_branch }}
