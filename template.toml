@@ -27,7 +27,6 @@ paths = [
   ".chrono-harness/USAGE.md",
   ".chrono-harness/check-template-host.sh",
   ".chrono-harness/install-tools.sh",
-  ".chrono-harness/licenses/",
   ".chrono-harness/pr-policy.json",
   ".chrono-harness/rules.json",
   ".chrono-harness/setup.sh",

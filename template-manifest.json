@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
-      "sha256": "7ca59db3f3fce092e60f9c71999c628e37efadf7017b93bfc49c9591c333f314",
+      "sha256": "763961b0a6b46587ed0de108190d6dd4b3a2dd96c749dde58868b6e89971d938",
       "mode": "100644"
     },
     ".chrono-harness/check-template-host.sh": {
@@ -17,14 +17,6 @@
     },
     ".chrono-harness/install-tools.sh": {
       "sha256": "19869a092fc46dce752e9e2bba2e05849e0f6e68177910e02c302a5d8758b2c3",
-      "mode": "100644"
-    },
-    ".chrono-harness/licenses/methodology-attribution.md": {
-      "sha256": "54c2d037c4478fc309ffec93a5d0122d56010240eefb2e5716f9bb7719445c7c",
-      "mode": "100644"
-    },
-    ".chrono-harness/licenses/trureturing-Apache-2.0.txt": {
-      "sha256": "e51c336ed5c00e29b163e2e9bfb97ad01b61a3f83cc3241382b1f5c2ac971d32",
       "mode": "100644"
     },
     ".chrono-harness/pr-policy.json": {
@@ -40,7 +32,7 @@
       "mode": "100755"
     },
     ".chrono-harness/template-answers.yml": {
-      "sha256": "fe49cb1f0d51cb1f225de635df3b00924bc010e2beba43995a02836c41172940",
+      "sha256": "83b2588c22a40fd8c2c97207777c02ebb33f77164a0b42980880c7d973b6f8e1",
       "mode": "100644"
     },
     ".chrono-harness/verification/README.md": {
@@ -64,7 +56,7 @@
       "mode": "100644"
     },
     ".config/mise/conf.d/chrono-harness.toml": {
-      "sha256": "ed7532219fef32e9a0a81b7c1486804750f2f42f8f46b5bd5f29ab7cdfff71cd",
+      "sha256": "001e6035eaa75bd6a70a337246a5c746f1346d796ceb312dd39c91b1efe7c492",
       "mode": "100644"
     },
     ".config/mise/conf.d/selected-chrono-harness.toml": {
@@ -95,7 +87,7 @@
       "sha256": "71bae2c86d1b3acf78a1bcbd7ef9a70325e5d1a5eb8ac1a16647854f0d0b5bc1",
       "mode": "100644"
     },
-    ".github/ISSUE_TEMPLATE/feature.yml": {
+    ".github/ISSUE_TEMPLATE/enhancement.yml": {
       "sha256": "0c7b0950a058469d5f2e3949b82247b5fbcf6647c5d69128b162086f064bea98",
       "mode": "100644"
     },
@@ -120,7 +112,7 @@
       "mode": "100644"
     },
     ".github/dependabot.yml": {
-      "sha256": "a4bfcefd0b02b20f2359c27c06dc6b15a1f3f7034bfc92fd45a0aabc0ba6dd5a",
+      "sha256": "ec86c19219095e6c56cf963a6d95c90c16f89a3d61de4c36000ae434d06a8cfb",
       "mode": "100644"
     },
     ".github/pull_request_template.md": {
@@ -140,11 +132,11 @@
       "mode": "100644"
     },
     ".github/workflows/dependabot-auto-merge.yml": {
-      "sha256": "273b54538c4b0bc3dc4fcd81467cb39669135d9c24c28b745c9030ea8e61cdd9",
+      "sha256": "82da58297041e23bfc9ae02ba3de417dafed1e5fad732508ce6faa8ebc1763ac",
       "mode": "100644"
     },
     ".github/workflows/issue-roadmap.yml": {
-      "sha256": "f63492b73cf437c5a67aee1b140ee0120db2ff572539fe89074124d095bdec54",
+      "sha256": "0c62febe66c0ab29c8247d926cb5462ad1ae4914cbb5aa53214c76e00fb9871c",
       "mode": "100644"
     },
     ".github/workflows/lean-verify.yml": {
@@ -188,11 +180,11 @@
       "mode": "120000"
     },
     "CLAUDE.md": {
-      "sha256": "8c391603e8bd571c9a3c5e641ffc8dfbcbeb47713c76c0dc99c295a77964b23d",
+      "sha256": "dc25ca12bee0997e56f50623d884bcfb678e04a000640c4691389ddba9430741",
       "mode": "100644"
     },
     "CONTRIBUTING.md": {
-      "sha256": "1bc35f9de154b330f710274e694ddcb2e6e2c512fc3091df94d63fd882e6f2e4",
+      "sha256": "064cd2a0ff54c0a08bdee10160124c79331bc4e1e003dc001f5a0287a0ebd75f",
       "mode": "100644"
     },
     "docs/ARCHITECTURE.md": {
@@ -228,11 +220,19 @@
       "mode": "100644"
     },
     "docs/UPGRADING.md": {
-      "sha256": "70416307f83f0679c74668ffa68a48f87b2a9da4ed0df79af18f021e46cf0abb",
+      "sha256": "8e5ce6d53e4a5b4c33cda45a2d0be78670f4ed8ec8dcb5fa35f6fbc2889c3972",
       "mode": "100644"
     },
     "docs/VERIFICATION.md": {
       "sha256": "e448f004e2aaabe2bb37b82e9c4d867c5c23e28be4471c06308dfe0190ed9116",
+      "mode": "100644"
+    },
+    "docs/licenses/methodology-attribution.md": {
+      "sha256": "54c2d037c4478fc309ffec93a5d0122d56010240eefb2e5716f9bb7719445c7c",
+      "mode": "100644"
+    },
+    "docs/licenses/trureturing-Apache-2.0.txt": {
+      "sha256": "e51c336ed5c00e29b163e2e9bfb97ad01b61a3f83cc3241382b1f5c2ac971d32",
       "mode": "100644"
     },
     "package-lock.json": {

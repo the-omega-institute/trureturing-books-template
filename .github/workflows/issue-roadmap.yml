@@ -8,7 +8,7 @@ on:
     workflows: ["Release", "Template release"]
     types: [completed]
   push:
-    branches: [main]
+    branches: ["main"]
     paths: [.chrono-harness/release.json, .github/roadmap.cjs, .github/workflows/issue-roadmap.yml]
   workflow_dispatch:
 permissions:
