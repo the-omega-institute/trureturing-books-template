@@ -2,6 +2,10 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
+## [Unreleased]
+
+- 非默认分支强制推送后，若检出中找不到推送前的提交，FILEMAP 检查改用该分支与默认分支的合并基点。
+
 ## [1.28.1] - 2026-12-01
 
 - Pages 发布在队列中被后续提交覆盖时，维护者可以用成功部署的提交验收升级，并核对 PR 涉及的文件。
