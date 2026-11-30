@@ -2,7 +2,9 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
-## [Unreleased]
+## [1.27.0] - 2026-11-30
+
+- 书库可在 `static/` 存放独立页面与资源，完整站点组装会保留相对路径并复制到 `_site/`。构建会拒绝与站点生成路由冲突的顶层名称，以及指向 `static/` 之外的符号链接。
 
 - 固定 PDF 校验依赖 `lxml` 的可用 wheel 版本，避免 Python 安装作业回退到源码构建。
 
