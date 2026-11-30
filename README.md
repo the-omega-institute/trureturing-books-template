@@ -46,6 +46,18 @@ Zenodo 通常为书库提供一个跨版本的概念 DOI；优先填写这个 DO
 
 渲染后，Lean 验证定理框带绿色 `LEAN ✓` 徽章与指向所钉提交上 Lean 源（含行号）的链接，书末自动生成“形式化验证账本”；未按规定声明书面证明、锁文件也不能确认的形式结论显示红色 `UNVERIFIED`，徽章不是链接，锁文件没有的声明也不给链接（`./tbook check` 会报错，不能发布）。
 
+## 模板维护工具
+
+本模板采用 Chrono Harness v0.1.8 的全部默认组件。维护者在 Linux x64 或 macOS arm64 安装 mise 后，在仓库根目录运行：
+
+```sh
+mise trust
+mise run harness-setup
+mise exec -- chrono-pr pr-reminders
+```
+
+首次设置从本检出的 `origin` 读取仓库名和默认分支。书籍的结构检查、构建和发布沿用下文的 `./tbook` 命令。[上游版本](https://github.com/chrono-harness/chrono-harness-template/tree/v0.1.8) · [安装与选版](.chrono-harness/USAGE.md)
+
 ## 快速开始
 
 1. 在 GitHub 上点 **Use this template** 新建书库并克隆。

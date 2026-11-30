@@ -1,5 +1,6 @@
 name: 改进建议
 description: 提议功能、工作流或仓库维护改进。
+labels: [enhancement]
 title: "feat: "
 body:
   - type: textarea

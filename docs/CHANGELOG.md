@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- 接入 Chrono Harness v0.1.8 全部默认组件与预览通道，随书库模板分发 mise 安装入口、工作规则、PR 跟踪、Issue 路线图和 Dependabot 工作流。首次设置自动绑定各书库自己的 GitHub 仓库和默认分支。[升级说明](UPGRADING.md)
+
 - 固定 PDF 校验依赖 `lxml` 的可用 wheel 版本，避免 Python 安装作业回退到源码构建。
 
 - 窄屏滑块拖动测试会计入原生步长造成的舍入，并检查拖动前后数值确实递增。

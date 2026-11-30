@@ -1,0 +1,12 @@
+version: 2
+updates:
+  - directory: /
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      github-actions:
+        patterns:
+        - '*'
+    package-ecosystem: github-actions
+    schedule:
+      interval: daily

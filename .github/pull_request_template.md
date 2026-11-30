@@ -17,3 +17,5 @@
 ## 迁移与后续工作
 
 <!-- 填写迁移方法、上下游同步状态或尚待完成的检查；没有时填写“无”。 -->
+
+书库贡献规范见仓库根目录的 `CONTRIBUTING.md`。[Chrono Harness 协作规范](https://github.com/chrono-harness/chrono-harness-instructions/blob/dev/docs/contributing.md)

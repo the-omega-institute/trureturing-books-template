@@ -30,7 +30,15 @@ def validate(pr: dict, since: str = "") -> list[str]:
     title, branch = pr["title"], pr["head"]["ref"]
     if not TITLE.fullmatch(title) or len(title) > 100:
         errors.append("PR 标题须为 type(scope): 摘要，scope 可省略，最长 100 个字符；见 CONTRIBUTING.md。")
-    if not BRANCH.fullmatch(branch):
+    # Dependabot assigns its own branch names. Keep the title check for these PRs.
+    head_repo = (pr["head"].get("repo") or {}).get("full_name")
+    dependabot_branch = (
+        pr.get("user", {}).get("login") == "dependabot[bot]"
+        and branch.startswith("dependabot/")
+        and head_repo
+        and head_repo == pr.get("base", {}).get("repo", {}).get("full_name")
+    )
+    if not dependabot_branch and not BRANCH.fullmatch(branch):
         errors.append("源分支须为 type/lowercase-topic，或文档规定的模板升级、钉版分支；见 CONTRIBUTING.md。")
     return errors
 
