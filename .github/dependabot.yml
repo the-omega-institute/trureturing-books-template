@@ -1,0 +1,13 @@
+version: 2
+updates:
+  - commit-message:
+      prefix: ci(deps)
+    directory: /
+    groups:
+      github-actions:
+        patterns:
+        - '*'
+    package-ecosystem: github-actions
+    schedule:
+      interval: daily
+    target-branch: main

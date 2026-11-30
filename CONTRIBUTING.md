@@ -46,7 +46,9 @@ git switch -c fix/ch19-proof-scope origin/main
 
 提交标题沿用 `type(scope): 摘要`，scope 使用小写字母、数字、连字符、点或斜线。破坏性变更可加 `!`，如 `feat(export)!: 调整输出目录`，正文写明迁移方法。PR 检查校验 PR 标题与源分支名；提交标题由作者和评审核对。
 
-两个自动化流程保留固定分支，手动接续同类升级时也可使用：
+Dependabot 在同仓的 `dependabot/` 分支提交 Actions 依赖更新，标题使用 `ci(deps): …`。
+
+两个书库自动化流程保留固定分支，手动接续同类升级时也可使用：
 
 - `template-update/<version>` 或 `template-update/<layer>/<version>`：模板及模板层升级，版本为 `1.3.0`、`v1.3.0` 或相应预发布版本。
 - `trureturing-bump/<sha12>`：冻结声明钉版，后缀为 12 位小写十六进制提交前缀。
@@ -68,7 +70,7 @@ git switch -c fix/ch19-proof-scope origin/main
 GitHub 的分支保护和仓库变量不会随模板文件复制。维护者为上游与每个下游分别设置：
 
 1. 保护 `main`：必须通过 PR 合并，规则同样约束管理员，PR 绕过名单为空，禁止强制推送和删除。
-2. 待本规范的工作流进入 `main` 后，将稳定检查 `Check` 与 `PR conventions` 设为必需；不使用 `lock_branch` 或空推送白名单阻断正常 PR 合并。
+2. 待本规范的工作流进入 `main` 后，将稳定检查 `Check`、`PR conventions` 和 `Harness setup` 设为必需，并在仓库设置启用 **Allow auto-merge**，使 Dependabot 的同仓 PR 在检查通过后自动合并；不使用 `lock_branch` 或空推送白名单阻断正常 PR 合并。
 3. 如需保留现有 PR 命名，在启用时设置 `PR_CONVENTIONS_SINCE`，此后不要向后移动该时间。新仓库无需设置。
 
 升级本规范会同步表单、PR 模板与检查工作流。下游自有的附加表单请放在 `.github/ISSUE_TEMPLATE/local-*.yml` 或 `local-*.md`，这些文件由书库维护。

@@ -451,12 +451,15 @@ class AffectedPlanTest(unittest.TestCase):
         metadata = head.read("template.toml").replace(
             'paths=["tools/"]',
             'paths=["tools/", "CONTRIBUTING.md", ".github/ISSUE_TEMPLATE/", '
-            '".github/pull_request_template.md"]\nexclude=[".github/ISSUE_TEMPLATE/local-"]')
+            '".chrono-harness/setup.sh", ".config/mise/conf.d/chrono-harness.toml", '
+            '".github/roadmap.cjs", ".github/pull_request_template.md"]\nexclude=[".github/ISSUE_TEMPLATE/local-"]')
         self.write("template.toml", metadata)
         new = planner.Tree(self.root, self.commit())
         for current, previous in ((new, old), (old, new), (new, head), (head, new)):
             with self.subTest(current=current.sha, previous=previous.sha):
-                result = planner.impact(current, previous, ["template.toml"], template=True)
+                paths = ["template.toml", ".chrono-harness/setup.sh", ".config/mise/conf.d/chrono-harness.toml",
+                         ".github/roadmap.cjs", ".github/workflows/check.yml", ".github/dependabot.yml"]
+                result = planner.impact(current, previous, paths, template=True)
                 for key in ("suites", "films", "slides", "exports", "books", "browser_tests"):
                     self.assertEqual(result[key], [], key)
                 self.assertTrue(result["checks"]["manifest"])

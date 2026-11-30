@@ -356,6 +356,15 @@ def film_lock_inputs(tree, film):
     return lock["repo"], lock["commit"], {gid: lock["declarations"].get(gid) for gid in gids}
 
 
+def _harness_maintenance(path):
+    return path.startswith(".chrono-harness/") or path in {
+        ".config/mise/conf.d/.gitignore", ".config/mise/conf.d/chrono-harness.toml",
+        ".config/mise/conf.d/selected-chrono-harness.toml", ".config/mise/conf.d/template-bootstrap.toml",
+        ".github/dependabot.yml", ".github/roadmap.cjs", ".github/workflows/check.yml",
+        ".github/workflows/dependabot-auto-merge.yml", ".github/workflows/issue-roadmap.yml",
+    }
+
+
 def _template_version_only(current, previous):
     """Prove release metadata or collaboration ownership changes without output readers.
 
@@ -380,6 +389,7 @@ def _template_version_only(current, previous):
             metadata_paths = {"CONTRIBUTING.md", ".github/ISSUE_TEMPLATE/", ".github/pull_request_template.md"}
             metadata_excludes = {".github/ISSUE_TEMPLATE/local-"}
             managed = data.get("managed", {})
+            metadata_paths.update(p for p in managed.get("paths", []) if _harness_maintenance(p))
             ownership.append((managed.get("paths", []), managed.get("exclude", []), managed.get("owned", [])))
             for key, metadata in (("paths", metadata_paths), ("exclude", metadata_excludes), ("owned", {"static/"})):
                 if key in managed:
@@ -613,7 +623,7 @@ def impact(current, previous, paths, *, full=False, template=False):
         if p.startswith(BUILD_CACHE_ACTION) or p in SCOPED_WORKFLOW_TESTS:
             reasons.add(f"workflow regression tests: {p}")
             continue
-        if p.startswith(".github/ISSUE_TEMPLATE/") or p in (
+        if _harness_maintenance(p) or p.startswith(".github/ISSUE_TEMPLATE/") or p in (
                 ".github/pull_request_template.md", ".github/workflows/pr-conventions.yml",
                 ".github/workflows/template-sync.yml", ".github/workflows/trureturing-bump.yml"):
             # Collaboration and PR producers have no publication output. Any

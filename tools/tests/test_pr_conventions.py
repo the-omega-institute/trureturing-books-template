@@ -57,6 +57,16 @@ class PullRequestConventionsTests(unittest.TestCase):
                 pr["head"]["repo"] = {"fork": True}
                 self.assertEqual(policy.validate(pr), [])
 
+    def test_dependabot_uses_its_own_branch_only_in_the_host_repository(self):
+        pr = self.pr("ci(deps): bump the github-actions group", "dependabot/github_actions/github-actions-123")
+        pr.update(user={"login": "dependabot[bot]"}, base={"repo": {"full_name": "org/books"}})
+        pr["head"]["repo"] = {"full_name": "org/books"}
+        self.assertEqual(policy.validate(pr), [])
+        self.assertTrue(policy.validate({**pr, "title": "Bump actions"}))
+        self.assertTrue(policy.validate({**pr, "user": {"login": "contributor"}}))
+        pr["head"]["repo"] = {"full_name": "fork/books"}
+        self.assertTrue(policy.validate(pr))
+
     def test_invalid_titles_and_branch_names(self):
         for title in ("Fix an error", "Fix: error", "fix: ", " fix: error", "fix: error ",
                       "fix: one\ntwo", "fix(Scope): error", "fix: " + "x" * 96):
