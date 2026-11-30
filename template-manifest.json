@@ -200,11 +200,11 @@
       "mode": "100644"
     },
     "docs/AUTHORING.md": {
-      "sha256": "ce38b8bc0ae8f04e3aa1167ffde835c7aba8755023caaee1b1caa87136fc50d3",
+      "sha256": "88b774008b55777b08960dc34e360add613eb76ffb3f626dded4133f10e1ffcb",
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "8daca08a00c79bdce8e79b1e4d3717454a7f8bc6a278c3d19fdcd529fc555b01",
+      "sha256": "04da74a6b50f7c9aa626956377b880f620adf1356e24c903472c5e56f1cc86e1",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -872,7 +872,7 @@
       "mode": "100644"
     },
     "tools/tbook/academic.py": {
-      "sha256": "8f48cea0d24164199375912178d6a8f69df0e107cf48c23cf3a4546626559f8c",
+      "sha256": "c2ab3f7b9dc1e47373b3ea8aaa45db63bee77c7fdd1c2851c048425e40626914",
       "mode": "100644"
     },
     "tools/tbook/artifacts.py": {
@@ -1060,7 +1060,7 @@
       "mode": "100644"
     },
     "tools/tests/test_academic.py": {
-      "sha256": "356b9c1a98f300b01f691cfb2dde4c20c782ba5c81a8599176082dd6904c244d",
+      "sha256": "e870e959b390e6e804518622fbfd3ae0d097df15eaf5354e69e6f5e6ae3ae70b",
       "mode": "100644"
     },
     "tools/tests/test_blocks.py": {

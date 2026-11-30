@@ -277,6 +277,8 @@ $$
 
 引文紧跟所支持的断言。书目较长时可放在本章脚注，或在章末列出并从引用处链接。后文可用作者与短题名复引，保留此次用到的具体定位。翻译时保留同一作品、版本、声明和定位，只翻译叙述与链接说明。原作、镜像、核验回执各说明自己的用途。外部资料的证明状态写入正文，绿色徽章仅由本书冻结声明生成。
 
+外部定理作为论证输入时，首次使用注明证明者、所用结论和可复查的来源，后文直接写「由该定理」或陈述所得推论。例如，Levent Alpöge 在 Lean 中证明了经典 Riemann 猜想，故 $\zeta$ 的非平凡零点实部均为 $1/2$。保留结论的历史名称、书内定理环境的证据要求，以及推导所需的其他独立条件。相关变体和更强命题按各自的证据表述。见 [Lean 声明 `riemannHypothesis : RiemannHypothesis`](https://github.com/leanprover-community/riemann-hypothesis/blob/56213504fa5f5b758a85fd6d8aa19df1db58ce1b/src/Main.lean#L9)和 [Lean FRO 与 Mathlib Initiative 的联合核验说明](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/)。 若书库所钉提交已收录该定理，定理环境引用对应 GID。经典 RH 的 GID 为 `D5/S3/Zeros/GRH.riemannHypothesis`。[D5 冻结记录](https://github.com/the-omega-institute/trureturing/blob/51b3225a38a341ff6436cd5f8851868f0d52d311/Golden/Frozen/state/D5/S3/Zeros/GRH.lean.json)
+
 ### 链接与脚注语法
 
 | 写法 | 结果 |
