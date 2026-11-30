@@ -117,6 +117,19 @@ class SelectionTests(unittest.TestCase):
     def views(self):
         return planner.Tree(self.root, self.commit()), planner.Tree(self.root, self.base)
 
+    def test_static_changes_select_site_assembly_only(self):
+        path = "static/cinema/index.html"
+        self.write(path, "<!doctype html><title>Cinema</title>")
+        self.write("tools/tests/test_site.py", "import unittest\n"
+                   "class BrowserLayoutTest(unittest.TestCase):\n def test_layout(self): pass\n")
+        head, old = self.views()
+        for current, previous in ((head, old), (old, head)):
+            selected = planner.impact(current, previous, [path])
+            self.assertTrue(selected["site"])
+            self.assertEqual(selected["reasons"], [f"static site input: {path}"])
+            for key in ("books", "unit_tests", "browser_tests", "suites", "films", "slides", "exports"):
+                self.assertEqual(selected[key], [], key)
+
     def test_python_dependency_selects_its_test_and_preserves_removed_imports(self):
         self.write("tools/tbook/model.py", "n=1\n")
         self.write("tools/tests/test_model.py", "import unittest\nfrom tbook import model\n"

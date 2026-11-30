@@ -8,6 +8,7 @@
     tbook.viz.build             →  <out>/<slug>/viz/
     tbook.film.build            →  <out>/<slug>/films/           films page, posters, the videos (rendered or restored)
     tbook.slides.publish        →  <out>/<slug>/slides/
+    static/**                  →  <out>/** (optional repository-owned pages and assets)
     generated                   →  index.html (library hub), <slug>/index.html (book landing page),
                                    404.html, manifest.json, .nojekyll, assets/
 
@@ -468,7 +469,7 @@ def _reset(out: Path) -> None:
             entry.unlink()
 
 
-def _remove_hidden_books(out: Path, keep: set[str]) -> list[str]:
+def _remove_hidden_books(out: Path, keep: set[str], *, static: Path | None = None) -> list[str]:
     """Remove ``<out>/<slug>`` of every book site.toml [books].hide hides (except ``keep``); returns the slugs.
 
     A full build empties ``out`` first, but a media-only rebuild (``only=``) writes into the site as it is, so
@@ -478,6 +479,16 @@ def _remove_hidden_books(out: Path, keep: set[str]) -> list[str]:
         hidden = config.hidden_books()
     except config.ConfigError:
         return []
+    if static is not None and any((static / slug).exists() for slug in hidden):
+        try:
+            previous = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+            published = {book["slug"] for book in previous["books"]}
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+        else:
+            # A static page can use a hidden book's slug. The previous manifest
+            # distinguishes that page from a book that has since been hidden.
+            keep = keep | {slug for slug in hidden if slug not in published and (static / slug).exists()}
     removed = []
     for slug in hidden:
         target = out / slug
@@ -493,6 +504,52 @@ def _remove_hidden_books(out: Path, keep: set[str]) -> list[str]:
 
 def _ignore_hidden(_dir: str, names: list[str]) -> list[str]:
     return [n for n in names if n.startswith(".")]
+
+
+def publish_static(root: Path, out: Path, reserved: set[str]) -> list[str]:
+    """Copy the optional static tree and return the published paths relative to ``out``."""
+    source = root.resolve() / "static"
+    if source.is_symlink() or (source.exists() and not source.is_dir()):
+        raise config.ConfigError("static/ must be a directory inside the repository")
+    if not source.exists():
+        return []
+
+    routes = {name.casefold(): name for name in reserved}
+    files: list[tuple[Path, Path]] = []
+
+    def collect(directory: Path, relative: Path, ancestors: tuple[Path, ...]) -> None:
+        for entry in sorted(directory.iterdir()):
+            name = entry.name
+            rel = relative / name
+            if not relative.parts and name.casefold() in routes:
+                raise config.ConfigError(f"static/{name} collides with generated site route {routes[name.casefold()]!r}")
+            if name.startswith("."):
+                continue
+            target = entry
+            if entry.is_symlink():
+                try:
+                    target = entry.resolve(strict=True)
+                except (OSError, RuntimeError) as exc:
+                    raise config.ConfigError(f"static/{rel}: cannot resolve symlink ({exc})") from exc
+                if not target.is_relative_to(source):
+                    raise config.ConfigError(f"static/{rel}: symlink points outside static/")
+                if target in ancestors:
+                    raise config.ConfigError(f"static/{rel}: symlink creates a directory cycle")
+                if any(part.startswith(".") for part in target.relative_to(source).parts):
+                    continue
+            if target.is_dir():
+                collect(target, rel, (*ancestors, target))
+            elif target.is_file():
+                files.append((target, rel))
+            else:
+                raise config.ConfigError(f"static/{rel}: expected a regular file or directory")
+
+    collect(source, Path(), (source,))
+    for target, rel in files:
+        destination = out / rel
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(target, destination)
+    return [rel.as_posix() for _, rel in files]
 
 
 # an <iframe> / <video> / <source> start tag (quote-aware: mdBook re-serializes attributes and may leave a raw
@@ -1643,8 +1700,15 @@ def build(site, books, out_dir: Path, only: set[str] | None = None, *, build_roo
     not only ``books``. ``build_root`` overrides ``build/`` (tests).
     """
     out = Path(out_dir)
-    build_root = Path(build_root) if build_root else paths.BUILD
     parts = set(only) if only else None
+    static = site.root.resolve() / "static"
+    if parts is None and static.is_symlink():
+        raise config.ConfigError("static/ must be a directory inside the repository")
+    if static.is_dir():
+        resolved_out = out.resolve()
+        if resolved_out.is_relative_to(static) or static.is_relative_to(resolved_out):
+            raise config.ConfigError(f"site output {out} overlaps static/")
+    build_root = Path(build_root) if build_root else paths.BUILD
     if parts is not None:
         unknown = parts - set(MEDIA_PARTS)
         if unknown:
@@ -1663,7 +1727,7 @@ def build(site, books, out_dir: Path, only: set[str] | None = None, *, build_roo
     problems: list[str] = []
     views: list[BookView] = []
     rebuilt = {b.slug for b in books}
-    removed = _remove_hidden_books(out, rebuilt)
+    removed = _remove_hidden_books(out, rebuilt, static=static) if parts is not None else []
     if removed:
         _warn(f"removed the pages of {', '.join(removed)} (hidden by site.toml [books].hide)")
     for book in site_books:
@@ -1708,6 +1772,8 @@ def build(site, books, out_dir: Path, only: set[str] | None = None, *, build_roo
     (out / ".nojekyll").write_text("", encoding="utf-8")
     data = manifest(site, views, lock, release_pdfs, release_epubs)
     (out / "manifest.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if parts is None:
+        publish_static(site.root, out, {"index.html", "404.html", "assets", *MARKER_FILES, *route_langs, *book_slugs})
     if problems:
         raise SiteError(f"site written to {out} with {len(problems)} problem(s):\n  " + "\n  ".join(problems))
     post_build(site, out)

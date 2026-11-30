@@ -244,6 +244,112 @@ class SiteHelpersTest(unittest.TestCase):
         self.assertIn(':root[data-lang="zh"] [data-l]:not([data-l="zh"])', style)
 
 
+class StaticSiteTest(SiteCase):
+    def setUp(self):
+        super().setUp()
+        self.site = replace(self.site, root=self.tmp)
+        self.static = self.tmp / "static"
+        self.out = self.tmp / "_site"
+
+    def test_full_build_copies_static_pages_and_nested_assets(self):
+        authored = {
+            "cinema/index.html": b'<link rel="stylesheet" href="assets/style.css">',
+            "cinema/assets/style.css": b"body { margin: 0; }",
+            "cinema/assets/player.js": b"export {};",
+            "cinema/assets/images/still.png": PNG,
+            "robots.txt": b"User-agent: *\n",
+        }
+        for name, contents in authored.items():
+            source = self.static / name
+            source.parent.mkdir(parents=True, exist_ok=True)
+            source.write_bytes(contents)
+        self.run_build([])
+        for name, contents in authored.items():
+            self.assertEqual((self.out / name).read_bytes(), contents)
+        (self.static / "robots.txt").unlink()
+        self.run_build([])
+        self.assertFalse((self.out / "robots.txt").exists())
+
+    def test_missing_static_is_a_noop(self):
+        self.assertEqual(site.publish_static(self.tmp, self.out, set()), [])
+        self.assertFalse(self.out.exists())
+        self.run_build([])
+        self.assertTrue((self.out / "index.html").is_file())
+        self.assertTrue((self.out / ".nojekyll").is_file())
+
+    def test_hidden_entries_are_skipped_at_each_level(self):
+        write(self.static / "cinema/index.html", "page")
+        for name in (".env", ".git/config", "cinema/.env", "cinema/.private/secret.txt"):
+            write(self.static / name, "hidden")
+        write(self.static / "cinema/.private/hidden.html", "hidden")
+        (self.static / "hidden.html").symlink_to("cinema/.private/hidden.html")
+        self.assertEqual(site.publish_static(self.tmp, self.out, set()), ["cinema/index.html"])
+        self.assertEqual(list(self.out.rglob("*")), [self.out / "cinema", self.out / "cinema/index.html"])
+
+    def test_top_level_generated_routes_are_reserved_for_the_entire_site(self):
+        for name in ("index.html", "assets", "ASSETS", "demo", "zh", "en", "404.html", "manifest.json", ".nojekyll"):
+            with self.subTest(name=name), mock.patch.object(config, "book_slugs", return_value=["demo"]):
+                path = self.static / name
+                if name in {"assets", "demo", "zh", "en"}:
+                    path.mkdir(parents=True)
+                else:
+                    write(path, "authored")
+                with self.assertRaisesRegex(config.ConfigError, f"static/{re.escape(name)} collides with generated site route"):
+                    self.run_build([])
+                if path.is_dir():
+                    path.rmdir()
+                else:
+                    path.unlink()
+
+    def test_escaping_file_and_directory_symlinks_are_rejected(self):
+        outside = write(self.tmp / "private/secret.txt", "private")
+        write(self.static / "cinema/index.html", "page")
+        for target in (outside, outside.parent):
+            with self.subTest(target=target):
+                link = self.static / "cinema/shortcut"
+                link.symlink_to(target, target_is_directory=target.is_dir())
+                with self.assertRaisesRegex(config.ConfigError, "static/cinema/shortcut: symlink points outside static/"):
+                    self.run_build([])
+                self.assertFalse((self.out / "cinema").exists())
+                link.unlink()
+
+    def test_internal_file_and_directory_links_copy_content(self):
+        write(self.static / "cinema/index.html", "page")
+        (self.static / "cinema/home.html").symlink_to("index.html")
+        (self.static / "screening").symlink_to("cinema", target_is_directory=True)
+        self.run_build([])
+        for name in ("cinema/home.html", "screening/index.html", "screening/home.html"):
+            published = self.out / name
+            self.assertEqual(published.read_text(), "page")
+            self.assertFalse(published.is_symlink())
+        (self.static / "cinema/loop").symlink_to("..", target_is_directory=True)
+        with self.assertRaisesRegex(config.ConfigError, "directory cycle"):
+            self.run_build([])
+
+    def test_static_root_symlink_is_rejected(self):
+        outside = write(self.tmp / "private/secret.txt", "private")
+        self.static.symlink_to(outside.parent, target_is_directory=True)
+        with self.assertRaisesRegex(config.ConfigError, "static/ must be a directory inside the repository"):
+            self.run_build([])
+        self.assertFalse(self.out.exists())
+
+    def test_site_output_cannot_replace_static_sources(self):
+        self.out = self.static
+        source = write(self.static / "cinema/index.html", "page")
+        write(self.static / "manifest.json", "marker")
+        with self.assertRaisesRegex(config.ConfigError, "site output .* overlaps static/"):
+            self.run_build([])
+        self.assertEqual(source.read_text(), "page")
+
+    def test_media_rebuild_preserves_static_page_sharing_hidden_book_slug(self):
+        with mock.patch.object(config, "hidden_books", return_value=["cinema"]):
+            source = write(self.static / "cinema/index.html", "page")
+            self.run_build([])
+            source.write_text("updated page")
+            self.run_build([], only={"viz"})
+        self.assertEqual((self.out / "cinema/index.html").read_text(), "page")
+
+
 class SiteBuildTest(SiteCase):
     def test_empty_release_only_site_needs_no_github_access(self):
         self.site = replace(self.site, pdf_release_only=True, epub_release_only=True, film_release_only=True)
