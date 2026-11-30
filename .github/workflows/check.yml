@@ -37,7 +37,13 @@ jobs:
             setup_status=$?
           fi
           if [[ -z "$RESTORED_HARNESS_CACHE" ]]; then
-            exit "$setup_status"
+            if [[ "$setup_status" != 22 ]]; then
+              exit "$setup_status"
+            fi
+            # Curl uses status 22 when the download server returns an HTTP error.
+            sleep 2
+            mise run harness-setup
+            exit 0
           fi
           # A restored version can disagree with current release metadata.
           mise_data="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}"
