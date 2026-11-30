@@ -132,7 +132,7 @@
       "mode": "100644"
     },
     ".github/workflows/check.yml": {
-      "sha256": "2401a4832710e7308be6eb11e75d1d3cbbb2147fd53a53dca40b85c0bcb29c9b",
+      "sha256": "78746d787e96956fd2b334a09ed96b61f7bbc1efce2d7363066c1608c8caaf0b",
       "mode": "100644"
     },
     ".github/workflows/ci.yml": {
@@ -204,7 +204,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "97ce79b3dd4315773fc2920108cc6d873165b7d93d9c08fa79e3a5b86131b962",
+      "sha256": "8daca08a00c79bdce8e79b1e4d3717454a7f8bc6a278c3d19fdcd529fc555b01",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {

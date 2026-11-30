@@ -27,11 +27,15 @@ jobs:
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           BEFORE: ${{ github.event.before }}
+          FORCED: ${{ github.event.forced }}
         run: |
           base="$BEFORE"
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             base=$(git rev-parse HEAD^1)
           elif [[ -z "$base" || "$base" =~ ^0+$ ]]; then
+            base=$(git merge-base HEAD "origin/$DEFAULT_BRANCH")
+          elif [[ "$FORCED" == true && "$GITHUB_REF_NAME" != "$DEFAULT_BRANCH" ]] &&
+            ! git cat-file -e "$base^{commit}" 2>/dev/null; then
             base=$(git merge-base HEAD "origin/$DEFAULT_BRANCH")
           fi
           mise run harness-check --ci --base "$base" --head "$GITHUB_SHA"
