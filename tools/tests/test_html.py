@@ -455,7 +455,7 @@ class ThemeTest(unittest.TestCase):
 @unittest.skipUnless(HAVE_KATEX, "node and the katex package are required")
 class StageTest(unittest.TestCase):
     def test_stage_edition(self):
-        site = config.load_site()
+        site = dataclasses.replace(config.load_site(), nyx_assistant=True)
         with tempfile.TemporaryDirectory() as tmp:
             book = config.load_book(write_book(Path(tmp)))
             ed = book.editions[0]
@@ -478,7 +478,9 @@ class StageTest(unittest.TestCase):
             self.assertNotIn(".ttf", katex_css)
             conf = tomllib.loads((stage.root / "book.toml").read_text(encoding="utf-8"))
             self.assertIn("tr/katex/katex.min.css", conf["output"]["html"]["additional-css"])
-            self.assertEqual(conf["output"]["html"]["additional-js"], ["tr/tr-editions.js", "tr/tr-book.js"])
+            self.assertEqual(conf["output"]["html"]["additional-js"],
+                             ["tr/tr-editions.js", "tr/tr-book.js", "tr/nyx-reader.js"])
+            self.assertTrue((stage.root / "tr" / "nyx-reader.js").is_file())
             data = json.loads((stage.root / "tr" / "tr-editions.js").read_text(encoding="utf-8")
                               .split("=", 1)[1].rstrip().rstrip(";"))
             self.assertEqual((data["current"], data["landing"], data["verified"]), ("zh", "../", 2))

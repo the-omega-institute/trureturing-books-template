@@ -173,7 +173,7 @@ class SiteCase(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp(prefix="tbook-site-"))
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         self.site = replace(config.load_site(), pdf_release_only=False,
-                            epub_release_only=False, film_release_only=False)
+                            epub_release_only=False, film_release_only=False, nyx_assistant=False)
         self.build_root = self.tmp / "build"
         self.out = self.tmp / "out"
 
@@ -545,6 +545,17 @@ class SiteBuildTest(SiteCase):
             self.assertIn("A &amp; B", text)
             scripts = [t for t, a in parse(text).tags if t == "script"]
             self.assertEqual(len(scripts), 1)  # only assets/site.js
+
+    def test_nyx_reader_on_localized_pages(self):
+        self.site = replace(self.site, nyx_assistant=True)
+        book = make_book(self.tmp)
+        out = self.run_build([book])
+        for path in ("index.html", "en/index.html", "zh/test-book/index.html"):
+            page = out / path
+            sources = [src.split("?")[0] for tag, attr, src in parse(page.read_text()).links
+                       if tag == "script" and attr == "src" and "nyx-reader" in src]
+            self.assertEqual([(page.parent / src).resolve() for src in sources], [(out / "assets/nyx-reader.js").resolve()])
+        self.assertTrue((out / "assets/nyx-reader.js").is_file())
 
     def test_partial_outputs_and_css_cover(self):
         book = make_book(self.tmp)

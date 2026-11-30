@@ -13,8 +13,8 @@
                                    404.html, manifest.json, .nojekyll, assets/
 
 Pages are static HTML written here with every value escaped (:func:`html.escape`; formulas are
-KaTeX's HTML, rendered with ``trust: false``); the only script is ``assets/site.js`` (language
-switch). Each page carries every interface string once
+KaTeX's HTML, rendered with ``trust: false``). Pages load ``assets/site.js`` for language switching
+and optionally the Nyx reading assistant. Each page carries every interface string once
 per site language (elements with ``data-l="<lang>"``); an inline ``<style>`` hides the inactive
 ones, so the default language (the first of ``site.toml``) shows even without JavaScript.
 Strings come from ``theme/i18n/<lang>.toml`` via :func:`tbook.config.s`, plus :data:`SITE_I18N`
@@ -728,7 +728,7 @@ def publish_media(site: config.Site, book: config.Book, part: str, dest: Path) -
     return None
 
 
-def write_assets(out: Path, *, katex: bool = False) -> dict[str, str]:
+def write_assets(out: Path, *, katex: bool = False, nyx_assistant: bool = False) -> dict[str, str]:
     """assets/ (site.css, site.js, tokens.css, favicon.svg; with ``katex``, KaTeX's stylesheet :data:`KATEX_CSS`
     and its fonts, for the formulas of theorem titles); returns cache-busting versions by path below assets/."""
     adir = out / "assets"
@@ -741,6 +741,9 @@ def write_assets(out: Path, *, katex: bool = False) -> dict[str, str]:
                   (SITE_THEME / "favicon.svg").read_text(encoding="utf-8"))
     (adir / "favicon.svg").write_text(icon, encoding="utf-8")
     names = ["site.css", "site.js", "tokens.css", "favicon.svg"]
+    if nyx_assistant:
+        shutil.copy2(paths.THEME / "mdbook" / "nyx-reader.js", adir / "nyx-reader.js")
+        names.append("nyx-reader.js")
     kdir = adir / posixpath.dirname(KATEX_CSS)
     if kdir.is_dir():
         shutil.rmtree(kdir)
@@ -822,10 +825,11 @@ def page(frame: Frame, *, prefix: str, titles: Callable[[str], str], description
     head.append(f'<link rel="stylesheet" href="{esc(frame.asset(prefix, "tokens.css"))}">')
     if KATEX_CSS in frame.versions and 'class="katex"' in body:  # a page with rendered formulas
         head.append(f'<link rel="stylesheet" href="{esc(frame.asset(prefix, KATEX_CSS))}">')
+    head += [f'<link rel="stylesheet" href="{esc(frame.asset(prefix, "site.css"))}">', lang_style(langs),
+             f'<script src="{esc(frame.asset(prefix, "site.js"))}"></script>']
+    if frame.site.nyx_assistant:
+        head.append(f'<script defer src="{esc(frame.asset(prefix, "nyx-reader.js"))}"></script>')
     head += [
-        f'<link rel="stylesheet" href="{esc(frame.asset(prefix, "site.css"))}">',
-        lang_style(langs),
-        f'<script src="{esc(frame.asset(prefix, "site.js"))}"></script>',
         "</head>",
         "<body>",
         f'<a class="skip" href="#main">{frame.bi.t("skip")}</a>',
@@ -1752,7 +1756,7 @@ def build(site, books, out_dir: Path, only: set[str] | None = None, *, build_roo
     book_slugs = {book.slug for book in site_books} | set(config.book_slugs())
     route_langs = tuple(lang for lang in langs if lang not in book_slugs) if len(langs) > 1 else ()
     math = render_title_math(views)
-    versions = write_assets(out, katex=bool(math))
+    versions = write_assets(out, katex=bool(math), nyx_assistant=site.nyx_assistant)
     frame = Frame(site=site, bi=Bi(langs), versions=versions, lock=lock,
                   math=math if KATEX_CSS in versions else {}, route_langs=route_langs)
     for v in views:

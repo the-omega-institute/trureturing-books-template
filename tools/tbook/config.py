@@ -288,6 +288,7 @@ class Site:
     film_release_only: bool = False
     trureturing_mode: str = "frozen-state"
     trureturing_source_root: str = ""
+    nyx_assistant: bool = False
 
     @property
     def build_release_pdfs(self) -> bool:
@@ -376,6 +377,9 @@ def load_site() -> Site:
     film_release_only = site.get("film_release_only", False)
     if not isinstance(film_release_only, bool):
         raise ConfigError("site.toml: site.film_release_only must be a boolean")
+    nyx_assistant = site.get("nyx_assistant", False)
+    if not isinstance(nyx_assistant, bool):
+        raise ConfigError("site.toml: site.nyx_assistant must be a boolean")
     return Site(
         root=paths.ROOT,
         repo=repo,
@@ -391,6 +395,7 @@ def load_site() -> Site:
         pdf_release_only=pdf_release_only,
         epub_release_only=epub_release_only,
         film_release_only=film_release_only,
+        nyx_assistant=nyx_assistant,
         trureturing_mode=mode,
         trureturing_source_root=source_root,
     )
