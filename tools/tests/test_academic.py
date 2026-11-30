@@ -3,6 +3,7 @@
 Use the existing synthetic-lock fixtures, never depend on example books or upstream.
 """
 import json
+import subprocess
 import unittest
 from unittest import mock
 
@@ -202,6 +203,23 @@ class AcademicTests(unittest.TestCase):
             self.assertEqual(self.errors(book), '')
             other.write_text(self.source.read_text() + r'\input{another-file}')
             self.assertIn('imports are not checked', self.errors(book))
+
+    def test_academic_deck_builds_pdfs_in_new_output_directory(self):
+        def compile_pdf(command, *, cwd, **kwargs):
+            pdf = (cwd / command[3]).with_suffix('.pdf')
+            pdf.write_bytes(pdf.name.encode())
+            return subprocess.CompletedProcess(command, 0, '', '')
+
+        with Repo() as repo:
+            book = self.prepare(repo)
+            out = repo.root / 'new' / 'slides'
+            with mock.patch.object(lean.Lock, 'load', return_value=fake_lock()), \
+                    mock.patch.object(academic, 'engine', return_value='tectonic'), \
+                    mock.patch.object(academic.subprocess, 'run', side_effect=compile_pdf):
+                academic.build_deck(config.load_site(), book, 'talk', out)
+            self.assertEqual((out / 'talk-en.pdf').read_bytes(), b'audience.pdf')
+            self.assertEqual((out / 'talk-en-notes.pdf').read_bytes(), b'notes.pdf')
+            self.assertTrue((out / 'talk/en/index.html').is_file())
 
     def test_notes_publish_to_index_and_manifest(self):
         with Repo() as repo:

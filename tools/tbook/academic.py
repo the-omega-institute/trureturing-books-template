@@ -577,10 +577,10 @@ def build_deck(site, book, deck, out):
     entry = {"kind": "academic", "langs": {}}
     for lang in data["editions"]:
         source = read_source(book, deck, lang, data)
-        if executable:
-            _compile_edition(site, book, deck, out, lang, data, lock, executable, source)
         target = out / deck / lang
         target.mkdir(parents=True, exist_ok=True)
+        if executable:
+            _compile_edition(site, book, deck, out, lang, data, lock, executable, source)
         title = data.get("title", {}).get(lang, deck)
         up = "" if lang == book.languages[0] else "../"
         if site.pdf_release_only:
