@@ -50,3 +50,19 @@ class AcceptanceTests(unittest.TestCase):
         with patch.object(accept, "file_at", return_value=b'[template]\nrepo="test/books"\nversion="1.0.0"'):
             with self.assertRaisesRegex(ValueError, "has template 1.0.0"):
                 accept.verify_release("test/consumer", "a"*40, "v2.0.0")
+
+    def test_covering_pages_requires_ancestry_and_preserves_landed_paths(self):
+        landed, deployed = "a" * 40, "b" * 40
+        with patch.object(accept.subprocess, "run") as run, patch.object(accept.subprocess, "check_output") as diff:
+            run.return_value.returncode = 1
+            with self.assertRaisesRegex(ValueError, "descendant"):
+                accept.verify_covering_tree(landed, deployed)
+            diff.assert_not_called()
+            run.return_value.returncode = 0
+            diff.side_effect = [b"old\0new\0", b"chapter\0", b"old\0new\0", b"old\0"]
+            accept.verify_covering_tree(landed, deployed)
+            with self.assertRaisesRegex(ValueError, "old"):
+                accept.verify_covering_tree(landed, deployed)
+            self.assertEqual(run.call_args.args[0], ["git", "merge-base", "--is-ancestor", landed, deployed])
+            self.assertEqual(diff.call_args_list[0].args[0][-3:], [landed + "^1", landed, "--"])
+            self.assertEqual(diff.call_args_list[1].args[0][-3:], [landed, deployed, "--"])

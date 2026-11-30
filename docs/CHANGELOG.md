@@ -2,6 +2,10 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
+## [1.28.1] - 2026-12-01
+
+- Pages 发布在队列中被后续提交覆盖时，维护者可以用成功部署的提交验收升级，并核对 PR 涉及的文件。
+
 ## [1.28.0] - 2026-11-30
 
 - 从 `mise run harness-check` 使用 FILEMAP 判官选择书库检查，默认分支的首次设置进入模板发版验证。`mise run harness-accept` 按真实 PR、提交、运行尝试和下游安装清单核验发布。

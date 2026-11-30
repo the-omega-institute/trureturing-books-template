@@ -4,6 +4,7 @@ import base64
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tomllib
@@ -23,18 +24,42 @@ def file_at(repo, sha, path):
     return base64.b64decode(blob["content"])
 
 
-def verify_run(repo, branch, sha, workflow, job, step):
+def push_run(repo, branch, sha, workflow):
     query = urlencode({"branch": branch, "head_sha": sha, "event": "push", "per_page": 1})
     runs = gh_json(f"repos/{repo}/actions/workflows/{workflow}/runs?{query}")["workflow_runs"]
     if not runs:
         raise ValueError(f"{repo}: missing {workflow} push for {sha}")
-    run = runs[0]
+    return runs[0]
+
+
+def verify_run(repo, branch, sha, workflow, job, step):
+    run = push_run(repo, branch, sha, workflow)
     judge("template-run-v1", dict(repository=repo, branch=branch, sha=sha, workflow=workflow, run=run))
     url = f"repos/{repo}/actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs"
     pages = json.loads(subprocess.check_output(["gh", "api", "--paginate", "--slurp", url + "?per_page=100"]))
     jobs = [j for page in pages for j in page["jobs"]]
     judge("template-acceptance-v1", dict(sha=sha, jobs=jobs, required_jobs=[job], step=step))
     return run["html_url"] + f"/attempts/{run['run_attempt']}"
+
+
+def verify_covering_tree(landed, deployed, *, release=False):
+    if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", deployed):
+        raise ValueError("--pages-sha requires the full commit SHA from the Pages run")
+    ancestry = subprocess.run(["git", "merge-base", "--is-ancestor", landed, deployed])
+    if ancestry.returncode:
+        raise ValueError(f"cannot verify {deployed} is a descendant of {landed} in local history")
+
+    def changed_paths(base, head):
+        raw = subprocess.check_output(["git", "diff", "--no-renames", "--name-only", "-z", base, head, "--"])
+        return set(raw.split(b"\0")) - {b""}
+
+    required = changed_paths(landed + "^1", landed)
+    if release:
+        required.update({b"template.toml", b"template-manifest.json"})
+    modified = required & changed_paths(landed, deployed)
+    if modified:
+        names = ", ".join(name.decode(errors="backslashreplace") for name in sorted(modified))
+        raise ValueError(f"deployed tree differs on files changed by the PR: {names}")
 
 
 def verify_release(consumer, sha, tag):
@@ -64,12 +89,13 @@ def main():
     group.add_argument("--pr", type=int)
     group.add_argument("--landed", help="verify the template setup on a tagged commit before release")
     parser.add_argument("--release", help="also verify the release installed at the merged PR")
+    parser.add_argument("--pages-sha", help="a deployed mainline descendant covering a queued Pages run")
     args = parser.parse_args()
     host = json.loads(Path(".chrono-harness/pr.json").read_text())
     repo, branch = host["repository"], host["base"]
     if args.landed:
-        if args.release:
-            parser.error("--release requires --pr")
+        if args.release or args.pages_sha:
+            parser.error("--release and --pages-sha require --pr")
         print(verify_run(repo, branch, args.landed, "check.yml", "Push setup", "Verify the host selected by this checkout"))
         return
     pr = gh_json(f"repos/{repo}/pulls/{args.pr}")
@@ -78,7 +104,15 @@ def main():
     sha = pr["merge_commit_sha"]
     result = {"pr": pr["html_url"], "head": pr["head"]["sha"], "landed": sha}
     result["setup"] = verify_run(repo, branch, sha, "check.yml", "Push setup", "Verify the host selected by this checkout")
-    result["pages"] = verify_run(repo, branch, sha, "pages.yml", "Deploy", "Deploy to GitHub Pages")
+    deployed = args.pages_sha or sha
+    if deployed != sha:
+        original = push_run(repo, branch, sha, "pages.yml")
+        if original["conclusion"] not in {"cancelled", "success"}:
+            raise ValueError(f"original Pages run is {original['status']}/{original['conclusion']}: {original['html_url']}")
+        verify_covering_tree(sha, deployed, release=bool(args.release))
+        result["original_pages"] = {"url": original["html_url"], "conclusion": original["conclusion"]}
+    result["pages_sha"] = deployed
+    result["pages"] = verify_run(repo, branch, deployed, "pages.yml", "Deploy", "Deploy to GitHub Pages")
     if args.release:
         result["release"] = verify_release(repo, sha, args.release)
     print(json.dumps(result, ensure_ascii=False, indent=2))
