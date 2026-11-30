@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- Harness CI 冷启动下载遇到 HTTP 错误时重试一次，重新执行安装与 SHA-256 校验。
+
 - 默认分支的 Harness CI 复用已通过 SHA-256 校验的工具安装。安装步骤按当前发布摘要重新校验。恢复的工具导致失败时，运行会移出这些文件并重新安装。
 
 - 示例站点在书库首页、书籍主页和 HTML 章节提供 Nyx 文字助手。已有书库可在 `site.toml` 的 `[site]` 中设置 `nyx_assistant = true` 启用。读者通过自己的 NyxID 授权后，可就当前页正文提问。[Nyx Assistant SDK](https://github.com/ChronoAIProject/nyx-assistant-sdk)
