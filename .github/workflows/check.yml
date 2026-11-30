@@ -31,21 +31,18 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           RESTORED_HARNESS_CACHE: ${{ steps.harness-cache.outputs.cache-matched-key }}
         run: |
-          if mise run harness-setup; then
+          set -o pipefail
+          setup_log=$(mktemp "$RUNNER_TEMP/harness-first-attempt.XXXXXXXX")
+          if mise run harness-setup 2>&1 | tee "$setup_log"; then
             exit 0
           else
             setup_status=$?
           fi
-          if [[ -z "$RESTORED_HARNESS_CACHE" ]]; then
-            if [[ "$setup_status" != 22 ]]; then
-              exit "$setup_status"
-            fi
-            # Curl uses status 22 when the download server returns an HTTP error.
-            sleep 2
-            mise run harness-setup
-            exit 0
+          if [[ -z "$RESTORED_HARNESS_CACHE" && "$setup_status" != 22 ]] &&
+              ! grep -Fq -e 'Checksum mismatch for file' -e 'SHA-256 mismatch for ' "$setup_log"; then
+            exit "$setup_status"
           fi
-          # A restored version can disagree with current release metadata.
+          # Start the retry with fresh downloads and verify the same published digests.
           mise_data="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}"
           stale_tools=$(mktemp -d "$RUNNER_TEMP/harness-tools.XXXXXXXX")
           shopt -s nullglob
@@ -55,6 +52,7 @@ jobs:
               mv -- "$tool" "$stale_tools/$directory/"
             done
           done
+          sleep 2
           mise run harness-setup
       - name: Cache verified Harness installations
         if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
