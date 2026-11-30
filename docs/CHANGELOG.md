@@ -2,7 +2,9 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
-## [Unreleased]
+## [1.28.0] - 2026-11-30
+
+- 从 `mise run harness-check` 使用 FILEMAP 判官选择书库检查，默认分支的首次设置进入模板发版验证。`mise run harness-accept` 按真实 PR、提交、运行尝试和下游安装清单核验发布。
 
 - 接入 Chrono Harness v0.1.8 全部默认组件与预览通道，随书库模板分发 mise 安装入口、工作规则、PR 跟踪、Issue 路线图和 Dependabot 工作流。首次设置自动绑定各书库自己的 GitHub 仓库和默认分支。[升级说明](UPGRADING.md)
 
