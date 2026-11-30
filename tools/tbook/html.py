@@ -540,6 +540,9 @@ def stage_edition(site: config.Site, book: config.Book, edition: config.Edition,
     css = [f"{ASSET_DIR}/tokens.css", f"{ASSET_DIR}/tr-palette.css", f"{ASSET_DIR}/katex/katex.min.css",
            f"{ASSET_DIR}/tr-book.css", f"{ASSET_DIR}/tr-figure.css"]
     js = [f"{ASSET_DIR}/tr-editions.js", f"{ASSET_DIR}/tr-book.js"]
+    if site.nyx_assistant:
+        shutil.copy2(MDBOOK_THEME / "nyx-reader.js", assets / "nyx-reader.js")
+        js.append(f"{ASSET_DIR}/nyx-reader.js")
     # mdBook strips markup while parsing SUMMARY and escapes it again in its TOC helper.
     # Render title fragments with the chapters, give mdBook their visible text (also used
     # by <title> and search), then restore the markup in the two generated TOCs.

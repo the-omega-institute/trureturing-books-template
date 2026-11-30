@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- 示例站点在书库首页、书籍主页和 HTML 章节提供 Nyx 文字助手。已有书库可在 `site.toml` 的 `[site]` 中设置 `nyx_assistant = true` 启用。读者通过自己的 NyxID 授权后，可就当前页正文提问。[Nyx Assistant SDK](https://github.com/ChronoAIProject/nyx-assistant-sdk)
+
 - 写作手册和双语示例引用经典 Riemann 猜想的原始证明与 D5 冻结记录，示例中另列欧拉乘积 O-5 的开放问题。
 - 修复 CI 单独构建学术演示文稿时首次写入 PDF 的目录错误。新检出现在能同时生成听众版和讲者备注版。
 - 非默认分支强制推送后，若检出中找不到推送前的提交，FILEMAP 检查改用该分支与默认分支的合并基点。
