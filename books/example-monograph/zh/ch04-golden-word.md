@@ -248,7 +248,7 @@ $$
 
 三个常数约为 $1/\varphi^2 \approx 0.382$、$1/(2\varphi^2) \approx 0.191$、$1/(2\varphi^3) \approx 0.118$。这里的亚纯与解析都按 Mathlib 的定义理解[^conv]。
 
-令 $u = \varphi^2 s$。因为 $\beta(1) = \varphi^2$，$E(s)$ 中 $v = 1$ 的项是 $p^{-\varphi^2 s} = p^{-u}$；条件 3 中的带变为 $1/(2\varphi) < \operatorname{Re} u < 1$，其中的直线变为 $\operatorname{Re} u = 1/2$（trureturing 的 Blueprint 页面 GoldenSpectralCoordinate 记录了这一换算）。在这个坐标下，直线的位置与 Riemann $\zeta$ 函数的临界线相同。Levent Alpöge 在 Lean 中证明了经典 Riemann 猜想，即 $\zeta$ 的非平凡零点都在这条临界线上。两条直线的位置相同只给出形式类比，O-5 仍是独立的开放问题。见 [Lean 声明 `riemannHypothesis`](https://github.com/leanprover-community/riemann-hypothesis/blob/56213504fa5f5b758a85fd6d8aa19df1db58ce1b/src/Main.lean#L9)。
+令 $u = \varphi^2 s$。因为 $\beta(1) = \varphi^2$，$E(s)$ 中 $v = 1$ 的项是 $p^{-\varphi^2 s} = p^{-u}$；条件 3 中的带变为 $1/(2\varphi) < \operatorname{Re} u < 1$，其中的直线变为 $\operatorname{Re} u = 1/2$（trureturing 的 Blueprint 页面 GoldenSpectralCoordinate 记录了这一换算）。在这个坐标下，直线的位置与 Riemann $\zeta$ 函数的临界线相同。Levent Alpöge 在 Lean 中证明了经典 Riemann 猜想，即 $\zeta$ 的非平凡零点都在这条临界线上。两条直线的位置相同只给出形式类比，O-5 仍是独立的开放问题。见 [Lean 声明 `riemannHypothesis`](https://github.com/leanprover-community/riemann-hypothesis/blob/56213504fa5f5b758a85fd6d8aa19df1db58ce1b/src/Main.lean#L9)。 D5 移植版也冻结了同一条定理。[trureturing 冻结记录](https://github.com/the-omega-institute/trureturing/blob/51b3225a38a341ff6436cd5f8851868f0d52d311/Golden/Frozen/state/D5/S3/Zeros/GRH.lean.json)
 
 $E$ 与 $\lambda_-$ 也有联系：把乘积形式地展开（不讨论收敛），每个正整数 $n$ 恰好贡献一项 $\prod_{p \mid n} p^{-s\beta(v_p(n))}$；由 [@lem-two-faces]，$\beta(v) = \beta'(v) + \sqrt5\, v$，所以这一项等于 $n^{-\sqrt5 s} e^{-s\lambda_-(n)}$，形式上
 
