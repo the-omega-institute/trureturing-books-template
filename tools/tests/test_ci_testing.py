@@ -75,6 +75,17 @@ class LayerMetadataSelectionTests(unittest.TestCase):
                                  repo=self.owner)
         self.assertEqual(removed["layer_manifests"], [])
 
+    def test_layer_payload_selects_manifest_only_in_its_source_repository(self):
+        tree = self.tree()
+        for path, repo, expected in (
+            ("pages/chrono/styles/nyx.css", self.owner, ["chrono-pages"]),
+            ("pages/chrono/styles/nyx.css", "example/book", []),
+            ("pages/local/home.html", self.owner, []),
+        ):
+            with self.subTest(path=path, repo=repo):
+                result = planner.impact(tree, tree, [path], repo=repo)
+                self.assertEqual(result["layer_manifests"], expected)
+
     def test_layer_manifest_runner_executes_the_existing_checked_command(self):
         with mock.patch.object(testing.subprocess, "run") as run:
             testing.check_layer_manifests(Path("source"), ["chrono-pages"])

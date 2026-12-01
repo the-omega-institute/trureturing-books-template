@@ -521,8 +521,9 @@ def site_page_inputs(tree):
     return pages, pages.sources(), (other, {key: value for key, value in raw.items() if key != "site"})
 
 
-def source_layer_manifests(current, previous, layers, repo):
-    """Select manifests built here; installed manifests describe their source, including when files are overridden."""
+def source_layer_manifests(current, previous, paths, repo, *, full):
+    """Select the source manifests affected by their declared metadata or payload."""
+    layers = {name for path in current.files if (name := template_metadata.layer_metadata_name(path))}
     if not layers:
         return []
     if repo is None:
@@ -530,15 +531,13 @@ def source_layer_manifests(current, previous, layers, repo):
     selected = []
     for layer in sorted(layers):
         config, manifest = template_metadata.layer_metadata_paths(layer)
-        if config in current.files:
-            view = current
-        elif manifest in current.files and previous and config in previous.files:
-            # An orphaned source manifest must still reach the check that requires its config.
-            view = previous
-        else:
+        view = current if config in current.files else previous
+        if view is None or config not in view.files:
             continue
         cfg = template_metadata.TemplateConfig.from_bytes(view.read(config).encode(), config)
-        if cfg.repo.lower() == repo.lower():
+        if cfg.repo.lower() != repo.lower():
+            continue
+        if full or config in paths or manifest in paths or any(cfg.manages(path) for path in paths):
             selected.append(layer)
     return selected
 
@@ -560,10 +559,7 @@ def impact(current, previous, paths, *, full=False, template=False, repo=None):
     reasons, path_reasons = set(), {}
     site = False
     all_tests = full
-    layers = set(layer_metadata.values())
-    if full:
-        layers.update(name for p in current.files if (name := template_metadata.layer_metadata_name(p)))
-    layer_manifests = source_layer_manifests(current, previous, layers, repo)
+    layer_manifests = source_layer_manifests(current, previous, paths, repo, full=full)
 
     def path_reason(prefix, path, suffix=""):
         key = (prefix, suffix)
