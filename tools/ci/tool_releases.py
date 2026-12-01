@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import functools
 import gzip
 import hashlib
@@ -176,7 +177,20 @@ def media(c):
     old = c.match(file, rf"nyx-assistant-sdk@v({SEMVER})/")
     new, _ = stable("ChronoAIProject/nyx-assistant-sdk")
     if newer(old, new):
-        c.replace(file, "nyx-assistant-sdk@v" + old, "nyx-assistant-sdk@v" + new)
+        before = c.match(file, r'script.src = "(https://cdn\.jsdelivr\.net/gh/ChronoAIProject/nyx-assistant-sdk@[^"]+)"')
+        after = before.replace("@v" + old + "/", "@v" + new + "/")
+        # SRI and the loader URL form a single pin. Compare the exact CDN
+        # response with the source file at the named release before publishing.
+        source = f"https://raw.githubusercontent.com/ChronoAIProject/nyx-assistant-sdk/v{new}/browser/nyx-widget.js"
+        with urlopen(source, timeout=60) as response:
+            released = response.read()
+        with urlopen(after, timeout=60) as response:
+            if response.read() != released:
+                raise ValueError(f"{after}: CDN content differs from the tagged widget")
+        digest = base64.b64encode(hashlib.sha384(released).digest()).decode()
+        integrity = c.match(file, r'script.integrity = "(sha384-[A-Za-z0-9+/=]+)"')
+        c.replace(file, before, after)
+        c.replace(file, integrity, "sha384-" + digest)
 
 
 def fonts(c):

@@ -541,6 +541,8 @@ def stage_edition(site: config.Site, book: config.Book, edition: config.Edition,
            f"{ASSET_DIR}/tr-book.css", f"{ASSET_DIR}/tr-figure.css"]
     js = [f"{ASSET_DIR}/tr-editions.js", f"{ASSET_DIR}/tr-book.js"]
     if site.nyx_assistant:
+        shutil.copy2(MDBOOK_THEME / "nyx-reader.css", assets / "nyx-reader.css")
+        css.append(f"{ASSET_DIR}/nyx-reader.css")
         shutil.copy2(MDBOOK_THEME / "nyx-reader.js", assets / "nyx-reader.js")
         js.append(f"{ASSET_DIR}/nyx-reader.js")
     # mdBook strips markup while parsing SUMMARY and escapes it again in its TOC helper.

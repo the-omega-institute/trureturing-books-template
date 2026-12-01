@@ -8,7 +8,7 @@ repo = ""
 base_url = ""
 # 站点界面语言；第一个为默认语言。每本书可以只启用其中一部分。
 languages = ["zh", "en"]
-# 在首页、书籍主页和 HTML 章节中提供 Nyx 文字助手。读者使用自己的 NyxID 授权。
+# 在首页、书籍主页和 HTML 章节中提供 Nyx 助手。读者用自己的 NyxID 连接后可打字或启用语音通话。
 nyx_assistant = true
 # 设为 true 后，书籍与演示文稿 PDF 随 Release 发布，Pages 只提供 Release 附件链接。
 # pdf_release_only = true
