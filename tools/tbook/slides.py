@@ -465,7 +465,7 @@ def split_slides(text: str) -> list[Slide]:
     not blank, it opens a frontmatter block closed by the next ``---`` line. Fenced code and HTML
     comments are skipped.
     """
-    lines = re.split(r"\r?\n", text)
+    lines = re.split(r"\r?\n", text.removeprefix("\ufeff"))
     slides: list[Slide] = []
     start = 0
     in_comment = False
@@ -491,8 +491,8 @@ def split_slides(text: str) -> list[Slide]:
                 i += 1
                 while i < len(lines) and lines[i].rstrip(_JS_SPACE_CHARS) != "---":
                     i += 1
-        elif line.lstrip(_JS_SPACE_CHARS).startswith("```"):
-            level = re.match(rf"[{_JS_SPACE}]*`+", line).group(0)
+        elif fence := re.match(rf"(?:[{_JS_SPACE}]*`{{3,}}| {{0,3}}~{{3,}})", line):
+            level = fence.group(0)
             j = i + 1
             while j < len(lines) and not lines[j].startswith(level):
                 j += 1

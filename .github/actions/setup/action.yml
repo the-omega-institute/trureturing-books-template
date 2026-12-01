@@ -100,14 +100,14 @@ runs:
 
     - name: Set up Python
       if: steps.toolchain.outputs.preinstalled != 'true'
-      uses: actions/setup-python@v6
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ inputs.python-version }}
 
     - name: Restore the pip cache
       id: pip-cache
       if: steps.toolchain.outputs.preinstalled != 'true' && (!startsWith(github.event_name, 'pull_request'))
-      uses: actions/cache/restore@v5
+      uses: actions/cache/restore@v6
       with:
         path: ~/.cache/pip
         # Jobs with and without films keep separate entries: an entry is saved once, by the first job of its key.
@@ -126,14 +126,14 @@ runs:
 
     - name: Save the pip cache
       if: steps.toolchain.outputs.preinstalled != 'true' && (steps.pip-cache.outputs.cache-hit != 'true' && !startsWith(github.event_name, 'pull_request'))
-      uses: actions/cache/save@v5
+      uses: actions/cache/save@v6
       with:
         path: ~/.cache/pip
         key: ${{ steps.pip-cache.outputs.cache-primary-key }}
 
     - name: Set up Node
       if: steps.toolchain.outputs.preinstalled != 'true'
-      uses: actions/setup-node@v5
+      uses: actions/setup-node@v7
       with:
         node-version: '22'
         cache: npm
@@ -150,7 +150,7 @@ runs:
     - name: Restore Playwright browsers
       id: browsers-cache
       if: steps.toolchain.outputs.preinstalled != 'true' && (inputs.browsers == 'true' && !startsWith(github.event_name, 'pull_request'))
-      uses: actions/cache/restore@v5
+      uses: actions/cache/restore@v6
       with:
         path: ~/.cache/ms-playwright
         key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
@@ -162,7 +162,7 @@ runs:
 
     - name: Save Playwright browsers
       if: steps.toolchain.outputs.preinstalled != 'true' && (inputs.browsers == 'true' && steps.browsers-cache.outputs.cache-hit != 'true' && !startsWith(github.event_name, 'pull_request'))
-      uses: actions/cache/save@v5
+      uses: actions/cache/save@v6
       with:
         path: ~/.cache/ms-playwright
         key: ${{ steps.browsers-cache.outputs.cache-primary-key }}
@@ -207,7 +207,7 @@ runs:
     - name: Restore fetched fonts
       id: fonts-cache
       if: steps.toolchain.outputs.preinstalled != 'true' && (inputs.fonts == 'true' && hashFiles('tools/fetch-fonts.sh') != '' && !startsWith(github.event_name, 'pull_request'))
-      uses: actions/cache/restore@v5
+      uses: actions/cache/restore@v6
       with:
         path: .cache/fonts
         key: fonts-${{ hashFiles('tools/fetch-fonts.sh', 'theme/typst/fonts.sha256') }}
@@ -221,7 +221,7 @@ runs:
 
     - name: Save fetched fonts
       if: steps.toolchain.outputs.preinstalled != 'true' && (inputs.fonts == 'true' && hashFiles('tools/fetch-fonts.sh') != '' && steps.fonts-cache.outputs.cache-hit != 'true' && !startsWith(github.event_name, 'pull_request'))
-      uses: actions/cache/save@v5
+      uses: actions/cache/save@v6
       with:
         path: .cache/fonts
         key: ${{ steps.fonts-cache.outputs.cache-primary-key }}
@@ -229,7 +229,7 @@ runs:
     - name: Restore the film models
       id: film-models-cache
       if: steps.toolchain.outputs.preinstalled != 'true' && (steps.films.outputs.install == 'true' && !startsWith(github.event_name, 'pull_request'))
-      uses: actions/cache/restore@v5
+      uses: actions/cache/restore@v6
       with:
         path: .cache/film/models
         # setup.sh names the model version (and its download URL): a new model means a new setup.sh.
@@ -244,7 +244,7 @@ runs:
 
     - name: Save the film models
       if: steps.toolchain.outputs.preinstalled != 'true' && (steps.films.outputs.install == 'true' && steps.film-models-cache.outputs.cache-hit != 'true' && !startsWith(github.event_name, 'pull_request'))
-      uses: actions/cache/save@v5
+      uses: actions/cache/save@v6
       with:
         path: .cache/film/models
         key: ${{ steps.film-models-cache.outputs.cache-primary-key }}

@@ -55,12 +55,12 @@ jobs:
       release_catalog: ${{ steps.share-catalog.outputs.artifact-id }}
     steps:
       - name: Check out the tested tree and complete history
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Restore the GitHub Release catalog
         if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: .cache/github-release-catalog
           key: pages-release-catalog-v2-${{ github.run_id }}-${{ github.run_attempt }}
@@ -114,7 +114,7 @@ jobs:
           hashFiles('.cache/github-release-catalog/*.json') != '' &&
           hashFiles('.cache/github-release-catalog/*.json') != steps.release-catalog.outputs.digest
         continue-on-error: true
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@v6
         with:
           path: .cache/github-release-catalog
           key: pages-release-catalog-v2-${{ github.run_id }}-${{ github.run_attempt }}
@@ -122,7 +122,7 @@ jobs:
         if: steps.prepare-catalog.outcome == 'success'
         id: share-catalog
         continue-on-error: true
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: tbook-pages-release-catalog-${{ github.run_attempt }}
           path: ${{ runner.temp }}/pages-release-catalog/
@@ -141,7 +141,7 @@ jobs:
     outputs:
       attempt: ${{ steps.slot.outputs.attempt }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Apply the rolling hourly limit
         id: slot
         env:
@@ -163,7 +163,7 @@ jobs:
       enabled: ${{ steps.pages.outputs.enabled }}
       base_url: ${{ steps.pages.outputs.base_url }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Query the Pages configuration
         id: pages
         env:
@@ -186,7 +186,7 @@ jobs:
       TBOOK_TRURETURING_SHA: ${{ needs.plan.outputs.trureturing_sha }}
     steps:
       - name: Check out
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
       - uses: ./.github/actions/resolve-lock
         env:
           TRURETURING_TOKEN: ${{ secrets.TRURETURING_TOKEN }}
@@ -210,7 +210,7 @@ jobs:
         if: needs.plan.outputs.release_catalog != ''
         id: shared-catalog
         continue-on-error: true
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           artifact-ids: ${{ needs.plan.outputs.release_catalog }}
           path: .cache/github-release-catalog
@@ -220,7 +220,7 @@ jobs:
           github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
           steps.shared-catalog.outcome != 'success'
         continue-on-error: true
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: .cache/github-release-catalog
           key: pages-release-catalog-v2-${{ github.run_id }}-${{ github.run_attempt }}
@@ -238,7 +238,7 @@ jobs:
           FILMS_JSON: ${{ toJSON(matrix.items) }}
         run: python3 tools/ci/cache_store.py export --baseline "$RUNNER_TEMP/before.json" --out "$RUNNER_TEMP/film-entries" --include-films-env FILMS_JSON
       - name: Share prepared films
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: tbook-pages-films-${{ github.run_attempt }}-${{ strategy.job-index }}
           path: ${{ runner.temp }}/film-entries
@@ -266,7 +266,7 @@ jobs:
       TBOOK_TRURETURING_SHA: ${{ needs.plan.outputs.trureturing_sha }}
     steps:
       - name: Check out
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           fetch-depth: ${{ needs.admit.outputs.attempt != github.run_attempt && '0' || '1' }}
       - name: Reserve a slot for a retried build
@@ -292,7 +292,7 @@ jobs:
         # Only on the default branch: a run dispatched on another branch could restore what that branch's
         # code saved (docs/VERIFICATION.md §2).
         if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: .cache/trureturing
           key: trureturing-state-${{ hashFiles('trureturing.lock.json') }}
@@ -308,7 +308,7 @@ jobs:
       - name: Download prepared film entries
         if: needs.plan.outputs.films == 'true'
         continue-on-error: true
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           pattern: tbook-pages-films-${{ github.run_attempt }}-*
           path: ${{ runner.temp }}/prepared-film-shards
@@ -360,7 +360,7 @@ jobs:
 
       - name: Publish the complete build store
         if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: tbook-build-store
           overwrite: true
@@ -380,7 +380,7 @@ jobs:
       - name: Publish reusable visualization images
         if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         continue-on-error: true
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: tbook-image-store
           overwrite: true
@@ -398,7 +398,7 @@ jobs:
 
       - name: Publish reusable films for pull requests
         if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: tbook-film-store
           overwrite: true
@@ -410,7 +410,7 @@ jobs:
 
       - name: Upload the site as a workflow artifact
         if: needs.probe.outputs.enabled != 'true'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: site
           overwrite: true
@@ -435,7 +435,7 @@ jobs:
     steps:
       - name: Check out the publication guard for a retry
         if: github.run_attempt > 1
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Recheck the live revision and the reservation before deploying a retry
@@ -457,7 +457,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Check out
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
       - name: Require planned assembly and deployment
         env:
           PAGES_ENABLED: ${{ needs.probe.outputs.enabled }}
@@ -469,7 +469,7 @@ jobs:
           python3 tools/ci/plan.py --workflow pages --verify --needs-file "$RUNNER_TEMP/ci-needs.json"
       - name: Record successful deployment coverage
         if: needs.plan.outputs.publish == 'true' && (needs.plan.outputs.site != 'true' || needs.probe.outputs.enabled == 'true')
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: tbook-coverage-pages
           path: coverage/pages.json
@@ -478,7 +478,7 @@ jobs:
           overwrite: true
       - name: Record successful film responsibility coverage
         if: needs.plan.outputs.publish == 'true' && needs.plan.outputs.site == 'true'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: tbook-coverage-films
           path: coverage/films.json

@@ -8,7 +8,9 @@ multi-ecosystem-groups:
 updates:
   - commit-message:
       prefix: ci(deps)
-    directory: /
+    directories:
+      - /
+      - /.github/actions/**
     groups:
       github-actions:
         patterns:

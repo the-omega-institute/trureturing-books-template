@@ -3,19 +3,19 @@
 # film venv (.cache/film/venv), not into the tbook venv. Needs Python 3.12 or 3.13.
 # Direct dependencies: kokoro-onnx (narration), numpy, scipy (score), soundfile (WAV files).
 kokoro-onnx==0.6.1
-numpy==2.5.4
+numpy==2.5.5
 scipy==1.18.1
 soundfile==0.14.0
 # Their dependencies, as pip resolved them on 2026-11-09.
 attrs==26.1.0
 cffi==2.1.1
-cloudpickle==3.1.2
+cloudpickle==3.1.3
 dlinfo==2.0.0
 espeakng-loader==0.2.4
 flatbuffers==25.12.19
 joblib==1.6.0
-onnxruntime==1.31.1
-packaging==26.3
+onnxruntime==1.32.0
+packaging==26.4
 phonemizer==3.6.0
 protobuf==7.36.2
 pycparser==3.12
