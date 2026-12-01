@@ -52,7 +52,7 @@ def selected_slides(items):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("kind", choices=("structure", "viz-static", "slides-static", "slides", "unit", "browser"))
+    parser.add_argument("kind", choices=("structure", "viz-static", "slides-static", "slides", "unit", "browser", "layer-manifests"))
     parser.add_argument("--plan-file", type=Path, required=True)
     parser.add_argument("--items-file", type=Path)
     args = parser.parse_args()
@@ -67,6 +67,8 @@ def main():
         if args.items_file:
             names = browser_selection(names, json.loads(args.items_file.read_text(encoding='utf-8')))
         testing.run_tests(names, required=kind == "browser")
+    elif kind == "layer-manifests":
+        testing.check_layer_manifests(paths.ROOT, selected["layer_manifests"])
     elif kind == "structure":
         # Deleted/hidden final book still needs global structural validation.
         run([str(paths.ROOT / "tbook"), "check", *[v for b in books for v in ("--book", b)]])

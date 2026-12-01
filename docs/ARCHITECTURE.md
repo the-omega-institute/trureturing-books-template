@@ -295,7 +295,8 @@ store(unit), restore_local(unit), restore_remote(unit, repo), stored(), prune(un
 ## 6. 站点结构（`_site/`）
 
 ```
-index.html                 书库首页（双语切换，书卡片：封面、简介、在线阅读、下载、媒体计数）
+index.html                 书库首页或项目自定义首页
+library/index.html         配置自定义首页时生成的无语言前缀书目
 <lang>/index.html          指定界面语言的书库首页，例如 en/
 <lang>/<slug>/index.html   指定界面语言的书籍主页，例如 en/example-monograph/
 404.html                   自包含的 404 页
@@ -316,11 +317,27 @@ manifest.json              机器可读清单（schema trureturing-books.site.v1
 
 `manifest.json` 字段：`generated_at`、`site{title,languages,base_url,repo}`、`template{name,version}`、`trureturing{repo,commit,branch}`、`formalization_requests`（按 issue 汇总 DOI/源仓库、定位、书籍/结果及去重计数）、`books[{slug, version, code, title{lang}, editions[{lang,bcp47,primary,html}], landing, verified, open, declarations[], media{viz,films,slides}, files[{path,size,sha256,kind(pdf|epub|cover|slides-pdf),lang,variant}]}]`。设置 `SOURCE_DATE_EPOCH` 可使 `generated_at` 可复现。
 
-完整站点组装会把可选的 `static/` 文件按相对路径复制到 `_site/`，例如 `static/cinema/index.html` 发布为 `_site/cinema/index.html`。点号开头的文件和目录会跳过。指向 `static/` 之外的符号链接会报错。若 `static/` 的顶层名称与启用的书籍、语言目录或 `index.html`、`404.html`、`assets/`、`manifest.json`、`.nojekyll` 冲突，构建会报错。
+完整站点组装会把可选的 `static/` 文件按相对路径复制到 `_site/`，例如 `static/cinema/index.html` 发布为 `_site/cinema/index.html`。宿主也可以在 `site.toml` 中选择自己的文件或已安装模板层的文件。
+
+```toml
+[site]
+homepage = "pages/chrono/home.html"
+stylesheet = "project/site-theme.css"
+
+[site.mounts]
+project = "pages/chrono"
+"docs/guide" = "pages/guide"
+```
+
+`homepage` 是以仓库根目录为基准的 HTML 文件。它原样发布为 `index.html`，其中的链接和资源地址应相对于发布后的站点根目录，例如 `library/` 和 `project/site-theme.css`。无语言前缀的生成书目移到 `library/`，语言书目和书籍落地页仍使用各自原有路径。
+
+`site.mounts` 的键是发布目录，值是仓库中的源目录。构建保留目录内的相对布局，例如 `pages/guide/index.html` 发布为 `docs/guide/index.html`。`stylesheet` 是发布路径，指向挂载目录或 `static/` 提供的 CSS。例如，`static/site-theme.css` 对应 `stylesheet = "site-theme.css"`。生成的书目和书籍落地页在内置样式之后加载该 CSS。自定义 HTML 按自己的链接加载资源。
+
+配置路径使用正斜线分段。文件复制跳过点号开头的文件和目录。显式声明的源路径使用真实文件或目录，复制树中的符号链接只能指向同一源树中的可见内容。构建在清空输出前核对输入及冲突，包括大小写等价路径、挂载重叠、源与输出重叠，以及与书籍、语言目录、`index.html`、`404.html`、`assets/`、`manifest.json`、`.nojekyll` 和启用自定义首页后的 `library/` 冲突。媒体局部构建会刷新配置站点的自定义文件。移除或重命名发布路径后，用完整站点构建清理旧文件。
 
 站点品牌：`site.toml` 可选 `[site] logo = "TRURETURING//BOOKS"`；缺省时用英文站名生成 `FIRST//REST`。
 
-所有站内链接都是相对链接（站点挂在 `/<repo>/` 下）。`./tbook serve` 在同样的子路径下预览（`TBOOK_SERVE_HOST=0.0.0.0` 可供局域网访问）；`./tbook build site --book x` 只装配选定的书；`./tbook build viz|films [--book x]` 只重新发布（选定书的）这些部分，书库首页与 `manifest.json` 仍列出 `_site/` 中已有的全部书；被 `[books] hide` 隐藏的书的 `_site/<slug>/` 在每次站点构建时删除（完整构建本来就先清空 `_site/`），其他内容不动。媒体发布失败时，站点其余部分仍会写出，命令以非零退出。
+所有站内链接都是相对链接（站点挂在 `/<repo>/` 下）。`./tbook serve` 在同样的子路径下预览（`TBOOK_SERVE_HOST=0.0.0.0` 可供局域网访问）；`./tbook build site --book x` 只装配选定的书；`./tbook build viz|films [--book x]` 重新发布所选书籍的对应媒体，书目与 `manifest.json` 列出 `_site/` 中已有的全部书。每次站点构建都会移除被 `[books] hide` 隐藏的书籍产物。媒体发布失败时，站点其余部分仍会写出，命令以非零退出。
 
 mdBook 的 `<lang>/print.html` 不改写 iframe 的 `src` 与 video 的 `poster`；媒体块把相对本书的目标写在 `data-tr-src` / `data-tr-poster`，`site.publish_html` 据此修正。书库首页、书籍落地页、独立可视化、视频索引和幻灯片索引通过 localStorage 的 `tr-lang` 记住语言偏好。书库和书籍主页优先使用路径指定的语言，其次读取旧链接中的 `?lang=`，跳转时保留其他查询参数及锚点。双语媒体界面从 `?lang=` 读取指定语言。书籍正文由版本路径确定语言，双语书的正文会保存当前版本的语言，返回书籍首页的链接也会携带该语言。嵌入正文的可视化使用正文传入的语言，静帧捕获使用构建参数。
 

@@ -6,12 +6,94 @@ import shutil
 import subprocess
 import sys
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 
 from ci import testing
 import test_ci_performance as fixtures
 
 planner = fixtures.planner
+
+
+class LayerMetadataSelectionTests(unittest.TestCase):
+    config = "template.d/chrono-pages.toml"
+    manifest = "template.d/chrono-pages.manifest.json"
+    suite = "books/one/viz/tests/reader.test.mjs"
+    owner = "example/chrono-pages"
+
+    def tree(self, *, config=True, manifest=True, reader=False, declared=False):
+        files = {
+            "books/one/book.toml": "",
+            "tools/tests/test_template_layers.py": "class LayersTests(TestCase):\n def test_layer(self): pass\n",
+            "tools/tests/test_model.py": "class ModelTest(TestCase):\n def test_model(self): pass\n",
+            "tools/tests/test_site.py": "class BrowserLayoutTest(TestCase):\n def test_layout(self): pass\n",
+        }
+        if config:
+            files[self.config] = (f'[template]\nname = "chrono-pages"\nrepo = "{self.owner}"\nversion = "1.0.0"\n'
+                                  '[managed]\npaths = ["pages/chrono/"]\n')
+        if manifest:
+            files[self.manifest] = "{}"
+        if reader:
+            files[self.suite] = ""
+            files["books/one/viz/tests/dependencies.json"] = json.dumps({
+                "schema": planner.DEPENDENCIES, "suites": {"reader.test.mjs": [self.manifest] if declared else []},
+            })
+        return SimpleNamespace(files=set(files), read=files.__getitem__, sha="fixture", _blob_ids=files,
+                               toml=lambda path: planner.tomllib.loads(files.get(path, "")),
+                               json=lambda path: json.loads(files[path]))
+
+    def test_installed_metadata_selects_only_layer_regressions(self):
+        installed, absent = self.tree(), self.tree(config=False, manifest=False)
+        for current, previous in ((installed, installed), (absent, installed), (installed, absent)):
+            for path in (self.config, self.manifest):
+                with self.subTest(path=path, present=path in current.files, previously=path in previous.files):
+                    selected = planner.impact(current, previous, [path], repo="example/book")
+                    self.assertEqual(selected["unit_tests"], ["test_template_layers.LayersTests"])
+                    self.assertEqual(selected["reasons"], [f"template layer metadata: {path}"])
+                    self.assertFalse(selected["site"])
+                    for key in ("layer_manifests", "exports", "books", "browser_tests", "suites", "films", "slides"):
+                        self.assertEqual(selected[key], [], key)
+
+    def test_layer_metadata_keeps_a_reader_declared_at_either_endpoint(self):
+        declared = self.tree(reader=True, declared=True)
+        absent = self.tree(reader=True, manifest=False)
+        for current, previous in ((absent, declared), (declared, absent)):
+            selected = planner.impact(current, previous, [self.manifest], repo="example/book")
+            self.assertEqual(selected["suites"], [self.suite])
+            self.assertTrue(selected["checks"]["structure"])
+            self.assertEqual(selected["browser_tests"], [])
+            self.assertEqual(selected["exports"], [])
+
+    def test_source_metadata_selects_its_own_manifest_including_partial_deletion(self):
+        source = self.tree()
+        for current, path in ((source, self.config), (source, self.manifest),
+                              (self.tree(manifest=False), self.manifest), (self.tree(config=False), self.config)):
+            selected = planner.impact(current, source, [path], repo=self.owner.upper())
+            self.assertEqual(selected["layer_manifests"], ["chrono-pages"])
+            self.assertFalse(selected["checks"]["manifest"])
+        removed = planner.impact(self.tree(config=False, manifest=False), source, [self.config, self.manifest],
+                                 repo=self.owner)
+        self.assertEqual(removed["layer_manifests"], [])
+
+    def test_layer_payload_selects_manifest_only_in_its_source_repository(self):
+        tree = self.tree()
+        for path, repo, expected in (
+            ("pages/chrono/styles/nyx.css", self.owner, ["chrono-pages"]),
+            ("pages/chrono/styles/nyx.css", "example/book", []),
+            ("pages/local/home.html", self.owner, []),
+        ):
+            with self.subTest(path=path, repo=repo):
+                result = planner.impact(tree, tree, [path], repo=repo)
+                self.assertEqual(result["layer_manifests"], expected)
+
+    def test_layer_manifest_runner_executes_the_existing_checked_command(self):
+        with mock.patch.object(testing.subprocess, "run") as run:
+            testing.check_layer_manifests(Path("source"), ["chrono-pages"])
+            run.assert_called_once_with(["./tbook", "template", "manifest", "--layer", "chrono-pages", "--check"],
+                                        cwd=Path("source"), check=True)
+            run.side_effect = subprocess.CalledProcessError(1, "tbook")
+            with self.assertRaises(subprocess.CalledProcessError):
+                testing.check_layer_manifests(Path("source"), ["chrono-pages"])
 
 
 @unittest.skipUnless(shutil.which("node"), "node not available")
@@ -145,6 +227,24 @@ class SelectionTests(unittest.TestCase):
             self.assertEqual(selected["reasons"], [f"static site input: {path}"])
             for key in ("books", "unit_tests", "browser_tests", "suites", "films", "slides", "exports"):
                 self.assertEqual(selected[key], [], key)
+
+    def test_declared_site_sources_select_publication_from_either_endpoint(self):
+        def tree(home, mount, route):
+            data = {"site": {"homepage": home, "stylesheet": f"{route}/theme.css",
+                             "mounts": {route: mount}}}
+            return SimpleNamespace(files={"site.toml"}, toml=lambda name: data)
+
+        old = tree("pages/home.html", "pages/old", "project")
+        head = tree("pages/welcome.html", "pages/new", "project/v2")
+        for path in ("pages/home.html", "pages/welcome.html", "pages/old/index.html", "pages/new/theme.css"):
+            with self.subTest(path=path):
+                selected = planner.impact(head, old, [path])
+                self.assertTrue(selected["site"])
+                self.assertEqual(selected["reasons"], [f"configured site input: {path}"])
+                for key in ("books", "unit_tests", "browser_tests", "suites", "films", "slides", "exports"):
+                    self.assertEqual(selected[key], [], key)
+        self.assertEqual(planner.impact(head, old, ["site.toml"])["reasons"],
+                         ["site page configuration: site.toml"])
 
     def test_python_dependency_selects_its_test_and_preserves_removed_imports(self):
         self.write("tools/tbook/model.py", "n=1\n")

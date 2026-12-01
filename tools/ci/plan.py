@@ -22,7 +22,7 @@ import zipfile
 
 # This constructor is dependency-free and shared with the actual video unit.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from tbook import buildcache, film_inputs, page_lines, template as template_metadata
+from tbook import buildcache, film_inputs, page_lines, site_pages, template as template_metadata
 from ci import viz_budget, testing, trusted_cache
 from tbook.github import read_json
 
@@ -421,7 +421,7 @@ def blob_id(tree, name):
     return hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
 
 
-def adopt_unchanged_summaries(current, previous, now, old):
+def adopt_unchanged_summaries(current, previous, now, old, layer_changes):
     """A corrected complete summary describes both trees when ALL its inputs are equal."""
     if previous is None:
         return
@@ -430,7 +430,11 @@ def adopt_unchanged_summaries(current, previous, now, old):
         if not prior:
             continue
         for suite, deps in book["deps"].items():
-            if prior["deps"].get(suite) == deps or suite not in prior["suites"]:
+            prior_deps = prior["deps"].get(suite)
+            if prior_deps == deps or suite not in prior["suites"]:
+                continue
+            # A changed layer input can still have a declared reader in the base.
+            if any(fnmatch.fnmatchcase(path, pattern) for path in layer_changes for pattern in prior_deps or ()):
                 continue
             view = dict(prior, deps={**prior["deps"], suite: deps})
             relations = []
@@ -508,9 +512,43 @@ def book_viz_test_reads(tree, slug, *, deck=None):
     return False
 
 
-def impact(current, previous, paths, *, full=False, template=False):
+def site_page_inputs(tree):
+    """Return declared assembler-only settings, their inputs, and the remaining site settings."""
+    raw = tree.toml("site.toml") if tree else {}
+    options = raw.get("site", {})
+    pages = site_pages.parse(options)
+    other = {key: value for key, value in options.items() if key not in ("homepage", "stylesheet", "mounts")}
+    return pages, pages.sources(), (other, {key: value for key, value in raw.items() if key != "site"})
+
+
+def source_layer_manifests(current, previous, paths, repo, *, full):
+    """Select the source manifests affected by their declared metadata or payload."""
+    layers = {name for path in current.files if (name := template_metadata.layer_metadata_name(path))}
+    if not layers:
+        return []
+    if repo is None:
+        repo = template_metadata._origin_repo(current.root)
+    selected = []
+    for layer in sorted(layers):
+        config, manifest = template_metadata.layer_metadata_paths(layer)
+        view = current if config in current.files else previous
+        if view is None or config not in view.files:
+            continue
+        cfg = template_metadata.TemplateConfig.from_bytes(view.read(config).encode(), config)
+        if cfg.repo.lower() != repo.lower():
+            continue
+        if full or config in paths or manifest in paths or any(cfg.manages(path) for path in paths):
+            selected.append(layer)
+    return selected
+
+
+def impact(current, previous, paths, *, full=False, template=False, repo=None):
     now, old = inventory(current), inventory(previous) if previous else {}
-    adopt_unchanged_summaries(current, previous, now, old)
+    pages, page_sources, other_site = site_page_inputs(current)
+    old_pages, old_page_sources, old_other_site = site_page_inputs(previous)
+    page_sources |= old_page_sources
+    layer_metadata = {p: name for p in paths if (name := template_metadata.layer_metadata_name(p))}
+    adopt_unchanged_summaries(current, previous, now, old, layer_metadata)
     all_suites = {s for b in now.values() for s in b["suites"]}
     all_films = {f for b in now.values() for f in b["films"]}
     all_slides = {s for b in now.values() for s in b["slides"]}
@@ -521,6 +559,7 @@ def impact(current, previous, paths, *, full=False, template=False):
     reasons, path_reasons = set(), {}
     site = False
     all_tests = full
+    layer_manifests = source_layer_manifests(current, previous, paths, repo, full=full)
 
     def path_reason(prefix, path, suffix=""):
         key = (prefix, suffix)
@@ -607,6 +646,21 @@ def impact(current, previous, paths, *, full=False, template=False):
         if p == "static" or p.startswith("static/"):
             site = True
             path_reason("static site input: ", p)
+            continue
+        declared_page = any(scope_contains(p, source) or source.startswith(p + "/") for source in page_sources)
+        if declared_page:
+            site = True
+            path_reason("configured site input: ", p)
+        if p in layer_metadata:
+            path_reason("template layer metadata: ", p)
+            continue
+        if p == "site.toml" and pages != old_pages and other_site == old_other_site:
+            site = True
+            path_reason("site page configuration: ", p)
+            continue
+        if p == "tools/tbook/site_pages.py":
+            site = True
+            path_reason("site page configuration parser: ", p)
             continue
         if p.startswith(("docs/", "skills/", ".claude/")) or ("/" not in p and p.endswith(".md")) or p in ("LICENSE", "template-manifest.json"):
             continue
@@ -768,7 +822,7 @@ def impact(current, previous, paths, *, full=False, template=False):
         if p.startswith(("tools/", "theme/", "templates/", ".github/", "i18n/")) or p in (
                 "site.toml", "trureturing.lock.json", "package.json", "package-lock.json", "requirements.txt", "template.toml", "tbook"):
             everything("shared input: ", p)
-        else:
+        elif not declared_page:
             everything("unknown impact: ", p)
     # Any dependency-selected consumer also needs its book's structural/static checks and site publication.
     for item in suites | films | slides:
@@ -792,7 +846,7 @@ def impact(current, previous, paths, *, full=False, template=False):
     checks["unit"] = bool(test_selection["unit_tests"])
     checks["browser"] = bool(test_selection["browser_tests"])
     return dict(**test_selection, checks=checks, books=sorted(selected_books), suites=sorted(suites), films=sorted(films),
-                slides=sorted(slides), exports=exports, site=site, reasons=sorted(reasons))
+                slides=sorted(slides), exports=exports, layer_manifests=layer_manifests, site=site, reasons=sorted(reasons))
 
 
 def published_still_cards(tree, slug):
@@ -1074,7 +1128,7 @@ def plan(root, *, event, payload, repo, branch, ref, workflow="ci", own=True, sl
             reasons.append(f"{profile}: Git diff from {previous.sha}; no inherited coverage")
         if profile == "pages" and pages_branch_head:
             paths = sorted(set(paths) | {"trureturing.lock.json"})
-        selected = impact(current, previous, paths, full=mode == "full", template=template)
+        selected = impact(current, previous, paths, full=mode == "full", template=template, repo=repo)
         if profile == "normal":
             stills = image_shards(current, selected["exports"], previous=previous, paths=paths, full=mode == "full")
         if profile == "pages" and (event == "push" or pages_branch_head or not (record or deployed_sha)
@@ -1120,7 +1174,8 @@ def plan(root, *, event, payload, repo, branch, ref, workflow="ci", own=True, sl
         coverage["films"] = dict(coverage["pages"], profile="films", inherited=None)
     film_items = (selections['pages']['films'] if workflow == 'pages' and selections['pages']['site']
                   else [] if deferred_films else normal.get("films", []))
-    tasks = dict(validate=bool(normal and any(normal["checks"].values())), build=bool(normal.get("exports")),
+    tasks = dict(validate=bool(normal and (any(normal["checks"].values()) or normal["layer_manifests"])),
+                 build=bool(normal.get("exports")),
                  browser=bool(normal.get('browser_tests')),
                  stills=bool(stills),
                  viz=bool(normal.get("suites")), **{"viz-slow": bool(selections.get("slow", {}).get("suites"))},
