@@ -471,7 +471,6 @@ details.more-items > summary { cursor: pointer; color: var(--tr-cyan); font-fami
   .book .cover-link img, .mcard .thumb img { transition: none; }
 }
 @media print {
-  nyx-assistant { display: none !important; }
   body::after, .hero-fx, .langs { display: none; }
   .panel { clip-path: none; }
 }

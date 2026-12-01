@@ -478,6 +478,8 @@ class StageTest(unittest.TestCase):
             self.assertNotIn(".ttf", katex_css)
             conf = tomllib.loads((stage.root / "book.toml").read_text(encoding="utf-8"))
             self.assertIn("tr/katex/katex.min.css", conf["output"]["html"]["additional-css"])
+            self.assertIn("tr/nyx-reader.css", conf["output"]["html"]["additional-css"])
+            self.assertTrue((stage.root / "tr" / "nyx-reader.css").is_file())
             self.assertEqual(conf["output"]["html"]["additional-js"],
                              ["tr/tr-editions.js", "tr/tr-book.js", "tr/nyx-reader.js"])
             self.assertTrue((stage.root / "tr" / "nyx-reader.js").is_file())

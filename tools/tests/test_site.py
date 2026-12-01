@@ -552,10 +552,10 @@ class SiteBuildTest(SiteCase):
         out = self.run_build([book])
         for path in ("index.html", "en/index.html", "zh/test-book/index.html"):
             page = out / path
-            sources = [src.split("?")[0] for tag, attr, src in parse(page.read_text()).links
-                       if tag == "script" and attr == "src" and "nyx-reader" in src]
-            self.assertEqual([(page.parent / src).resolve() for src in sources], [(out / "assets/nyx-reader.js").resolve()])
-        self.assertTrue((out / "assets/nyx-reader.js").is_file())
+            assets = [(page.parent / src.split("?")[0]).resolve() for tag, attr, src in parse(page.read_text()).links
+                      if (tag, attr) in {("link", "href"), ("script", "src")} and "nyx-reader" in src]
+            self.assertCountEqual(assets, [(out / "assets" / name).resolve() for name in ("nyx-reader.css", "nyx-reader.js")])
+            self.assertTrue(all(asset.is_file() for asset in assets))
 
     def test_partial_outputs_and_css_cover(self):
         book = make_book(self.tmp)

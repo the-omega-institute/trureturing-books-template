@@ -634,7 +634,6 @@ kbd { border-radius: 0; background: var(--tr-sheet); border-color: var(--tr-line
 /* ------------------------------------------------------------------ print (print.html and Ctrl+P) */
 
 @media print {
-  nyx-assistant { display: none !important; }
   html, body, .page-wrapper, .content { background: var(--tr-void) !important; background-image: none !important; color: var(--tr-ink); }
   .content main { font-size: 11pt; line-height: 1.65; max-width: none; }
   .content main :is(h1, h2, h3) { text-shadow: none; break-after: avoid; }
