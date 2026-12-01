@@ -260,7 +260,7 @@
       "mode": "100644"
     },
     "requirements.txt": {
-      "sha256": "ede70e54ae7b7008b0a07c7dec5e47a3a8dd7081ad9fbda94592e55a4aee844c",
+      "sha256": "b755241daacf649edc082ae2ed54b7b6c901c7da7f94b367c579d0062f2a2d6f",
       "mode": "100644"
     },
     "skills/book-export/SKILL.md": {
@@ -460,7 +460,7 @@
       "mode": "100755"
     },
     "theme/film/requirements.txt": {
-      "sha256": "927e37e0e8c3ce900c8093bf48e96a839581fe423a5564039f1eef8065654022",
+      "sha256": "11f5be2508dabdc5586db515886acdbaa9a1d99900ad538154fd5f28c8c25fa2",
       "mode": "100644"
     },
     "theme/film/setup.sh": {
