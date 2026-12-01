@@ -1,0 +1,48 @@
+name: Stable upstream dependencies
+
+on:
+  schedule:
+    - cron: '14 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stable-upstream-dependencies
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.repository == 'the-omega-institute/trureturing-books-template' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Apply published releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/ci/harness_release.py
+          ./tbook template manifest
+      - name: Open or update the dependency pull request
+        id: pr
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
+        with:
+          token: ${{ secrets.BOT_TOKEN || github.token }}
+          branch: chore/stable-upstream-dependencies
+          title: 'build(deps): 更新上游正式版'
+          commit-message: 'build(deps): 更新上游正式版'
+          body: '同步上游正式发行的改动及模板文件清单。版本差异和校验结果见本 PR。'
+          delete-branch: true
+      - name: Merge after required checks pass
+        if: steps.pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ secrets.BOT_TOKEN || github.token }}
+          PR: ${{ steps.pr.outputs.pull-request-number }}
+          HEAD_SHA: ${{ steps.pr.outputs.pull-request-head-sha }}
+        run: gh pr merge "$PR" --auto --merge --match-head-commit "$HEAD_SHA"
