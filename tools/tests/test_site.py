@@ -172,8 +172,12 @@ class SiteCase(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="tbook-site-"))
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
-        self.site = replace(config.load_site(), pdf_release_only=False,
-                            epub_release_only=False, film_release_only=False, nyx_assistant=False)
+        # These tests build their own library, with a stable project Pages prefix.
+        self.site = config.Site(root=self.tmp, repo="the-omega-institute/trureturing-books-template",
+                                base_url="https://the-omega-institute.github.io/trureturing-books-template/",
+                                languages=["zh", "en"], title={"zh": "书库", "en": "Library"}, tagline={},
+                                trureturing_repo="the-omega-institute/trureturing", trureturing_branch="dev",
+                                book_order=[])
         self.build_root = self.tmp / "build"
         self.out = self.tmp / "out"
 
@@ -189,6 +193,8 @@ class SiteCase(unittest.TestCase):
         with mock.patch.object(site, "_media_module", media or fake_media()), \
              mock.patch.dict("sys.modules", {"tbook.cover": cover_mod}), \
              mock.patch.object(tbook, "cover", cover_mod, create=True), \
+             mock.patch.object(config, "load_site", return_value=self.site), \
+             mock.patch.object(paths, "BOOKS", self.tmp / "books"), \
              mock.patch.object(site, "_load_lock", return_value=lock or site_lock()), \
              mock.patch("tbook.site._warn"):
             return site.build(self.site, books, self.out, only=only, build_root=self.build_root)
@@ -247,7 +253,6 @@ class SiteHelpersTest(unittest.TestCase):
 class StaticSiteTest(SiteCase):
     def setUp(self):
         super().setUp()
-        self.site = replace(self.site, root=self.tmp)
         self.static = self.tmp / "static"
         self.out = self.tmp / "_site"
 

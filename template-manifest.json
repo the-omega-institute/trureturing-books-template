@@ -1168,7 +1168,7 @@
       "mode": "100644"
     },
     "tools/tests/test_film.py": {
-      "sha256": "8f2e614a8d723184876d689542ddfbbcff8c26a0dfcffff0f0c30fa3f0c4e95f",
+      "sha256": "20d516e5951d9a6ee7497f75cb3edbbbad8d40d6970b744c15ea50cc790943f5",
       "mode": "100644"
     },
     "tools/tests/test_film_solid.py": {
@@ -1264,7 +1264,7 @@
       "mode": "100644"
     },
     "tools/tests/test_site.py": {
-      "sha256": "3c828afd71f774820a3bf306d84020016964cdd0945b1704875c57ebdb9c86d1",
+      "sha256": "29d328cbf97019a84eb12baecbb9b008d55bae8675f068f3e064776462bec368",
       "mode": "100644"
     },
     "tools/tests/test_site_post_build.py": {
