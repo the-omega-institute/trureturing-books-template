@@ -238,6 +238,10 @@ jobs:
         if: fromJSON(needs.plan.outputs.plan).selections.normal.checks.manifest
         run: ./tbook template manifest --check
 
+      - name: Source layer manifests are up to date
+        if: fromJSON(needs.plan.outputs.plan).selections.normal.layer_manifests[0] != null
+        run: python tools/ci/run.py layer-manifests --plan-file "$RUNNER_TEMP/ci-plan.json"
+
       - name: Visualizations (static validation)
         if: fromJSON(needs.plan.outputs.plan).selections.normal.checks.viz_static
         run: python tools/ci/run.py viz-static --plan-file "$RUNNER_TEMP/ci-plan.json"

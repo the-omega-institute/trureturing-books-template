@@ -421,7 +421,7 @@ def blob_id(tree, name):
     return hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
 
 
-def adopt_unchanged_summaries(current, previous, now, old):
+def adopt_unchanged_summaries(current, previous, now, old, layer_changes):
     """A corrected complete summary describes both trees when ALL its inputs are equal."""
     if previous is None:
         return
@@ -430,7 +430,11 @@ def adopt_unchanged_summaries(current, previous, now, old):
         if not prior:
             continue
         for suite, deps in book["deps"].items():
-            if prior["deps"].get(suite) == deps or suite not in prior["suites"]:
+            prior_deps = prior["deps"].get(suite)
+            if prior_deps == deps or suite not in prior["suites"]:
+                continue
+            # A changed layer input can still have a declared reader in the base.
+            if any(fnmatch.fnmatchcase(path, pattern) for path in layer_changes for pattern in prior_deps or ()):
                 continue
             view = dict(prior, deps={**prior["deps"], suite: deps})
             relations = []
@@ -517,12 +521,35 @@ def site_page_inputs(tree):
     return pages, pages.sources(), (other, {key: value for key, value in raw.items() if key != "site"})
 
 
-def impact(current, previous, paths, *, full=False, template=False):
+def source_layer_manifests(current, previous, layers, repo):
+    """Select manifests built here; installed manifests describe their source, including when files are overridden."""
+    if not layers:
+        return []
+    if repo is None:
+        repo = template_metadata._origin_repo(current.root)
+    selected = []
+    for layer in sorted(layers):
+        config, manifest = template_metadata.layer_metadata_paths(layer)
+        if config in current.files:
+            view = current
+        elif manifest in current.files and previous and config in previous.files:
+            # An orphaned source manifest must still reach the check that requires its config.
+            view = previous
+        else:
+            continue
+        cfg = template_metadata.TemplateConfig.from_bytes(view.read(config).encode(), config)
+        if cfg.repo.lower() == repo.lower():
+            selected.append(layer)
+    return selected
+
+
+def impact(current, previous, paths, *, full=False, template=False, repo=None):
     now, old = inventory(current), inventory(previous) if previous else {}
     pages, page_sources, other_site = site_page_inputs(current)
     old_pages, old_page_sources, old_other_site = site_page_inputs(previous)
     page_sources |= old_page_sources
-    adopt_unchanged_summaries(current, previous, now, old)
+    layer_metadata = {p: name for p in paths if (name := template_metadata.layer_metadata_name(p))}
+    adopt_unchanged_summaries(current, previous, now, old, layer_metadata)
     all_suites = {s for b in now.values() for s in b["suites"]}
     all_films = {f for b in now.values() for f in b["films"]}
     all_slides = {s for b in now.values() for s in b["slides"]}
@@ -533,6 +560,10 @@ def impact(current, previous, paths, *, full=False, template=False):
     reasons, path_reasons = set(), {}
     site = False
     all_tests = full
+    layers = set(layer_metadata.values())
+    if full:
+        layers.update(name for p in current.files if (name := template_metadata.layer_metadata_name(p)))
+    layer_manifests = source_layer_manifests(current, previous, layers, repo)
 
     def path_reason(prefix, path, suffix=""):
         key = (prefix, suffix)
@@ -624,6 +655,9 @@ def impact(current, previous, paths, *, full=False, template=False):
         if declared_page:
             site = True
             path_reason("configured site input: ", p)
+        if p in layer_metadata:
+            path_reason("template layer metadata: ", p)
+            continue
         if p == "site.toml" and pages != old_pages and other_site == old_other_site:
             site = True
             path_reason("site page configuration: ", p)
@@ -816,7 +850,7 @@ def impact(current, previous, paths, *, full=False, template=False):
     checks["unit"] = bool(test_selection["unit_tests"])
     checks["browser"] = bool(test_selection["browser_tests"])
     return dict(**test_selection, checks=checks, books=sorted(selected_books), suites=sorted(suites), films=sorted(films),
-                slides=sorted(slides), exports=exports, site=site, reasons=sorted(reasons))
+                slides=sorted(slides), exports=exports, layer_manifests=layer_manifests, site=site, reasons=sorted(reasons))
 
 
 def published_still_cards(tree, slug):
@@ -1098,7 +1132,7 @@ def plan(root, *, event, payload, repo, branch, ref, workflow="ci", own=True, sl
             reasons.append(f"{profile}: Git diff from {previous.sha}; no inherited coverage")
         if profile == "pages" and pages_branch_head:
             paths = sorted(set(paths) | {"trureturing.lock.json"})
-        selected = impact(current, previous, paths, full=mode == "full", template=template)
+        selected = impact(current, previous, paths, full=mode == "full", template=template, repo=repo)
         if profile == "normal":
             stills = image_shards(current, selected["exports"], previous=previous, paths=paths, full=mode == "full")
         if profile == "pages" and (event == "push" or pages_branch_head or not (record or deployed_sha)
@@ -1144,7 +1178,8 @@ def plan(root, *, event, payload, repo, branch, ref, workflow="ci", own=True, sl
         coverage["films"] = dict(coverage["pages"], profile="films", inherited=None)
     film_items = (selections['pages']['films'] if workflow == 'pages' and selections['pages']['site']
                   else [] if deferred_films else normal.get("films", []))
-    tasks = dict(validate=bool(normal and any(normal["checks"].values())), build=bool(normal.get("exports")),
+    tasks = dict(validate=bool(normal and (any(normal["checks"].values()) or normal["layer_manifests"])),
+                 build=bool(normal.get("exports")),
                  browser=bool(normal.get('browser_tests')),
                  stills=bool(stills),
                  viz=bool(normal.get("suites")), **{"viz-slow": bool(selections.get("slow", {}).get("suites"))},

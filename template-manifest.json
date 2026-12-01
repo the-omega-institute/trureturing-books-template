@@ -144,7 +144,7 @@
       "mode": "100644"
     },
     ".github/workflows/ci.yml": {
-      "sha256": "cdef2308589ed751b4a4638419a0ab826d8cc37f5fb3a7a8ac87847a74311a44",
+      "sha256": "dacd2889c8ee4dfc080ce1302d569df616f7bf6fd68b4e8f57252f614ad9c45c",
       "mode": "100644"
     },
     ".github/workflows/dependabot-auto-merge.yml": {
@@ -732,7 +732,7 @@
       "mode": "100644"
     },
     "tools/ci/plan.py": {
-      "sha256": "44ac26eabc4aa55388beb5f3563262ae7fd85df3930703f8b06036999b1cce5c",
+      "sha256": "dc5b3caab1b6ddb6a2b6d2dd09cd7be7f17ae8aedb1df0e7795d1e2c73633f2a",
       "mode": "100644"
     },
     "tools/ci/pr_conventions.py": {
@@ -740,7 +740,7 @@
       "mode": "100644"
     },
     "tools/ci/run.py": {
-      "sha256": "b60b5ff3d67ea8b019aca26f2871c117f700f1b4888f2120759b71f3413bdf7e",
+      "sha256": "8989bcc90b9d9a39bfc09baef9f7f047787bb787d71f4e101acc5054fa78690c",
       "mode": "100644"
     },
     "tools/ci/stills.py": {
@@ -748,7 +748,7 @@
       "mode": "100644"
     },
     "tools/ci/testing.py": {
-      "sha256": "3f61dcfc793fcce38e2de11e651d0f9a5fde878a77b4e304dfc3318f950bf3dd",
+      "sha256": "39d68fdaa3477f437e315fcc2dc49154e70270c8729ed31301f6700e473d4a11",
       "mode": "100644"
     },
     "tools/ci/tool_releases.py": {
@@ -1052,7 +1052,7 @@
       "mode": "100644"
     },
     "tools/tbook/template.py": {
-      "sha256": "6fe1ffedf280db37a0ba5b269cbc491e39345a3b6567308e87a326d4ed51a707",
+      "sha256": "e0dd551e0fbd31ee1b78490221a110d9f77fb9b1a4f19d6eb52df9ba32b07f1f",
       "mode": "100644"
     },
     "tools/tbook/theme.py": {
@@ -1120,7 +1120,7 @@
       "mode": "100644"
     },
     "tools/tests/test_ci_testing.py": {
-      "sha256": "ec2ea88d647d4f9509446e07fc37d299ca8815fe5005b8e9651dcb27e051194c",
+      "sha256": "11561b13095c13d2b8b2fb5d4a2256a1a7c98f7d283b7e01a737e84ed84d1161",
       "mode": "100644"
     },
     "tools/tests/test_ci_transport.py": {

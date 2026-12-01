@@ -9,6 +9,8 @@ from pathlib import Path, PurePosixPath
 import subprocess
 import sys
 
+from tbook import template
+
 # Non-Python reads and dynamically loaded modules cannot be recovered from imports.
 # Keep these alongside the selector; new test constructors must declare such reads.
 EXTRA = {
@@ -107,6 +109,7 @@ def browser_applicable(tree, ident):
 def select(tree, previous, changed, *, full=False):
     tests = sorted(p for p in tree.files if p.startswith("tools/tests/test_") and p.endswith(".py"))
     ordinary, browser = [], []
+    layer_metadata_changed = any(template.layer_metadata_name(p) for p in changed)
     for test in tests:
         module = PurePosixPath(test).stem
         sources = set()
@@ -125,7 +128,8 @@ def select(tree, previous, changed, *, full=False):
                          for p in sources if p in view.files)
         if "example-monograph" in text:
             patterns.append("books/example-monograph/**")
-        affected = full or bool(set(changed) & sources) or any(
+        layer_reader = layer_metadata_changed and module == "test_template_layers"
+        affected = full or layer_reader or bool(set(changed) & sources) or any(
             fnmatch.fnmatchcase(p, pat) for p in changed for pat in patterns)
         classes = [n for n in ast.parse(tree.read(test)).body if isinstance(n, ast.ClassDef)]
         for cls in classes:
@@ -145,6 +149,11 @@ def select(tree, previous, changed, *, full=False):
                                   for n in cls.body) or any(isinstance(b, ast.Name) for b in cls.bases)):
                 ordinary.append(ident)
     return dict(unit_tests=sorted(ordinary), browser_tests=sorted(browser))
+
+
+def check_layer_manifests(root, layers):
+    for layer in layers:
+        subprocess.run(["./tbook", "template", "manifest", "--layer", layer, "--check"], cwd=root, check=True)
 
 
 def run_tests(names, *, required=False):
@@ -199,6 +208,7 @@ def local(args):
     print(json.dumps(dict(paths=changed, **selected), ensure_ascii=False, indent=2), flush=True)
     if args.list:
         return 0
+    check_layer_manifests(root, selected["layer_manifests"])
     run_tests(selected["unit_tests"])
     run_tests(selected["browser_tests"], required=True)
     if selected["suites"]:
