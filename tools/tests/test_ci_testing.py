@@ -368,6 +368,25 @@ class BrowserPlanningTests(unittest.TestCase):
                 self.assertEqual(result["selections"]["normal"]["unit_tests"], [])
                 planner.verify_results(result, {"plan": {"result": "success"}, "validate": {"result": "skipped"}})
 
+    def test_empty_downstream_keeps_unknown_inputs_with_a_post_build_hook(self):
+        path = "project/input.dat"
+        hook = '[site]\npost_build = ["python3", "docs/project/post_build.py", "project/input.dat"]'
+        old = self.tree(extra={path: "before"})
+        head = self.tree(extra={path: "after"})
+        hooked_old = self.tree(hook, extra={path: "before"})
+        hooked_head = self.tree(hook, extra={path: "after"})
+        for name, current, previous in (
+            ("both", hooked_head, hooked_old), ("head", hooked_head, old), ("base", head, hooked_old),
+        ):
+            with self.subTest(hook_at=name):
+                result = self.plan(current, previous, [path])
+                selected = result["selections"]["normal"]
+                self.assertTrue(result["tasks"]["validate"])
+                self.assertTrue(selected["site"])
+                self.assertEqual(selected["reasons"], [f"unknown impact: {path}"])
+                for key in ("books", "exports", "browser_tests", "suites", "films", "slides"):
+                    self.assertEqual(selected[key], [], key)
+
     def test_unknown_edits_keep_live_and_template_readers(self):
         path = "project/input.dat"
         visible = self.tree(hide="hide=[]")

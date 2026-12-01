@@ -607,7 +607,7 @@ def impact(current, previous, paths, *, full=False, template=False, repo=None):
 
     @cache
     def empty_downstream_templates():
-        # Only narrow unknown paths when neither endpoint has a publication inventory.
+        # Only narrow unknown paths when neither endpoint has a publication consumer.
         if not repo or template or previous is None or now or old:
             return ()
         if pages != site_pages.SitePages() or old_pages != pages:
@@ -616,6 +616,9 @@ def impact(current, previous, paths, *, full=False, template=False, repo=None):
         name = template_metadata.TEMPLATE_TOML
         for tree in (current, previous):
             if name not in tree.files or any(scope_contains(p, "static/") for p in tree.files):
+                return ()
+            # Post-build commands run from the repository root and may read host files.
+            if tree.toml("site.toml").get("site", {}).get("post_build") is not None:
                 return ()
             layer_configs = sorted(p for p in tree.files if p.endswith(".toml") and template_metadata.layer_metadata_name(p))
             try:

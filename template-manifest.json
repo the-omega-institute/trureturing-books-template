@@ -732,7 +732,7 @@
       "mode": "100644"
     },
     "tools/ci/plan.py": {
-      "sha256": "52c4fb4b3e878902ed4c07766cbd4f5b3ce5859742f2d0fdba3bd4207b734aed",
+      "sha256": "a0daaea24186f39c43e31a189fe4f8b5511cb10f3dbde116d3aa3657681042d4",
       "mode": "100644"
     },
     "tools/ci/pr_conventions.py": {
@@ -1120,7 +1120,7 @@
       "mode": "100644"
     },
     "tools/tests/test_ci_testing.py": {
-      "sha256": "f6dc6158ecf91f71781fb2cc3bf386496d463631e393eda89777495653039f93",
+      "sha256": "f0acf9ec15c71e396e9a7929db3e513b67cce1d0e5ddb000a1f544be2b8f6071",
       "mode": "100644"
     },
     "tools/tests/test_ci_transport.py": {
