@@ -21,7 +21,8 @@ body:
     id: acceptance
     attributes:
       label: 验收条件
-      description: 列出可确认完成的条件，以及迁移或兼容要求。
+      description: 每行填写一个可验证的结果，包括迁移或兼容要求。
+      value: '- [ ] '
     validations:
       required: true
   - type: textarea

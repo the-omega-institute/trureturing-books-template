@@ -46,7 +46,7 @@ git switch -c fix/ch19-proof-scope origin/main
 
 提交标题沿用 `type(scope): 摘要`，scope 使用小写字母、数字、连字符、点或斜线。破坏性变更可加 `!`，如 `feat(export)!: 调整输出目录`，正文写明迁移方法。PR 检查校验 PR 标题与源分支名；提交标题由作者和评审核对。
 
-Dependabot 在同仓的 `dependabot/` 分支提交 Actions 依赖更新，标题使用 `ci(deps): …`。
+Dependabot 在同仓的 `dependabot/` 分支提交依赖更新，标题使用 `ci(deps): …` 或 `build(deps): …`。
 
 两个书库自动化流程保留固定分支，手动接续同类升级时也可使用：
 
