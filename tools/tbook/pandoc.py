@@ -409,7 +409,7 @@ _MARK = 0xE000  # private-use placeholders for a heading's formulas and footnote
 _ATTR_BLOCK_RE = re.compile(r"\{([^{}\n]*)\}")
 _ATTR_ID_RE = re.compile(r"(?:^|\s)#([^\s{}#.=\"']+)")
 # An id in raw HTML (``<a id="x">``), which tools/filters/tr-book.lua also counts as a link target.
-_HTML_ID_RE = re.compile(r'<[A-Za-z][^<>]*?\sid="([^"]+)"')
+_HTML_ID_RE = re.compile(r"""<[A-Za-z][^<>]*?\sid\s*=\s*(?P<quote>["'])(?P<id>[^"']+)(?P=quote)""")
 # Files a Pandoc image can embed (a reference definition to anything else is a plain link).
 IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp")
 # What a written destination percent-encodes, as tbook.render does: a fragment (whitespace,
@@ -585,12 +585,11 @@ def contained_headings(md: str) -> list[Heading]:
 
 
 def with_heading_id(line: str, hid: str) -> str:
-    """``line``, a heading after block-quote or list markers (:func:`contained_headings`), with
-    the id ``hid`` unless it has one."""
+    """Set the export id of a heading after block-quote or list markers."""
     line = line.expandtabs(4)
     stack, pos = _containers(line)
     h = parse_heading(line[pos:]) if stack else None
-    if not h or (h[2] and h[2].id):
+    if not h:
         return line
     attrs = h[2] or mdscan.Attrs()
     attrs.id = hid
@@ -1034,9 +1033,10 @@ def explicit_ids(md: str) -> set[str]:
 
 @dataclass
 class HeadingIds:
-    """Ids given to the headings without one, and the fragments that reach them."""
+    """Ids assigned or changed during export, and the chapter fragments that reach them."""
 
     by_line: dict[str, dict[int, str]] = field(default_factory=dict)  # chapter → line → id
+    raw_ids: dict[str, dict[str, str]] = field(default_factory=dict)  # chapter → old id → export id
     # chapter → fragment → id: every fragment the chapter's page has (heading slugs, explicit and HTML ids)
     anchors: dict[str, dict[str, str]] = field(default_factory=dict)
 
@@ -1051,14 +1051,28 @@ def _heading_math(heads: list[Heading], render_math) -> dict[tuple[str, bool], s
     return dict(zip(items, shown)) if shown is not None else {}
 
 
+def _export_id(base: str, chapter_id: str, used: set[str]) -> str:
+    return _unique(base if base not in used else f"{chapter_id}--{_safe_id(base)}", used)
+
+
+def _raw_ids(md: str) -> list[str]:
+    lines = md.split("\n")
+    scan = mdscan.scan_blocks(lines)
+    ids = []
+    for line, hidden, carry in zip(lines, scan.hidden, scan.carry):
+        if hidden or "id" not in line or "<" not in line:
+            continue
+        ids.extend(m["id"] for m in mdscan.find_outside_code(_HTML_ID_RE, mdscan.close_comments(line, carry)))
+    return ids
+
+
 def assign_heading_ids(chapters: list[tuple[str, str]], chapter_ids: dict[str, str],
                        taken: set[str], *, render_math=None) -> HeadingIds:
-    """Give every heading without an explicit id one that is unique in the whole book.
+    """Allocate export ids for chapter headings and raw HTML anchors in the flattened book.
 
     ``chapters`` is ``(path, rendered Markdown)`` in book order; ``taken`` holds the ids
-    already in use (environments, chapters, parts…) and receives the new ones. A heading
-    keeps its mdBook slug when no other chapter uses it, otherwise it becomes
-    ``<chapter id>--<slug>``. ``anchors`` resolves a fragment within its chapter as the
+    already in use (environments, chapters, parts…) and receives the new ones. An id
+    that is already in use gets a chapter prefix. ``anchors`` resolves a fragment within its chapter as the
     chapter's HTML page does (its own explicit ids first, then mdBook's automatic heading
     ids, then Pandoc's, then ids in raw HTML), so ``other.md#summary`` reaches the "Summary"
     of ``other.md``, not the first in the book. Headings in block quotes and list items
@@ -1075,15 +1089,29 @@ def assign_heading_ids(chapters: list[tuple[str, str]], chapter_ids: dict[str, s
         flat = normalize_setext(md)
         top = find_headings(flat)
         parsed.append((posixpath.normpath(path), md, top, sorted(top + contained_headings(flat), key=lambda h: h.index)))
-    for _, _, _, heads in parsed:
-        taken |= {h.attrs.id for h in heads if h.attrs and h.attrs.id}
-    math = _heading_math([h for *_, heads in parsed for h in heads if not (h.attrs and h.attrs.id)], render_math)
     out = HeadingIds()
     for path, md, top, heads in parsed:
         cid = chapter_ids[path]
-        own = explicit_ids(md)
-        notes = footnote_numbers(md)
+        title = next((h for h in top if h.level == 1), None)
         lines = out.by_line.setdefault(path, {})
+        anchors = out.anchors[path] = {frag: frag for frag in explicit_ids(md)}
+        for h in heads:
+            if h.attrs and h.attrs.id:
+                frag = h.attrs.id
+                new = cid if h is title else _export_id(frag, cid, taken)
+                anchors[frag] = new
+                if new != frag:
+                    lines[h.index] = new
+    # Reserve authored anchors before automatic slugs, even in later chapters.
+    raw = {}
+    for path, md, _, _ in parsed:
+        raw[path] = {frag: _export_id(frag, chapter_ids[path], taken) for frag in dict.fromkeys(_raw_ids(md))}
+        out.raw_ids[path] = {frag: new for frag, new in raw[path].items() if new != frag}
+    math = _heading_math([h for *_, heads in parsed for h in heads if not (h.attrs and h.attrs.id)], render_math)
+    for path, md, top, heads in parsed:
+        cid = chapter_ids[path]
+        notes = footnote_numbers(md)
+        lines = out.by_line[path]
         # Automatic ids of this chapter, each tool de-duplicating its own as it does.
         mdbook_ids: set[str] = set()
         pandoc_ids: set[str] = set()
@@ -1100,17 +1128,16 @@ def assign_heading_ids(chapters: list[tuple[str, str]], chapter_ids: dict[str, s
                 new = cid  # restructure_chapter gives the chapter title its id
             else:
                 base = _safe_id(mdbook or gfm)
-                new = _unique(base if base not in taken else f"{cid}--{base}", taken)
+                new = _export_id(base, cid, taken)
                 lines[h.index] = new
             reach.append((mdbook, new))
             reach_pandoc.append((gfm, new))
-        anchors = out.anchors.setdefault(path, {})
-        anchors.update((frag, frag) for frag in sorted(own))
+        anchors = out.anchors[path]
         for frag, new in reach + reach_pandoc:
-            if frag and frag not in own:
+            if frag:
                 anchors.setdefault(frag, new)
-        for frag in _HTML_ID_RE.findall(md):
-            anchors.setdefault(frag, frag)
+        for frag, new in raw[path].items():
+            anchors.setdefault(frag, new)
     return out
 
 
@@ -1229,11 +1256,13 @@ class _Linker:
 
 def restructure_chapter(md: str, *, chapter_path: str, depth: int, chapter_id: str, title: str,
                         classes: list[str], kv: dict[str, str], linker: _Linker | None,
-                        heading_ids: dict[int, str] | None = None) -> str:
+                        heading_ids: dict[int, str] | None = None,
+                        raw_ids: dict[str, str] | None = None) -> str:
     """Shift headings by ``depth``, decorate the chapter title heading, rewrite links.
 
     ``heading_ids`` maps line numbers (of the setext-normalized text) to the ids that
-    :func:`assign_heading_ids` gave headings without one. A heading right under a line of
+    :func:`assign_heading_ids` assigned. ``raw_ids`` maps raw anchors to their export names.
+    A heading right under a line of
     text gets a blank line before it: mdBook reads it as a heading there, Pandoc
     (``blank_before_header``) would read the line, ``{#id}`` included, as paragraph text.
     So do a ``:::`` div opener (the HTML edition gets HTML that ends the paragraph; Pandoc
@@ -1251,6 +1280,14 @@ def restructure_chapter(md: str, *, chapter_path: str, depth: int, chapter_id: s
         if mask[i]:
             out.append(line)
             continue
+        if raw_ids and "id" in line and "<" in line:
+            def rename(m: re.Match) -> str:
+                tag = m[0]
+                a, b = m.start("id") - m.start(), m.end("id") - m.start()
+                return tag[:a] + raw_ids.get(m["id"], m["id"]) + tag[b:]
+
+            line = mdscan.map_closed(lambda s: mdscan.sub_outside_code(_HTML_ID_RE, rename, s),
+                                     line, scan.carry[i])
         h = parse_heading(line)
         if h:
             level, text, attrs = h
@@ -1258,11 +1295,11 @@ def restructure_chapter(md: str, *, chapter_path: str, depth: int, chapter_id: s
                 text = linker.rewrite_line(text, chapter_path)
             if not title_done and level == 1:
                 attrs = attrs or mdscan.Attrs()
-                attrs.id = attrs.id or chapter_id
+                attrs.id = chapter_id
                 attrs.classes = [*classes, *[c for c in attrs.classes if c not in classes]]
                 attrs.kv = {**kv, **attrs.kv}
                 title_done = True
-            elif heading_ids and i in heading_ids and not (attrs and attrs.id):
+            elif heading_ids and i in heading_ids:
                 attrs = attrs or mdscan.Attrs()
                 attrs.id = heading_ids[i]
             if out and out[-1].strip():
@@ -1370,8 +1407,9 @@ def stage(site: config.Site, book: config.Book, edition: config.Edition, model: 
     for doc, md in rendered:
         heads = [h for h in find_headings(normalize_setext(md)) if h.level == 1]
         cid = heads[0].attrs.id if heads and heads[0].attrs and heads[0].attrs.id else ""
-        if not cid:
-            base = cid = chapter_slug(doc.chapter.path)
+        base = cid or chapter_slug(doc.chapter.path)
+        cid = base
+        if cid in taken:
             n = 2
             while cid in taken:
                 cid, n = f"{base}-{n}", n + 1
@@ -1417,7 +1455,7 @@ def stage(site: config.Site, book: config.Book, edition: config.Edition, model: 
         path = posixpath.normpath(ch.path)
         pieces.append(restructure_chapter(scope_footnotes(md, cid), chapter_path=ch.path, depth=ch.depth,
                                           chapter_id=cid, title=ch.title_md or ch.title, classes=classes, kv=kv, linker=linker,
-                                          heading_ids=heading_ids.by_line.get(path)))
+                                          heading_ids=heading_ids.by_line.get(path), raw_ids=heading_ids.raw_ids.get(path)))
         heads = [h for h in find_headings(pieces[-1]) if h.attrs and h.attrs.id == cid]
         result.chapters.append(StagedChapter(path=ch.path, id=cid, section=ch.section, depth=ch.depth,
                                              title=heads[0].text if heads else ch.title))

@@ -896,6 +896,29 @@ class ChapterFragmentTest(unittest.TestCase):
         self.assertEqual(ids.anchors["b.md"], {"sec-own": "sec-own", "乙": "ch-b", "注释2": "注释2", "注释b": "注释2",
                                                "raw-x": "raw-x"})
 
+    def test_reused_authored_ids_stay_local_in_the_flattened_book(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            staged = stage_chapters(Path(tmp), {
+                "first.md": '# First\n\n## Detail {#detail}\n\n- <a id="transport"></a>[Moved](third.md#transport)\n',
+                "second.md": "# Second\n\n## Alias {#detail}\n\n[First](first.md#detail) [Here](#detail)\n",
+                "third.md": '# Third\n\n## Transport {#transport}\n\n[Alias](second.md#detail) [Old](first.md#transport)\n'
+                            '\n`<a id="transport"></a>`\n',
+            })
+            md = staged.book_md.read_text(encoding="utf-8")
+            headings = heading_ids(md)
+            self.assertEqual(len(headings), len(set(headings)), headings)
+            self.assertIn('## Detail {#detail}', md)
+            self.assertIn('## Alias {#ch-second--detail}', md)
+            self.assertIn('## Transport {#transport}', md)
+            self.assertIn('<a id="ch-first--transport"></a>[Moved](#transport)', md)
+            self.assertIn('[First](#detail) [Here](#ch-second--detail)', md)
+            self.assertIn('[Alias](#ch-second--detail) [Old](#ch-first--transport)', md)
+            self.assertIn('`<a id="transport"></a>`', md)
+            if have_pandoc():
+                err = pandoc_stderr(staged)
+                self.assertNotIn("Duplicate identifier", err)
+                self.assertNotIn("dangling", err)
+
     def test_missing_fragment_dangles(self):
         ids = tp.assign_heading_ids(self.CHAPTERS, {"a.md": "ch-a", "b.md": "ch-b"}, {"ch-a", "ch-b"})
         with tempfile.TemporaryDirectory() as tmp:
