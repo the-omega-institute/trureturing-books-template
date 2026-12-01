@@ -35,13 +35,21 @@ echo "setup: Python packages for $PYTHON"
 "$PYTHON" -m pip install --disable-pip-version-check ${PIP_ARGS:-} -r "$HERE/requirements.txt"
 
 mkdir -p "$MODELS"
-for f in kokoro-v1.0.onnx voices-v1.0.bin; do
-  if [ ! -s "$MODELS/$f" ]; then
+# The release can change the bytes under the same asset names. Build both files
+# before replacing the cached release; a failed download can be retried.
+if [ "$(cat "$MODELS/.kokoro-release" 2>/dev/null || true)" != "$KOKORO_RELEASE" ] ||
+   [ ! -s "$MODELS/kokoro-v1.0.onnx" ] || [ ! -s "$MODELS/voices-v1.0.bin" ]; then
+  staging="$(mktemp -d "$MODELS/.download.XXXXXXXX")"
+  trap 'rm -rf -- "$staging"' EXIT
+  for f in kokoro-v1.0.onnx voices-v1.0.bin; do
     echo "setup: downloading $f into $MODELS"
-    curl -fL --retry 3 -o "$MODELS/$f.part" "$KOKORO_URL/$f"
-    mv "$MODELS/$f.part" "$MODELS/$f"
-  fi
-done
+    curl -fL --retry 3 -o "$staging/$f" "$KOKORO_URL/$f"
+  done
+  printf '%s\n' "$KOKORO_RELEASE" > "$staging/.kokoro-release"
+  for f in kokoro-v1.0.onnx voices-v1.0.bin .kokoro-release; do
+    mv -f "$staging/$f" "$MODELS/$f"
+  done
+fi
 
 missing=()
 for p in orbitron chakra-petch jetbrains-mono rajdhani noto-sans-sc; do

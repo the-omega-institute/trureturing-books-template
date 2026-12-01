@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- 直接下载的出版工具、字体、媒体和验证工具按正式发行更新。Playwright 容器与 npm 工具链合在同一个 Dependabot PR 中验证。
+
 - 维护工具默认安装正式版。书库模板每日检查 Chrono Harness 发行和包依赖，并为依赖 PR 生成托管文件清单。
 
 - Harness CI 冷启动下载遇到 HTTP 错误或摘要不匹配时，移出本次下载和安装，再执行一次安装及 SHA-256 校验。

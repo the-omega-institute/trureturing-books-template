@@ -8,11 +8,11 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "119caaa76db781b9b278a4d3fa3fc22a18bce1f59511f30a04c33afd976ac6fa",
+      "sha256": "a9833325a057e41d19d2b74cea748bab558b3d2133f723d85255cc5fdc4a1941",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
-      "sha256": "97f168e21733e764d7bb5a39d6a042aaa2c4fc91bd09e51f34727e18e88c4b53",
+      "sha256": "1379fa11aab955d775a9874398a553279c80f00f17f3f6fc97cf0d7dc31a5705",
       "mode": "100644"
     },
     ".chrono-harness/check-template-host.sh": {
@@ -124,7 +124,7 @@
       "mode": "100644"
     },
     ".github/dependabot.yml": {
-      "sha256": "23e17f7762c2c2461faebae70505ae01c334333602b11a3d2bfc603247755e4c",
+      "sha256": "f868b74bac4f965ad4f3567c02498ada448fc8ad92e615c0f1a213d4cf16a83c",
       "mode": "100644"
     },
     ".github/pull_request_template.md": {
@@ -136,7 +136,7 @@
       "mode": "100644"
     },
     ".github/workflows/check.yml": {
-      "sha256": "a18cdf71475045bdc8171cb54de251aaafdafda69c8bcf773c4961feded0c01c",
+      "sha256": "9c989698207a8374186ee552cec3f78292c8d27e9c33b964c2a66f8c4a01a9ab",
       "mode": "100644"
     },
     ".github/workflows/ci.yml": {
@@ -168,11 +168,11 @@
       "mode": "100644"
     },
     ".github/workflows/stable-dependencies.yml": {
-      "sha256": "41b29d98f39258ce29d1c2b3e01fc6407c246d554fda3fe91b10c80902492139",
+      "sha256": "53f0b9f6d08d036c15c0464dec226d6877d4ea6a297a491e11c73fa72070e6bb",
       "mode": "100644"
     },
     ".github/workflows/template-release.yml": {
-      "sha256": "bc8003b0e1f3e434d62950c782d4d2e7ac0fd7a152b8694cdcd8e91a7b3900d4",
+      "sha256": "7a27fbf1d1c329d305825d09b7c353fa61b2751b819311bb31121826a03452e1",
       "mode": "100644"
     },
     ".github/workflows/template-sync.yml": {
@@ -212,7 +212,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "52b9e423191425187b505b77bf4f0916bbbb3e717f500298f33a98ee55819191",
+      "sha256": "9bb7c6b92fe6d30e485feb105b25d86864dff5d97d10a0d7e3c6e55d5d2b7e42",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -236,7 +236,7 @@
       "mode": "100644"
     },
     "docs/UPGRADING.md": {
-      "sha256": "ed77f646010c6d4357094febf33b38421e14b8e41a9f2df90afb2f27ffb9f1fd",
+      "sha256": "ec4cabf8338f1d6ef6489f559e371ffc10e80ff4152d9673234418e3290eb95b",
       "mode": "100644"
     },
     "docs/VERIFICATION.md": {
@@ -464,7 +464,7 @@
       "mode": "100644"
     },
     "theme/film/setup.sh": {
-      "sha256": "1550c0e8847584673821aee79d51eb9ab8a965bcdea09b818d7c6913b3eb1cfe",
+      "sha256": "704b5b23f102d69cfa2ac158bb3ad32b2cd04062d07d95a54d4a25d07e83769f",
       "mode": "100755"
     },
     "theme/film/shot.js": {
@@ -676,7 +676,7 @@
       "mode": "100644"
     },
     "theme/viz/vendor/README.md": {
-      "sha256": "157d1a986edd53d74dc6fbc2b787f256079c6fcebce3664eb01826ae42cea610",
+      "sha256": "c30f36c51231a0e59245220b8f1529ecd39245de96d0be4e1bcac0e02ba7f524",
       "mode": "100644"
     },
     "theme/viz/vendor/three.LICENSE": {
@@ -712,7 +712,7 @@
       "mode": "100644"
     },
     "tools/ci/harness_release.py": {
-      "sha256": "fea7b4ce5dbc71bbc9746436055bce55540dccc642332c40f4c385e6af5de595",
+      "sha256": "9e65d00d4cfa81386ac9724276f820c8fc9985b53c50f9d34df120119698651e",
       "mode": "100644"
     },
     "tools/ci/pages_rate.py": {
@@ -743,6 +743,10 @@
       "sha256": "3f61dcfc793fcce38e2de11e651d0f9a5fde878a77b4e304dfc3318f950bf3dd",
       "mode": "100644"
     },
+    "tools/ci/tool_releases.py": {
+      "sha256": "f6921b32f3300b4fe59cc020937bd367a517ca7581e56faaabc154e9a132934f",
+      "mode": "100644"
+    },
     "tools/ci/trusted_cache.py": {
       "sha256": "7e24d23f7a3e4c9cc7c11f9a0f1add0c8e9d7998471655f3dcd52fcad2c28154",
       "mode": "100644"
@@ -764,7 +768,7 @@
       "mode": "100644"
     },
     "tools/container/smoke.py": {
-      "sha256": "b73318f344e9dec48ae6d1c71c7fa187af77b2cf2154bc419fd4d9c45760c679",
+      "sha256": "f2bd38c314c9aa9e7eaaeaa0b9c9d655061e62883a060b6457d741e6f550eb74",
       "mode": "100644"
     },
     "tools/fetch-fonts.sh": {
@@ -1264,7 +1268,7 @@
       "mode": "100644"
     },
     "tools/tests/test_stable_dependencies.py": {
-      "sha256": "e27d78a8d57efc9dcffc32d8b38744ecc931769a16901696d547c7f06dfa6337",
+      "sha256": "5ae3d1b288c6e3d6c91408a915e7cdc3a643ddd98385d6024f33fbbb02e6b6bb",
       "mode": "100644"
     },
     "tools/tests/test_stats.py": {
