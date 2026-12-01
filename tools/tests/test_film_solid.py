@@ -14,7 +14,6 @@ import importlib.util
 import io
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -58,21 +57,17 @@ def load_build():
         sys.path.remove(str(THEME_FILM))
 
 
-def fixture(case: unittest.TestCase, *, solid: bool = True) -> Path:
-    """A film with one scene that draws a unit sphere as a solid shot (or, without ``solid``, the example film
-    as it is but with no solid shots)."""
-    tmp = Path(tempfile.mkdtemp())
-    case.addCleanup(shutil.rmtree, tmp)
-    book = temp_book(tmp)
-    d = copy_example(book)
+def fixture(root: Path, *, solid: bool = True) -> Path:
+    """A one-scene film from the managed starter, with or without a solid shot."""
+    book = temp_book(root)
+    with mock.patch.object(film, "_lock", return_value=fake_lock()):
+        film.scaffold(book, "ball", "球体", "Sphere", released="2026-11-13")
+    d = book.films_dir / "ball"
     meta = json.loads((d / "film.json").read_text(encoding="utf-8"))
     if solid:
         meta["solid"] = True
-        meta.pop("scripts", None)
-        (d / "script.json").write_text(json.dumps(SCRIPT, ensure_ascii=False), encoding="utf-8")
-        (d / "scenes.js").write_text(SCENES, encoding="utf-8")
-    else:
-        meta.pop("solid", None)
+    (d / "script.json").write_text(json.dumps(SCRIPT, ensure_ascii=False), encoding="utf-8")
+    (d / "scenes.js").write_text(SCENES if solid else "SCENES.ball = S => {};\n", encoding="utf-8")
     (d / "film.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     return d
 
@@ -89,10 +84,12 @@ def page_data(html: str) -> dict:
     return json.loads(html.split("window.DATA=", 1)[1].split(";</script>", 1)[0].replace("<\\/", "</"))
 
 
-@needs_example
 class PageAssemblyTest(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+
     def test_solid_film_gets_the_core_and_three(self):
-        d = fixture(self)
+        d = fixture(self.root)
         data = page_data(assemble(d))
         self.assertEqual(data["solid"], {"core": "solid/solid-core.js"})
         solid = d / "out" / "solid"
@@ -101,16 +98,17 @@ class PageAssemblyTest(unittest.TestCase):
             self.assertEqual((solid / "vendor" / name).read_bytes(), (film.SOLID_VENDOR / name).read_bytes(), name)
 
     def test_film_without_solid_shots_loads_no_three(self):
-        d = fixture(self, solid=False)
+        d = fixture(self.root, solid=False)
         (d / "out" / "solid").mkdir(parents=True)  # left over from an earlier build with solid shots
         html = assemble(d)
         self.assertNotIn("solid", page_data(html))
         self.assertFalse((d / "out" / "solid").exists())
         self.assertNotIn("three", html.split("<script>", 2)[0])
 
+    @needs_example
     @needs_listed_example
     def test_scripts_are_inlined_before_scenes(self):
-        d = fixture(self, solid=False)  # the example: film.json scripts lists the phase torus model
+        d = copy_example(temp_book(self.root))  # film.json scripts lists the phase torus model
         html = assemble(d)
         model = html.index("window.PHASE_TORUS")
         self.assertLess(html.index("function solid(key"), model)
@@ -131,26 +129,16 @@ def browser_ready() -> bool:
     return bool(NODE and (paths.ROOT / "node_modules" / "playwright-chromium").is_dir() and doctor.chromium_path())
 
 
-@needs_example
 @unittest.skipUnless(browser_ready(), "node, node_modules/playwright-chromium and a Chromium are required")
 class SolidShotInTheBrowser(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.dir = fixture(cls._case())
-        assemble(cls.dir)
-        cls.out = cls.dir / "out"
+        root = Path(cls.enterClassContext(tempfile.TemporaryDirectory()))
+        directory = fixture(root)
+        assemble(directory)
+        cls.out = directory / "out"
         cls.first = cls.run_harness(["1", "2.2", "0.9"])
         cls.second = cls.run_harness(["2.2", "0.9", "1"])
-
-    @classmethod
-    def _case(cls):
-        case = unittest.TestCase()
-        cls._cleanups = case
-        return case
-
-    @classmethod
-    def tearDownClass(cls):
-        cls._cleanups.doCleanups()
 
     @classmethod
     def run_harness(cls, times: list[str], extra_args: str = "") -> dict:

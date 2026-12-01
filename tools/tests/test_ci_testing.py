@@ -190,6 +190,22 @@ class LocalVizRunnerTests(unittest.TestCase):
         self.assertEqual(self.run_viz("--base").returncode, 2)
 
 
+class FixtureInputsTests(unittest.TestCase):
+    def test_film_starter_changes_select_solid_film_checks_without_host_books(self):
+        source = "tools/tests/test_film_solid.py"
+        tree = mock.Mock(spec=["files", "read"], files={source})
+        tree.read.return_value = """
+import unittest
+class PageAssemblyTest(unittest.TestCase):
+    def test_assembly(self): pass
+class SolidShotInTheBrowser(unittest.TestCase):
+    def test_render(self): pass
+"""
+        selected = testing.select(tree, None, ["templates/film/film.json"])
+        self.assertEqual(selected["unit_tests"], ["test_film_solid.PageAssemblyTest"])
+        self.assertEqual(selected["browser_tests"], ["test_film_solid.SolidShotInTheBrowser"])
+
+
 class SelectionTests(unittest.TestCase):
     setUp = fixtures.AffectedPlanTest.setUp
     git = fixtures.AffectedPlanTest.git

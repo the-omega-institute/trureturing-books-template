@@ -13,11 +13,10 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
-import subprocess
 import unittest
 
+from test_viz import run_runtime_harness
 from tbook import doctor, paths, viz
 
 NODE = viz.node_executable()
@@ -63,13 +62,6 @@ class VendoredThree(unittest.TestCase):
             self.assertNotIn(word, code, word)
         self.assertIn("solid-core.js", viz.RUNTIME_FILES)
 
-    def test_browser_fixture_names_no_book(self):
-        # A books repository hides the example books; the harness must run under whichever book is visible.
-        for name in ("solid_harness.mjs", "viz_solid_program_harness.mjs"):
-            harness = (paths.TOOLS / "tests" / name).read_text(encoding="utf-8")
-            self.assertNotIn("/site/example-", harness, name)
-            self.assertIn("listBooks()", harness, name)
-
     def test_published_with_the_runtime(self):
         import tempfile
         from pathlib import Path
@@ -86,15 +78,14 @@ def browser_ready() -> bool:
 
 def run_harness(name: str) -> tuple[dict, str]:
     """Run a browser harness of tools/tests/ and collect its { name, ok, detail } lines by name."""
-    env = dict(os.environ)
-    env.setdefault("PW_CHROMIUM_PATH", doctor.chromium_path())
-    r = subprocess.run([NODE, str(paths.TOOLS / "tests" / name)], capture_output=True, text=True,
-                       timeout=600, env=env, cwd=paths.ROOT)
+    r = run_runtime_harness(NODE, name, timeout=600)
+    if r.returncode:
+        raise AssertionError(f"{name} exited {r.returncode}:\n{r.stdout}{r.stderr}")
     results = {}
     for line in r.stdout.splitlines():
         if line.startswith("{"):
             row = json.loads(line)
-            if "skip" in row:  # no visible book to serve the runtime from
+            if "skip" in row:
                 raise unittest.SkipTest(row["skip"])
             if "name" in row:
                 results[row["name"]] = row

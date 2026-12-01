@@ -26,6 +26,7 @@ EXTRA = {
     "test_pdf*": ["tools/filters/**", "theme/typst/**"],
     "test_*viz*": ["tools/node/viz*", "theme/viz/**", "templates/viz/**", "tools/tests/*harness.mjs"],
     "test_*film*": ["theme/film/**", "tools/tests/*harness.mjs"],
+    "test_film_solid": ["templates/film/**"],
     "test_slides": ["theme/slides/**", "templates/slides/**", "tools/node/slides*"],
     "test_*fig*": ["tools/figkit/**", "templates/figure/**", "tools/node/figure*"],
     "test_html": ["theme/mdbook/**", "tools/node/**"],
@@ -47,7 +48,7 @@ BROWSER = {
     **{f"test_viz_kit.{name}": ["theme/viz/**", "tools/node/viz*", "tools/tests/kit_harness.mjs"]
        for name in ("KitInTheBrowser", "FrozenAndCapitalsGate")},
     "test_film_solid.SolidShotInTheBrowser": ["theme/film/**", "theme/viz/solid*", "theme/viz/vendor/**",
-                                            "tools/tests/film_solid_harness.mjs"],
+                                            "templates/film/**", "tools/tests/film_solid_harness.mjs"],
     "test_figure_shots.ShotGeometryTests": ["tools/tbook/figure.py", "tools/figkit/**",
                                           "tools/tests/figure-shots.mjs"],
 }
