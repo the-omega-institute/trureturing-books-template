@@ -4,7 +4,7 @@
 
 ## [Unreleased]
 
-- Nyx 助手升级到 v0.2.10。从“讲解本页”和“带我导读”可按当前选区、段落和证据来源提问，语音导读可定位到书中原文。面板沿用书库标识与配色，授权与语音偏好收在“设置”内。[Nyx Assistant SDK](https://github.com/ChronoAIProject/nyx-assistant-sdk)
+- Nyx 助手升级到 v0.3.0，使用 SDK 内置的页面导读。从“讲解本页”和“带我导读”可按当前选区、段落和证据来源提问，语音导读可定位到书中原文。面板沿用书库标识与配色，授权与语音偏好收在“设置”内。[Nyx Assistant SDK](https://github.com/ChronoAIProject/nyx-assistant-sdk)
 
 ## [1.29.0] - 2026-12-01
 
