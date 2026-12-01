@@ -1,6 +1,6 @@
 """Availability of the repository's example books for integration tests."""
 
-from tbook import config, paths
+from tbook import config, paths, template
 
 
 def example_shown(slug: str = "example-monograph") -> bool:
@@ -11,3 +11,10 @@ def example_shown(slug: str = "example-monograph") -> bool:
         return False
     finally:
         config.load_site.cache_clear()
+
+
+def example_fixture(slug: str = "example-monograph") -> bool:
+    """The source repository tests its own fixtures even in the hidden-books smoke."""
+    return (paths.BOOKS / slug / "book.toml").is_file() and (
+        example_shown(slug) or template._origin_repo(paths.ROOT).lower() == template.DEFAULT_REPO
+    )

@@ -94,7 +94,7 @@ def main():
                       "changed": changed, **result}, ensure_ascii=False), flush=True)
     if args.list:
         if "test:tbook" in selected:
-            print(json.dumps(plan.impact(current, old, changed), ensure_ascii=False, indent=2))
+            print(json.dumps(plan.impact(current, old, changed, template=source_host), ensure_ascii=False, indent=2))
         return
     # CI validates the committed publication manifest in the existing matrix.
     # Setup may refresh this checkout's guide and Copier answers afterwards.
