@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- 接入 Chrono Harness 模板正式分支的宿主初始化与发布校验。书库自身的 Dependabot 跟踪 19 个组件安装 Action，CI 在 Linux 和 macOS 验证选用的工具。
+
 - 每日字体检查跟踪 Google Fonts 发布的 Chakra Petch。构建使用固定提交，更新 PR 同步刷新四个字重的 SHA-256。
 
 - Nyx 助手升级到 v0.3.0，使用 SDK 内置的页面导读。从“讲解本页”和“带我导读”可按当前选区、段落和证据来源提问，语音导读可定位到书中原文。面板沿用书库标识与配色，授权与语音偏好收在“设置”内。[Nyx Assistant SDK](https://github.com/ChronoAIProject/nyx-assistant-sdk)

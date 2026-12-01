@@ -137,16 +137,6 @@ def harness_tools(c):
                       f'url = "{new_url}", checksum = "sha256:{digest}"')
         c.replace(CONFIG, f'[tools."http:{command}"]\nversion = "{entry["version"]}"',
                   f'[tools."http:{command}"]\nversion = "{new}"')
-    new, info = stable("chrono-harness/chrono-harness-host-release")
-    linux = asset_hash(info, "chrono-host-release-linux-x86_64")
-    mac = asset_hash(info, "chrono-host-release-macos-aarch64")
-    c.replace(PINS, c.match(PINS, r'^(select_platform "\$\(uname -s\)-\$\(uname -m\)" [a-f0-9]{64} [a-f0-9]{64})$'),
-              f'select_platform "$(uname -s)-$(uname -m)" {linux} {mac}')
-    for file in (PINS, ".github/workflows/issue-roadmap.yml"):
-        old = c.match(file, rf"chrono-harness-host-release/releases/download/v({SEMVER})/")
-        c.replace(file, f"chrono-harness-host-release/releases/download/v{old}/", f"chrono-harness-host-release/releases/download/v{new}/")
-    workflow = ".github/workflows/issue-roadmap.yml"
-    c.replace(workflow, c.match(workflow, r'echo "([a-f0-9]{64})  chrono-host-release"'), linux)
 
 
 def release_series(repo, pattern):

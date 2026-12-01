@@ -1,0 +1,65 @@
+name: Install the book CI's fixed Harness tools
+description: Register the verified component binaries with mise for the book checks.
+outputs:
+  pins:
+    description: Combined component recipes for the selected tools installer
+    value: ${{ steps.recipes.outputs.pins }}
+runs:
+  using: composite
+  steps:
+    - id: cache
+      uses: chrono-harness/chrono-harness-cache@a5b79db6b54872bcb9755b2a352f5766ee5fbe27
+    - id: ci
+      uses: chrono-harness/chrono-harness-ci@0a739c4b74da1980a0ca202d5671a13e35ecac2e
+    - id: diagnostics
+      uses: chrono-harness/chrono-harness-diagnostics@d4e99ea00dc68209104bf9bebbcd4d59a396554a
+    - id: distribution
+      uses: chrono-harness/chrono-harness-distribution@b96aad48ff00023347be1f48e95ddb645f801158
+    - id: host-release
+      uses: chrono-harness/chrono-harness-host-release@60cf65e4486e02c95835dfc3183f6e6ff406e07f
+    - id: instructions
+      uses: chrono-harness/chrono-harness-instructions@c7b0fa59d80c87d01e0b7ef41134d7775531d987
+    - id: judge-ci
+      uses: chrono-harness/chrono-harness-judge-ci@5bfbc9ce10dee7c048ee942df477f71da4877d80
+    - id: judge-cost
+      uses: chrono-harness/chrono-harness-judge-cost@231362a510db34f73c5261991b944ba8f0640320
+    - id: judge-filemap
+      uses: chrono-harness/chrono-harness-judge-filemap@4642a355babeb084c21463af12242abc04b9c017
+    - id: judge-mixed
+      uses: chrono-harness/chrono-harness-judge-mixed@9ef8b1f4c6be6a5b5b44ccebbc34d2869786002a
+    - id: judge-projects
+      uses: chrono-harness/chrono-harness-judge-projects@67e5a4dcdcc0ee7b4183e80a10c90d4b7f38359d
+    - id: judge-registration
+      uses: chrono-harness/chrono-harness-judge-registration@c5b0c59cbd8c8c11de01b81dd16d0a16ca5a6976
+    - id: judge-routes
+      uses: chrono-harness/chrono-harness-judge-routes@27876a5fabef78037bc07ae7c6dd72d23b2cc76e
+    - id: judge-workflow
+      uses: chrono-harness/chrono-harness-judge-workflow@d5a08bbbf86d0cb6692bb5f2c5c63ecb404f9778
+    - id: runner
+      uses: chrono-harness/chrono-harness-runner@2a40743655d242b72668eff5677afdcb8ec2bfed
+    - id: test-git
+      uses: chrono-harness/chrono-harness-test-git@6495eda35f54716677312bb216d23d3337afd615
+    - id: worktree
+      uses: chrono-harness/chrono-harness-worktree@9a9819eed17aa16285e4c810a1d47c7832506621
+    - id: recipes
+      shell: python
+      env:
+        COMPONENT_STEPS: ${{ toJSON(steps) }}
+      run: |
+        import json
+        import os
+        import subprocess
+        import tempfile
+        import tomllib
+        from pathlib import Path
+
+        with tempfile.NamedTemporaryFile(mode="w", dir=os.environ["RUNNER_TEMP"], delete=False) as pins:
+            for step in json.loads(os.environ["COMPONENT_STEPS"]).values():
+                outputs = step["outputs"]
+                recipe = Path(outputs["pin"]).read_text()
+                directory = Path(outputs["executable"]).parent
+                for tool, entry in tomllib.loads(recipe)["tools"].items():
+                    subprocess.run(["mise", "link", "--force", f"{tool}@{entry['version']}", directory], check=True)
+                pins.write(recipe.rstrip() + "\n\n")
+        with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+            print(f"pins={pins.name}", file=output)

@@ -88,7 +88,9 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
 manifest=$work/mise.toml
-: > "$manifest"
+fixed_pins=${CHRONO_CI_FIXED_PINS:-}
+if [ -n "${CHRONO_TOOL_CHANNEL+x}" ]; then fixed_pins=; fi
+if [ -n "$fixed_pins" ]; then cat "$fixed_pins" > "$manifest"; else : > "$manifest"; fi
 disabled=$(mise settings get disable_tools)
 legacy=$config_dir/zz-chrono-harness-resolved.toml
 projection=$config_dir/selected-chrono-harness.toml
@@ -148,7 +150,7 @@ resolve_dynamic() {
         downloads=$(mktemp -d "$temp_parent/chrono-install.XXXXXXXX")
         seed=$downloads/chrono-host-release
         curl --disable --proto '=https' --proto-redir '=https' --fail --silent --show-error --location \
-            "https://github.com/chrono-harness/chrono-harness-host-release/releases/download/v0.1.15/chrono-host-release-$asset" -o "$seed"
+            "https://github.com/chrono-harness/chrono-harness-host-release/releases/download/v0.1.15/chrono-host-release-$asset?request=${downloads##*/}" -o "$seed"
         verify "$seed" "$seed_sha"
         chmod 700 "$seed"
     fi
@@ -180,7 +182,9 @@ AUTH
         done
     fi
     "$seed" resolve-install-v1 --mise-tool "$command" "$repository" "$selector" \
-        "$command-linux-x86_64" "$command-macos-aarch64" "$pages"/*.json >> "$manifest"
+        "$command-linux-x86_64" "$command-macos-aarch64" "$pages"/*.json > "$work/release.toml"
+    # GitHub release assets redirect to time-limited URLs. Request a fresh redirect.
+    sed "s|\", checksum = |?request=${downloads##*/}\", checksum = |" "$work/release.toml" >> "$manifest"
 }
 # Resolve each enabled command once, then install and verify that exact selection.
 set --
@@ -189,6 +193,8 @@ while read -r command repository default_selector; do
     select_tool "$command" "$default_selector" || continue
     if [ "$dynamic" = 0 ]; then
         source=$config_dir/chrono-harness.toml
+    elif [ -n "$fixed_pins" ] && grep -Fqx "[tools.\"http:$command\"]" "$fixed_pins"; then
+        source=$manifest
     else
         resolve_dynamic
         source=$manifest
