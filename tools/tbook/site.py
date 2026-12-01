@@ -742,8 +742,9 @@ def write_assets(out: Path, *, katex: bool = False, nyx_assistant: bool = False)
     (adir / "favicon.svg").write_text(icon, encoding="utf-8")
     names = ["site.css", "site.js", "tokens.css", "favicon.svg"]
     if nyx_assistant:
-        shutil.copy2(paths.THEME / "mdbook" / "nyx-reader.js", adir / "nyx-reader.js")
-        names.append("nyx-reader.js")
+        for name in ("nyx-reader.css", "nyx-reader.js"):
+            shutil.copy2(paths.THEME / "mdbook" / name, adir / name)
+            names.append(name)
     kdir = adir / posixpath.dirname(KATEX_CSS)
     if kdir.is_dir():
         shutil.rmtree(kdir)
@@ -828,6 +829,7 @@ def page(frame: Frame, *, prefix: str, titles: Callable[[str], str], description
     head += [f'<link rel="stylesheet" href="{esc(frame.asset(prefix, "site.css"))}">', lang_style(langs),
              f'<script src="{esc(frame.asset(prefix, "site.js"))}"></script>']
     if frame.site.nyx_assistant:
+        head.append(f'<link rel="stylesheet" href="{esc(frame.asset(prefix, "nyx-reader.css"))}">')
         head.append(f'<script defer src="{esc(frame.asset(prefix, "nyx-reader.js"))}"></script>')
     head += [
         "</head>",

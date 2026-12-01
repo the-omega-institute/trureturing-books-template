@@ -17,7 +17,7 @@
 
 所有构建命令都接受 `--book <slug>`（可重复）与 `--lang <code>`（可重复）。所选的书都没有 `--lang` 指定的语言版本时，构建报错退出（退出码 2），不会静默跳过。
 
-在 `site.toml` 的 `[site]` 下设置 `nyx_assistant = true`，书库首页、书籍主页和 HTML 章节会显示 Nyx 助手。读者点击助手并授权自己的 NyxID 后，可以就当前页提问。助手按需分段读取正文，使用 Nyx 官方服务进行文字对话。浏览器从 jsDelivr 加载固定版本的挂件并校验完整性。设为 `false` 或省略该项即可关闭。[Nyx Assistant SDK](https://github.com/ChronoAIProject/nyx-assistant-sdk)
+在 `site.toml` 的 `[site]` 下设置 `nyx_assistant = true`，书库首页、书籍主页和 HTML 章节会显示 Nyx 助手。读者点击助手并授权自己的 NyxID 后，可以就当前页提问。助手按需分段读取正文。手动勾选“启用语音通话”时，浏览器会请求使用默认麦克风，随后释放音轨。点击“语音通话”开始通话。浏览器会记住语音偏好，读者也可随时打字。浏览器从 jsDelivr 加载固定版本的挂件并校验完整性，助手随页面切换霓虹或纸面配色。设为 `false` 或省略该项即可关闭。[Nyx Assistant SDK](https://github.com/ChronoAIProject/nyx-assistant-sdk)
 
 EPUB 保留原生 MathML。超宽公式与表格在各自容器内横向滚动，保留完整内容和阅读字号；页面本身应随阅读栏宽度重排。EPUBCheck 验证结构，不能代替已知版面问题处的阅读检查；浏览器原生 MathML 的检查也不等于 Apple Books 实测认证。
 

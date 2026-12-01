@@ -1,0 +1,23 @@
+/* Shared by the library and mdBook. The active page supplies the palette. */
+nyx-assistant {
+  color-scheme: var(--color-scheme, dark);
+  accent-color: var(--tr-cyan);
+  --nyx-text: var(--tr-ink);
+  --nyx-muted: var(--tr-dim);
+  --nyx-surface: var(--tr-panel-solid);
+  --nyx-panel-surface: var(--tr-panel-solid);
+  --nyx-accent: var(--tr-cyan);
+  --nyx-accent-text: var(--tr-on-accent);
+  --nyx-border: var(--tr-line-hot);
+  --nyx-control-surface: var(--tr-sheet);
+  --nyx-control-font: var(--tr-font-display);
+  --nyx-radius: 0px;
+  --nyx-panel-max-height: min(34em, calc(100dvh - 32px));
+}
+
+/* mdBook uses a smaller root rem than the library. Size the dialog in its reading font. */
+nyx-assistant::part(panel) { width: min(28em, calc(100vw - 32px)); }
+
+@media print {
+  nyx-assistant { display: none !important; }
+}

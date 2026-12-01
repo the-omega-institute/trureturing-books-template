@@ -16,11 +16,14 @@
     });
   });
 
+  const widget = document.createElement("nyx-assistant");
+  widget.setAttribute("appearance", "console");
+  widget.dataset.instructions = "Use read_page for questions about this page. Answer in the reader's language. Preserve the book's distinctions between Lean verification, written proofs and open problems.";
+  document.body.append(widget);
+
   const script = document.createElement("script");
-  script.src = "https://cdn.jsdelivr.net/gh/ChronoAIProject/nyx-assistant-sdk@v0.2.4/browser/nyx-widget.js";
-  script.integrity = "sha384-2Oq+hJVMLUPjd9KVQqBilkBGEbTkAGQSaCuP2L53skQ5WYh9/4nY+OoURI+joxNz";
+  script.src = "https://cdn.jsdelivr.net/gh/ChronoAIProject/nyx-assistant-sdk@v0.2.7/browser/nyx-widget.js";
+  script.integrity = "sha384-nCuRPJz6BBQ/SHU2uMjmSirf4gtAo9H21E/3rTjQK9eDaMKQ3QIiKH2uaHMImEcq";
   script.crossOrigin = "anonymous";
-  script.dataset.voice = "false";
-  script.dataset.instructions = "Use read_page for questions about this page. Answer in the reader's language. Preserve the book's distinctions between Lean verification, written proofs and open problems.";
   document.head.append(script);
 })();
