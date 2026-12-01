@@ -17,7 +17,7 @@
   });
 
   const script = document.createElement("script");
-  script.src = "https://cdn.jsdelivr.net/gh/ChronoAIProject/nyx-assistant-sdk@v0.2.4/browser/nyx-widget.js";
+  script.src = "https://cdn.jsdelivr.net/gh/ChronoAIProject/nyx-assistant-sdk@v0.2.7/browser/nyx-widget.js";
   script.integrity = "sha384-2Oq+hJVMLUPjd9KVQqBilkBGEbTkAGQSaCuP2L53skQ5WYh9/4nY+OoURI+joxNz";
   script.crossOrigin = "anonymous";
   script.dataset.voice = "false";

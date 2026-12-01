@@ -148,7 +148,7 @@ SCRIPT_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_][A-Za-z0-9_
 TEMPLATES_FILM = paths.TEMPLATES / "film"
 FILMS_MODES = ("auto", "require", "skip")  # TBOOK_FILMS
 # The Kokoro-82M model release theme/film/setup.sh downloads (KOKORO_RELEASE there; a test keeps them equal).
-KOKORO_RELEASE = "model-files-v1.0"
+KOKORO_RELEASE = "model-files-v1.1"
 KOKORO_FILES = ("kokoro-v1.0.onnx", "voices-v1.0.bin")
 # Fonts of the film page (theme/film/build.py): (@fontsource package, CSS family, weights). Families follow
 # theme/tokens.json "font": film-display (Orbitron), display (Chakra Petch), data (JetBrains Mono),
