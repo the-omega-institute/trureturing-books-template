@@ -1036,8 +1036,10 @@ def plan(root, *, event, payload, repo, branch, ref, workflow="ci", own=True, sl
     # The tested merge parent and push "before" are independent of caches and coverage.
     before = payload.get("before") if workflow == "ci" and event == "push" else None
     created = before == "0" * 40
-    first_branch_push = created and ref.startswith("refs/heads/") and not base
     comparison = base or pr_base or (before if not created else None)
+    # An empty live SHA from the Pages scheduler confirms that no site has been deployed.
+    from_empty_tree = not comparison and (
+        (created and ref.startswith("refs/heads/")) or (workflow == "pages" and pages_live_sha == ""))
     # Always enforce source budgets before coverage reuse, setup or network access.
     # PRs compare the actual merge's first parent; pushes compare the event interval.
     line_changes = changed_paths(root, comparison, current.sha) if comparison and mode != "full" else None
@@ -1056,7 +1058,7 @@ def plan(root, *, event, payload, repo, branch, ref, workflow="ci", own=True, sl
     stills = []
     for profile in profiles:
         record = None
-        if not comparison and not first_branch_push and mode != "full":
+        if not comparison and not from_empty_tree and mode != "full":
             for producer in (("ci", "pages") if profile == "films" else (workflow,)):
                 candidate = lookup(producer, profile)
                 if candidate and (not record or ancestor(root, record["sha"], candidate["sha"])):
@@ -1070,7 +1072,7 @@ def plan(root, *, event, payload, repo, branch, ref, workflow="ci", own=True, sl
         except subprocess.SubprocessError:
             previous, record, paths = None, None, []
             reasons.append(f"{profile}: incomplete Git coverage history; determine changed scope")
-        if first_branch_push:
+        if from_empty_tree:
             paths = sorted(current.files)
         elif previous is None and mode != "full":
             revision = comparison
