@@ -38,10 +38,10 @@ jobs:
       prerelease: ${{ steps.version.outputs.prerelease }}
     steps:
       - name: Check out
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
@@ -128,7 +128,7 @@ jobs:
       pages: read
     steps:
       - name: Check out
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Set up the toolchain
         uses: ./.github/actions/setup
@@ -166,7 +166,7 @@ jobs:
         run: ./tbook cache export "$RUNNER_TEMP/build-cache"
 
       - name: Upload the build cache
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: build-cache
           path: ${{ runner.temp }}/build-cache
@@ -185,10 +185,10 @@ jobs:
       contents: write
     steps:
       - name: Check out
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Download the build cache
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: build-cache
           path: ${{ runner.temp }}/build-cache
