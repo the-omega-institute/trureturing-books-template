@@ -1306,11 +1306,11 @@ class AffectedPlanTest(unittest.TestCase):
         self.assertTrue(result["tasks"]["build"])
 
     def test_example_fixtures_select_unit_even_when_hidden(self):
-        self.write("books/example-demo/book.toml", '[book]\ntitle="fixture"\n')
+        self.write("books/example-monograph/book.toml", '[book]\ntitle="fixture"\n')
         self.write("site.toml", '[books]\nhide=["example-*"]\n')
         self.commit()
         tree = planner.Tree(self.root, "HEAD")
-        result = planner.impact(tree, tree, ["books/example-demo/book.toml"], template=True)
+        result = planner.impact(tree, tree, ["books/example-monograph/book.toml"], template=True)
         self.assertTrue(result["checks"]["unit"])
         self.assertTrue(result["checks"]["compat"])
         self.assertEqual(result["suites"], [])

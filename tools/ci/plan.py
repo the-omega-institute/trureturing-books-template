@@ -30,6 +30,7 @@ VERSION = 6
 SCHEMA = "tbook-ci-coverage-v1"
 DEPENDENCIES = "tbook-ci-dependencies-v1"
 MAX_FILM_SHARDS = 16
+DEFAULT_TOOL_BROWSER_SHARDS = 8
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 JOBS = ("validate", "browser", "stills", "build", "viz", "viz-slow", "media", "films")
 BUILD_CACHE_ACTION = ".github/actions/build-cache/"
@@ -158,7 +159,9 @@ def inventory(tree):
         parts_path = prefix + "viz/tests/execution-parts.json"
         declared = viz_budget.parts(tree.json(parts_path), [PurePosixPath(s).name for s in suites]) if parts_path in tree.files else {}
         has_viz = any(f.startswith(prefix + "viz/") for f in tree.files)
+        has_figures = any(re.fullmatch(re.escape(prefix) + r"figures/[^_/][^/]*\.py", f) for f in tree.files)
         books[slug] = dict(has_viz=has_viz, suites=suites, parts=declared, films=films, slides=sorted(decks), deps=deps,
+                           has_figures=has_figures, has_epub=bool(outputs.get("epub", True)),
                            outputs=[*(["html"] if outputs.get("html", True) else []),
                                     *("pdf-" + v for v in pdf if not pdf_release_only),
                                     *(["epub"] if outputs.get("epub", True) and not epub_release_only else [])])
@@ -174,6 +177,16 @@ def shards(items, maximum):
     items = sorted(set(items))
     count = min(maximum, len(items))
     return [{"shard": f"{i + 1}/{count}", "items": items[i::count]} for i in range(count)]
+
+
+def tool_browser_shards(site):
+    ci = site.get("ci", {})
+    if not isinstance(ci, dict):
+        raise ValueError("site.toml: [ci] must be a table")
+    count = ci.get("tool_browser_shards", DEFAULT_TOOL_BROWSER_SHARDS)
+    if type(count) is not int or count < 1:
+        raise ValueError("site.toml: [ci].tool_browser_shards must be a positive integer")
+    return count
 
 
 def export_matrix(exports):
@@ -446,17 +459,18 @@ def adopt_unchanged_summaries(current, previous, now, old, layer_changes):
                 prior["deps"][suite] = deps
 
 
-def select_tests(current, previous, paths, *, full):
+def select_tests(current, previous, paths, *, full, browsers, example_fixtures, newly_applicable):
+    select = partial(testing.select, current, previous, browsers=browsers, example_fixtures=example_fixtures)
     scoped = {p: SCOPED_WORKFLOW_TESTS[BUILD_CACHE_ACTION if p.startswith(BUILD_CACHE_ACTION) else p]
               for p in paths if p.startswith(BUILD_CACHE_ACTION) or p in SCOPED_WORKFLOW_TESTS}
     if full or not scoped:
-        return testing.select(current, previous, paths, full=full)
-    selected = testing.select(current, previous, set(paths) - scoped.keys())
+        return select(paths, full=full, newly_applicable=newly_applicable)
+    selected = select(set(paths) - scoped.keys(), newly_applicable=newly_applicable)
     direct = set().union(*scoped.values())
     # The shared selector accepts source paths. Feed it the direct test modules,
     # then keep only the classes that actually read the workflow or action.
     sources = {f"tools/tests/{test.split('.')[0]}.py" for test in direct}
-    available = testing.select(current, previous, sources)
+    available = select(sources)
     for kind in selected:
         selected[kind] = sorted(set(selected[kind]) | (set(available[kind]) & direct))
     return selected
@@ -512,13 +526,38 @@ def book_viz_test_reads(tree, slug, *, deck=None):
     return False
 
 
+def browser_regressions(tree, books, *, source):
+    # Every visible book has a catalog card and landing page, even without HTML exports.
+    consumers = {"catalog"} if books else set()
+    for book in books.values():
+        if book["has_epub"]:
+            consumers.add("epub")
+        if book["has_viz"]:
+            consumers.add("viz")
+        if book["has_figures"]:
+            consumers.add("figures")
+        if any(film["solid"] for film in book["films"].values()):
+            consumers.add("solid_film")
+        if any(deck_kind(tree, deck) == "slidev" for deck in book["slides"]):
+            consumers.add("slidev")
+    return testing.browser_regressions(books, consumers, source=source)
+
+
 def site_page_inputs(tree):
     """Return declared assembler-only settings, their inputs, and the remaining site settings."""
     raw = tree.toml("site.toml") if tree else {}
     options = raw.get("site", {})
     pages = site_pages.parse(options)
     other = {key: value for key, value in options.items() if key not in ("homepage", "stylesheet", "mounts")}
-    return pages, pages.sources(), (other, {key: value for key, value in raw.items() if key != "site"})
+    books = raw.get("books", {})
+    # Keep unrecognized options in the comparison, so only known settings get narrow impact.
+    rest = {key: value for key, value in raw.items() if key not in ("site", "books", "ci")}
+    ci = raw.get("ci", {})
+    rest["ci"] = ({key: value for key, value in ci.items() if key != "tool_browser_shards"}
+                  if isinstance(ci, dict) else ci)
+    rest["books"] = {key: value for key, value in books.items() if key != "hide"}
+    remaining = json.dumps((other, rest), sort_keys=True, default=str)
+    return pages, pages.sources(), remaining, books.get("hide", [])
 
 
 def source_layer_manifests(current, previous, paths, repo, *, full):
@@ -543,9 +582,11 @@ def source_layer_manifests(current, previous, paths, repo, *, full):
 
 
 def impact(current, previous, paths, *, full=False, template=False, repo=None):
+    tool_browser_shards(current.toml("site.toml"))
+    template = template or (repo or "").lower() == template_metadata.DEFAULT_REPO
     now, old = inventory(current), inventory(previous) if previous else {}
-    pages, page_sources, other_site = site_page_inputs(current)
-    old_pages, old_page_sources, old_other_site = site_page_inputs(previous)
+    pages, page_sources, other_site, hide = site_page_inputs(current)
+    old_pages, old_page_sources, old_other_site, old_hide = site_page_inputs(previous)
     page_sources |= old_page_sources
     layer_metadata = {p: name for p in paths if (name := template_metadata.layer_metadata_name(p))}
     adopt_unchanged_summaries(current, previous, now, old, layer_metadata)
@@ -559,7 +600,36 @@ def impact(current, previous, paths, *, full=False, template=False, repo=None):
     reasons, path_reasons = set(), {}
     site = False
     all_tests = full
+    test_paths = set(paths)
+    browsers = browser_regressions(current, now, source=template)
+    prior_browsers = browser_regressions(previous, old, source=template) if previous else browsers
     layer_manifests = source_layer_manifests(current, previous, paths, repo, full=full)
+
+    @cache
+    def empty_downstream_templates():
+        # Only narrow unknown paths when neither endpoint has a publication consumer.
+        if not repo or template or previous is None or now or old:
+            return ()
+        if pages != site_pages.SitePages() or old_pages != pages:
+            return ()
+        configs = []
+        name = template_metadata.TEMPLATE_TOML
+        for tree in (current, previous):
+            if name not in tree.files or any(scope_contains(p, "static/") for p in tree.files):
+                return ()
+            # Post-build commands run from the repository root and may read host files.
+            if tree.toml("site.toml").get("site", {}).get("post_build") is not None:
+                return ()
+            layer_configs = sorted(p for p in tree.files if p.endswith(".toml") and template_metadata.layer_metadata_name(p))
+            try:
+                base, *layers = [template_metadata.TemplateConfig.from_bytes(tree.read(path).encode(), path)
+                                 for path in (name, *layer_configs)]
+            except (template_metadata.TemplateError, AttributeError):
+                return ()
+            if base.repo.lower() == repo.lower():
+                return ()
+            configs.extend((base, *layers))
+        return tuple(configs)
 
     def path_reason(prefix, path, suffix=""):
         key = (prefix, suffix)
@@ -604,6 +674,11 @@ def impact(current, previous, paths, *, full=False, template=False, repo=None):
         if len(summaries) != 2 or any(s is None or s[2] for s in summaries):
             uncertain_films.add(film)
     for p in sorted(set(paths)):
+        if (p == "site.toml" and previous and other_site == old_other_site
+                and pages == old_pages and hide == old_hide):
+            # Neither the site nor its declared readers need a planner-only edit.
+            test_paths.discard(p)
+            continue
         # Declared nonlocal dependencies apply even to otherwise documentary paths.
         matched_suites, matched_films = set(), set()
         for tree, books, suite_reads, video_reads in readers:
@@ -654,9 +729,24 @@ def impact(current, previous, paths, *, full=False, template=False, repo=None):
         if p in layer_metadata:
             path_reason("template layer metadata: ", p)
             continue
-        if p == "site.toml" and pages != old_pages and other_site == old_other_site:
-            site = True
-            path_reason("site page configuration: ", p)
+        if p == "site.toml" and previous and other_site == old_other_site:
+            # Planner-only and visibility edits do not invalidate unchanged books.
+            test_paths.discard(p)
+            if pages != old_pages:
+                site = True
+                path_reason("site page configuration: ", p)
+            if hide != old_hide and now.keys() != old.keys():
+                site = True
+                checks["structure"] = True
+                path_reason("book visibility: ", p)
+                for slug in now.keys() - old.keys():
+                    book = now[slug]
+                    selected_books.add(slug)
+                    export_outputs.update((slug, output) for output in book["outputs"])
+                    slides.update(book["slides"])
+                    suites.update(book["suites"])
+                    films.update(book["films"])
+                    checks["viz_static"] |= book["has_viz"]
             continue
         if p == "tools/tbook/site_pages.py":
             site = True
@@ -696,15 +786,13 @@ def impact(current, previous, paths, *, full=False, template=False, repo=None):
         if p.startswith("books/"):
             parts = p.split("/")
             slug = parts[1] if len(parts) > 1 else ""
-            if slug.startswith("example-"):
+            if template and slug.startswith("example-"):
                 # Tool tests copy example source fixtures even when the books are hidden.
-                checks["unit"] = True
-                checks["compat"] = template
+                checks["compat"] = True
                 path_reason("tool test example fixture: ", p)
             if slug not in now and slug not in old:
                 # Hidden books do not participate; unrecognised files outside a book are uncertain.
-                hidden = current.toml("site.toml").get("books", {}).get("hide", [])
-                if any(fnmatch.fnmatchcase(slug, x) for x in hidden):
+                if any(fnmatch.fnmatchcase(slug, x) for x in hide):
                     continue
                 everything("unknown book path: ", p)
                 continue
@@ -823,7 +911,9 @@ def impact(current, previous, paths, *, full=False, template=False, repo=None):
                 "site.toml", "trureturing.lock.json", "package.json", "package-lock.json", "requirements.txt", "template.toml", "tbook"):
             everything("shared input: ", p)
         elif not declared_page:
-            everything("unknown impact: ", p)
+            configs = empty_downstream_templates()
+            if not configs or any(config.manages(p) for config in configs):
+                everything("unknown impact: ", p)
     # Any dependency-selected consumer also needs its book's structural/static checks and site publication.
     for item in suites | films | slides:
         slug = item.split("/")[1] if item.startswith("books/") else item.split("/")[0]
@@ -831,8 +921,8 @@ def impact(current, previous, paths, *, full=False, template=False, repo=None):
             selected_books.add(slug)
         checks["structure"] = True
         site |= item in films or item in slides
-    checks["viz_static"] |= bool(suites)
-    checks["slides_static"] |= bool(slides)
+    checks["viz_static"] = bool(suites) or (checks["viz_static"] and any(b["has_viz"] for b in now.values()))
+    checks["slides_static"] = bool(slides) or (checks["slides_static"] and bool(all_slides))
     exports = []
     for slug in sorted(selected_books):
         for output in now[slug]["outputs"]:
@@ -842,7 +932,13 @@ def impact(current, previous, paths, *, full=False, template=False, repo=None):
     for (prefix, suffix), (first, count) in path_reasons.items():
         more = f" (+{count - 1} more)" if count > 1 else ""
         reasons.add(f"{prefix}{first}{more}{suffix}")
-    test_selection = select_tests(current, previous, paths, full=all_tests)
+    fixture_books = set(now)
+    if template:
+        fixture_books |= {p.split("/")[1] for p in current.files | (previous.files if previous else set())
+                          if PurePosixPath(p).match("books/example-*/book.toml")}
+    test_selection = select_tests(current, previous, test_paths, full=all_tests, browsers=browsers,
+                                  example_fixtures={slug for slug in fixture_books if slug.startswith("example-")},
+                                  newly_applicable=browsers - prior_browsers)
     checks["unit"] = bool(test_selection["unit_tests"])
     checks["browser"] = bool(test_selection["browser_tests"])
     return dict(**test_selection, checks=checks, books=sorted(selected_books), suites=sorted(suites), films=sorted(films),
@@ -882,13 +978,16 @@ def image_shards(tree, exports, *, previous=None, paths=(), full=False):
     shared.update("tools/tbook/" + name + ".py" for name in
                   ("config", "mdscan", "model", "summary", "theme", "viz"))
     shared_change = bool(shared.intersection(paths)) or any(p.startswith("theme/viz/") for p in paths)
+    prior_hide = previous.toml("site.toml").get("books", {}).get("hide", []) if previous else []
     items = []
     for slug in sorted(slugs):
         prefix = f"books/{slug}/"
         name = prefix + "viz/visualizations.json"
         if name not in tree.files:
             continue
-        all_images = full or not previous or shared_change or any(p.startswith(prefix + "assets/") for p in paths)
+        all_images = (full or not previous or shared_change
+                      or any(fnmatch.fnmatchcase(slug, pattern) for pattern in prior_hide)
+                      or any(p.startswith(prefix + "assets/") for p in paths))
         compare_cards = previous and not all_images and any(p in ("site.toml", prefix + "book.toml") or
                 (p.startswith(prefix) and p.endswith(".md")) for p in paths)
         before = published_still_cards(previous, slug) if compare_cards else {}
@@ -1040,6 +1139,7 @@ def plan(root, *, event, payload, repo, branch, ref, workflow="ci", own=True, sl
     if mode not in ("auto", "full"):
         raise ValueError("mode must be auto or full")
     current = Tree(root, "HEAD")
+    browser_ceiling = tool_browser_shards(current.toml("site.toml"))
     if head and Tree(root, head).sha != current.sha:
         raise ValueError("requested head does not match checkout")
     profiles = event_profiles(event, own, slow, workflow)
@@ -1061,7 +1161,6 @@ def plan(root, *, event, payload, repo, branch, ref, workflow="ci", own=True, sl
     selections, coverage = {}, {}
     execution, matrices, workloads = {}, {}, {}
     live_execution, live_workloads = {}, {}
-    template = repo == "the-omega-institute/trureturing-books-template"
     deferred_films = workflow == "ci" and event == "push" and (ref == f"refs/heads/{branch}" or ref.startswith("refs/tags/"))
     # The tested merge parent and push "before" are independent of caches and coverage.
     before = payload.get("before") if workflow == "ci" and event == "push" else None
@@ -1128,7 +1227,7 @@ def plan(root, *, event, payload, repo, branch, ref, workflow="ci", own=True, sl
             reasons.append(f"{profile}: Git diff from {previous.sha}; no inherited coverage")
         if profile == "pages" and pages_branch_head:
             paths = sorted(set(paths) | {"trureturing.lock.json"})
-        selected = impact(current, previous, paths, full=mode == "full", template=template, repo=repo)
+        selected = impact(current, previous, paths, full=mode == "full", repo=repo)
         if profile == "normal":
             stills = image_shards(current, selected["exports"], previous=previous, paths=paths, full=mode == "full")
         if profile == "pages" and (event == "push" or pages_branch_head or not (record or deployed_sha)
@@ -1174,9 +1273,10 @@ def plan(root, *, event, payload, repo, branch, ref, workflow="ci", own=True, sl
         coverage["films"] = dict(coverage["pages"], profile="films", inherited=None)
     film_items = (selections['pages']['films'] if workflow == 'pages' and selections['pages']['site']
                   else [] if deferred_films else normal.get("films", []))
+    browser = shards(normal.get("browser_tests", []), browser_ceiling)
     tasks = dict(validate=bool(normal and (any(normal["checks"].values()) or normal["layer_manifests"])),
                  build=bool(normal.get("exports")),
-                 browser=bool(normal.get('browser_tests')),
+                 browser=bool(browser),
                  stills=bool(stills),
                  viz=bool(normal.get("suites")), **{"viz-slow": bool(selections.get("slow", {}).get("suites"))},
                  media=bool(normal.get("slides")), films=bool(film_items))
@@ -1184,7 +1284,7 @@ def plan(root, *, event, payload, repo, branch, ref, workflow="ci", own=True, sl
                   profiles=profiles, coverage=coverage, selections=selections, tasks=tasks,
                   viz=matrices.get("normal", []), slow=matrices.get("slow", []), execution=execution, workloads=workloads,
                   browser_budget=dict(target=viz_budget.TARGET, ceiling=viz_budget.CEILING, reserve=viz_budget.RESERVE, margin=viz_budget.MARGIN),
-                  films=shards(film_items, MAX_FILM_SHARDS), browser=shards(normal.get('browser_tests', []), 8),
+                  films=shards(film_items, MAX_FILM_SHARDS), browser=browser,
                   stills=stills,
                   exports=export_matrix(normal.get("exports", [])), slides=normal.get("slides", []),
                   site=selections.get("pages", {}).get("site", False), deferred_films=normal.get("films", []) if deferred_films else [],

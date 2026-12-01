@@ -10,7 +10,10 @@ from types import SimpleNamespace
 from unittest import mock
 
 from ci import testing
+from example_inputs import prepare
+from example_support import example_fixture
 import test_ci_performance as fixtures
+from tbook.template import DEFAULT_REPO
 
 planner = fixtures.planner
 
@@ -191,6 +194,23 @@ class LocalVizRunnerTests(unittest.TestCase):
 
 
 class FixtureInputsTests(unittest.TestCase):
+    def test_hidden_example_assets_are_prepared_only_in_the_source_repository(self):
+        hidden_site = mock.Mock()
+        hidden_site.hidden_by.return_value = "example-*"
+        fixture_path = mock.MagicMock()
+        (fixture_path / "example-monograph" / "book.toml").is_file.return_value = True
+        with mock.patch("example_support.config.load_site", return_value=hidden_site), \
+             mock.patch("example_support.paths.BOOKS", new=fixture_path), \
+             mock.patch("example_support.template._origin_repo", return_value="owner/books"), \
+             mock.patch("example_inputs.figure.build") as build:
+            self.assertFalse(example_fixture())
+            prepare()
+            build.assert_not_called()
+        with mock.patch("example_support.config.load_site", return_value=hidden_site), \
+             mock.patch("example_support.paths.BOOKS", new=fixture_path), \
+             mock.patch("example_support.template._origin_repo", return_value=DEFAULT_REPO):
+            self.assertTrue(example_fixture())
+
     def test_film_starter_changes_select_solid_film_checks_without_host_books(self):
         source = "tools/tests/test_film_solid.py"
         tree = mock.Mock(spec=["files", "read"], files={source})
@@ -201,9 +221,249 @@ class PageAssemblyTest(unittest.TestCase):
 class SolidShotInTheBrowser(unittest.TestCase):
     def test_render(self): pass
 """
-        selected = testing.select(tree, None, ["templates/film/film.json"])
+        browsers = testing.browser_regressions({}, set(), source=True)
+        selected = testing.select(tree, None, ["templates/film/film.json"], browsers=browsers)
         self.assertEqual(selected["unit_tests"], ["test_film_solid.PageAssemblyTest"])
         self.assertEqual(selected["browser_tests"], ["test_film_solid.SolidShotInTheBrowser"])
+
+
+class BrowserPlanningTests(unittest.TestCase):
+    hidden = 'hide = ["example-*"]'
+    partial = 'hide = ["example-monograph"]'
+    monograph = "books/example-monograph/"
+    primer = "books/example-primer/"
+    owner = "owner/books"
+    config = f'[template]\nrepo="{DEFAULT_REPO}"\nversion="1.31.0"\n[managed]\npaths=["tools/"]'
+
+    def tree(self, settings="", *, hide=None, extra=None):
+        files = {
+            "site.toml": f"[books]\n{self.hidden if hide is None else hide}\n{settings}",
+            "template.toml": self.config,
+            self.monograph + "book.toml": "",
+            self.monograph + "slides/overview/slides.md": "# title",
+            self.monograph + "figures/model.py": "pass",
+            self.monograph + "films/model/film.json": '{"solid": true}',
+            self.monograph + "viz/model/index.html": "",
+            self.primer + "book.toml": "[outputs]\nepub=false\npdf=false",
+            "tools/tests/test_html.py": "class BookTomlTest(TestCase):\n def test_book(self): pass\n",
+        }
+        for ident in testing.BROWSER:
+            module, cls = ident.split(".")
+            source = f"tools/tests/{module}.py"
+            files[source] = files.get(source, "") + f"class {cls}(TestCase):\n def test_run(self): pass\n"
+        files.update(extra or {})
+        return SimpleNamespace(root=Path("."), sha="a" * 40, files=set(files), read=files.__getitem__, _blob_ids=files,
+                               toml=lambda name: planner.tomllib.loads(files.get(name, "")),
+                               json=lambda name: json.loads(files[name]))
+
+    def test_hidden_unused_and_source_regressions(self):
+        tree = self.tree()
+        path = self.monograph + "figures/model.py"
+        hidden = planner.impact(tree, tree, [path], repo=self.owner)
+        self.assertFalse(hidden["site"])
+        self.assertFalse(any(hidden["checks"].values()))
+        source = planner.impact(tree, tree, [path], repo=DEFAULT_REPO)
+        self.assertIn("test_html.BookTomlTest", source["unit_tests"])
+        self.assertTrue(source["checks"]["compat"])
+        for repo, count in ((self.owner, 0), (DEFAULT_REPO, len(testing.BROWSER) - 1)):
+            selected = planner.impact(tree, tree, ["package-lock.json"], repo=repo)
+            self.assertEqual(len(selected["browser_tests"]), count)
+            for kind in ("books", "exports", "slides", "films", "suites"):
+                self.assertEqual(selected[kind], [], kind)
+            self.assertFalse(selected["checks"]["slides_static"])
+            self.assertFalse(selected["checks"]["viz_static"])
+
+    def test_site_css_schedules_catalog_layout_for_visible_download_only_books(self):
+        path = "theme/site/site.css"
+        layout = "test_site.BrowserLayoutTest"
+        cases = {
+            "pdf": "[outputs]\nhtml=false\npdf=true\nepub=false",
+            "epub": "[outputs]\nhtml=false\npdf=false\nepub=true",
+            "hidden-only": None,
+        }
+        for output, metadata in cases.items():
+            with self.subTest(output=output):
+                extra = {} if metadata is None else {"books/paper/book.toml": metadata}
+                old = self.tree(extra={**extra, path: ".book { gap: 1rem; }"})
+                current = self.tree(extra={**extra, path: ".book { gap: 2rem; }"})
+                result = self.plan(current, old, [path])
+                selected = result["selections"]["normal"]
+                expected = [layout] if metadata is not None else []
+                self.assertTrue(selected["site"])
+                self.assertEqual(selected["browser_tests"], expected)
+                self.assertEqual([item for row in result["browser"] for item in row["items"]], expected)
+                self.assertEqual(result["tasks"]["browser"], bool(expected))
+                for key in ("books", "exports", "slides", "films", "suites"):
+                    self.assertEqual(selected[key], [], key)
+
+    def test_visibility_changes_preserve_the_current_product(self):
+        both, partial, none = self.tree(hide="hide=[]"), self.tree(hide=self.partial), self.tree()
+        selected = planner.impact(partial, both, ["site.toml"], repo=self.owner)
+        self.assertTrue(selected["site"])
+        self.assertTrue(selected["checks"]["structure"])
+        self.assertEqual(selected["books"], [])
+        self.assertEqual(selected["exports"], [])
+        self.assertEqual(selected["browser_tests"], [])
+        selected = planner.impact(partial, partial, ["package-lock.json"], repo=self.owner)
+        self.assertEqual(selected["browser_tests"], ["test_site.BrowserLayoutTest"])
+        selected = planner.impact(both, partial, ["site.toml"], repo=self.owner)
+        self.assertEqual(selected["books"], ["example-monograph"])
+        self.assertEqual({item["book"] for item in selected["exports"]}, {"example-monograph"})
+        self.assertEqual(selected["slides"], ["example-monograph/overview"])
+        self.assertEqual(selected["films"], ["example-monograph/model"])
+        self.assertIn("test_buildcache.BuildIntegrationTests", selected["browser_tests"])
+        registry = self.monograph + "viz/visualizations.json"
+        extra = {registry: '{"visualizations":[{"id":"model","status":"live"}]}'}
+        current, previous = self.tree(hide="hide=[]", extra=extra), self.tree(hide=self.partial, extra=extra)
+        rows = planner.image_shards(current, selected["exports"], previous=previous, paths=["site.toml"])
+        self.assertEqual([item for row in rows for item in row["items"]], ["example-monograph/model"])
+        selected = planner.impact(partial, none, ["site.toml"], repo=self.owner)
+        self.assertEqual(selected["books"], ["example-primer"])
+        self.assertEqual(selected["browser_tests"], ["test_site.BrowserLayoutTest"])
+
+    def test_a_visible_solid_film_uses_the_shared_solid_renderer(self):
+        tree = self.tree(extra={
+            "books/paper/book.toml": "[outputs]\nhtml=false\nepub=false\npdf=false",
+            "books/paper/films/scene/film.json": '{"solid": true}',
+        })
+        selected = planner.impact(tree, tree, ["theme/viz/solid-core.js"], repo=self.owner)
+        self.assertEqual(selected["browser_tests"], [
+            "test_film_solid.SolidShotInTheBrowser",
+            "test_viz_solid.SolidInTheBrowser",
+            "test_viz_solid.SolidProgramsInTheBrowser",
+        ])
+
+    def test_hidden_input_still_selects_a_live_reader_from_either_endpoint(self):
+        path = self.monograph + "viz/model/shared.js"
+        prefix = "books/own/viz/tests/"
+        suite = prefix + "model.test.mjs"
+        extra = {"books/own/book.toml": "", path: "", suite: ""}
+        def tree(inputs, text):
+            return self.tree(extra={**extra, path: text, suite: f"// {text}", prefix + "dependencies.json": json.dumps({
+                "schema": planner.DEPENDENCIES, "suites": {"model.test.mjs": inputs},
+            })})
+        reader, other = tree([path], "before"), tree([], "after")
+        for current, previous in ((reader, other), (other, reader)):
+            selection = planner.impact(current, previous, [path], repo=self.owner)
+            self.assertEqual(selection["suites"], [suite])
+            self.assertEqual(selection["books"], ["own"])
+            self.assertEqual(selection["unit_tests"], [])
+
+    def plan(self, head, old, changed, *, repo=None):
+        with mock.patch.object(planner, "Tree", side_effect=lambda root, ref: old if ref == "base" else head), \
+             mock.patch.object(planner, "changed_paths", return_value=changed), \
+             mock.patch.object(planner, "ancestor", return_value=True), \
+             mock.patch.object(planner, "signature", return_value="signature"):
+            return planner.plan(Path("."), event="workflow_dispatch", payload={}, repo=repo or self.owner,
+                                branch="main", ref="refs/heads/main", base="base")
+
+    def test_standalone_edits_in_an_empty_downstream_select_no_books_jobs(self):
+        old = self.tree()
+        for path in ("lean/proofs/demo/Solution.lean", "manuscript/note.tex"):
+            with self.subTest(path=path):
+                head = self.tree(extra={path: ""})
+                result = self.plan(head, old, [path])
+                self.assertFalse(any(result["tasks"].values()))
+                self.assertFalse(result["selections"]["normal"]["site"])
+                self.assertEqual(result["selections"]["normal"]["unit_tests"], [])
+                planner.verify_results(result, {"plan": {"result": "success"}, "validate": {"result": "skipped"}})
+
+    def test_empty_downstream_keeps_unknown_inputs_with_a_post_build_hook(self):
+        path = "project/input.dat"
+        hook = '[site]\npost_build = ["python3", "docs/project/post_build.py", "project/input.dat"]'
+        old = self.tree(extra={path: "before"})
+        head = self.tree(extra={path: "after"})
+        hooked_old = self.tree(hook, extra={path: "before"})
+        hooked_head = self.tree(hook, extra={path: "after"})
+        for name, current, previous in (
+            ("both", hooked_head, hooked_old), ("head", hooked_head, old), ("base", head, hooked_old),
+        ):
+            with self.subTest(hook_at=name):
+                result = self.plan(current, previous, [path])
+                selected = result["selections"]["normal"]
+                self.assertTrue(result["tasks"]["validate"])
+                self.assertTrue(selected["site"])
+                self.assertEqual(selected["reasons"], [f"unknown impact: {path}"])
+                for key in ("books", "exports", "browser_tests", "suites", "films", "slides"):
+                    self.assertEqual(selected[key], [], key)
+
+    def test_unknown_edits_keep_live_and_template_readers(self):
+        path = "project/input.dat"
+        visible = self.tree(hide="hide=[]")
+        mounted = self.tree(extra={"site.toml": '[books]\nhide=["example-*"]\n[site.mounts]\nproject="project"'})
+        static = self.tree(extra={"static/index.html": ""})
+        owns_path = self.config.replace('"tools/"', '"project/"')
+        managed = self.tree(extra={"template.toml": owns_path})
+        layer = self.tree(extra={"template.d/project.toml": owns_path})
+        invalid = self.tree(extra={"template.toml": '[template]\nversion="1.31.0"'})
+        empty = self.tree()
+        endpoints = {"visible": visible, "static": static, "managed": managed, "layer": layer, "invalid": invalid}
+        for name, endpoint in endpoints.items():
+            for head, old in ((endpoint, empty), (empty, endpoint)):
+                with self.subTest(endpoint=name, reverse=head is empty):
+                    selected = planner.impact(head, old, [path], repo=self.owner)
+                    self.assertTrue(selected["checks"]["unit"])
+        for head, old in ((mounted, empty), (empty, mounted)):
+            selected = planner.impact(head, old, [path], repo=self.owner)
+            self.assertTrue(selected["site"])
+            self.assertEqual(selected["unit_tests"], [])
+        self.assertTrue(planner.impact(empty, empty, [path], repo=DEFAULT_REPO)["checks"]["unit"])
+        self.assertTrue(planner.impact(empty, empty, [path], full=True, repo=self.owner)["checks"]["unit"])
+        self.assertTrue(planner.impact(empty, empty, ["template.toml"], repo=self.owner)["checks"]["unit"])
+        self.assertTrue(planner.impact(empty, empty, ["tools/tests/test_html.py"], repo=self.owner)["checks"]["unit"])
+
+    def test_empty_downstream_keeps_a_tool_test_with_a_matching_input(self):
+        path = "project_state.py"
+        old = self.tree(extra={
+            path: "state = 1",
+            "tools/tests/test_state.py": "import project_state\nclass StateTest(TestCase):\n def test_state(self): pass\n",
+        })
+        selected = planner.impact(old, old, [path], repo=self.owner)
+        self.assertEqual(selected["unit_tests"], ["test_state.StateTest"])
+        self.assertFalse(selected["site"])
+
+    def test_shard_ceiling_and_empty_output(self):
+        old = self.tree()
+        for maximum in (None, 1, 3, 30):
+            with self.subTest(maximum=maximum):
+                settings = "" if maximum is None else f"[ci]\ntool_browser_shards={maximum}"
+                current = self.tree(settings)
+                result = self.plan(current, old, ["site.toml", "package-lock.json"], repo=DEFAULT_REPO)
+                tests = result["selections"]["normal"]["browser_tests"]
+                shards = result["browser"]
+                self.assertEqual(len(tests), len(testing.BROWSER) - 1)
+                self.assertEqual(len(shards), min(len(tests), maximum or 8))
+                self.assertTrue(all(row["items"] for row in shards))
+                self.assertEqual(sorted(item for row in shards for item in row["items"]), tests)
+                self.assertTrue(result["tasks"]["browser"])
+                result = self.plan(current, old, ["site.toml"])
+                self.assertFalse(any(result["tasks"].values()))
+                self.assertEqual(result["browser"], [])
+                self.assertFalse(result["selections"]["normal"]["site"])
+                planner.verify_results(result, {"plan": {"result": "success"}, "browser": {"result": "skipped"}})
+
+    def test_invalid_shard_ceiling_rejects_a_plan_with_no_browser_work(self):
+        old = self.tree()
+        for value in ("0", "-1", "true", '"3"', "3.0", "[]", "{ count = 3 }"):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "tool_browser_shards.*positive integer"):
+                self.plan(self.tree(f"[ci]\ntool_browser_shards={value}"), old, ["site.toml"])
+
+    def test_shard_setting_ignores_broad_site_dependencies_but_keeps_real_changes(self):
+        prefix = "books/paper/viz/tests/"
+        suite = prefix + "reader.test.mjs"
+        extra = {
+            "books/paper/book.toml": "", suite: "",
+            prefix + "dependencies.json": json.dumps({
+                "schema": planner.DEPENDENCIES, "suites": {"reader.test.mjs": ["site.toml"]},
+            }),
+        }
+        old = self.tree(extra=extra)
+        current = self.tree("[ci]\ntool_browser_shards=2", extra=extra)
+        selected = planner.impact(current, old, ["site.toml"], repo=self.owner)
+        self.assertEqual(selected["suites"], [])
+        self.assertFalse(selected["site"])
+        selected = planner.impact(current, old, [suite, "site.toml"], repo=self.owner)
+        self.assertEqual(selected["suites"], [suite])
 
 
 class SelectionTests(unittest.TestCase):
@@ -254,7 +514,7 @@ class SelectionTests(unittest.TestCase):
         self.write("tools/tests/test_model.py", "import unittest\n"
                    "class ModelTest(unittest.TestCase):\n def test_model(self): pass\n")
         head, old = self.views()
-        selected = testing.select(head, old, ["tools/tbook/model.py"])
+        selected = testing.select(head, old, ["tools/tbook/model.py"], browsers=())
         self.assertEqual(selected["unit_tests"], ["test_model.ModelTest"])
         self.assertEqual(selected["browser_tests"], [])
 
@@ -266,7 +526,7 @@ class SelectionTests(unittest.TestCase):
         selected = planner.impact(head, old, ["tools/ci/plan.py"])
         self.assertEqual(selected["browser_tests"], [])
         self.assertEqual(selected["suites"], [])
-        selected = testing.select(head, old, ["theme/epub/style.css"])
+        selected = planner.impact(head, old, ["theme/epub/style.css"])
         self.assertEqual(selected["browser_tests"], ["test_export_layout.EpubLayoutTest"])
 
     def test_toolchain_image_workflow_edit_has_no_unrelated_browser_consumers(self):
@@ -282,7 +542,7 @@ class SelectionTests(unittest.TestCase):
         self.write("tools/tests/test_ci_testing.py", "import unittest\n"
                    "class LocalVizRunnerTests(unittest.TestCase):\n def test_runner(self): pass\n")
         head, old = self.views()
-        selected = testing.select(head, old, ["tools/node/viz-test.mjs"])
+        selected = testing.select(head, old, ["tools/node/viz-test.mjs"], browsers=())
         self.assertIn("test_ci_testing.LocalVizRunnerTests", selected["unit_tests"])
 
     def test_collaboration_files_keep_declared_readers_without_unrelated_outputs(self):
@@ -309,10 +569,10 @@ class SelectionTests(unittest.TestCase):
                    "class BrowserLayoutTest(unittest.TestCase):\n def test_layout(self): pass\n")
         self.write("tools/tbook/cli.py", "pass\n")
         head, old = self.views()
-        selected = testing.select(head, old, ["tools/tbook/cli.py"])
+        selected = planner.impact(head, old, ["tools/tbook/cli.py"])
         self.assertNotIn("test_site.BrowserLayoutTest", selected["unit_tests"])
         self.assertEqual(selected["browser_tests"], [])
-        selected = testing.select(head, old, ["theme/mdbook/tr-book.css"])
+        selected = planner.impact(head, old, ["theme/mdbook/tr-book.css"])
         self.assertEqual(selected["browser_tests"], ["test_site.BrowserLayoutTest"])
 
     def test_starter_browser_regressions_follow_the_template_and_scaffolder(self):
@@ -321,7 +581,7 @@ class SelectionTests(unittest.TestCase):
         head, old = self.views()
         for path in ("templates/viz/main.js", "templates/viz/index.html", "tools/tbook/viz.py"):
             with self.subTest(path=path):
-                selected = testing.select(head, old, [path])
+                selected = planner.impact(head, old, [path])
                 self.assertNotIn("test_viz.RailGate", selected["unit_tests"])
                 self.assertEqual(selected["browser_tests"], ["test_viz.RailGate"])
 
@@ -406,7 +666,7 @@ class SelectionTests(unittest.TestCase):
                    "class NewTest(unittest.TestCase):\n def test_new(self): pass\n")
         old, head, changed = testing.working_changes(self.root, self.base)
         self.assertEqual(changed, ["docs/PUBLISHING.md", "tools/test.py", "tools/tests/test_new.py"])
-        selected = testing.select(head, old, changed)
+        selected = testing.select(head, old, changed, browsers=())
         self.assertIn("test_new.NewTest", selected["unit_tests"])
         self.assertIn("test_template.ExampleTest", selected["unit_tests"])
         self.assertEqual(selected["browser_tests"], [])
@@ -422,21 +682,19 @@ class SelectionTests(unittest.TestCase):
         self.write("tools/tests/test_buildcache.py", "import unittest\n"
                    "class BuildIntegrationTests(unittest.TestCase):\n def test_build(self): pass\n")
         self.write("books/example-monograph/book.toml", '[book]\neditions=["en"]\n')
+        self.base = self.commit()
         ident = "test_buildcache.BuildIntegrationTests"
-        head, old = self.views()
-        self.assertIn(ident, testing.select(head, old, ["tools/tbook/build.py"])["browser_tests"])
+        head = old = planner.Tree(self.root, self.base)
+        self.assertIn(ident, planner.impact(head, old, ["tools/tbook/build.py"])["browser_tests"])
         for hidden in ('[books]\nhide=["example-*"]\n', '[books]\nhide=["example-monograph"]\n'):
             self.write("site.toml", hidden)
             head, old = self.views()
             for full in (False, True):
-                self.assertNotIn(ident, testing.select(head, old, ["tools/tbook/build.py"], full=full)["browser_tests"])
-        self.write("site.toml", '[site]\nrepo="owner/books"\n')
-        head, old = self.views()
-        self.assertIn(ident, testing.select(head, old, ["site.toml"])["browser_tests"])
+                self.assertNotIn(ident, planner.impact(head, old, ["tools/tbook/build.py"], full=full)["browser_tests"])
+        self.assertIn(ident, planner.impact(old, head, ["site.toml"])["browser_tests"])
         (self.root / "books/example-monograph/book.toml").unlink()
         head, old = self.views()
-        self.assertNotIn(ident, testing.select(head, old, ["tools/tbook/build.py"], full=True)["browser_tests"])
-        self.assertTrue(testing.browser_applicable(head, "test_viz.StageViewGate"))
+        self.assertNotIn(ident, planner.impact(head, old, ["tools/tbook/build.py"], full=True)["browser_tests"])
 
     def test_missing_artifact_uses_a_successful_tree_and_preserves_pending_source_changes(self):
         self.write("books/one/viz/a/model.js", "export const n=2;\n")

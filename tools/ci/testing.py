@@ -17,7 +17,7 @@ EXTRA = {
     "test_ci*": ["tools/ci/**", ".github/**"],
     "test_ci_testing": ["tools/node/viz-test.mjs"],
     "test_pr_conventions": [".github/workflows/pr-conventions.yml"],
-    "test_template*": ["template.toml", "tools/migrations/**", "templates/**", "books/example-*/**"],
+    "test_template*": ["template.toml", "tools/migrations/**", "templates/**"],
     "test_migration*": ["tools/migrations/**"],
     "test_container": ["tools/container/**", ".github/**"],
     "test_verification": [".github/**"],
@@ -53,8 +53,26 @@ BROWSER = {
                                           "tools/tests/figure-shots.mjs"],
 }
 GLOBAL = ("requirements.txt", "package.json", "package-lock.json")
+EXAMPLE_READERS = {
+    "test_buildcache", "test_ci_performance", "test_film", "test_film_solid", "test_followups_core",
+    "test_html", "test_pandoc", "test_slides", "test_template", "test_viz", "test_viz_kit",
+}
 # This export/cache fixture builds the canonical book, unlike the private browser fixtures.
 BROWSER_BOOKS = {"test_buildcache.BuildIntegrationTests": "example-monograph"}
+BROWSER_CONSUMERS = {
+    "test_site.BrowserLayoutTest": {"catalog"},
+    "test_export_layout.EpubLayoutTest": {"epub"},
+    "test_figure_shots.ShotGeometryTests": {"figures"},
+    "test_film_solid.SolidShotInTheBrowser": {"solid_film"},
+    "test_slides.PrintBackdropTest": {"slidev"},
+    "test_slides.OwnBackgroundBuildTest": {"slidev"},
+    "test_viz_solid.SolidInTheBrowser": {"viz", "solid_film"},
+    "test_viz_solid.SolidProgramsInTheBrowser": {"viz", "solid_film"},
+    **{ident: {"viz"} for ident in (
+        "test_viz.RailGate", "test_viz.StageViewGate", "test_viz.CitedNoteBar", "test_viz.KeysGate",
+        "test_viz_runtime.RuntimeRegressions", "test_viz_kit.KitInTheBrowser", "test_viz_kit.FrozenAndCapitalsGate",
+    )},
+}
 RESOURCE_INPUTS = {
     "tools/tbook/pandoc.py": ["tools/filters/**", "theme/typst/**", "theme/epub/**"],
     "tools/tbook/html.py": ["theme/mdbook/**"],
@@ -97,17 +115,15 @@ def python_inputs(tree, source):
     return seen
 
 
-def browser_applicable(tree, ident):
-    slug = BROWSER_BOOKS.get(ident)
-    if not slug:
-        return True
-    hide = tree.toml("site.toml").get("books", {}).get("hide", [])
-    if not isinstance(hide, list) or not all(isinstance(x, str) and x for x in hide):
-        raise ValueError("site.toml: invalid books.hide")
-    return f"books/{slug}/book.toml" in tree.files and not any(fnmatch.fnmatchcase(slug, pat) for pat in hide)
+def browser_regressions(books, consumers, *, source):
+    """Private fixtures cover the template itself or features a library uses."""
+    return {ident for ident in BROWSER if
+            (BROWSER_BOOKS[ident] in books if ident in BROWSER_BOOKS
+             else source or bool(BROWSER_CONSUMERS[ident] & consumers))}
 
 
-def select(tree, previous, changed, *, full=False):
+def select(tree, previous, changed, *, browsers, example_fixtures=(), newly_applicable=(), full=False):
+    changed = set(changed)
     tests = sorted(p for p in tree.files if p.startswith("tools/tests/test_") and p.endswith(".py"))
     ordinary, browser = [], []
     layer_metadata_changed = any(template.layer_metadata_name(p) for p in changed)
@@ -124,13 +140,12 @@ def select(tree, previous, changed, *, full=False):
         for source, extra in RESOURCE_INPUTS.items():
             if source in sources:
                 patterns.extend(extra)
-        # Tests copying the canonical book consume it even when it is hidden.
-        text = "\n".join(view.read(p) for view in (tree, previous) if view
-                         for p in sources if p in view.files)
-        if "example-monograph" in text:
+        if "example-monograph" in example_fixtures and module in EXAMPLE_READERS:
             patterns.append("books/example-monograph/**")
+        if module == "test_viz_kit":
+            patterns.extend(f"books/{slug}/viz/*/index.html" for slug in example_fixtures)
         layer_reader = layer_metadata_changed and module == "test_template_layers"
-        affected = full or layer_reader or bool(set(changed) & sources) or any(
+        affected = full or layer_reader or bool(changed & sources) or any(
             fnmatch.fnmatchcase(p, pat) for p in changed for pat in patterns)
         classes = [n for n in ast.parse(tree.read(test)).body if isinstance(n, ast.ClassDef)]
         for cls in classes:
@@ -139,10 +154,10 @@ def select(tree, previous, changed, *, full=False):
                 continue
             ident = module + "." + cls.name
             if ident in BROWSER:
-                if not browser_applicable(tree, ident):
+                if ident not in browsers:
                     continue
                 helpers = {p for p in sources if p.startswith("tools/tests/")}
-                if full or bool(set(changed) & helpers) or any(fnmatch.fnmatchcase(p, pat)
+                if full or ident in newly_applicable or bool(changed & helpers) or any(fnmatch.fnmatchcase(p, pat)
                         for p in changed for pat in (*GLOBAL, "tools/tbook/doctor.py", "tools/tbook/paths.py",
                                                    *BROWSER[ident])):
                     browser.append(ident)
@@ -163,8 +178,10 @@ def run_tests(names, *, required=False):
         return
     import unittest
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests"))
-    from example_inputs import prepare
-    prepare()
+    if not required and any(name.split(".")[0] in EXAMPLE_READERS
+                            for name in names):
+        from example_inputs import prepare
+        prepare()
     suite = unittest.defaultTestLoader.loadTestsFromNames(names)
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     if not result.wasSuccessful() or (required and (result.skipped or not result.testsRun)):
@@ -205,7 +222,8 @@ def local(args):
     from ci import plan
     root = Path(__file__).resolve().parents[2]
     old, current, changed = working_changes(root, args.base)
-    selected = plan.impact(current, old, changed, full=args.full)
+    selected = plan.impact(current, old, changed, full=args.full,
+                           repo=template._origin_repo(root))
     print(json.dumps(dict(paths=changed, **selected), ensure_ascii=False, indent=2), flush=True)
     if args.list:
         return 0

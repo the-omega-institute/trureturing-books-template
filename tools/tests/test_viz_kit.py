@@ -21,6 +21,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from example_support import example_fixture
 from tbook import config, doctor, paths, viz
 from tbook.model import load_book_models
 
@@ -87,14 +88,16 @@ class FrozenEvidenceBoxes(unittest.TestCase):
         self.assertEqual([(i.severity, i.line) for i in found], [("warning", 3), ("warning", 6)])
 
     def test_example_books_raise_no_evidence_warning(self):
-        for page in sorted(paths.BOOKS.glob("example-*/viz/*/index.html")):
-            self.assertEqual(viz.evidence_problems(page.read_text(encoding="utf-8")), [], page)
+        for path in sorted(paths.BOOKS.glob("example-*")):
+            if example_fixture(path.name):
+                for page in sorted((path / "viz").glob("*/index.html")):
+                    self.assertEqual(viz.evidence_problems(page.read_text(encoding="utf-8")), [], page)
 
     def test_frozen_gid_cited_by_the_text_is_warned(self):
         """check_frozen: a theorem a theorem environment of the text cites belongs in a green box."""
-        book = config.load_book("example-monograph") if (paths.BOOKS / "example-monograph").is_dir() else None
-        if book is None:
-            self.skipTest("books/example-monograph is absent")
+        if not example_fixture():
+            self.skipTest("the example monograph fixture is unavailable")
+        book = config.load_book("example-monograph")
         models = load_book_models(book)
         in_text = sorted({g for m in models.values() for _, _, g, e in m.cited_gids() if e is not None and e.kind == "theorem"})
         self.assertIn(GID, in_text)
