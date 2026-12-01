@@ -20,7 +20,7 @@
       "mode": "100644"
     },
     ".chrono-harness/install-tools.sh": {
-      "sha256": "ffd9dc03d04d1b050a0263c84d634d0c1c5b4a0cea7b353551a3881794dd1902",
+      "sha256": "a26e854f1377191303dcd87ae5c5e5be5ef47af89e8ec9c59af69150afdfe786",
       "mode": "100644"
     },
     ".chrono-harness/pr-policy.json": {
@@ -68,7 +68,7 @@
       "mode": "100644"
     },
     ".config/mise/conf.d/chrono-harness.toml": {
-      "sha256": "001e6035eaa75bd6a70a337246a5c746f1346d796ceb312dd39c91b1efe7c492",
+      "sha256": "908a024f5578bee6acb0912251413b31e32cbbf22ac2bd2b289679ff1a3f0ef5",
       "mode": "100644"
     },
     ".config/mise/conf.d/selected-chrono-harness.toml": {
@@ -148,7 +148,7 @@
       "mode": "100644"
     },
     ".github/workflows/issue-roadmap.yml": {
-      "sha256": "0c62febe66c0ab29c8247d926cb5462ad1ae4914cbb5aa53214c76e00fb9871c",
+      "sha256": "069042f7a57cb43a95729b5c7bf37814b9fd6aef89494dcf9ff43c183e15494d",
       "mode": "100644"
     },
     ".github/workflows/lean-verify.yml": {
@@ -464,7 +464,7 @@
       "mode": "100644"
     },
     "theme/film/setup.sh": {
-      "sha256": "704b5b23f102d69cfa2ac158bb3ad32b2cd04062d07d95a54d4a25d07e83769f",
+      "sha256": "bc66868a2ce83f6a6cf7c665a94e77734b58906c1e0b7f998886f6a15381c042",
       "mode": "100755"
     },
     "theme/film/shot.js": {
@@ -680,7 +680,7 @@
       "mode": "100644"
     },
     "theme/viz/vendor/README.md": {
-      "sha256": "c30f36c51231a0e59245220b8f1529ecd39245de96d0be4e1bcac0e02ba7f524",
+      "sha256": "a9a5d9b56b952be33b625a45e850d094806763686ba42311dc9d0bf79b125bd6",
       "mode": "100644"
     },
     "theme/viz/vendor/three.LICENSE": {
@@ -688,11 +688,11 @@
       "mode": "100644"
     },
     "theme/viz/vendor/three.core.min.js": {
-      "sha256": "0a9c2f0672c7b8d993ba7639e71919db181ca50c9dff99c78476d3e19057ca9c",
+      "sha256": "c12f5887bcd767cc3120425fcab79a626a373e61423db79aee94d50268d1dfe8",
       "mode": "100644"
     },
     "theme/viz/vendor/three.module.min.js": {
-      "sha256": "0a61c95f14e0fa015b3083475c73424f360e5f6f5b74c282b50fdbc2f4c228fc",
+      "sha256": "201d1e2633322537a7f6c70b659faea41f4184579a3c6a246edc5551cbbffb2b",
       "mode": "100644"
     },
     "tools/ci/cache_store.py": {
@@ -748,7 +748,7 @@
       "mode": "100644"
     },
     "tools/ci/tool_releases.py": {
-      "sha256": "f6921b32f3300b4fe59cc020937bd367a517ca7581e56faaabc154e9a132934f",
+      "sha256": "5632dfccaf74757edce225071e491cdf73f9064ac2ed8c2bee80dad3b61e5f94",
       "mode": "100644"
     },
     "tools/ci/trusted_cache.py": {
@@ -952,7 +952,7 @@
       "mode": "100644"
     },
     "tools/tbook/film.py": {
-      "sha256": "1b61ce495acbc0d12d6e0e93b406361b5d6edac1d1485128e38de8abf531fcc2",
+      "sha256": "b1ac38a4bd24a2701f7147f68658b1e38dc55ed5c4cdb664a346e27ecee8b1c3",
       "mode": "100644"
     },
     "tools/tbook/film_inputs.py": {

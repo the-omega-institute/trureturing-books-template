@@ -19,7 +19,7 @@ ROOT="$(cd "$HERE/../.." && pwd)"
 CACHE="${FILM_CACHE:-$ROOT/.cache/film}"
 MODELS="${KOKORO_MODEL_DIR:-$CACHE/models}"
 # The model release; tools/tbook/film.py KOKORO_RELEASE names the same one (part of every film's build key).
-KOKORO_RELEASE="model-files-v1.0"
+KOKORO_RELEASE="model-files-v1.1"
 KOKORO_URL="https://github.com/thewh1teagle/kokoro-onnx/releases/download/$KOKORO_RELEASE"
 
 if [ -z "${PYTHON:-}" ]; then

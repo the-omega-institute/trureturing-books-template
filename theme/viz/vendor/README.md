@@ -8,15 +8,15 @@ These files are published with the shared runtime as `<slug>/viz/assets/vendor/`
 
 | | |
 | --- | --- |
-| 包 package | three@0.183.2（npm，2026-02-28 发布） |
-| 来源 source | `npm pack three@0.183.2`。优先取包内的压缩模块；只发行 ES 源码时，以锁文件中的 Rolldown 压缩两个入口，保留许可与相对导入 |
+| 包 package | three@0.187.0（npm，2026-10-30 发布） |
+| 来源 source | `npm pack three@0.187.0`。优先取包内的压缩模块；只发行 ES 源码时，以锁文件中的 Rolldown 压缩两个入口，保留许可与相对导入 |
 | 许可证 licence | MIT，见 `three.LICENSE`（包内 `LICENSE`）；两个文件开头的 `@license` 头保留 |
-| 体积 size | 85010 + 100241 字节（gzip -9），未压缩 359 158 + 382 617 字节 |
+| 体积 size | 88777 + 102441 字节（gzip -9），未压缩 371025 + 391461 字节 |
 
 校验和 checksums (sha256, checked by `tools/tests/test_viz_solid.py`):
 
-- `0a61c95f14e0fa015b3083475c73424f360e5f6f5b74c282b50fdbc2f4c228fc`  `three.module.min.js`
-- `0a9c2f0672c7b8d993ba7639e71919db181ca50c9dff99c78476d3e19057ca9c`  `three.core.min.js`
+- `201d1e2633322537a7f6c70b659faea41f4184579a3c6a246edc5551cbbffb2b`  `three.module.min.js`
+- `c12f5887bcd767cc3120425fcab79a626a373e61423db79aee94d50268d1dfe8`  `three.core.min.js`
 
 升级：换成新版本的同名两个文件与 `LICENSE`，更新上表与校验和，运行 `PYTHONPATH=tools .venv/bin/python -m unittest tools.tests.test_viz_solid` 与示例专著的浏览器测试，并在截图里亲眼看实体页面。
 
