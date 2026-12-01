@@ -9,34 +9,59 @@ import struct
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 from tbook import doctor, paths, viz
-from test_viz import fake_book
+from test_viz import fake_book, run_runtime_harness
 from test_viz_solid import browser_ready
 
 NODE = viz.node_executable()
 
 
+class RuntimeHarnessFixtureTest(unittest.TestCase):
+    def test_serves_shared_assets_with_a_private_book_even_without_host_books(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            host = Path(tmp)
+            (host / "site.toml").write_text('[books]\nhide = ["*"]\n', encoding="utf-8")
+
+            def run(command, *, env, cwd, capture_output, text, timeout):
+                self.assertEqual(command, ["node", str(paths.TOOLS / "tests" / "kit_harness.mjs")])
+                self.assertEqual(cwd, host)
+                self.assertNotIn("VIZ_ORIGIN", env)
+                self.assertEqual(env["PW_CHROMIUM_PATH"], "/fixture/chromium")
+                root = Path(env["TBOOK_ROOT"])
+                self.assertFalse((root / "site.toml").exists())
+                (book,) = (root / "books").iterdir()
+                self.assertTrue((book / "book.toml").is_file())
+                self.assertTrue((book / "viz").is_dir())
+                self.assertEqual((root / "theme").readlink(), paths.THEME)
+                self.assertEqual((root / "node_modules").readlink(), host / "node_modules")
+                return subprocess.CompletedProcess(command, 17, str(root), "browser failed")
+
+            with mock.patch.object(paths, "ROOT", host), \
+                    mock.patch.dict(os.environ, {"VIZ_ORIGIN": "http://outside.invalid"}), \
+                    mock.patch.object(doctor, "chromium_path", return_value="/fixture/chromium"), \
+                    mock.patch.object(subprocess, "run", side_effect=run):
+                result = run_runtime_harness("node", "kit_harness.mjs", timeout=10)
+            self.assertEqual((result.returncode, result.stderr), (17, "browser failed"))
+            self.assertFalse(Path(result.stdout).exists())
+            self.assertFalse((host / "books").exists())
+
+
 @unittest.skipUnless(browser_ready(), "Playwright Chromium is required")
 class RuntimeRegressions(unittest.TestCase):
     def test_scroll_translations_and_fractional_corner_ownership(self):
-        r = subprocess.run([NODE, str(paths.TOOLS / "tests" / "viz_scroll_harness.mjs")],
-                           capture_output=True, text=True, cwd=paths.ROOT, timeout=180,
-                           env={**os.environ, "PW_CHROMIUM_PATH": doctor.chromium_path()})
+        r = run_runtime_harness(NODE, "viz_scroll_harness.mjs", timeout=180)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("112/112 passed", r.stdout)
 
     def test_complete_hud_after_resize_language_and_synchronous_draw(self):
-        r = subprocess.run([NODE, str(paths.TOOLS / "tests" / "viz_hud_harness.mjs")],
-                           capture_output=True, text=True, cwd=paths.ROOT, timeout=180,
-                           env={**os.environ, "PW_CHROMIUM_PATH": doctor.chromium_path()})
+        r = run_runtime_harness(NODE, "viz_hud_harness.mjs", timeout=180)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("114/114 passed", r.stdout)
 
     def test_geometry_pixels_and_layout(self):
-        r = subprocess.run([NODE, str(paths.TOOLS / "tests" / "viz_runtime_harness.mjs")],
-                           capture_output=True, text=True, cwd=paths.ROOT, timeout=600,
-                           env={**os.environ, "PW_CHROMIUM_PATH": doctor.chromium_path()})
+        r = run_runtime_harness(NODE, "viz_runtime_harness.mjs", timeout=600)
         rows = [json.loads(s) for s in r.stdout.splitlines() if s.startswith("{")]
         if any("skip" in row for row in rows):
             self.skipTest(rows[0]["skip"])
@@ -90,9 +115,7 @@ process.exit(T.results.every(r=>r.ok)&&T.errors.length===0?0:1);
     def test_embedded_solid_settles_after_its_visibility_verdict(self):
         # A busy machine can deliver the first IntersectionObserver verdict after three.js is in; settle() must not
         # draw the first frame before it, or a rest check reads a context that was never taken as one given back.
-        r = subprocess.run([NODE, str(paths.TOOLS / "tests" / "viz_rest_harness.mjs")],
-                           capture_output=True, text=True, cwd=paths.ROOT, timeout=180,
-                           env={**os.environ, "PW_CHROMIUM_PATH": doctor.chromium_path()})
+        r = run_runtime_harness(NODE, "viz_rest_harness.mjs", timeout=180)
         rows = [json.loads(s) for s in r.stdout.splitlines() if s.startswith("{")]
         if any("skip" in row for row in rows):
             self.skipTest(rows[0]["skip"])
