@@ -1,4 +1,10 @@
 version: 2
+multi-ecosystem-groups:
+  browser-toolchain:
+    schedule:
+      interval: daily
+    commit-message:
+      prefix: build(deps)
 updates:
   - commit-message:
       prefix: ci(deps)
@@ -13,13 +19,8 @@ updates:
     target-branch: main
   - package-ecosystem: npm
     directory: /
-    schedule:
-      interval: daily
-    commit-message:
-      prefix: build(deps)
-    groups:
-      node:
-        patterns: ['*']
+    patterns: ['*']
+    multi-ecosystem-group: browser-toolchain
   - package-ecosystem: pip
     directories:
       - /
@@ -33,7 +34,5 @@ updates:
         patterns: ['*']
   - package-ecosystem: docker
     directory: /tools/container
-    schedule:
-      interval: daily
-    commit-message:
-      prefix: build(deps)
+    patterns: ['*']
+    multi-ecosystem-group: browser-toolchain

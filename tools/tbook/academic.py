@@ -20,7 +20,7 @@ from urllib.parse import quote
 
 from . import config, evidence, figure, lean, model, paths, viz
 
-ENGINE_VERSION = "0.16.9"
+ENGINE_VERSION = "0.17.0"
 BUNDLE = "https://relay.fullyjustified.net/default_bundle_v33.tar"
 EPOCH = "946684800"  # 2000-01-01 UTC; never the current clock
 ID = re.compile(r"[A-Za-z][A-Za-z0-9:_-]*\Z")
