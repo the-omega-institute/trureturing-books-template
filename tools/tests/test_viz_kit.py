@@ -24,7 +24,7 @@ from unittest import mock
 from tbook import config, doctor, paths, viz
 from tbook.model import load_book_models
 
-from test_viz import fake_book, fake_lock
+from test_viz import fake_book, fake_lock, run_runtime_harness, write_registry
 
 NODE = viz.node_executable()
 GID = "D5/S1/Deficit/DeficitThreeValued.deficit_three_valued"
@@ -113,37 +113,14 @@ class FrozenEvidenceBoxes(unittest.TestCase):
         self.assertEqual(viz.check_frozen(fake, {}), [])   # cited by no theorem environment: nothing to say
 
 
-def visible_page() -> tuple[str, str] | None:
-    """(book slug, page id) of the first registered visualization of a visible book, or None.
-
-    A books repository hides the example books (site.toml [books].hide) and viz-shots.mjs refuses a hidden book, so
-    the tests of its plan name no book: they run on whichever page is visible first.
-    """
-    if not paths.BOOKS.is_dir():   # a repository with no book at all
-        return None
-    hidden = set(config.hidden_books())
-    for book in sorted(d for d in paths.BOOKS.iterdir() if (d / "book.toml").is_file() and d.name not in hidden):
-        registry = book / "viz" / "visualizations.json"
-        if not registry.is_file():
-            continue
-        try:
-            entries = json.loads(registry.read_text(encoding="utf-8")).get("visualizations", [])
-        except ValueError:
-            continue
-        for entry in entries:
-            vid = entry.get("id") if isinstance(entry, dict) else None
-            if vid and (book / "viz" / vid / "index.html").is_file():
-                return book.name, vid
-    return None
-
-
 @unittest.skipUnless(NODE, "node not available")
 class ShotsPlan(unittest.TestCase):
     """viz-shots.mjs --plan: the shots it would take, without a browser."""
 
     def run_shots(self, *args: str) -> subprocess.CompletedProcess:
-        return subprocess.run([NODE, str(paths.TOOLS / "node" / "viz-shots.mjs"), self.book, self.vid, "--plan", *args],
-                              capture_output=True, text=True, cwd=paths.ROOT, timeout=60)
+        return subprocess.run([NODE, str(paths.TOOLS / "node" / "viz-shots.mjs"), self.book.slug, self.vid, "--plan", *args],
+                              capture_output=True, text=True, cwd=paths.ROOT, timeout=60,
+                              env={**os.environ, "TBOOK_ROOT": str(self.root)})
 
     def plan(self, *args: str) -> list[dict]:
         r = self.run_shots(*args)
@@ -151,10 +128,10 @@ class ShotsPlan(unittest.TestCase):
         return [json.loads(line) for line in r.stdout.splitlines() if line.startswith("{")]
 
     def setUp(self):
-        page = visible_page()
-        if page is None:
-            self.skipTest("no visible book has a registered visualization")
-        self.book, self.vid = page
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.book = fake_book(self.root / "books")
+        self.vid = "plan-fixture"
+        write_registry(self.book, {"version": 1, "visualizations": [{"id": self.vid}]})
 
     def test_without_the_new_options_the_shots_are_as_before(self):
         rows = [(p["view"], p["lang"], p["width"], p["height"], p["query"], p["fullPage"], Path(p["file"]).name) for p in self.plan()]
@@ -215,11 +192,10 @@ class KitInTheBrowser(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        env = dict(os.environ)
-        env.setdefault("PW_CHROMIUM_PATH", doctor.chromium_path())
-        r = subprocess.run([NODE, str(paths.TOOLS / "tests" / "kit_harness.mjs")], capture_output=True, text=True,
-                           timeout=600, env=env, cwd=paths.ROOT)
+        r = run_runtime_harness(NODE, "kit_harness.mjs", timeout=600)
         cls.output = r.stdout + r.stderr
+        if r.returncode:
+            raise AssertionError(f"kit_harness.mjs exited {r.returncode}:\n{cls.output}")
         cls.results = {}
         for line in r.stdout.splitlines():
             if line.startswith("{"):
