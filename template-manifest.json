@@ -216,7 +216,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "c917f37b845e40e88108a9eeb396c07f54d76687849c17f0897cc7cbf9a804b8",
+      "sha256": "4aae18c4d4d260656fe27ab6261e8153851e34502f7c31360356f8cbf75ab80c",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -1004,7 +1004,7 @@
       "mode": "100644"
     },
     "tools/tbook/pandoc.py": {
-      "sha256": "20b98e54ea31f0499feb73252b603486ca3aea041fc1b4cdf870601187e28993",
+      "sha256": "479551a7e8f32f6e82d21973744a331677bef0cf0f3cb259bc479e5a07a2e674",
       "mode": "100644"
     },
     "tools/tbook/paths.py": {
@@ -1176,7 +1176,7 @@
       "mode": "100644"
     },
     "tools/tests/test_followups_pandoc.py": {
-      "sha256": "44795368da18fff283c55b7767d551ffd160cf0a1e6391cf266afcf0c88bf5cb",
+      "sha256": "ca06f1ce128bb99f8c013762f662463c9d27f3bbdbcd299f51f34dcb938b9f7c",
       "mode": "100644"
     },
     "tools/tests/test_github.py": {
