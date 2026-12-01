@@ -74,7 +74,7 @@ en = "Seminar title"
 
 ## 引擎与可复现性
 
-学术演示稿要求 **Tectonic 0.16.9**，它基于 XeTeX，支持 Unicode 与 Beamer。工具显式选择 `default_bundle_v33.tar` 资源包，不使用随时间变化的默认资源包；缓存位于仓库内，或使用工具链镜像中已预热的 `TECTONIC_CACHE_DIR`。除非明确覆盖，否则时间基准为 `SOURCE_DATE_EPOCH=946684800`；构建入口文件名固定，并启用 `-Z deterministic-mode`。Tectonic 仅下载所需 TeX 资源，中文版本使用资源包中的 `ctex` / Fandol 字体，其他文字可能需要在演示稿中声明字体。CI 无需安装完整的系统 TeX Live。
+学术演示稿要求 **Tectonic 0.17.0**，它基于 XeTeX，支持 Unicode 与 Beamer。工具显式选择 `default_bundle_v33.tar` 资源包，不使用随时间变化的默认资源包；缓存位于仓库内，或使用工具链镜像中已预热的 `TECTONIC_CACHE_DIR`。除非明确覆盖，否则时间基准为 `SOURCE_DATE_EPOCH=946684800`；构建入口文件名固定，并启用 `-Z deterministic-mode`。Tectonic 仅下载所需 TeX 资源，中文版本使用资源包中的 `ctex` / Fandol 字体，其他文字可能需要在演示稿中声明字体。CI 无需安装完整的系统 TeX Live。
 
 用 `TECTONIC=/path/to/tectonic` 指定可执行文件，构建工具拒绝其他版本。`tools/install-tectonic.sh DESTINATION` 把经过哈希校验的 Linux 发布二进制安装到显式指定的目录，支持 amd64/arm64。可选容器预热带版本的资源包，其离线冒烟测试会编译一帧 Beamer。托管运行器仅在包含学术稿配置的浏览器/媒体作业中把引擎安装到本地。默认运行器与现有必需检查保持不变。
 

@@ -77,7 +77,16 @@ def main() -> None:
         git(repo, "init", "--quiet")
         git(repo, "fetch", "--quiet", "--depth=1", f"https://github.com/{REPOSITORY}.git",
             *(f"refs/tags/{tag}:refs/tags/{tag}" for tag in (old, new)))
-        apply(root, repo, old, new)
+        # A conflict must leave the caller's files and index intact.
+        with tempfile.TemporaryDirectory() as work:
+            stage = Path(work) / "candidate"
+            git(root, "worktree", "add", "--quiet", "--detach", str(stage), "HEAD")
+            try:
+                apply(stage, repo, old, new)
+                patch = git(stage, "diff", "--binary", "HEAD", "--")
+                subprocess.run(["git", "-C", str(root), "apply", "--index", "-"], input=patch, check=True)
+            finally:
+                git(root, "worktree", "remove", "--force", str(stage))
 
 
 if __name__ == "__main__":

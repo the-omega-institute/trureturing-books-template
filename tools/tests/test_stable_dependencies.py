@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from ci import dependabot_manifest, harness_release
+from ci import dependabot_manifest, harness_release, tool_releases
 from tbook.template import Manifest
 
 
@@ -35,3 +35,24 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(set(data.files), {"tools/link", "tools/run"})
         self.assertEqual(data.files["tools/link"].mode, "120000")
         self.assertEqual(data.files["tools/run"].sha256, hashlib.sha256(b"run\n").hexdigest())
+
+class DownloadTests(unittest.TestCase):
+    def test_skip_previews_and_drafts_in_release_series(self):
+        import json
+        data = [[{"tag_name": "Sans2.020", "draft": True, "prerelease": False},
+                 {"tag_name": "Sans2.019", "draft": False, "prerelease": True},
+                 {"tag_name": "Sans2.018-rc1", "draft": False, "prerelease": False}],
+                [{"tag_name": "Serif3.0", "draft": False, "prerelease": False},
+                 {"tag_name": "Sans2.011", "draft": False, "prerelease": False},
+                 {"tag_name": "Sans2.9", "draft": False, "prerelease": False}]]
+        with patch.object(tool_releases.subprocess, "check_output", return_value=json.dumps(data)):
+            release = tool_releases.release_series("example/font", r"Sans([0-9]+\.[0-9]+)")
+        self.assertEqual(release["tag_name"], "Sans2.011")
+
+    def test_require_a_published_digest_for_the_exact_binary(self):
+        info = {"tag_name": "v1.2.0", "assets": [{"name": "arm", "digest": None},
+                {"name": "x86", "digest": "sha256:" + "a" * 64}]}
+        self.assertEqual(tool_releases.asset_hash(info, "x86"), "a" * 64)
+        for name in ("arm", "other"):
+            with self.assertRaisesRegex(ValueError, "missing published SHA-256"):
+                tool_releases.asset_hash(info, name)

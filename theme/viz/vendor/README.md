@@ -9,7 +9,7 @@ These files are published with the shared runtime as `<slug>/viz/assets/vendor/`
 | | |
 | --- | --- |
 | 包 package | three@0.183.2（npm，2026-02-28 发布） |
-| 来源 source | `npm pack three@0.183.2`，取包内 `build/three.module.min.js` 与它导入的 `build/three.core.min.js`，原样复制，未改一个字节 |
+| 来源 source | `npm pack three@0.183.2`。优先取包内的压缩模块；只发行 ES 源码时，以锁文件中的 Rolldown 压缩两个入口，保留许可与相对导入 |
 | 许可证 licence | MIT，见 `three.LICENSE`（包内 `LICENSE`）；两个文件开头的 `@license` 头保留 |
 | 体积 size | 85010 + 100241 字节（gzip -9），未压缩 359 158 + 382 617 字节 |
 

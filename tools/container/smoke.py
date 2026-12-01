@@ -24,7 +24,9 @@ def main() -> None:
     run("java", "-version")
     run("ffmpeg", "-version", stdout=subprocess.DEVNULL)
     run("gh", "--version", stdout=subprocess.DEVNULL)
-    assert importlib.metadata.version("epubcheck") == "5.3.0"
+    expected = next(line.split("==")[1] for line in (root / "requirements.txt").read_text().splitlines()
+                    if line.startswith("epubcheck=="))
+    assert importlib.metadata.version("epubcheck") == expected
     assert pypandoc.get_pandoc_version()
     with tempfile.TemporaryDirectory(prefix="tbook-image-") as tmp:
         tmp = Path(tmp)
@@ -53,7 +55,8 @@ def main() -> None:
         import { createRequire } from 'node:module';
         const require = createRequire(import.meta.url);
         const version = require('./package.json').devDependencies['playwright-chromium'];
-        if (version !== '1.56.1') throw new Error('Update the Docker base to match Playwright');
+        const dockerVersion = JSON.parse(require('node:fs').readFileSync('/ms-playwright/.docker-info', 'utf8'));
+        if (version !== dockerVersion.driverVersion) throw new Error('Update the Docker base to match Playwright');
         const browser = await chromium.launch({ headless: true });
         const page = await browser.newPage();
         await page.setContent('<title>tbook</title><p>容器构建</p>');
