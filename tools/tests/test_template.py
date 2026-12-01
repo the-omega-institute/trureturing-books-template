@@ -1372,9 +1372,8 @@ class NoBooksTests(unittest.TestCase):
         root = self.tmp / name
         root.mkdir()
         copy_real_managed(root, example=False)
-        site = root / "site.toml"
-        site.write_text(re.sub(r"(?ms)^order\s*=\s*\[.*?\]", "order = []", site.read_text(encoding="utf-8")),
-                        encoding="utf-8")
+        # This empty library has its own site configuration and no mounted assets.
+        write(root / "site.toml", '[site]\nlanguages = ["zh", "en"]\n[books]\norder = []\n')
         return root
 
     def run_ok(self, root: Path, *cmd: str) -> str:
