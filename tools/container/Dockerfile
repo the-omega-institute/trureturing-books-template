@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # The browser revision must match package-lock.json. This official image already
 # contains Chromium and its system libraries; apt runs only while building it.
-FROM mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+FROM mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
 
 LABEL org.opencontainers.image.source="https://github.com/the-omega-institute/trureturing-books-template" \
       org.opencontainers.image.description="Complete build toolchain for trureturing books" \

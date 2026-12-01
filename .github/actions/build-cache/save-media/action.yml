@@ -19,7 +19,7 @@ runs:
     - name: Look up the newest media cache without downloading it
       id: latest
       if: steps.inventory.outputs.key != ''
-      uses: actions/cache/restore@v5
+      uses: actions/cache/restore@v6
       with:
         path: .cache/artifacts/${{ inputs.target }}
         lookup-only: true
@@ -27,7 +27,7 @@ runs:
         restore-keys: ${{ steps.inventory.outputs.prefix }}
     - name: Save changed inventory
       if: steps.inventory.outputs.key != '' && !startsWith(steps.latest.outputs.cache-matched-key, format('{0}-r', steps.inventory.outputs.key))
-      uses: actions/cache/save@v5
+      uses: actions/cache/save@v6
       with:
         path: .cache/artifacts/${{ inputs.target }}
         key: ${{ steps.inventory.outputs.key }}-r${{ github.run_id }}-${{ github.run_attempt }}
