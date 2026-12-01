@@ -2,16 +2,42 @@ _commit: v0.1.55
 _src_path: gh:chrono-harness/chrono-harness-copier
 dependabot_auto_merge: true
 dependabot_updates:
--   commit-message:
-        prefix: ci(deps)
-    directory: /
-    groups:
-        github-actions:
-            patterns:
-            - '*'
-    package-ecosystem: github-actions
-    schedule:
-        interval: daily
+- commit-message:
+    prefix: ci(deps)
+  directory: /
+  groups:
+    github-actions:
+      patterns:
+      - '*'
+  package-ecosystem: github-actions
+  schedule:
+    interval: daily
+- package-ecosystem: npm
+  directory: /
+  schedule:
+    interval: daily
+  commit-message:
+    prefix: build(deps)
+  groups:
+    node:
+      patterns: ['*']
+- package-ecosystem: pip
+  directories:
+    - /
+    - /theme/film
+  schedule:
+    interval: daily
+  commit-message:
+    prefix: build(deps)
+  groups:
+    python:
+      patterns: ['*']
+- package-ecosystem: docker
+  directory: /tools/container
+  schedule:
+    interval: daily
+  commit-message:
+    prefix: build(deps)
 dev_branch: "main"
 features:
 - cache
@@ -47,6 +73,6 @@ repository: "the-omega-institute/trureturing-books-template"
 required_check: Check
 roadmap_actions_lock: false
 strict_host_adapters: {}
-tool_install_channels: preview
+tool_install_channels: stable
 tool_versions: {}
 

@@ -11,3 +11,29 @@ updates:
     schedule:
       interval: daily
     target-branch: main
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: daily
+    commit-message:
+      prefix: build(deps)
+    groups:
+      node:
+        patterns: ['*']
+  - package-ecosystem: pip
+    directories:
+      - /
+      - /theme/film
+    schedule:
+      interval: daily
+    commit-message:
+      prefix: build(deps)
+    groups:
+      python:
+        patterns: ['*']
+  - package-ecosystem: docker
+    directory: /tools/container
+    schedule:
+      interval: daily
+    commit-message:
+      prefix: build(deps)

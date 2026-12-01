@@ -15,9 +15,27 @@ jobs:
       contents: write
       pull-requests: write
     steps:
+      - uses: actions/checkout@v5
+        if: github.repository == 'the-omega-institute/trureturing-books-template'
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          token: ${{ secrets.BOT_TOKEN || github.token }}
+      - name: Refresh managed file hashes for this update
+        id: manifest
+        if: github.repository == 'the-omega-institute/trureturing-books-template'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+          PYTHONPATH: tools
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          result=$(python3 tools/ci/dependabot_manifest.py)
+          echo "head=$result" >> "$GITHUB_OUTPUT"
       - name: Enable auto-merge after required checks
         env:
           GH_TOKEN: ${{ github.token }}
           PR_URL: ${{ github.event.pull_request.html_url }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_SHA: ${{ steps.manifest.outputs.head || github.event.pull_request.head.sha }}
         run: gh pr merge --auto --merge --match-head-commit "$HEAD_SHA" "$PR_URL"

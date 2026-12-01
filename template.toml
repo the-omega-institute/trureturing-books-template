@@ -32,6 +32,7 @@ paths = [
   ".chrono-harness/rules.json",
   ".chrono-harness/setup.sh",
   ".chrono-harness/template-answers.yml",
+  ".chrono-harness/upstream-version",
   ".chrono-harness/verification/",
   ".config/mise/conf.d/.gitignore",
   ".config/mise/conf.d/books.toml",
