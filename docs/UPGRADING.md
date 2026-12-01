@@ -179,3 +179,31 @@ TBOOK_ROOT=/path/to/layer-source /path/to/tbook template manifest --layer exampl
 此前未列在旧/新清单中的托管目录文件只会在 `status` 显示为“多出”，升级保留它们：
 `plan_update` 只遍历两份清单文件名的并集。若上游以后新增同名文件，会按新增冲突处理。
 层预留前缀使所有权明确，避免这种未来碰撞；上游升级也不复制源仓库的 `template.d/`。
+
+### 由模板层提供项目页面
+
+从 v1.30.0 起，中间模板可以在 `template.d/<name>.toml` 的 `[managed].paths` 中认领
+`pages/chrono/` 一类独立目录并分发首页、子页和样式。宿主在自己的 `site.toml` 中选择
+`homepage = "pages/chrono/home.html"` 并用 `[site.mounts]` 把该目录发布到 `project/`。
+生成书目使用 `library/`。可通过 `stylesheet = "project/site-theme.css"` 让书目和书籍浏览入口使用同一主题。
+宿主也可以把自己的首页放到 `pages/local/`，修改 `homepage` 指向该文件，继续通过层安装和更新其余页面与样式。
+完整配置见 [站点结构](ARCHITECTURE.md#6-站点结构_site)。
+
+### 挂载 Nyx Assistant SDK 已构建的官网
+
+在 SDK 的现有检出中运行其网站工作流使用的 `npm ci` 和 `npm run build:site`。
+在站点宿主运行 `./tbook build site` 前，把这次构建完整的 `site/dist/` 放到宿主仓库的
+`site/dist/`。在宿主配置中添加：
+
+```toml
+[site]
+homepage = "pages/home.html"
+
+[site.mounts]
+sdk = "site/dist"
+```
+
+在 `pages/home.html` 使用 `<a href="sdk/">Nyx Assistant SDK</a>` 提供入口，或使用相对地址
+`sdk/` 跳转。SDK 原有的语言页、样式和脚本一起发布，在项目 Pages 前缀下继续使用自己的相对路径。
+用 `./tbook serve` 预览 `/<repo>/sdk/`、`/<repo>/sdk/zh/` 和 `/<repo>/sdk/en/`。
+SDK 的生产命令与输出路径见其 [网站工作流](https://github.com/ChronoAIProject/nyx-assistant-sdk/blob/dev/.github/workflows/pages.yml)。

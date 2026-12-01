@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 
 from ci import testing
@@ -129,6 +130,24 @@ class SelectionTests(unittest.TestCase):
             self.assertEqual(selected["reasons"], [f"static site input: {path}"])
             for key in ("books", "unit_tests", "browser_tests", "suites", "films", "slides", "exports"):
                 self.assertEqual(selected[key], [], key)
+
+    def test_declared_site_sources_select_publication_from_either_endpoint(self):
+        def tree(home, mount, route):
+            data = {"site": {"homepage": home, "stylesheet": f"{route}/theme.css",
+                             "mounts": {route: mount}}}
+            return SimpleNamespace(files={"site.toml"}, toml=lambda name: data)
+
+        old = tree("pages/home.html", "pages/old", "project")
+        head = tree("pages/welcome.html", "pages/new", "project/v2")
+        for path in ("pages/home.html", "pages/welcome.html", "pages/old/index.html", "pages/new/theme.css"):
+            with self.subTest(path=path):
+                selected = planner.impact(head, old, [path])
+                self.assertTrue(selected["site"])
+                self.assertEqual(selected["reasons"], [f"configured site input: {path}"])
+                for key in ("books", "unit_tests", "browser_tests", "suites", "films", "slides", "exports"):
+                    self.assertEqual(selected[key], [], key)
+        self.assertEqual(planner.impact(head, old, ["site.toml"])["reasons"],
+                         ["site page configuration: site.toml"])
 
     def test_python_dependency_selects_its_test_and_preserves_removed_imports(self):
         self.write("tools/tbook/model.py", "n=1\n")

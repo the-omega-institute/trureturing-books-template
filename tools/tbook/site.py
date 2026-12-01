@@ -9,8 +9,12 @@
     tbook.film.build            →  <out>/<slug>/films/           films page, posters, the videos (rendered or restored)
     tbook.slides.publish        →  <out>/<slug>/slides/
     static/**                  →  <out>/** (optional repository-owned pages and assets)
+    site.mounts                 →  <out>/<route>/** (optional configured source directories)
+    site.homepage               →  <out>/index.html (optional standalone HTML)
     generated                   →  index.html (library hub), <slug>/index.html (book landing page),
                                    404.html, manifest.json, .nojekyll, assets/
+
+When a custom homepage is configured, the generated library hub is at ``library/``.
 
 Pages are static HTML written here with every value escaped (:func:`html.escape`; formulas are
 KaTeX's HTML, rendered with ``trust: false``). Pages load ``assets/site.js`` for language switching
@@ -57,9 +61,9 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
-from . import config, lean, mathrender, mdscan, paths, releases, render, stats
+from . import config, lean, mathrender, mdscan, paths, releases, render, site_pages, stats
 from .ledger import LEDGER_FILE
 from .model import OPEN, EditionModel, Env, load_book_models
 
@@ -71,6 +75,7 @@ COVER_WIDTH = 640  # px; 640×1024 covers are sharp on 2× screens at card size
 COVER_SIZE = (640, 1024)
 FORMAL_PREVIEW = 8  # verification list: items shown before "all N"
 MARKER_FILES = ("manifest.json", ".nojekyll")
+LIBRARY_ROUTE = "library/"
 KATEX_CSS = "katex/katex.min.css"  # below assets/, with its fonts in assets/katex/fonts/ (write_assets)
 
 # Interface strings this component adds to theme/i18n/<lang>.toml. Looked up as ``[site] <key>`` in
@@ -469,7 +474,7 @@ def _reset(out: Path) -> None:
             entry.unlink()
 
 
-def _remove_hidden_books(out: Path, keep: set[str], *, static: Path | None = None) -> list[str]:
+def _remove_hidden_books(out: Path, keep: set[str], *, authored: set[str] = frozenset()) -> list[str]:
     """Remove ``<out>/<slug>`` of every book site.toml [books].hide hides (except ``keep``); returns the slugs.
 
     A full build empties ``out`` first, but a media-only rebuild (``only=``) writes into the site as it is, so
@@ -479,16 +484,16 @@ def _remove_hidden_books(out: Path, keep: set[str], *, static: Path | None = Non
         hidden = config.hidden_books()
     except config.ConfigError:
         return []
-    if static is not None and any((static / slug).exists() for slug in hidden):
+    if authored.intersection(hidden):
         try:
             previous = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
             published = {book["slug"] for book in previous["books"]}
         except (OSError, ValueError, KeyError, TypeError):
             pass
         else:
-            # A static page can use a hidden book's slug. The previous manifest
+            # An authored page can use a hidden book's slug. The previous manifest
             # distinguishes that page from a book that has since been hidden.
-            keep = keep | {slug for slug in hidden if slug not in published and (static / slug).exists()}
+            keep = keep | (authored - published)
     removed = []
     for slug in hidden:
         target = out / slug
@@ -506,23 +511,24 @@ def _ignore_hidden(_dir: str, names: list[str]) -> list[str]:
     return [n for n in names if n.startswith(".")]
 
 
-def publish_static(root: Path, out: Path, reserved: set[str]) -> list[str]:
-    """Copy the optional static tree and return the published paths relative to ``out``."""
-    source = root.resolve() / "static"
-    if source.is_symlink() or (source.exists() and not source.is_dir()):
-        raise config.ConfigError("static/ must be a directory inside the repository")
-    if not source.exists():
-        return []
+def _check_overlap(source: Path, out: Path, label: str) -> None:
+    if source.is_relative_to(out) or out.is_relative_to(source):
+        raise config.ConfigError(f"site output {out} overlaps {label}")
 
+
+def _inventory(source: Path, prefix: Path, reserved: set[str], label: str) -> dict[Path, Path]:
+    """Collect visible directory entries, resolving only links confined to the source tree."""
     routes = {name.casefold(): name for name in reserved}
-    files: list[tuple[Path, Path]] = []
+    entries: dict[Path, Path] = {}
+    case_paths: set[str] = set()
 
     def collect(directory: Path, relative: Path, ancestors: tuple[Path, ...]) -> None:
         for entry in sorted(directory.iterdir()):
             name = entry.name
             rel = relative / name
+            here = f"{label}{rel.as_posix()}"
             if not relative.parts and name.casefold() in routes:
-                raise config.ConfigError(f"static/{name} collides with generated site route {routes[name.casefold()]!r}")
+                raise config.ConfigError(f"{here} collides with generated site route {routes[name.casefold()]!r}")
             if name.startswith("."):
                 continue
             target = entry
@@ -530,26 +536,103 @@ def publish_static(root: Path, out: Path, reserved: set[str]) -> list[str]:
                 try:
                     target = entry.resolve(strict=True)
                 except (OSError, RuntimeError) as exc:
-                    raise config.ConfigError(f"static/{rel}: cannot resolve symlink ({exc})") from exc
+                    raise config.ConfigError(f"{here}: cannot resolve symlink ({exc})") from exc
                 if not target.is_relative_to(source):
-                    raise config.ConfigError(f"static/{rel}: symlink points outside static/")
+                    raise config.ConfigError(f"{here}: symlink points outside {label.rstrip()}")
                 if target in ancestors:
-                    raise config.ConfigError(f"static/{rel}: symlink creates a directory cycle")
+                    raise config.ConfigError(f"{here}: symlink creates a directory cycle")
                 if any(part.startswith(".") for part in target.relative_to(source).parts):
                     continue
+            key = rel.as_posix().casefold()
+            if key in case_paths:
+                raise config.ConfigError(f"{here} collides with another path in {label.rstrip()}")
+            case_paths.add(key)
+            entries[prefix / rel] = target
             if target.is_dir():
                 collect(target, rel, (*ancestors, target))
-            elif target.is_file():
-                files.append((target, rel))
-            else:
-                raise config.ConfigError(f"static/{rel}: expected a regular file or directory")
+            elif not target.is_file():
+                raise config.ConfigError(f"{here}: expected a regular file or directory")
 
     collect(source, Path(), (source,))
-    for target, rel in files:
+    return entries
+
+
+def _static_inventory(root: Path, out: Path, reserved: set[str]) -> dict[Path, Path]:
+    source = root / "static"
+    if source.is_symlink() or (source.exists() and not source.is_dir()):
+        raise config.ConfigError("static/ must be a directory inside the repository")
+    if not source.exists():
+        return {}
+    _check_overlap(source, out, "static/")
+    return _inventory(source, Path(), reserved, "static/")
+
+
+def _publish_inputs(entries: dict[Path, Path], out: Path) -> list[str]:
+    published = []
+    for rel, target in entries.items():
+        if target.is_dir():
+            continue
         destination = out / rel
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(target, destination)
-    return [rel.as_posix() for _, rel in files]
+        published.append(rel.as_posix())
+    return published
+
+
+def publish_static(root: Path, out: Path, reserved: set[str]) -> list[str]:
+    """Copy the optional static tree and return the published paths relative to ``out``."""
+    return _publish_inputs(_static_inventory(root.resolve(), out.resolve(), reserved), out)
+
+
+def _declared_source(root: Path, out: Path, source: str, key: str, *, directory: bool) -> Path:
+    path = root / source
+    if any(part.is_symlink() for part in (path, *path.parents) if part.is_relative_to(root)):
+        raise config.ConfigError(f"{key}: {source!r} uses a symlink in its declared path")
+    _check_overlap(path, out, f"{key} ({source})")
+    if not (path.is_dir() if directory else path.is_file()):
+        kind = "directory" if directory else "file"
+        raise config.ConfigError(f"{key}: expected a repository {kind} at {source!r}")
+    return path
+
+
+def _site_inputs(root: Path, out: Path, pages: site_pages.SitePages, reserved: set[str], *,
+                 partial: bool) -> dict[Path, Path]:
+    root, target = root.resolve(), out.resolve()
+    if partial and not (pages.homepage or pages.stylesheet or pages.mounts):
+        if (root / "static").is_dir():
+            _check_overlap((root / "static").resolve(), target, "static/")
+        return {}
+    entries = _static_inventory(root, target, reserved)
+    claimed = {path.as_posix().casefold(): (path, source.is_dir()) for path, source in entries.items()}
+    generated = {name.casefold(): name for name in reserved}
+    mounted: set[str] = set()
+    for route, source in sorted(pages.mounts.items(), key=lambda item: item[0].count("/")):
+        key = f"site.mounts.{route}"
+        path = Path(route)
+        if path.parts[0].casefold() in generated:
+            raise config.ConfigError(f"{key} collides with generated site route {generated[path.parts[0].casefold()]!r}")
+        for segment in (path, *path.parents[:-1]):
+            name = segment.as_posix().casefold()
+            if name in claimed and (segment == path or claimed[name] != (segment, True) or name in mounted):
+                raise config.ConfigError(f"{key} collides with published path {claimed[name][0].as_posix()!r}")
+            claimed[name] = (segment, True)
+        mounted.add(route.casefold())
+        directory = _declared_source(root, target, source, key, directory=True)
+        entries.update(_inventory(directory, path, set(), f"{key} ({source})/"))
+    stylesheet = entries.get(Path(pages.stylesheet))
+    if pages.stylesheet and (stylesheet is None or not stylesheet.is_file()):
+        raise config.ConfigError(f"site.stylesheet: {pages.stylesheet!r} is not a published CSS file from static/ or a mount")
+    if pages.homepage:
+        entries[Path("index.html")] = _declared_source(root, target, pages.homepage, "site.homepage", directory=False)
+    if partial:
+        files = {path for path, source in entries.items() if source.is_file()}
+        files.add(Path(LIBRARY_ROUTE if pages.homepage else "") / "index.html")
+        directories = {parent for path in files for parent in path.parents}
+        for path in sorted(files | directories):
+            destination = out / path
+            if destination.is_symlink() or (destination.exists() and destination.is_dir() != (path in directories)):
+                raise config.ConfigError(f"site output {destination} conflicts with a configured page path; rebuild the full site")
+    return entries
 
 
 # an <iframe> / <video> / <source> start tag (quote-aware: mdBook re-serializes attributes and may leave a raw
@@ -773,6 +856,7 @@ class Frame:
     lock: lean.Lock | None
     math: dict[str, str] = field(default_factory=dict)  # KaTeX HTML of the formulas of theorem titles, by TeX
     route_langs: tuple[str, ...] = ()
+    pages: site_pages.SitePages = field(default_factory=site_pages.SitePages)
 
     def asset(self, prefix: str, name: str) -> str:
         v = self.versions.get(name)
@@ -781,6 +865,8 @@ class Frame:
     def language_paths(self, lang: str, slug: str) -> dict[str, str]:
         book = slug + "/" if slug else ""
         source = (lang + "/" if lang else "") + book
+        if not source and self.pages.homepage:
+            source = LIBRARY_ROUTE
         return {
             code: posixpath.relpath(code + "/" + book, source or ".") + "/"
             for code in self.route_langs
@@ -831,6 +917,8 @@ def page(frame: Frame, *, prefix: str, titles: Callable[[str], str], description
     if frame.site.nyx_assistant:
         head.append(f'<link rel="stylesheet" href="{esc(frame.asset(prefix, "nyx-reader.css"))}">')
         head.append(f'<script defer src="{esc(frame.asset(prefix, "nyx-reader.js"))}"></script>')
+    if frame.pages.stylesheet:
+        head.append(f'<link rel="stylesheet" href="{esc(prefix + quote(frame.pages.stylesheet))}">')
     head += [
         "</head>",
         "<body>",
@@ -849,7 +937,10 @@ def lang_switch(frame: Frame, lang: str = "", slug: str = "") -> str:
     if len(langs) < 2:
         return ""
     routes = frame.language_paths(lang, slug)
-    neutral = ("../../" + slug + "/" if slug else "../") if lang else "./"
+    if lang:
+        neutral = "../../" + slug + "/" if slug else "../" + (LIBRARY_ROUTE if frame.pages.homepage else "")
+    else:
+        neutral = "./"
     links = []
     for code in langs:
         href = routes.get(code) or f"{neutral}?lang={code}"
@@ -969,11 +1060,11 @@ def media_line(bi: Bi, view: BookView, prefix: str) -> str:
     return f'<p class="media-links">{"".join(links)}</p>' if links else ""
 
 
-def book_card(frame: Frame, view: BookView, lang: str = "") -> str:
+def book_card(frame: Frame, view: BookView, *, lang: str, prefix: str) -> str:
     bi, book = frame.bi, view.book
     slug = view.slug
-    landing = slug + "/"
-    content = ("../" if lang else "") + landing
+    landing = ("" if lang else prefix) + slug + "/"
+    content = prefix + slug + "/"
     title = bi.text(lambda lang: config.pick(book.title, view.edition_for(lang), book.languages))
     sub = bi.text(lambda lang: config.pick(book.subtitle, view.edition_for(lang), book.languages)) if book.subtitle else ""
     desc = bi.text(lambda lang: config.pick(book.description, view.edition_for(lang), book.languages)) if book.description else ""
@@ -999,6 +1090,9 @@ def book_card(frame: Frame, view: BookView, lang: str = "") -> str:
 
 def index_html(frame: Frame, views: list[BookView], lang: str = "") -> str:
     site, bi, lock = frame.site, frame.bi, frame.lock
+    route = lang + "/" if lang else LIBRARY_ROUTE if frame.pages.homepage else ""
+    prefix = "../" if route else ""
+    home = prefix if frame.pages.homepage else "./"
     logo = logo_text(site)
     total = sum(len(v.verified()) for v in views)
     pills = [f'<span class="pill">{bi.s("ui.books")} <strong>{len(views)}</strong></span>',
@@ -1011,7 +1105,7 @@ def index_html(frame: Frame, views: list[BookView], lang: str = "") -> str:
                      f'{bi.t("source")} <strong>↗</strong></a>')
     header = (
         '<header class="top">'
-        f'<div class="brand"><a class="logo" href="./" data-text="{esc(logo)}">{logo_html(logo)}</a></div>'
+        f'<div class="brand"><a class="logo" href="{esc(home)}" data-text="{esc(logo)}">{logo_html(logo)}</a></div>'
         f'<nav class="status" {bi.aria(lambda lang: t(lang, "nav_site"))}>{"".join(pills)}{lang_switch(frame, lang)}</nav>'
         "</header>"
     )
@@ -1034,7 +1128,7 @@ def index_html(frame: Frame, views: list[BookView], lang: str = "") -> str:
         + "</div></section>"
     )
     if views:
-        cards = "".join(book_card(frame, v, lang) for v in views)
+        cards = "".join(book_card(frame, v, lang=lang, prefix=prefix) for v in views)
         grid = f'<div class="books">{cards}</div>'
     else:
         grid = f'<p class="note">{bi.t("books_empty")}</p>'
@@ -1048,8 +1142,8 @@ def index_html(frame: Frame, views: list[BookView], lang: str = "") -> str:
     first_cover = ""
     if views and site.base_url and views[0].covers:
         first_cover = site.base_url + views[0].slug + "/" + next(iter(views[0].covers.values()))
-    canonical = site.base_url + lang + "/" if site.base_url and lang else site.base_url
-    return page(frame, prefix="../" if lang else "", titles=lambda lang: site.text(site.title, lang),
+    canonical = site.base_url + route if site.base_url else ""
+    return page(frame, prefix=prefix, titles=lambda lang: site.text(site.title, lang),
                 description=lambda lang: site.text(site.tagline, lang) or site.text(site.title, lang),
                 body=body, og_image=first_cover, canonical=canonical, lang=lang)
 
@@ -1429,6 +1523,7 @@ def landing_html(frame: Frame, view: BookView, lang: str = "") -> str:
     langs = book.languages
     assets = "../../" if lang else "../"
     content = assets + book.slug + "/" if lang else ""
+    library = "../" + (LIBRARY_ROUTE if frame.pages.homepage and not lang else "")
 
     def ed_text(value) -> Callable[[str], str]:
         return lambda lang: config.pick(value, view.edition_for(lang), langs)
@@ -1439,7 +1534,7 @@ def landing_html(frame: Frame, view: BookView, lang: str = "") -> str:
         pills.append(f'<span class="pill warn">OPEN <strong>{len(view.open_items())}</strong></span>')
     header = (
         '<header class="top">'
-        f'<div class="brand"><a class="crumb" href="../"><span aria-hidden="true">◂ </span>{bi.s("ui.back_to_library")}</a>'
+        f'<div class="brand"><a class="crumb" href="{library}"><span aria-hidden="true">◂ </span>{bi.s("ui.back_to_library")}</a>'
         f'<p class="logo" data-text="{esc(book.code)}">{logo_html(book.code)}</p></div>'
         f'<nav class="status" {bi.aria(lambda lang: t(lang, "nav_site"))}>{"".join(pills)}{lang_switch(frame, lang, book.slug)}</nav>'
         "</header>"
@@ -1526,7 +1621,7 @@ def landing_html(frame: Frame, view: BookView, lang: str = "") -> str:
 # --------------------------------------------------------------------------- 404 and manifest
 
 
-def not_found_html(site: config.Site) -> str:
+def not_found_html(site: config.Site, library: str = "") -> str:
     """Self-contained 404 (GitHub Pages serves it at any depth, so it loads no relative assets)."""
     from .serve import base_path
 
@@ -1539,7 +1634,7 @@ def not_found_html(site: config.Site) -> str:
         "\n  // Base path unknown at build time: a project site lives under /<repo>/ on github.io.\n"
         "  if (/\\.github\\.io$/.test(location.hostname) && !/^[^.]+\\.github\\.io$/.test(location.pathname.split('/')[1] || '')) {\n"
         "    var seg = location.pathname.split('/').filter(Boolean)[0];\n"
-        "    document.getElementById('home').href = seg ? '/' + seg + '/' : '/';\n  }")
+        f"    document.getElementById('home').href = (seg ? '/' + seg + '/' : '/') + {json.dumps(library)};\n  }}")
     return f"""<!doctype html>
 <html lang="{esc(config.bcp47(langs[0]))}">
 <head>
@@ -1573,7 +1668,7 @@ a:focus-visible {{ outline: 2px solid var(--tr-amber); outline-offset: 3px; }}
   <h1>{esc(t(langs[0], "lost_title"))}</h1>
   {texts}
   <code id="path"></code>
-  <a id="home" href="{esc(base)}">{home}</a>
+  <a id="home" href="{esc(base + library)}">{home}</a>
 </main>
 <script>
   document.getElementById('path').textContent = location.pathname;{guess}
@@ -1707,19 +1802,25 @@ def build(site, books, out_dir: Path, only: set[str] | None = None, *, build_roo
     """
     out = Path(out_dir)
     parts = set(only) if only else None
-    static = site.root.resolve() / "static"
-    if parts is None and static.is_symlink():
-        raise config.ConfigError("static/ must be a directory inside the repository")
-    if static.is_dir():
-        resolved_out = out.resolve()
-        if resolved_out.is_relative_to(static) or static.is_relative_to(resolved_out):
-            raise config.ConfigError(f"site output {out} overlaps static/")
     build_root = Path(build_root) if build_root else paths.BUILD
     if parts is not None:
         unknown = parts - set(MEDIA_PARTS)
         if unknown:
             raise SiteError(f"only= accepts {', '.join(MEDIA_PARTS)}; got {', '.join(sorted(unknown))}")
     site_books = list(books) if parts is None else _site_books(list(books), out)
+    langs = list(site.languages) or ["zh", "en"]
+    book_slugs = {book.slug for book in site_books} | set(config.book_slugs())
+    folded_slugs = {slug.casefold() for slug in book_slugs}
+    route_langs = tuple(lang for lang in langs if lang.casefold() not in folded_slugs) if len(langs) > 1 else ()
+    reserved = {"index.html", "404.html", "assets", *MARKER_FILES, *route_langs, *book_slugs}
+    pages = site_pages.parse(site.raw.get("site", {}))
+    library = LIBRARY_ROUTE if pages.homepage else ""
+    if library:
+        if any(name.casefold() == library.rstrip("/") for name in reserved):
+            raise config.ConfigError(f"site.homepage: {LIBRARY_ROUTE} collides with a generated site route")
+        reserved.add(library.rstrip("/"))
+    catalogue = out / library / "index.html"
+    inputs = _site_inputs(site.root, out, pages, reserved, partial=parts is not None)
     release_pdfs = None
     if site.pdf_release_only:
         release_pdfs = releases.pdf_assets(site.repo) if site_books else {}
@@ -1733,7 +1834,13 @@ def build(site, books, out_dir: Path, only: set[str] | None = None, *, build_roo
     problems: list[str] = []
     views: list[BookView] = []
     rebuilt = {b.slug for b in books}
-    removed = _remove_hidden_books(out, rebuilt, static=static) if parts is not None else []
+    removed = []
+    if parts is not None:
+        static = site.root / "static"
+        authored = {path.parts[0] for path in inputs}
+        if static.is_dir():
+            authored.update(path.name for path in static.iterdir() if path.exists())
+        removed = _remove_hidden_books(out, rebuilt, authored=authored)
     if removed:
         _warn(f"removed the pages of {', '.join(removed)} (hidden by site.toml [books].hide)")
     for book in site_books:
@@ -1754,16 +1861,14 @@ def build(site, books, out_dir: Path, only: set[str] | None = None, *, build_roo
             publish_film_marks(book, bdir)
         views.append(collect(site, book, bdir, lock, models,
                              release_pdfs=release_pdfs, release_epubs=release_epubs))
-    langs = list(site.languages) or ["zh", "en"]
-    book_slugs = {book.slug for book in site_books} | set(config.book_slugs())
-    route_langs = tuple(lang for lang in langs if lang not in book_slugs) if len(langs) > 1 else ()
     math = render_title_math(views)
     versions = write_assets(out, katex=bool(math), nyx_assistant=site.nyx_assistant)
     frame = Frame(site=site, bi=Bi(langs), versions=versions, lock=lock,
-                  math=math if KATEX_CSS in versions else {}, route_langs=route_langs)
+                  math=math if KATEX_CSS in versions else {}, route_langs=route_langs, pages=pages)
     for v in views:
         (v.bdir / "index.html").write_text(landing_html(frame, v), encoding="utf-8")
-    (out / "index.html").write_text(index_html(frame, views), encoding="utf-8")
+    catalogue.parent.mkdir(parents=True, exist_ok=True)
+    catalogue.write_text(index_html(frame, views), encoding="utf-8")
     for lang in route_langs:
         directory = out / lang
         directory.mkdir(exist_ok=True)
@@ -1774,12 +1879,11 @@ def build(site, books, out_dir: Path, only: set[str] | None = None, *, build_roo
             landing = directory / v.slug
             landing.mkdir(exist_ok=True)
             (landing / "index.html").write_text(landing_html(frame, v, lang), encoding="utf-8")
-    (out / "404.html").write_text(not_found_html(site), encoding="utf-8")
+    (out / "404.html").write_text(not_found_html(site, library), encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
     data = manifest(site, views, lock, release_pdfs, release_epubs)
     (out / "manifest.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    if parts is None:
-        publish_static(site.root, out, {"index.html", "404.html", "assets", *MARKER_FILES, *route_langs, *book_slugs})
+    _publish_inputs(inputs, out)
     if problems:
         raise SiteError(f"site written to {out} with {len(problems)} problem(s):\n  " + "\n  ".join(problems))
     post_build(site, out)

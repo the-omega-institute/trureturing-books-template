@@ -22,7 +22,7 @@ import zipfile
 
 # This constructor is dependency-free and shared with the actual video unit.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from tbook import buildcache, film_inputs, page_lines, template as template_metadata
+from tbook import buildcache, film_inputs, page_lines, site_pages, template as template_metadata
 from ci import viz_budget, testing, trusted_cache
 from tbook.github import read_json
 
@@ -508,8 +508,20 @@ def book_viz_test_reads(tree, slug, *, deck=None):
     return False
 
 
+def site_page_inputs(tree):
+    """Return declared assembler-only settings, their inputs, and the remaining site settings."""
+    raw = tree.toml("site.toml") if tree else {}
+    options = raw.get("site", {})
+    pages = site_pages.parse(options)
+    other = {key: value for key, value in options.items() if key not in ("homepage", "stylesheet", "mounts")}
+    return pages, pages.sources(), (other, {key: value for key, value in raw.items() if key != "site"})
+
+
 def impact(current, previous, paths, *, full=False, template=False):
     now, old = inventory(current), inventory(previous) if previous else {}
+    pages, page_sources, other_site = site_page_inputs(current)
+    old_pages, old_page_sources, old_other_site = site_page_inputs(previous)
+    page_sources |= old_page_sources
     adopt_unchanged_summaries(current, previous, now, old)
     all_suites = {s for b in now.values() for s in b["suites"]}
     all_films = {f for b in now.values() for f in b["films"]}
@@ -607,6 +619,18 @@ def impact(current, previous, paths, *, full=False, template=False):
         if p == "static" or p.startswith("static/"):
             site = True
             path_reason("static site input: ", p)
+            continue
+        declared_page = any(scope_contains(p, source) or source.startswith(p + "/") for source in page_sources)
+        if declared_page:
+            site = True
+            path_reason("configured site input: ", p)
+        if p == "site.toml" and pages != old_pages and other_site == old_other_site:
+            site = True
+            path_reason("site page configuration: ", p)
+            continue
+        if p == "tools/tbook/site_pages.py":
+            site = True
+            path_reason("site page configuration parser: ", p)
             continue
         if p.startswith(("docs/", "skills/", ".claude/")) or ("/" not in p and p.endswith(".md")) or p in ("LICENSE", "template-manifest.json"):
             continue
@@ -768,7 +792,7 @@ def impact(current, previous, paths, *, full=False, template=False):
         if p.startswith(("tools/", "theme/", "templates/", ".github/", "i18n/")) or p in (
                 "site.toml", "trureturing.lock.json", "package.json", "package-lock.json", "requirements.txt", "template.toml", "tbook"):
             everything("shared input: ", p)
-        else:
+        elif not declared_page:
             everything("unknown impact: ", p)
     # Any dependency-selected consumer also needs its book's structural/static checks and site publication.
     for item in suites | films | slides:

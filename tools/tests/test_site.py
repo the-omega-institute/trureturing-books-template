@@ -251,6 +251,88 @@ class StaticSiteTest(SiteCase):
         self.static = self.tmp / "static"
         self.out = self.tmp / "_site"
 
+    def site_pages(self, **settings):
+        self.site = replace(self.site, raw={"site": settings})
+
+    def test_custom_home_and_nested_mount_keep_catalogue_links_and_styles(self):
+        book = make_book(self.tmp)
+        fake_build(self.build_root, book)
+        home = write(self.tmp / "pages/chrono/home.html",
+                     '<a href="library/">Books</a><a href="docs/sdk/">SDK</a>')
+        write(self.tmp / "pages/chrono/dist/index.html", '<a href="zh/">中文</a><a href="en/">English</a>')
+        write(self.tmp / "pages/chrono/dist/zh/index.html", '<script src="../script.js"></script>')
+        write(self.tmp / "pages/chrono/dist/en/index.html", '<script src="../script.js"></script>')
+        write(self.tmp / "pages/chrono/dist/script.js", "export {};")
+        write(self.tmp / "pages/chrono/dist/theme.css", "body { color: black; }")
+        write(self.tmp / "pages/chrono/dist/.private/token.txt", "hidden")
+        write(self.static / "docs/guide/index.html", "guide alongside mount")
+        self.site_pages(homepage="pages/chrono/home.html", stylesheet="docs/sdk/theme.css",
+                        mounts={"docs/sdk": "pages/chrono/dist"})
+        self.run_build([book])
+        self.assertEqual((self.out / "index.html").read_bytes(), home.read_bytes())
+        self.assertEqual((self.out / "docs/guide/index.html").read_text(), "guide alongside mount")
+        self.assertFalse((self.out / "docs/sdk/.private").exists())
+        self.assertEqual((self.out / "docs/sdk/en/index.html").read_text(), '<script src="../script.js"></script>')
+        self.assertEqual((self.out / "docs/sdk/script.js").read_text(), "export {};")
+        for route, relative_css, links in (
+            ("library/", "../docs/sdk/theme.css", ("../test-book/", "../test-book/en/", "../en/")),
+            ("en/", "../docs/sdk/theme.css", ("test-book/", "../test-book/en/", "../zh/")),
+            ("test-book/", "../docs/sdk/theme.css", ("../library/", "en/")),
+            ("en/test-book/", "../../docs/sdk/theme.css", ("../", "../../test-book/en/")),
+        ):
+            with self.subTest(route=route):
+                page = (self.out / route / "index.html").read_text()
+                parsed = parse(page)
+                hrefs = [value for _, attr, value in parsed.links if attr == "href"]
+                self.assertLess(next(i for i, h in enumerate(hrefs) if "assets/site.css?" in h),
+                                hrefs.index(relative_css))
+                self.assertIn(("link", "href", self.site.base_url + route), parsed.links)
+                for href in links:
+                    self.assertIn(href, hrefs)
+        self.assertIn('id="home" href="/trureturing-books-template/library/"',
+                      (self.out / "404.html").read_text())
+        self.run_build([], only={"viz"})
+        self.assertEqual((self.out / "index.html").read_bytes(), home.read_bytes())
+        self.assertTrue((self.out / "library/index.html").is_file())
+
+    def test_stylesheet_from_static_loads_without_custom_home(self):
+        css = write(self.static / "site-theme.css", ":root { --tr-ink: black; }")
+        self.site_pages(stylesheet="site-theme.css")
+        self.run_build([])
+        self.assertIn('href="site-theme.css"', (self.out / "index.html").read_text())
+        self.assertEqual((self.out / "site-theme.css").read_bytes(), css.read_bytes())
+        self.assertFalse((self.out / "library").exists())
+
+    def test_invalid_site_inputs_preserve_existing_output(self):
+        self.run_build([])
+        old_home = (self.out / "index.html").read_bytes()
+        keep = write(self.out / "keep.txt", "existing output")
+        write(self.tmp / "pages/home.html", "custom")
+        write(self.tmp / "pages/project/index.html", "mount")
+        write(self.static / "manual/index.html", "static")
+        write(self.static / "blocked", "static file")
+        (self.tmp / "pages/outside").symlink_to(self.out, target_is_directory=True)
+        for settings, message in (
+            ({"homepage": "../home.html"}, "site.homepage"),
+            ({"homepage": "pages/missing.html"}, "site.homepage"),
+            ({"stylesheet": "missing.css"}, "site.stylesheet"),
+            ({"mounts": {"api": "pages/missing"}}, "site.mounts"),
+            ({"mounts": {"../api": "pages/project"}}, "site.mounts"),
+            ({"mounts": {"api": "_site"}}, "overlaps"),
+            ({"mounts": {"api": "pages/outside"}}, "symlink"),
+            ({"mounts": {"EN/api": "pages/project"}}, "generated site route"),
+            ({"mounts": {"manual": "pages/project"}}, "collides"),
+            ({"mounts": {"blocked/api": "pages/project"}}, "collides"),
+            ({"mounts": {"api": "pages/project", "API/v2": "pages/project"}}, "collides"),
+            ({"homepage": "pages/home.html", "mounts": {"library/v2": "pages/project"}}, "generated site route"),
+        ):
+            with self.subTest(settings=settings):
+                self.site_pages(**settings)
+                with self.assertRaisesRegex(config.ConfigError, message):
+                    self.run_build([])
+                self.assertEqual((self.out / "index.html").read_bytes(), old_home)
+                self.assertEqual(keep.read_text(), "existing output")
+
     def test_full_build_copies_static_pages_and_nested_assets(self):
         authored = {
             "cinema/index.html": b'<link rel="stylesheet" href="assets/style.css">',
