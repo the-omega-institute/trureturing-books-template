@@ -195,7 +195,7 @@ def media(c):
 
 def refresh_font_hashes(c, repo, ref, folder, family):
     script, sums = "tools/fetch-fonts.sh", "theme/typst/fonts.sha256"
-    names = re.findall(rf'^  "({family}[-\w]+\.[ot]tf) ', c.read(script), re.MULTILINE)
+    names = re.findall(rf'^[ \t]+"({family}[-\w]+\.[ot]tf) ', c.read(script), re.MULTILINE)
     if not names:
         raise ValueError(f"{script}: no font downloads for {family}")
     for name in names:

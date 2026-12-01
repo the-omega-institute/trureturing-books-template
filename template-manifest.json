@@ -748,7 +748,7 @@
       "mode": "100644"
     },
     "tools/ci/tool_releases.py": {
-      "sha256": "0ad01b3c8eccb88c8a0bab5859525c2be5571832f02076e49600a7dd398d8b40",
+      "sha256": "449aeeccf8ac1f5ff6e29da4dc92630a2f51c6225f0edf15e9182969c5c3e380",
       "mode": "100644"
     },
     "tools/ci/trusted_cache.py": {
@@ -1272,7 +1272,7 @@
       "mode": "100644"
     },
     "tools/tests/test_stable_dependencies.py": {
-      "sha256": "5be6c2dfb5cedc4962e5cbcb52f169b8dc72d8ed8fe875d5254a7c1d4aa50fc0",
+      "sha256": "7b4351bb681ed97fdd7f7366076d1eb5cc34b66523ba60b6b1371eb685b548c1",
       "mode": "100644"
     },
     "tools/tests/test_stats.py": {

@@ -61,6 +61,14 @@ class DownloadTests(unittest.TestCase):
             self.assertIn(f"{digest}  {url.split('/')[-1]}", sums)
         self.assertIn("${GOOGLE_FONTS_REF:-" + commit + "}", changes.read("tools/fetch-fonts.sh"))
 
+    def test_refresh_includes_optional_cjk_downloads(self):
+        changes = tool_releases.Changes()
+        with patch.object(tool_releases, "urlopen", side_effect=lambda *a, **kw: io.BytesIO(b"OTTOtest")):
+            tool_releases.refresh_font_hashes(changes, "notofonts/noto-cjk", "Sans3.0", "Sans/SubsetOTF/SC", "NotoSansSC")
+        sums = changes.read("theme/typst/fonts.sha256")
+        for weight in ("Regular", "Bold"):
+            self.assertIn(f"{hashlib.sha256(b'OTTOtest').hexdigest()}  NotoSansSC-{weight}.otf", sums)
+
     def test_skip_previews_and_drafts_in_release_series(self):
         import json
         data = [[{"tag_name": "Sans2.020", "draft": True, "prerelease": False},
