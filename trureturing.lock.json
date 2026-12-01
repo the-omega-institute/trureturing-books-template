@@ -2,8 +2,8 @@
   "schema": "trureturing-books.lock.v1",
   "repo": "the-omega-institute/trureturing",
   "branch": "dev",
-  "commit": "8a24ea4e79de962725aab9d9b49cc605fcc211d8",
-  "pinned_at": "2026-11-08T12:32:04Z",
+  "commit": "3f0c5fe6f71062fc08713ba66b9d56e17512eadb",
+  "pinned_at": "2026-12-01T07:02:59Z",
   "declarations": {
     "D5/S0/Carrier/Conj.trace": {
       "module": "D5/S0/Carrier/Conj",
@@ -154,7 +154,7 @@
       "name": "D5.S1.Deficit.GoldenCarryLedger.carry_rewrite_face_invariant",
       "kind": "theorem",
       "statement_id": "sha256:db01fdb5e07a28f51f4971dc798f66ff2bc26946ab0385b02dbbcdcb4ebb4841",
-      "line": 33,
+      "line": 34,
       "signature": "theorem carry_rewrite_face_invariant (k : ℕ) : (goldenRatio ^ (k + 1) + goldenRatio ^ (k + 2) = goldenRatio ^ (k + 3) ∧ 2 * goldenRatio ^ (k + 2) = goldenRatio ^ (k + 3) + goldenRatio ^ k) ∧ (goldenConj ^ (k + 1) + goldenConj ^ (k + 2) = goldenConj ^ (k + 3) ∧ 2 * goldenConj ^ (k + 2) = goldenConj ^ (k + 3) + goldenConj ^ k)"
     },
     "D5/S1/Deficit/GoldenPhaseDeficit.golden_phase_deficit": {
@@ -242,8 +242,12 @@
       "name": "D5.S1.Recurrence.FibonacciPowerSumMod16Obstruction.fib_mod_sixteen_period",
       "kind": "theorem",
       "statement_id": "sha256:635aed974873dcc71f332bc4f7f3591095d30a64b0e01db2b10d5986c0390ed6",
-      "line": 47,
-      "signature": "theorem fib_mod_sixteen_period : (∀ n : ℕ, Nat.fib (n + 24) % 16 = Nat.fib n % 16) ∧ (∀ n : ℕ, Nat.fib n % 16 = Nat.fib (n % 24) % 16)"
+      "line": 51,
+      "signature": "theorem fib_mod_sixteen_period : (∀ n : ℕ, Nat.fib (n + 24) % 16 = Nat.fib n % 16) ∧ (∀ n : ℕ, Nat.fib n % 16 = Nat.fib (n % 24) % 16)",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ]
     },
     "D5/S1/Recurrence/GoldenFibDivisibility.fib_dvd_iff": {
       "module": "D5/S1/Recurrence/GoldenFibDivisibility",
