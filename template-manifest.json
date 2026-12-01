@@ -212,7 +212,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "c01217eda22e440c2cb6d42bed568c85df2a6abfc72a40071cba619c7db34f01",
+      "sha256": "3700bc2c947f2c17d8c4437cbb7964a5ea37b0853e720e4d58e232980d7d3fc7",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -228,7 +228,7 @@
       "mode": "100644"
     },
     "docs/PUBLISHING.md": {
-      "sha256": "97ff3cffa034cbecec7b7e20af540451e171ac4fc9593f7fe1bca54348c9e688",
+      "sha256": "412a72d7b08552a137a10ea0099e0f283244273b9e5bb163caa5330df79f22cf",
       "mode": "100644"
     },
     "docs/SOURCE-ONLY.md": {
@@ -512,11 +512,11 @@
       "mode": "100644"
     },
     "theme/mdbook/nyx-reader.css": {
-      "sha256": "a0b22de85c66bac736b24df698c1079db256727846e70db738ba8c764e2a25a9",
+      "sha256": "dd89529be8392aa4e69186c9066485a6ffd61bfd09dcb69204cac4f84e54ae20",
       "mode": "100644"
     },
     "theme/mdbook/nyx-reader.js": {
-      "sha256": "64244e26addf6bfc10c22fc5445163932c92af541c9dfe70b0f35329dce3cf6b",
+      "sha256": "3d9532bf4a01b2722817ed053c392eecf473e6de5533f72128dfafe4cf70a030",
       "mode": "100644"
     },
     "theme/mdbook/tr-book.css": {

@@ -18,6 +18,24 @@ nyx-assistant {
 /* mdBook uses a smaller root rem than the library. Size the dialog in its reading font. */
 nyx-assistant::part(panel) { width: min(28em, calc(100vw - 32px)); }
 
+nyx-assistant::part(launcher) {
+  background: var(--tr-panel-solid);
+  color: var(--tr-ink);
+  border-color: var(--tr-line-hot);
+  box-shadow: none;
+}
+nyx-assistant::part(launcher),
+nyx-assistant::part(composer),
+nyx-assistant::part(send),
+nyx-assistant::part(voice-button) { border-radius: 0; }
+
+nyx-assistant button[slot="prompt"] {
+  font-family: var(--tr-font-display);
+  font-weight: 600;
+  color: var(--tr-ink);
+  border-color: var(--tr-line);
+}
+
 @media print {
   nyx-assistant { display: none !important; }
 }

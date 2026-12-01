@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- Nyx 助手升级到 v0.2.10。从“讲解本页”和“带我导读”可按当前选区、段落和证据来源提问，语音导读可定位到书中原文。面板沿用书库标识与配色，授权与语音偏好收在“设置”内。[Nyx Assistant SDK](https://github.com/ChronoAIProject/nyx-assistant-sdk)
+
 ## [1.29.0] - 2026-12-01
 
 - 出版工具升级到 Slidev 53.2.1、KaTeX 0.19.1、Playwright 1.65.1、pikepdf 10.18.3 和 epubcheck 5.4.0，影片 Python 依赖与 CI 使用的 Actions 同步升级。幻灯片检查支持新版 Slidev 的波浪线围栏和 UTF-8 BOM。
