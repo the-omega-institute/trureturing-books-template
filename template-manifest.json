@@ -136,15 +136,15 @@
       "mode": "100644"
     },
     ".github/workflows/check.yml": {
-      "sha256": "a18cdf71475045bdc8171cb54de251aaafdafda69c8bcf773c4961feded0c01c",
+      "sha256": "4df249af1fff3f233aa176146a361d26b69e95c60e692b6d5b592bf9f10263cf",
       "mode": "100644"
     },
     ".github/workflows/ci.yml": {
-      "sha256": "691283cee8710c4e30860d9b487194476873f77c55ad5a47061552aad1d241e7",
+      "sha256": "cdef2308589ed751b4a4638419a0ab826d8cc37f5fb3a7a8ac87847a74311a44",
       "mode": "100644"
     },
     ".github/workflows/dependabot-auto-merge.yml": {
-      "sha256": "fdf45021e258902236fbb2cdc3467bd6cf5da9e6fa724a618aa8172e4b8ff3e3",
+      "sha256": "abd92acc31d4fa78ba75f8bd693a4923bb20058803145b549283dd629a7a5219",
       "mode": "100644"
     },
     ".github/workflows/issue-roadmap.yml": {
@@ -152,39 +152,39 @@
       "mode": "100644"
     },
     ".github/workflows/lean-verify.yml": {
-      "sha256": "6f53b54ed54615df192edf70226b477908a3b21b792e1c2d2bd6dd1752e313a3",
+      "sha256": "d0063bec8efc5ea69a26be7c738217d6faf871e499cd7d7e3bf9d857f36c5c14",
       "mode": "100644"
     },
     ".github/workflows/pages.yml": {
-      "sha256": "7a7d5443098bd4fa24782aa71dcd0be13a0e9be55e0e43b8dcf817477f2733ff",
+      "sha256": "879274421505f8a427a38e1ef1693cdb702ae7a5765418187f95d21d5482c5e7",
       "mode": "100644"
     },
     ".github/workflows/pr-conventions.yml": {
-      "sha256": "c2543bee6f8bc94caa5fd07bcb9db8562bb4cd40640f6b7b046c750616340a8d",
+      "sha256": "05832a5d40e31092df57269ea99541d49d3d584da8b2f8728b60ce24bb20c21d",
       "mode": "100644"
     },
     ".github/workflows/release.yml": {
-      "sha256": "fe44f8a66dc4512165ea7c957a0b136fa5d80126fdb307ba9d3a7fc6283b6ddd",
+      "sha256": "e10f2e5060f200b8aaf60dcce0e90931e3a322a86aa9c30b5b52f88016b488a2",
       "mode": "100644"
     },
     ".github/workflows/stable-dependencies.yml": {
-      "sha256": "41b29d98f39258ce29d1c2b3e01fc6407c246d554fda3fe91b10c80902492139",
+      "sha256": "0d198dae1d5374898216dc2bed69b6d5ba7e362c48bcb99d913ee5a9218cf99c",
       "mode": "100644"
     },
     ".github/workflows/template-release.yml": {
-      "sha256": "bc8003b0e1f3e434d62950c782d4d2e7ac0fd7a152b8694cdcd8e91a7b3900d4",
+      "sha256": "433a42fcc0adcf31f2f2466ef362680bc87903d4000eba20c9fa898c85a10ad7",
       "mode": "100644"
     },
     ".github/workflows/template-sync.yml": {
-      "sha256": "b4fb5c312d0666f2091b9a779076a60aad72d10c720a54e8f27397db7dfce6bf",
+      "sha256": "987e55a671994227c35ffa92adde78f5a2ccb22c90044a3d013dd12ebe6b4e29",
       "mode": "100644"
     },
     ".github/workflows/toolchain-image.yml": {
-      "sha256": "f009645aa39a9e5ea757bc754a211a45dbb8a3d4cfed959fe5952cc715291c91",
+      "sha256": "1217fa03a6cdea3b79e4e5c4db2ec860d117999a31acaf5692b55d803f280c0d",
       "mode": "100644"
     },
     ".github/workflows/trureturing-bump.yml": {
-      "sha256": "e57afa3ac2b61d3dd0e254c45dbcdaaf34423a9d20bdb1646f29bbeacf4baeac",
+      "sha256": "34c53187b3f829bce8e4046d685750bd671e7e2f055a37bba5a748221d5bd945",
       "mode": "100644"
     },
     ".gitignore": {
