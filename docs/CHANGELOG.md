@@ -4,7 +4,7 @@
 
 ## [Unreleased]
 
-- 接入 Chrono Harness 模板提交 `5e68cafa` 的宿主初始化与发布校验。书库自身的 Dependabot 跟踪 19 个组件安装 Action，CI 在 Linux 和 macOS 验证选用的工具。
+- 接入 Chrono Harness 模板正式分支的宿主初始化与发布校验。书库自身的 Dependabot 跟踪 19 个组件安装 Action，CI 在 Linux 和 macOS 验证选用的工具。
 
 - 每日字体检查跟踪 Google Fonts 发布的 Chakra Petch。构建使用固定提交，更新 PR 同步刷新四个字重的 SHA-256。
 
