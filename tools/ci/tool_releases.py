@@ -193,8 +193,36 @@ def media(c):
         c.replace(file, integrity, "sha384-" + digest)
 
 
+def refresh_font_hashes(c, repo, ref, folder, family):
+    script, sums = "tools/fetch-fonts.sh", "theme/typst/fonts.sha256"
+    names = re.findall(rf'^[ \t]+"({family}[-\w]+\.[ot]tf) ', c.read(script), re.MULTILINE)
+    if not names:
+        raise ValueError(f"{script}: no font downloads for {family}")
+    for name in names:
+        digest = c.match(sums, rf"^([0-9a-f]{{64}})  {re.escape(name)}$")
+        with urlopen(f"https://raw.githubusercontent.com/{repo}/{ref}/{folder}/{name}", timeout=60) as response:
+            data = response.read()
+        if data[:4] not in (b"OTTO", b"\x00\x01\x00\x00", b"true"):
+            raise ValueError(f"{name}: not a font")
+        c.replace(sums, f"{digest}  {name}", f"{hashlib.sha256(data).hexdigest()}  {name}")
+
+
+def chakra_petch(c):
+    repo, folder = "google/fonts", "ofl/chakrapetch"
+    script = "tools/fetch-fonts.sh"
+    old = c.match(script, r'^GOOGLE_FONTS_REF="\$\{GOOGLE_FONTS_REF:-([a-f0-9]{40})\}"$')
+    commits = api(f"repos/{repo}/commits?sha=main&path={folder}&per_page=1")
+    if not commits or not re.fullmatch(r"[a-f0-9]{40}", commits[0]["sha"]):
+        raise ValueError(f"{repo}: missing commit for {folder}")
+    ref = commits[0]["sha"]
+    if ref != old:
+        refresh_font_hashes(c, repo, ref, folder, "ChakraPetch")
+        c.replace(script, old, ref)
+
+
 def fonts(c):
     script, sums = "tools/fetch-fonts.sh", "theme/typst/fonts.sha256"
+    chakra_petch(c)
     for var, repo, prefix, folder, family in (
         ("JETBRAINS_MONO_REF", "JetBrains/JetBrainsMono", "v", "fonts/ttf", "JetBrainsMono"),
         ("NOTO_CJK_SANS_REF", "notofonts/noto-cjk", "Sans", "Sans/SubsetOTF/SC", "NotoSansSC"),
@@ -205,13 +233,7 @@ def fonts(c):
         tag = info["tag_name"]
         if not newer(old, tag.removeprefix(prefix)):
             continue
-        # Hash the exact font files from the selected upstream release.
-        for digest, name in re.findall(rf"^([0-9a-f]{{64}})  ({family}[-\w]+\.[ot]tf)$", c.read(sums), re.MULTILINE):
-            with urlopen(f"https://raw.githubusercontent.com/{repo}/{tag}/{folder}/{name}", timeout=60) as response:
-                data = response.read()
-            if data[:4] not in (b"OTTO", b"\x00\x01\x00\x00"):
-                raise ValueError(f"{name}: not a released font")
-            c.replace(sums, f"{digest}  {name}", f"{hashlib.sha256(data).hexdigest()}  {name}")
+        refresh_font_hashes(c, repo, tag, folder, family)
         c.replace(script, prefix + old, tag)
         if prefix + old in c.read(sums):
             c.replace(sums, prefix + old, tag)

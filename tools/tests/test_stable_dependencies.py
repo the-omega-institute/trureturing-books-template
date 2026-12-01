@@ -1,5 +1,6 @@
 """Stable release selection and safe rendering of dependency PR manifests."""
 import hashlib
+import io
 import tempfile
 import unittest
 from pathlib import Path
@@ -37,6 +38,37 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(data.files["tools/run"].sha256, hashlib.sha256(b"run\n").hexdigest())
 
 class DownloadTests(unittest.TestCase):
+    def test_chakra_petch_checks_all_downloads_at_one_commit(self):
+        changes = tool_releases.Changes()
+        commit = "a" * 40
+        urls = []
+
+        def download(url, timeout):
+            urls.append(url)
+            return io.BytesIO(b"\x00\x01\x00\x00" + url.encode())
+
+        with patch.object(tool_releases, "api", return_value=[{"sha": commit}]), \
+             patch.object(tool_releases, "urlopen", side_effect=download):
+            tool_releases.chakra_petch(changes)
+            tool_releases.chakra_petch(changes)
+
+        sums = changes.read("theme/typst/fonts.sha256")
+        expected = {f"ChakraPetch-{weight}.ttf" for weight in ("Regular", "Medium", "SemiBold", "Bold")}
+        self.assertCountEqual(urls, [f"https://raw.githubusercontent.com/google/fonts/{commit}/ofl/chakrapetch/{name}"
+                                     for name in expected])
+        for url in urls:
+            digest = hashlib.sha256(b"\x00\x01\x00\x00" + url.encode()).hexdigest()
+            self.assertIn(f"{digest}  {url.split('/')[-1]}", sums)
+        self.assertIn("${GOOGLE_FONTS_REF:-" + commit + "}", changes.read("tools/fetch-fonts.sh"))
+
+    def test_refresh_includes_optional_cjk_downloads(self):
+        changes = tool_releases.Changes()
+        with patch.object(tool_releases, "urlopen", side_effect=lambda *a, **kw: io.BytesIO(b"OTTOtest")):
+            tool_releases.refresh_font_hashes(changes, "notofonts/noto-cjk", "Sans3.0", "Sans/SubsetOTF/SC", "NotoSansSC")
+        sums = changes.read("theme/typst/fonts.sha256")
+        for weight in ("Regular", "Bold"):
+            self.assertIn(f"{hashlib.sha256(b'OTTOtest').hexdigest()}  NotoSansSC-{weight}.otf", sums)
+
     def test_skip_previews_and_drafts_in_release_series(self):
         import json
         data = [[{"tag_name": "Sans2.020", "draft": True, "prerelease": False},

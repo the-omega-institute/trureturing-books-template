@@ -22,7 +22,7 @@
 # <dest>/SHA256SUMS — copy those lines into theme/typst/fonts.sha256 to pin them.
 #
 # Environment overrides (pin these to commit SHAs for fully reproducible fonts):
-#   GOOGLE_FONTS_REF (default: main — TODO pin to a google/fonts commit SHA)
+#   GOOGLE_FONTS_REF (default: pinned google/fonts commit for ofl/chakrapetch)
 #   JETBRAINS_MONO_REF (default: v2.304)
 #   NOTO_CJK_SANS_REF (default: Sans2.004)   NOTO_CJK_SERIF_REF (default: Serif2.003)
 #   FONTS_SHA256 (default: theme/typst/fonts.sha256)
@@ -31,7 +31,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DEST="${FONTS_DIR:-$ROOT/.cache/fonts}"
 SUMS_FILE="${FONTS_SHA256:-$ROOT/theme/typst/fonts.sha256}"
-GOOGLE_FONTS_REF="${GOOGLE_FONTS_REF:-main}"
+GOOGLE_FONTS_REF="${GOOGLE_FONTS_REF:-e774067705989f0bcb5e32eb0e8f76c24d679f92}"
 JETBRAINS_MONO_REF="${JETBRAINS_MONO_REF:-v2.304}"
 NOTO_CJK_SANS_REF="${NOTO_CJK_SANS_REF:-Sans2.004}"
 NOTO_CJK_SERIF_REF="${NOTO_CJK_SERIF_REF:-Serif2.003}"

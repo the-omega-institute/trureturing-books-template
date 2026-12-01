@@ -212,7 +212,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "5e0f0f304871940006de9595852e37502e174fa583201b0e8c4509081cedc5d3",
+      "sha256": "b197d44ded2e953ba0d7ebb38d6028ad5ed72cdaa5a3e9089de9961eb1056a2d",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -236,7 +236,7 @@
       "mode": "100644"
     },
     "docs/UPGRADING.md": {
-      "sha256": "ec4cabf8338f1d6ef6489f559e371ffc10e80ff4152d9673234418e3290eb95b",
+      "sha256": "8870fa507ae8deace2057cc1a56fcf2ef29f321d92f300f2a7bd090b2857701e",
       "mode": "100644"
     },
     "docs/VERIFICATION.md": {
@@ -644,7 +644,7 @@
       "mode": "100644"
     },
     "theme/typst/fonts.sha256": {
-      "sha256": "f39c2bde7757f49a70a1d892b345bd18c72502b203f5479e92a0e2379b52380c",
+      "sha256": "bbcee67e61a375a21dd32821677b7bc3e2021ec8c866d08aa62c60f6ae10f4e1",
       "mode": "100644"
     },
     "theme/typst/pandoc-template.typst": {
@@ -748,7 +748,7 @@
       "mode": "100644"
     },
     "tools/ci/tool_releases.py": {
-      "sha256": "5632dfccaf74757edce225071e491cdf73f9064ac2ed8c2bee80dad3b61e5f94",
+      "sha256": "449aeeccf8ac1f5ff6e29da4dc92630a2f51c6225f0edf15e9182969c5c3e380",
       "mode": "100644"
     },
     "tools/ci/trusted_cache.py": {
@@ -776,7 +776,7 @@
       "mode": "100644"
     },
     "tools/fetch-fonts.sh": {
-      "sha256": "9139a06fd0b910d0c1fd41db62decb56d425a2a9705af6ab45c8813eca3f0dcd",
+      "sha256": "8fefb9e5262fd142c0f4b3b07968da77ed82160656e7d4bd2b8e2a8f5b0722f8",
       "mode": "100755"
     },
     "tools/filters/epub-math.lua": {
@@ -1272,7 +1272,7 @@
       "mode": "100644"
     },
     "tools/tests/test_stable_dependencies.py": {
-      "sha256": "5ae3d1b288c6e3d6c91408a915e7cdc3a643ddd98385d6024f33fbbb02e6b6bb",
+      "sha256": "7b4351bb681ed97fdd7f7366076d1eb5cc34b66523ba60b6b1371eb685b548c1",
       "mode": "100644"
     },
     "tools/tests/test_stats.py": {
