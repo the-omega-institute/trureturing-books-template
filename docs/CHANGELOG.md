@@ -6,7 +6,7 @@
 
 ## [1.29.0] - 2026-12-01
 
-- 出版工具升级到 Slidev 53.2.0、KaTeX 0.19.1、Playwright 1.65.1、pikepdf 10.18.3 和 epubcheck 5.4.0，影片 Python 依赖与 CI 使用的 Actions 同步升级。幻灯片检查支持新版 Slidev 的波浪线围栏和 UTF-8 BOM。
+- 出版工具升级到 Slidev 53.2.1、KaTeX 0.19.1、Playwright 1.65.1、pikepdf 10.18.3 和 epubcheck 5.4.0，影片 Python 依赖与 CI 使用的 Actions 同步升级。幻灯片检查支持新版 Slidev 的波浪线围栏和 UTF-8 BOM。
 
 - 直接下载的出版工具、字体、媒体和验证工具按正式发行更新。Playwright 容器与 npm 工具链合在同一个 Dependabot PR 中验证。
 

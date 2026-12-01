@@ -412,7 +412,7 @@ def generate(out_dir) -> Path
 | mdBook | 0.5.4 | CI 用 `taiki-e/install-action`；本地 `cargo install mdbook --version 0.5.4 --locked` |
 | Node | ≥ 22.12 | `package.json` |
 | KaTeX | 0.19.1 | `package.json` |
-| Slidev | 53.2.0 | `package.json` |
+| Slidev | 53.2.1 | `package.json` |
 | Playwright | `playwright-chromium@1.65.1` | `package.json`；本地可用 `PW_CHROMIUM_PATH` 指向已有 Chromium |
 
 字体：网页用 Google Fonts（Chakra Petch、JetBrains Mono、Noto Sans SC，以及英文等非中日韩文字用的 Source Sans 3：令牌 `font.body-latin`。Noto Sans SC 把弯引号与撇号画成全角，中文需要这样，英文里却与词隔开，所以 mdBook、站点、视频页与可视化在语言不是中日韩时把 `--tr-font-body` 换成它；PDF 的英文正文本来用拉丁字体，EPUB 正文用阅读器的字体）；PDF 用系统字体加 `tools/fetch-fonts.sh` 拉取的 TTF（`.cache/fonts/`）；幻灯片与视频用 `@fontsource` 自托管。

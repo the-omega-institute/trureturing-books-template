@@ -204,7 +204,7 @@
       "mode": "100644"
     },
     "docs/ARCHITECTURE.md": {
-      "sha256": "cb8523ff6c1e5ef2d41abcc55517dc8f426ce279a85930e67fc3fdea48362c57",
+      "sha256": "de678ea70269e75a9ac00f62cf81799d2d43aabf5ab910b6c8ef55a7add304c4",
       "mode": "100644"
     },
     "docs/AUTHORING.md": {
@@ -212,7 +212,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "278abb632b2bbee691d87736ec050a8574828ec18816b91e0795c7459deb21eb",
+      "sha256": "391b22a9a4663b3d71ab3b4a00ecf8912654fafc85896394a036039dd182b237",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -252,15 +252,15 @@
       "mode": "100644"
     },
     "package-lock.json": {
-      "sha256": "87279477227e502c83029374239f776b65c54c4c26a9b028b4613f91498bc13c",
+      "sha256": "2402ab765271b93e80993bbb121cb7c9dc4b42dc3721782274fd09e48a530a26",
       "mode": "100644"
     },
     "package.json": {
-      "sha256": "bcde7e822d08299af522f898d76fbc314f8dc46d76f883f120eba1a35b904663",
+      "sha256": "55fea164dfe5e91e9ff9b5ad3cf456df35314db17eefe7580609420c66e3e6c8",
       "mode": "100644"
     },
     "requirements.txt": {
-      "sha256": "b755241daacf649edc082ae2ed54b7b6c901c7da7f94b367c579d0062f2a2d6f",
+      "sha256": "4241405ed46773f6d85e94a5df872a84b62dda229db3cae0ff33523b50026cf8",
       "mode": "100644"
     },
     "skills/book-export/SKILL.md": {
