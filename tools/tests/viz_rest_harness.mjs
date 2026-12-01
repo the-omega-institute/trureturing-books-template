@@ -80,7 +80,7 @@ async function openHeld(query) {
 /* 1. the stage is on screen, its verdict arrives after three.js (the order of the failed rest check) */
 {
   const { s, core, coreIn } = await openHeld('?embed=1&hold=1');
-  check('three.js comes in while the visibility verdict is held back', coreIn && (await page.evaluate(() => __io.held() && __io.queued() > 0)));
+  check('three.js comes in while the visibility verdict is held back', coreIn && await wait(() => __io.held() && __io.queued() > 0));
   check('kit.ready() waits for the first visibility verdict of a solid inside a book', coreIn && core.ready === null, JSON.stringify(core));
   // read the stage where settle() leaves it: at once if it did not wait for the verdict, else after the verdict
   let atSettle;
