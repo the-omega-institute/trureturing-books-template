@@ -11,7 +11,7 @@ nyx-assistant {
   --nyx-border: var(--tr-line-hot);
   --nyx-control-surface: var(--tr-sheet);
   --nyx-control-font: var(--tr-font-display);
-  --nyx-radius: 0px;
+  --nyx-radius: 6px;
   --nyx-panel-max-height: min(34em, calc(100dvh - 32px));
 }
 

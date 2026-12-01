@@ -17,7 +17,9 @@
 
 所有构建命令都接受 `--book <slug>`（可重复）与 `--lang <code>`（可重复）。所选的书都没有 `--lang` 指定的语言版本时，构建报错退出（退出码 2），不会静默跳过。
 
-在 `site.toml` 的 `[site]` 下设置 `nyx_assistant = true`，书库首页、书籍主页和 HTML 章节会显示 Nyx 助手。读者点击助手并授权自己的 NyxID 后，可以就当前页提问。助手按需分段读取正文。发起授权前先选“仅文字聊天”或“文字＋语音通话”。前者只申请文字服务，后者在 NyxID 同时预选 OpenAI。挂件核验语音连接可用后显示通话开关。手动勾选“启用语音通话”时，浏览器会请求使用默认麦克风，随后释放音轨。点击“语音通话”开始通话。浏览器会记住语音偏好，读者也可随时打字。浏览器从 jsDelivr 加载固定版本的挂件并校验完整性，助手随页面切换霓虹或纸面配色。设为 `false` 或省略该项即可关闭。[Nyx Assistant SDK](https://github.com/ChronoAIProject/nyx-assistant-sdk)
+在 `site.toml` 的 `[site]` 下设置 `nyx_assistant = true`，书库首页、书籍主页和 HTML 章节会显示 Nyx 助手。读者先选“仅文字聊天”或“文字＋语音通话”，再用自己的 NyxID 授权。选择语音时会同时预选 OpenAI，授权可用后才显示通话入口。面板的“设置”可查看授权或调整语音偏好。手动启用语音时，浏览器请求默认麦克风，检查完成后释放音轨。挂件跟随页面配色，浏览器校验固定版本脚本的完整性。设为 `false` 或省略该项即可关闭。
+
+读者可以点“讲解本页”或“带我导读”填入问题，也可以选中正文再提问。语音导读能把读者带到对应段落；读者主动共享标签页后，助手还能查看跳转后的画面。接入代码在 `theme/mdbook/nyx-reader.js`。挂件的 `data-instructions`、`data-text-instructions`、`data-voice-instructions` 分别设置共用、文字和语音提示词。`context` 提供当前段落与选区，`tourBriefings` 在导读时报告段落变化。`nyx-ready` 事件注册四个宿主工具：`read_page` 分页读取正文，`read_view` 列出或读取段落，`read_evidence` 核对定理状态、公式与来源，`show_scene` 滚动到指定目标。[Nyx Assistant SDK](https://github.com/ChronoAIProject/nyx-assistant-sdk)
 
 EPUB 保留原生 MathML。超宽公式与表格在各自容器内横向滚动，保留完整内容和阅读字号；页面本身应随阅读栏宽度重排。EPUBCheck 验证结构，不能代替已知版面问题处的阅读检查；浏览器原生 MathML 的检查也不等于 Apple Books 实测认证。
 

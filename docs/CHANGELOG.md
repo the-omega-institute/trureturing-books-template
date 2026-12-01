@@ -12,7 +12,7 @@
 
 - 默认分支的 Harness CI 复用已通过 SHA-256 校验的工具安装。安装步骤按当前发布摘要重新校验。恢复的工具导致失败时，运行会移出这些文件并重新安装。
 
-- 示例站点在书库首页、书籍主页和 HTML 章节提供 Nyx 助手（SDK v0.2.9），配色随页面主题切换。已有书库可在 `site.toml` 的 `[site]` 中设置 `nyx_assistant = true` 启用。读者在发起 NyxID 授权前选择仅文字聊天或文字加语音。纯文字模式有独立的输入框和发送按钮。[Nyx Assistant SDK](https://github.com/ChronoAIProject/nyx-assistant-sdk)
+- 示例站点在书库首页、书籍主页和 HTML 章节提供 Nyx 助手（SDK v0.2.10）。已有书库可设置 `[site].nyx_assistant = true` 启用。读者可选仅文字或带语音的授权，从“讲解本页”和“带我导读”开始，按当前选区、段落和证据来源提问。语音导读可以定位到书中原文；面板随主题切换，授权与语音偏好收在“设置”内。[Nyx Assistant SDK](https://github.com/ChronoAIProject/nyx-assistant-sdk)
 
 - 写作手册和双语示例引用经典 Riemann 猜想的原始证明与 D5 冻结记录，示例中另列欧拉乘积 O-5 的开放问题。
 - 修复 CI 单独构建学术演示文稿时首次写入 PDF 的目录错误。新检出现在能同时生成听众版和讲者备注版。
