@@ -527,10 +527,9 @@ def book_viz_test_reads(tree, slug, *, deck=None):
 
 
 def browser_regressions(tree, books, *, source):
-    consumers = set()
+    # Every visible book has a catalog card and landing page, even without HTML exports.
+    consumers = {"catalog"} if books else set()
     for book in books.values():
-        if "html" in book["outputs"]:
-            consumers.add("html")
         if book["has_epub"]:
             consumers.add("epub")
         if book["has_viz"]:

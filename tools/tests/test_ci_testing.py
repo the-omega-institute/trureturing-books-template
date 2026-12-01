@@ -273,6 +273,29 @@ class BrowserPlanningTests(unittest.TestCase):
             self.assertFalse(selected["checks"]["slides_static"])
             self.assertFalse(selected["checks"]["viz_static"])
 
+    def test_site_css_schedules_catalog_layout_for_visible_download_only_books(self):
+        path = "theme/site/site.css"
+        layout = "test_site.BrowserLayoutTest"
+        cases = {
+            "pdf": "[outputs]\nhtml=false\npdf=true\nepub=false",
+            "epub": "[outputs]\nhtml=false\npdf=false\nepub=true",
+            "hidden-only": None,
+        }
+        for output, metadata in cases.items():
+            with self.subTest(output=output):
+                extra = {} if metadata is None else {"books/paper/book.toml": metadata}
+                old = self.tree(extra={**extra, path: ".book { gap: 1rem; }"})
+                current = self.tree(extra={**extra, path: ".book { gap: 2rem; }"})
+                result = self.plan(current, old, [path])
+                selected = result["selections"]["normal"]
+                expected = [layout] if metadata is not None else []
+                self.assertTrue(selected["site"])
+                self.assertEqual(selected["browser_tests"], expected)
+                self.assertEqual([item for row in result["browser"] for item in row["items"]], expected)
+                self.assertEqual(result["tasks"]["browser"], bool(expected))
+                for key in ("books", "exports", "slides", "films", "suites"):
+                    self.assertEqual(selected[key], [], key)
+
     def test_visibility_changes_preserve_the_current_product(self):
         both, partial, none = self.tree(hide="hide=[]"), self.tree(hide=self.partial), self.tree()
         selected = planner.impact(partial, both, ["site.toml"], repo=self.owner)

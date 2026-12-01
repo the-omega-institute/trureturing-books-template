@@ -60,7 +60,7 @@ EXAMPLE_READERS = {
 # This export/cache fixture builds the canonical book, unlike the private browser fixtures.
 BROWSER_BOOKS = {"test_buildcache.BuildIntegrationTests": "example-monograph"}
 BROWSER_CONSUMERS = {
-    "test_site.BrowserLayoutTest": {"html"},
+    "test_site.BrowserLayoutTest": {"catalog"},
     "test_export_layout.EpubLayoutTest": {"epub"},
     "test_figure_shots.ShotGeometryTests": {"figures"},
     "test_film_solid.SolidShotInTheBrowser": {"solid_film"},
