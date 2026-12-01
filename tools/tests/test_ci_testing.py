@@ -233,10 +233,12 @@ class BrowserPlanningTests(unittest.TestCase):
     monograph = "books/example-monograph/"
     primer = "books/example-primer/"
     owner = "owner/books"
+    config = f'[template]\nrepo="{DEFAULT_REPO}"\nversion="1.31.0"\n[managed]\npaths=["tools/"]'
 
     def tree(self, settings="", *, hide=None, extra=None):
         files = {
             "site.toml": f"[books]\n{self.hidden if hide is None else hide}\n{settings}",
+            "template.toml": self.config,
             self.monograph + "book.toml": "",
             self.monograph + "slides/overview/slides.md": "# title",
             self.monograph + "figures/model.py": "pass",
@@ -331,6 +333,52 @@ class BrowserPlanningTests(unittest.TestCase):
              mock.patch.object(planner, "signature", return_value="signature"):
             return planner.plan(Path("."), event="workflow_dispatch", payload={}, repo=repo or self.owner,
                                 branch="main", ref="refs/heads/main", base="base")
+
+    def test_standalone_edits_in_an_empty_downstream_select_no_books_jobs(self):
+        old = self.tree()
+        for path in ("lean/proofs/demo/Solution.lean", "manuscript/note.tex"):
+            with self.subTest(path=path):
+                head = self.tree(extra={path: ""})
+                result = self.plan(head, old, [path])
+                self.assertFalse(any(result["tasks"].values()))
+                self.assertFalse(result["selections"]["normal"]["site"])
+                self.assertEqual(result["selections"]["normal"]["unit_tests"], [])
+                planner.verify_results(result, {"plan": {"result": "success"}, "validate": {"result": "skipped"}})
+
+    def test_unknown_edits_keep_live_and_template_readers(self):
+        path = "project/input.dat"
+        visible = self.tree(hide="hide=[]")
+        mounted = self.tree(extra={"site.toml": '[books]\nhide=["example-*"]\n[site.mounts]\nproject="project"'})
+        static = self.tree(extra={"static/index.html": ""})
+        owns_path = self.config.replace('"tools/"', '"project/"')
+        managed = self.tree(extra={"template.toml": owns_path})
+        layer = self.tree(extra={"template.d/project.toml": owns_path})
+        invalid = self.tree(extra={"template.toml": '[template]\nversion="1.31.0"'})
+        empty = self.tree()
+        endpoints = {"visible": visible, "static": static, "managed": managed, "layer": layer, "invalid": invalid}
+        for name, endpoint in endpoints.items():
+            for head, old in ((endpoint, empty), (empty, endpoint)):
+                with self.subTest(endpoint=name, reverse=head is empty):
+                    selected = planner.impact(head, old, [path], repo=self.owner)
+                    self.assertTrue(selected["checks"]["unit"])
+        for head, old in ((mounted, empty), (empty, mounted)):
+            selected = planner.impact(head, old, [path], repo=self.owner)
+            self.assertTrue(selected["site"])
+            self.assertEqual(selected["unit_tests"], [])
+        self.assertTrue(planner.impact(empty, empty, [path], repo=DEFAULT_REPO)["checks"]["unit"])
+        self.assertTrue(planner.impact(empty, empty, [path], full=True, repo=self.owner)["checks"]["unit"])
+        self.assertTrue(planner.impact(empty, empty, ["template.toml"], repo=self.owner)["checks"]["unit"])
+        self.assertTrue(planner.impact(empty, empty, ["tools/tests/test_html.py"], repo=self.owner)["checks"]["unit"])
+
+    def test_empty_downstream_keeps_a_tool_test_with_a_matching_input(self):
+        path = "project_state.py"
+        old = self.tree(extra={
+            path: "state = 1",
+            "tools/tests/test_state.py": "import project_state\nclass StateTest(TestCase):\n def test_state(self): pass\n",
+        })
+        selected = planner.impact(old, old, [path], repo=self.owner)
+        self.assertEqual(selected["unit_tests"], ["test_state.StateTest"])
+        self.assertFalse(selected["site"])
 
     def test_shard_ceiling_and_empty_output(self):
         old = self.tree()

@@ -606,6 +606,29 @@ def impact(current, previous, paths, *, full=False, template=False, repo=None):
     prior_browsers = browser_regressions(previous, old, source=template) if previous else browsers
     layer_manifests = source_layer_manifests(current, previous, paths, repo, full=full)
 
+    @cache
+    def empty_downstream_templates():
+        # Only narrow unknown paths when neither endpoint has a publication inventory.
+        if not repo or template or previous is None or now or old:
+            return ()
+        if pages != site_pages.SitePages() or old_pages != pages:
+            return ()
+        configs = []
+        name = template_metadata.TEMPLATE_TOML
+        for tree in (current, previous):
+            if name not in tree.files or any(scope_contains(p, "static/") for p in tree.files):
+                return ()
+            layer_configs = sorted(p for p in tree.files if p.endswith(".toml") and template_metadata.layer_metadata_name(p))
+            try:
+                base, *layers = [template_metadata.TemplateConfig.from_bytes(tree.read(path).encode(), path)
+                                 for path in (name, *layer_configs)]
+            except (template_metadata.TemplateError, AttributeError):
+                return ()
+            if base.repo.lower() == repo.lower():
+                return ()
+            configs.extend((base, *layers))
+        return tuple(configs)
+
     def path_reason(prefix, path, suffix=""):
         key = (prefix, suffix)
         first, count = path_reasons.get(key, (path, 0))
@@ -886,7 +909,9 @@ def impact(current, previous, paths, *, full=False, template=False, repo=None):
                 "site.toml", "trureturing.lock.json", "package.json", "package-lock.json", "requirements.txt", "template.toml", "tbook"):
             everything("shared input: ", p)
         elif not declared_page:
-            everything("unknown impact: ", p)
+            configs = empty_downstream_templates()
+            if not configs or any(config.manages(p) for config in configs):
+                everything("unknown impact: ", p)
     # Any dependency-selected consumer also needs its book's structural/static checks and site publication.
     for item in suites | films | slides:
         slug = item.split("/")[1] if item.startswith("books/") else item.split("/")[0]
