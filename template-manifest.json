@@ -204,7 +204,7 @@
       "mode": "100644"
     },
     "docs/ARCHITECTURE.md": {
-      "sha256": "6e7416e681a3b58bb026bfb9b97e445c4a92e488b7f6b50c6f778296538294ff",
+      "sha256": "ba721f9f52a856719f8713ece74cf4f3bbc73cd80d52524c5c4c903a7bda0081",
       "mode": "100644"
     },
     "docs/AUTHORING.md": {
@@ -228,7 +228,7 @@
       "mode": "100644"
     },
     "docs/PUBLISHING.md": {
-      "sha256": "eff769a64a1c493df6ea696923baf4b4479a0529b904caa654c23efa3cba5a5c",
+      "sha256": "621104f45a55751f31ee09364a65daafef655850a3133e069e89e5fdfd5a53b6",
       "mode": "100644"
     },
     "docs/SOURCE-ONLY.md": {
@@ -284,7 +284,7 @@
       "mode": "100644"
     },
     "skills/book-slides/SKILL.md": {
-      "sha256": "deac870519aa7234d28fff91635dea8176365c06afff872e3ebfe9170ee8b478",
+      "sha256": "8745a77a99dee2d184d36bfccdea2f7383c3870d85c36f05b3233f2dd6ae61bf",
       "mode": "100644"
     },
     "skills/book-viz/SKILL.md": {
@@ -400,7 +400,7 @@
       "mode": "100644"
     },
     "theme/beamer/README.md": {
-      "sha256": "8233e7f504691966c54b768e263cd3e22fbf60526d47d792653480a181b41d12",
+      "sha256": "225dc5f55b59fd5e1a282674432f560a68179dfdd0dd1766e6abdbdbf0fefd40",
       "mode": "100644"
     },
     "theme/beamer/beamerthemeTBookAcademic.sty": {
@@ -792,7 +792,7 @@
       "mode": "100644"
     },
     "tools/install-tectonic.sh": {
-      "sha256": "b06992bfea5d7c2e03ebabd652d8e4bd1e6d93b6785c6b27c9488ed33650bbd1",
+      "sha256": "e70bd049ddfd3e5b02dc5386d4272ab2968be00363f472d2fcfe0254b7f8e6f8",
       "mode": "100755"
     },
     "tools/migrations/README.md": {
@@ -896,7 +896,7 @@
       "mode": "100644"
     },
     "tools/tbook/academic.py": {
-      "sha256": "c2ab3f7b9dc1e47373b3ea8aaa45db63bee77c7fdd1c2851c048425e40626914",
+      "sha256": "77ec3a9ed142eb398edd131f1abb8ac73fca2cdb14f71c7bb91f88b93a274c90",
       "mode": "100644"
     },
     "tools/tbook/artifacts.py": {
