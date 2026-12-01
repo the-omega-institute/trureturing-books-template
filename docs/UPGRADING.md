@@ -17,9 +17,11 @@
 
 书库模板随托管清单分发 Chrono Harness 的安装脚本、mise 配方、规则、许可和 GitHub 工作流，来源为 [chrono-harness-template](https://github.com/chrono-harness/chrono-harness-template/releases)。新建或升级书库后，在根目录运行 `mise trust` 和 `mise run harness-setup`。安装会把当前仓库和默认分支写入 `.chrono-harness/template-answers.yml`，并在本地生成 `.chrono-harness/pr.json`。提交答案中的宿主身份，运行时生成的绑定、工具选版回执与提醒数据库只留在本地。以后升级若产生答案文件冲突，合入新组件选项并保留本书库的仓库名与分支，再运行 setup 核对绑定。[维护工具说明](../.chrono-harness/USAGE.md)
 
-书库模板每日检查 Chrono Harness 的 GitHub 正式发行。当前基准记录在 `.chrono-harness/upstream-version`。工作流把两个发行标签之间的变更三方合入已集成的文件，随升级 PR 更新基准和清单。有冲突时，日志列出需要适配的文件。安装时 `mise run harness-setup` 为每个已选工具解析正式版，并用发行摘要校验下载。下游通过原有模板升级 PR 接收这些配置。
+书库模板每日检查 Chrono Harness 的 GitHub 正式发行。当前基准记录在 `.chrono-harness/upstream-version`。基准也可以是已采用的上游完整提交 SHA，此时定时任务等待包含它的正式发行。工作流把基准与目标之间的变更三方合入已集成的文件，随升级 PR 更新基准和清单。有冲突时，日志列出需要适配的文件。安装时 `mise run harness-setup` 为每个已选工具解析正式版，并用发行摘要校验下载。下游通过原有模板升级 PR 接收这些配置。
 
 Dependabot 每天检查 GitHub Actions、根目录的 npm 和 Python 包、影片的 Python 包及工具链容器镜像。Playwright 的 npm 包与容器镜像在同一个 PR 升级，镜像自测对照实际浏览器版本。模板仓库的更新 PR 同步生成托管文件清单，自动合并遵循分支上的必需检查。定时任务沿用模板同步的 `BOT_TOKEN`。要让机器人能够更新工作流并自动触发后续 CI，令牌需要本仓库 Contents、Pull requests 和 Workflows 读写权限。
+
+书库 CI 将上游组件安装 Action 固定到提交 SHA，Dependabot 每天检查这些引用并向本仓库提 PR。19 个组件提供 20 个命令，其中 test-git 也提供 test-git-profile。chrono-inputs 通过 mise 的正式版安装流程更新。
 
 直接从发行页下载的依赖也按日检查。各组独立开 PR，涵盖 mdBook、Tectonic、Verus 及其指定的 Rust 编译器、Harness 固定下载与摘要、字体、Kokoro 模型、Nyx SDK 和随书分发的 Three.js。模板内的 `stable-dependencies.yml` 也支持手动运行。Chakra Petch 使用 Google Fonts 主分支发布的字体文件。每日任务只跟踪该字体目录的提交，并在同一个 PR 中更新下载地址和四个字重的 SHA-256。Lean 证据依赖由 `trureturing-bump` 按冻结声明和分支归属单独验证。
 

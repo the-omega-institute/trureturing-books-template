@@ -36,7 +36,7 @@ def git(repo: Path, *args: str) -> bytes:
 
 def apply(root: Path, repo: Path, old: str, new: str) -> None:
     """Use Git's three-way merge for customized files, preserving file modes and links."""
-    if version(new) <= version(old):
+    if not re.fullmatch(r"[0-9a-f]{40}", old) and version(new) <= version(old):
         return
     names = git(repo, "diff", "--no-renames", "--name-only", "-z", old, new).decode().split("\0")
     paths = [p for p in names if p and p not in UPSTREAM_ONLY and not p.startswith("spec/")]
@@ -45,7 +45,7 @@ def apply(root: Path, repo: Path, old: str, new: str) -> None:
                 (".chrono-harness/", ".config/mise/conf.d/", ".github/ISSUE_TEMPLATE/")):
             raise ValueError(f"Review the host mapping for new upstream path {name}")
     # Import the upstream base blobs so git apply --3way can merge customized host files.
-    git(root, "fetch", "--no-tags", str(repo.resolve()), f"refs/tags/{old}", f"refs/tags/{new}")
+    git(root, "fetch", "--no-tags", str(repo.resolve()), old, new)
     for name in paths:
         local = destination(name)
         patch = git(repo, "diff", "--binary", "--full-index", "--no-renames", old, new, "--", name)
@@ -69,14 +69,25 @@ def main() -> None:
     new = release["tagName"]
     if release["isDraft"] or release["isPrerelease"]:
         raise ValueError(f"{new} is not a published stable release")
-    if version(new) <= version(old):
+    latest = version(new)
+    pinned_commit = re.fullmatch(r"[0-9a-f]{40}", old)
+    if not pinned_commit and latest <= version(old):
         print(f"Chrono Harness already at {old}")
         return
     with tempfile.TemporaryDirectory() as tmp:
         repo = Path(tmp)
         git(repo, "init", "--quiet")
-        git(repo, "fetch", "--quiet", "--depth=1", f"https://github.com/{REPOSITORY}.git",
-            *(f"refs/tags/{tag}:refs/tags/{tag}" for tag in (old, new)))
+        url = f"https://github.com/{REPOSITORY}.git"
+        new_tag = f"refs/tags/{new}:refs/tags/{new}"
+        if pinned_commit:
+            git(repo, "fetch", "--quiet", "--no-tags", url, old, new_tag)
+            ancestry = subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", old, new])
+            if ancestry.returncode == 1:
+                print(f"Waiting for a stable release containing {old}; latest is {new}")
+                return
+            ancestry.check_returncode()
+        else:
+            git(repo, "fetch", "--quiet", "--depth=1", url, f"refs/tags/{old}:refs/tags/{old}", new_tag)
         # A conflict must leave the caller's files and index intact.
         with tempfile.TemporaryDirectory() as work:
             stage = Path(work) / "candidate"
