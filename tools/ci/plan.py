@@ -56,10 +56,14 @@ class Tree:
         self.root = Path(root)
         self.sha = git(root, "rev-parse", "--verify", ref + "^{commit}").decode().strip()
         self.objects = {}
+        self.file_modes = {}
         for entry in git(root, 'ls-tree', '-r', '-z', self.sha).split(b'\0'):
             if entry:
                 meta, name = entry.split(b'\t', 1)
-                self.objects[name.decode()] = meta.split()[-1].decode()
+                mode, _, object_id = meta.split()
+                path = name.decode()
+                self.objects[path] = object_id.decode()
+                self.file_modes[path] = mode.decode()
         self.files = set(self.objects)
         self.cache = {}
         self.reader = None

@@ -22,7 +22,7 @@ def sibling(path):
     return parent == REGISTRY.rpartition("/")[0] and PurePosixPath(name).match("filemap.*.json")
 
 
-def filemap_view(tree, siblings):
+def filemap_view(tree, siblings, *, reserved):
     def distinct(pairs):
         obj = dict(pairs)
         if len(obj) != len(pairs):
@@ -35,8 +35,13 @@ def filemap_view(tree, siblings):
             documents[path] = json.loads(tree.read(path), object_pairs_hook=distinct)
         except ValueError as error:
             raise ValueError(f"{path}: {error}") from error
-    query = json.dumps({"path": REGISTRY, "documents": documents}, allow_nan=False)
-    result = subprocess.run(["chrono-judge-registration", "filemap-view-v1"], input=query,
+    query = {"path": REGISTRY, "documents": documents}
+    operation = "filemap-view-v1"
+    if reserved:
+        query["tree"] = tree.file_modes
+        operation = "filemap-tree-view-v1"
+    result = subprocess.run(["chrono-judge-registration", operation],
+                            input=json.dumps(query, allow_nan=False),
                             stdout=subprocess.PIPE, text=True, check=True)
     return json.loads(result.stdout)
 
@@ -45,13 +50,19 @@ def registry(tree, *, required, endpoint="candidate"):
     if REGISTRY not in tree.files:
         if required:
             raise ValueError(f"missing {REGISTRY}")
-        return {}, {}
+        return {}, {}, None, set()
+    data = tree.json(REGISTRY)
+    reservations = data.get("reserved_files")
+    reserved_paths = set()
+    origins = {}
     siblings = [path for path in tree.files if sibling(path)]
-    if siblings:
-        view = filemap_view(tree, siblings)
-        data, origins = view["filemap"], {p: source["path"] for p, source in view["file_origins"].items()}
-    else:
-        data, origins = tree.json(REGISTRY), {}
+    if siblings or "reserved_files" in data:
+        view = filemap_view(tree, siblings, reserved="reserved_files" in data)
+        data = view["filemap"]
+        for path, source in view["file_origins"].items():
+            origins[path] = source["path"]
+            if source["pointer"].startswith("/reserved_files/"):
+                reserved_paths.add(path)
     if data["schema_version"] != 2:
         raise ValueError(f"{REGISTRY}: expected schema_version 2")
     rows = {}
@@ -75,7 +86,7 @@ def registry(tree, *, required, endpoint="candidate"):
             if edge["kind"] == "runtime-input" and target.startswith("file:") and target[5:] in rows:
                 continue
             raise ValueError(f"{REGISTRY}: invalid edge {path} -> {target}")
-    return rows, origins
+    return rows, origins, reservations, reserved_paths
 
 
 def edges(rows):
@@ -84,9 +95,13 @@ def edges(rows):
 
 def selection(old, current, changed):
     # Releases before native file checks shipped a partial (or no) base registry.
-    before, old_sources = registry(old, required=".chrono-harness/ci/check.json" in old.files, endpoint="base")
-    after, new_sources = registry(current, required=True)
+    before, old_sources, old_reservations, old_reserved = registry(
+        old, required=".chrono-harness/ci/check.json" in old.files, endpoint="base")
+    after, new_sources, new_reservations, new_reserved = registry(current, required=True)
     paths = set(changed)
+    changed_reserved_paths = paths & (old_reserved | new_reserved)
+    if changed_reserved_paths and old_reservations != new_reservations:
+        raise ValueError(f"{REGISTRY}: reservation changed with reserved file {min(changed_reserved_paths)}")
     if REGISTRY in paths or any(sibling(path) for path in paths):
         paths.update(p for p in before.keys() | after.keys()
                      if before.get(p) != after.get(p) or old_sources.get(p, REGISTRY) != new_sources.get(p, REGISTRY))
