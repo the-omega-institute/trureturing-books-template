@@ -107,11 +107,13 @@ fn main() {
     for (path, compiled) in [
         (".github/actions/harness-tools/action.yml", include_bytes!("../../.github/actions/harness-tools/action.yml").as_slice()),
         (".github/workflows/check.yml", include_bytes!("../../.github/workflows/check.yml").as_slice()),
+        (".github/workflows/ci.yml", include_bytes!("../../.github/workflows/ci.yml").as_slice()),
         ("tools/ci/harness_check.py", include_bytes!("../../tools/ci/harness_check.py").as_slice()),
         ("tools/ci/plan.py", include_bytes!("../../tools/ci/plan.py").as_slice()),
         ("tools/tests/test_ci_performance.py", include_bytes!("../../tools/tests/test_ci_performance.py").as_slice()),
         ("tools/ci/testing.py", include_bytes!("../../tools/ci/testing.py").as_slice()),
         ("tools/tests/test_harness.py", include_bytes!("../../tools/tests/test_harness.py").as_slice()),
+        ("tools/tests/test_verification.py", include_bytes!("../../tools/tests/test_verification.py").as_slice()),
     ] {
         assert_eq!(std::fs::read(path).expect(path).as_slice(), compiled, "{path} changed since compilation");
     }
@@ -158,5 +160,10 @@ fn main() {
         .env("PYTHONPATH", "tools:tools/tests")
         .output().expect("run workflow impact regression");
     assert!(impact.status.success(), "{}", String::from_utf8_lossy(&impact.stderr));
+    let fonts = std::process::Command::new("python3")
+        .args(["-B", "-m", "unittest", "test_verification.BuildCacheWorkflowTests.test_pdf_and_epub_jobs_see_the_same_system_fonts"])
+        .env("PYTHONPATH", "tools:tools/tests")
+        .output().expect("run book toolchain matrix regression");
+    assert!(fonts.status.success(), "{}", String::from_utf8_lossy(&fonts.stderr));
     println!("Inventory decisions match Python for 8 registry, 6 filesystem, 16 baseline, 4 component installation and 4 workflow classification cases.");
 }

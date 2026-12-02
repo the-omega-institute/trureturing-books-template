@@ -1482,10 +1482,18 @@ class BuildCacheWorkflowTests(unittest.TestCase):
                        for s in steps):
                 continue
             setup = next(s for s in steps if s.get("uses") == "./.github/actions/setup")
-            self.assertEqual(setup["with"].get("fonts"), "true", f"{wf}, job {job}")
+            fonts = setup["with"].get("fonts")
+            if (wf, job) == ("ci.yml", "build"):
+                for target, expected in (("html", False), ("pdf", True), ("epub", True)):
+                    self.assertEqual(gha_if(fonts, event="pull_request", ref="refs/pull/1/merge",
+                                            context={"matrix.target": target}), expected, target)
+            else:
+                self.assertEqual(fonts, "true", f"{wf}, job {job}")
             checked.append((wf, job))
         self.assertEqual(sorted(checked), [("ci.yml", "build"), ("pages.yml", "build"), ("release.yml", "build"),
                                            ("template-release.yml", "site")])
+
+    def test_system_font_packages_cover_playwright_fonts(self):
         text = (GITHUB_DIR / "actions" / "setup" / "action.yml").read_text(encoding="utf-8")
         block = re.search(r'if \[ "\$FONTS" = "true" \]; then\n(.*?)\n\s*fi\n', text, re.S).group(1)
         listed = set(re.findall(r"\b(x?fonts-[\w.-]+)", block))
