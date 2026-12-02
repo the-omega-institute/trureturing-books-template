@@ -1,7 +1,10 @@
 """Behaviour at the native FILEMAP and release evidence boundaries."""
 import json
+import os
 from pathlib import Path
+import subprocess
 import tempfile
+from textwrap import dedent
 import unittest
 from unittest.mock import patch
 
@@ -131,6 +134,48 @@ def inventory_observations():
             observed = testing.WorkingTree(root).files
         for path in paths:
             print("working", path, str(path in observed).lower())
+
+    workflow_observations()
+
+
+def workflow_observations():
+    """Execute the shipping bash step with its two external commands substituted."""
+    workflow = (check.ROOT / ".github/workflows/check.yml").read_text()
+    step = workflow.split("      - name: Check the book FILEMAP for this change\n", 1)[1]
+    step = step.split("\n      - ", 1)[0]
+    env_block, script = step.split("        run: |\n", 1)
+    for var, field in [("DEFAULT_BRANCH", "repository.default_branch"), ("BEFORE", "before"), ("FORCED", "forced")]:
+        if f"          {var}: ${{{{ github.event.{field} }}}}" not in env_block:
+            raise AssertionError(f"missing workflow environment binding for {var}")
+    stubs = r"""
+git() {
+    case "$*" in
+        "rev-parse HEAD^1") echo FirstParent ;;
+        "merge-base HEAD origin/main") echo MergeBase ;;
+        "cat-file -e incoming^{commit}") [[ "$PRESENT" == true ]] ;;
+        *) echo "unexpected Git arguments: $*" >&2; return 1 ;;
+    esac
+}
+mise() {
+    [[ $# == 7 && "$1 $2 $3 $4" == 'run harness-check --ci --base' &&
+        "$6 $7" == '--head candidate' ]] || return 1
+    if [[ "$5" == incoming ]]; then echo Before; else echo "$5"; fi
+}
+"""
+    for pr in (False, True):
+        for empty in (False, True):
+            for forced_branch in (False, True):
+                for present in (False, True):
+                    result = subprocess.run(
+                        ["bash", "-eu", "-o", "pipefail", "-c", stubs + dedent(script)],
+                        env=dict(os.environ, DEFAULT_BRANCH="main", BEFORE="0" * 40 if empty else "incoming",
+                                 GITHUB_EVENT_NAME="pull_request" if pr else "push",
+                                 GITHUB_REF_NAME="other" if forced_branch else "main",
+                                 FORCED=str(forced_branch).lower(), PRESENT=str(present).lower(), GITHUB_SHA="candidate"),
+                        capture_output=True, text=True, check=True,
+                    )
+                    print("workflow", str(pr).lower(), str(empty).lower(), str(forced_branch).lower(),
+                          str(present).lower(), result.stdout.strip())
 
 
 if __name__ == "__main__":

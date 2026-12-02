@@ -42,6 +42,24 @@ fn working_path(regular_file: bool, symlink: bool) -> (listed: bool)
     regular_file || symlink
 }
 
+#[derive(Debug)]
+enum Baseline {
+    FirstParent,
+    MergeBase,
+    Before,
+}
+
+fn workflow_base(pr: bool, empty: bool, forced_branch: bool, present: bool) -> (base: Baseline)
+    ensures
+        (base is FirstParent) == pr,
+        (base is MergeBase) == (!pr && (empty || (forced_branch && !present))),
+        (base is Before) == (!pr && !empty && (!forced_branch || present)),
+{
+    if pr { Baseline::FirstParent }
+    else if empty || (forced_branch && !present) { Baseline::MergeBase }
+    else { Baseline::Before }
+}
+
 fn expectations() {
     let accepted = inventory(true, false, false);
     assert(accepted is Accept);
@@ -66,6 +84,7 @@ fn expectations() {
 #[verifier::external]
 fn main() {
     for (path, compiled) in [
+        (".github/workflows/check.yml", include_bytes!("../../.github/workflows/check.yml").as_slice()),
         ("tools/ci/harness_check.py", include_bytes!("../../tools/ci/harness_check.py").as_slice()),
         ("tools/ci/testing.py", include_bytes!("../../tools/ci/testing.py").as_slice()),
         ("tools/tests/test_harness.py", include_bytes!("../../tools/tests/test_harness.py").as_slice()),
@@ -86,11 +105,21 @@ fn main() {
         ("absent", false, false)] {
         expected.push(format!("working {name} {}", working_path(file, link)));
     }
+    for pr in [false, true] {
+        for empty in [false, true] {
+            for forced_branch in [false, true] {
+                for present in [false, true] {
+                    let base = workflow_base(pr, empty, forced_branch, present);
+                    expected.push(format!("workflow {pr} {empty} {forced_branch} {present} {base:?}"));
+                }
+            }
+        }
+    }
     let result = std::process::Command::new("python3")
         .args(["-B", "tools/tests/test_harness.py", "--inventory-observations"])
         .env("PYTHONPATH", "tools")
         .output().expect("run inventory observations");
     assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
     assert_eq!(String::from_utf8(result.stdout).unwrap().lines().collect::<Vec<_>>(), expected);
-    println!("Inventory decisions match Python for all 8 registry cases and 6 filesystem cases.");
+    println!("Inventory decisions match Python for 8 registry, 6 filesystem and 16 workflow cases.");
 }

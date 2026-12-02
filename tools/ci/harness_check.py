@@ -13,7 +13,8 @@ from tbook.template import TemplateConfig
 
 ROOT = TOOLS.parent
 REGISTRY = ".chrono-harness/FILEMAP.json"
-OPERATIONS = {"test:tbook", "test:template-manifest", "test:harness-projections", "test:setup-proof"}
+OPERATIONS = {"test:tbook", "test:template-manifest", "test:harness-projections", "test:setup-proof",
+              "test:filemap-inventory", "test:filemap-merge"}
 
 
 def registry(tree, *, required, endpoint="candidate"):
