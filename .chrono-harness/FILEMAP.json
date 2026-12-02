@@ -408,6 +408,17 @@
     {"path": "trureturing.lock.json", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]}
   ],
   "project_edges": [],
+  "configuration_edges": {
+    "schema": "chrono-filemap-configuration-edges/v1",
+    "configurations": [
+      {
+        "config": ".chrono-harness/config.json",
+        "edges": [
+          {"from": "file:template.toml", "kind": "runtime-input", "to": "file:tools/tbook/site.py"}
+        ]
+      }
+    ]
+  },
   "execution_plans": {
     "test:harness-projections": {
       "operations": [
