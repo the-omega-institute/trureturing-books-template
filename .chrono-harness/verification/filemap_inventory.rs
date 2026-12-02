@@ -60,6 +60,15 @@ fn workflow_base(pr: bool, empty: bool, forced_branch: bool, present: bool) -> (
     else { Baseline::Before }
 }
 
+// The composite action attempts links in order and publishes recipes only after the final success.
+fn recipe_result(count: usize, first_failure: usize) -> (result: (usize, bool))
+    requires first_failure <= count,
+    ensures result.0 == (if first_failure < count { first_failure as int + 1 } else { count as int }),
+            result.1 == (first_failure == count),
+{
+    if first_failure < count { (first_failure + 1, false) } else { (count, true) }
+}
+
 fn expectations() {
     let accepted = inventory(true, false, false);
     assert(accepted is Accept);
@@ -84,6 +93,7 @@ fn expectations() {
 #[verifier::external]
 fn main() {
     for (path, compiled) in [
+        (".github/actions/harness-tools/action.yml", include_bytes!("../../.github/actions/harness-tools/action.yml").as_slice()),
         (".github/workflows/check.yml", include_bytes!("../../.github/workflows/check.yml").as_slice()),
         ("tools/ci/harness_check.py", include_bytes!("../../tools/ci/harness_check.py").as_slice()),
         ("tools/ci/testing.py", include_bytes!("../../tools/ci/testing.py").as_slice()),
@@ -115,11 +125,15 @@ fn main() {
             }
         }
     }
+    for limit in 0..=3 {
+        let (attempts, published) = recipe_result(3, limit);
+        expected.push(format!("recipes {limit} {attempts} {published}"));
+    }
     let result = std::process::Command::new("python3")
         .args(["-B", "tools/tests/test_harness.py", "--inventory-observations"])
         .env("PYTHONPATH", "tools")
         .output().expect("run inventory observations");
     assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
     assert_eq!(String::from_utf8(result.stdout).unwrap().lines().collect::<Vec<_>>(), expected);
-    println!("Inventory decisions match Python for 8 registry, 6 filesystem and 16 workflow cases.");
+    println!("Inventory decisions match Python for 8 registry, 6 filesystem 16 workflow cases and 4 component installation outcomes.");
 }

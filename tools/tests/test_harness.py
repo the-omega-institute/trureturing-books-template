@@ -164,6 +164,43 @@ def inventory_observations():
             print("working", path, str(path in observed).lower())
 
     workflow_observations()
+    recipe_observations()
+
+
+def recipe_observations():
+    """Run the actual composite action's recipe step with mise replaced at its call boundary."""
+    source = (check.ROOT / ".github/actions/harness-tools/action.yml").read_text()
+    shell = dedent(source.split("    - id: recipes\n", 1)[1].split("      run: |\n", 1)[1])
+    with tempfile.TemporaryDirectory() as temporary:
+        root = Path(temporary)
+        output = root / "outputs"
+        steps = {}
+        names = ("judge-registration", "judge-filemap", "judge-ci")
+        recipes = []
+        for i, tool in enumerate(names):
+            recipe = f'[tools."http:{tool}"]\nversion = "1.2.{i}"\n'
+            pin = root / f"{tool}.toml"
+            pin.write_text(recipe)
+            recipes.append(recipe)
+            steps[tool] = {"outputs": {"pin": str(pin), "executable": str(root / tool / "bin")}}
+        env = {"COMPONENT_STEPS": json.dumps(steps), "GITHUB_OUTPUT": str(output), "RUNNER_TEMP": temporary}
+        for limit in range(len(names) + 1):
+            def link(argv, *, check):
+                i = linked.call_count - 1
+                assert check and argv == ["mise", "link", "--force", f"http:{names[i]}@1.2.{i}", root / names[i]]
+                if i == limit:
+                    raise subprocess.CalledProcessError(1, argv)
+            with patch.dict(os.environ, env), patch.object(subprocess, "run", side_effect=link) as linked:
+                try:
+                    exec(compile(shell, "harness-tools/action.yml", "exec"), {})
+                except subprocess.CalledProcessError:
+                    pass
+            published = output.exists()
+            if published:
+                label, path = output.read_text().strip().split("=", 1)
+                assert label == "pins" and Path(path).read_text() == "".join(r.rstrip() + "\n\n" for r in recipes)
+                output.unlink()
+            print("recipes", limit, linked.call_count, str(published).lower())
 
 
 def workflow_observations():
