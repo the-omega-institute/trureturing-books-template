@@ -1,9 +1,11 @@
 """Check the released Copier proof and replay the installation for this checkout."""
 import hashlib
+import os
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import sys
 
 from copier import Settings, run_copy
 import yaml
@@ -85,6 +87,31 @@ def compare_host(source, destination):
         raise SystemExit("Dependabot manifest refresh or merge head differs from the book workflow contract")
 
 
+def verify_scheduled_update():
+    path = HOST / ".github/workflows/stable-dependencies.yml"
+    workflow = yaml.load(path.read_bytes(), Loader=yaml.BaseLoader)
+    job = workflow["jobs"]["update"]
+    if job["if"] != ("github.repository == 'the-omega-institute/trureturing-books-template' "
+                      "&& github.ref_name == github.event.repository.default_branch"):
+        raise SystemExit("Stable updates must run on the book template default branch")
+    step, = (step for step in job["steps"] if step.get("name") == "Apply published releases")
+    expected = [
+        'if [[ "$GROUP" == harness-template ]]; then',
+        '    PYTHONPATH=tools uv run --no-project --with copier==9.19.1 python tools/ci/harness_release.py',
+        'else',
+        '    python3 tools/ci/tool_releases.py "$GROUP"',
+        'fi',
+        './tbook template manifest',
+    ]
+    if step["run"].splitlines() != expected:
+        raise SystemExit("Stable update no longer invokes the registered programs and refreshes the manifest")
+    subprocess.run(
+        [sys.executable, "-B", "-m", "unittest", "test_stable_dependencies.ReleaseTests",
+         "test_template.ManifestTests", "test_template.UpdateTests.test_three_way_update"],
+        env={**os.environ, "PYTHONPATH": "tools:tools/tests"}, cwd=HOST, check=True,
+    )
+
+
 def main():
     sums = FIXTURE / "SHA256SUMS"
     require_digest(sums, RELEASE_SUMS)
@@ -102,6 +129,7 @@ def main():
         subprocess.run(["git", "apply", str(PATCH)], cwd=source, check=True)
         compare_projections(source, stage / "fixed-recipes")
         compare_host(source, stage / "host")
+    verify_scheduled_update()
     print("Copier v0.1.67 and fixed recipes: five projections match, installer bytes and Dependabot admission match")
 
 
