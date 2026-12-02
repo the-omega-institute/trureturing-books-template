@@ -176,8 +176,17 @@ async function checkEdition(browser, ed, dir, base) {
         catch { continue; }
         for (const f of fonts) {
           if (f.isCustomFont) continue;
-          const { outerHTML } = await cdp.send('DOM.getOuterHTML', { nodeId });
-          system.set(f.familyName, outerHTML.replace(/<[^>]+>/g, '').trim().slice(0, 40));
+          const { object } = await cdp.send('DOM.resolveNode', { nodeId });
+          try {
+            const { result } = await cdp.send('Runtime.callFunctionOn', {
+              objectId: object.objectId,
+              functionDeclaration: 'function () { return this.textContent.trim().slice(0, 40); }',
+              returnByValue: true,
+            });
+            system.set(f.familyName, result.value);
+          } finally {
+            await cdp.send('Runtime.releaseObject', { objectId: object.objectId });
+          }
         }
       }
       for (const [family, text] of system) failures.push(`${ed.rel} slide ${n}: text falls back to the system font ${family} (e.g. “${text}”); use characters the theme fonts cover`);

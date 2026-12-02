@@ -538,11 +538,11 @@ const OPEN_TAG = `<[A-Za-z][A-Za-z0-9\\-]*${ATTR}*\\s*\\/?>`;
 const CLOSE_TAG = '<\\/[A-Za-z][A-Za-z0-9\\-]*\\s*>';
 // HTML blocks: [start, end (null: a blank line), may interrupt a paragraph]. ``` inside one is HTML, not code.
 const HTML_BLOCKS = [
-  [/^<(?:script|pre|style)(?=\s|>|$)/i, /<\/(?:script|pre|style)>/i, true],
-  [/^<!--/, /-->/, true],
-  [/^<\?/, /\?>/, true],
-  [/^<![A-Z]/, />/, true],
-  [/^<!\[CDATA\[/, /\]\]>/, true],
+  [/^<(?:script|pre|style)(?=\s|>|$)/i, line => /<\/(?:script|pre|style)>/i.test(line), true],
+  [/^<!--/, line => line.includes('-->'), true],
+  [/^<\?/, line => line.includes('?>'), true],
+  [/^<![A-Z]/, line => line.includes('>'), true],
+  [/^<!\[CDATA\[/, line => line.includes(']]>'), true],
   [new RegExp(`^</?(?:${BLOCK_TAGS})(?=\\s|/?>|$)`, 'i'), null, true],
   [new RegExp(`^</?(?!(?:${INLINE_TAGS})(?![\\w-]))[A-Za-z][A-Za-z0-9\\-]*(?=\\s|/?>|$)`), null, true],
   [new RegExp(`^(?:${OPEN_TAG}|${CLOSE_TAG})\\s*$`), null, false],
@@ -1189,10 +1189,10 @@ function html(s, start, end, silent) {
     s.line = nxt;
     return true;
   }
-  if (!(close && close.test(text))) {
+  if (!(close && close(text))) {
     for (; nxt < end && s.sc[nxt] >= s.blk; nxt++) {
       const line = s.text(nxt);
-      if (close ? close.test(line) : !line) {
+      if (close ? close(line) : !line) {
         if (line) nxt++;
         break;
       }

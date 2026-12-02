@@ -1,7 +1,7 @@
 {
   "schema": "trureturing-books.template-manifest.v1",
   "template": "trureturing-books-template",
-  "version": "1.32.0",
+  "version": "1.32.1",
   "files": {
     ".chrono-harness/.gitignore": {
       "sha256": "dd4c1cc5a0ee9c56d696e84976634b38a9a50383af3dfad575d544bc5071ff24",
@@ -252,7 +252,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "8eb91093ad94ef2b5beb7bcf1e1e1942f615e67a27fa27af5ed8501dcf54706b",
+      "sha256": "33f634fdee77e5818adfc7174751233e846565bc06abed7c19e46b3dc34fa4a9",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -876,7 +876,7 @@
       "mode": "100644"
     },
     "tools/node/slides-build.mjs": {
-      "sha256": "9e2a83b933efa13771ee7e7bbd719b22b8b5b334d60ae184630d5b2f3ff4f848",
+      "sha256": "0baf4cd6ae822fecf8a48da4c97e9bb2c6c704fa59c8cef383052f82bfc84cee",
       "mode": "100644"
     },
     "tools/node/slides-check.mjs": {
@@ -884,7 +884,7 @@
       "mode": "100644"
     },
     "tools/node/slides-lib.mjs": {
-      "sha256": "1e7af5b62012752c3c12c92c070ea0fc908558b3cd888915a0ee423dac1d9f96",
+      "sha256": "3b281c763400873bf628d2fdb1a4d9b19d0d1183557ee1c995e6b926b7065375",
       "mode": "100644"
     },
     "tools/node/slides-new.mjs": {
@@ -1040,7 +1040,7 @@
       "mode": "100644"
     },
     "tools/tbook/pandoc.py": {
-      "sha256": "479551a7e8f32f6e82d21973744a331677bef0cf0f3cb259bc479e5a07a2e674",
+      "sha256": "90dd74516479a0e1fb6f5ef4e7ea7f37a37c2ec3754a8ab685fcfa2b2135b9f3",
       "mode": "100644"
     },
     "tools/tbook/paths.py": {
@@ -1076,7 +1076,7 @@
       "mode": "100644"
     },
     "tools/tbook/slides.py": {
-      "sha256": "51f2f9ec366fee7cb04bbff3d1c04b3ccffe933cdaf141f53aee9782819c8c0b",
+      "sha256": "5902ce5bf0bc96d78ed25be8180f604d30376203efb32693cea49b98101a2c63",
       "mode": "100644"
     },
     "tools/tbook/stats.py": {

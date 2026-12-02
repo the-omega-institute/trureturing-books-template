@@ -540,11 +540,11 @@ _CLOSE_TAG = rf"</[A-Za-z][A-Za-z0-9\-]*{_S}*>"
 # HTML blocks: (start, end (None: a blank line), may interrupt a paragraph). ``` inside one is HTML, not code.
 _HTML_BLOCKS = (
     (re.compile(rf"<(?:script|pre|style)(?={_S}|>|\Z)", re.I | re.A),
-     re.compile(r"</(?:script|pre|style)>", re.I | re.A), True),
-    (re.compile(r"<!--"), re.compile(r"-->"), True),
-    (re.compile(r"<\?"), re.compile(r"\?>"), True),
-    (re.compile(r"<![A-Z]"), re.compile(r">"), True),
-    (re.compile(r"<!\[CDATA\["), re.compile(r"\]\]>"), True),
+     re.compile(r"</(?:script|pre|style)>", re.I | re.A).search, True),
+    (re.compile(r"<!--"), lambda line: "-->" in line, True),
+    (re.compile(r"<\?"), lambda line: "?>" in line, True),
+    (re.compile(r"<![A-Z]"), lambda line: ">" in line, True),
+    (re.compile(r"<!\[CDATA\["), lambda line: "]]>" in line, True),
     (re.compile(rf"</?(?:{_BLOCK_TAGS})(?={_S}|/?>|\Z)", re.I | re.A), None, True),
     (re.compile(rf"</?(?!(?:{_INLINE_TAGS})(?![\w-]))[A-Za-z][A-Za-z0-9\-]*(?={_S}|/?>|\Z)", re.A), None, True),
     (re.compile(rf"(?:{_OPEN_TAG}|{_CLOSE_TAG}){_S}*\Z"), None, False),
@@ -1207,10 +1207,10 @@ def _html(s: _Blocks, start: int, end: int, silent: bool) -> bool:
     if kind == _COMPONENT and _ONE_LINE_TAG.match(text):
         s.line = nxt
         return True
-    if not (close and close.search(text)):
+    if not (close and close(text)):
         while nxt < end and s.sc[nxt] >= s.blk:
             line = s.text(nxt)
-            if close.search(line) if close else not line:
+            if close(line) if close else not line:
                 nxt += 1 if line else 0
                 break
             nxt += 1
