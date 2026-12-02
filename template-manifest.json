@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "9dd6e14d3ccf29543b69d924d0518e8e8c10c2b54a93198d473df37bd4e16eed",
+      "sha256": "637e7b5734d82b6f14850b13cafb081d334808a8a8e1e43397d4c8552dc1b2a5",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -48,7 +48,7 @@
       "mode": "100644"
     },
     ".chrono-harness/projects.json": {
-      "sha256": "f57df0da38c5dc547561ddd88cf0acfc63f3ce8eadac647c38a49ed3495a0a2d",
+      "sha256": "15b938393b2fecada550ddf139071dd6f538787884ce24530ca9ab590eca524b",
       "mode": "100644"
     },
     ".chrono-harness/rules.json": {
@@ -64,11 +64,11 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/README.md": {
-      "sha256": "d10bd97423bf9622de8484b6994775d2ddc0462390e107debacb4fc1beabdef9",
+      "sha256": "1efaa72660d643dbb0d885008bc0b610e2073541e1a6c8bcf43fa22fc5ddc072",
       "mode": "100644"
     },
     ".chrono-harness/verification/check-copier.py": {
-      "sha256": "ade3bb969b728a8a5a2474601b2f7de9ad142fcd8ceebb6d023467e5416d159d",
+      "sha256": "10c4d97a3924cc4432b002de4be8b66e197351c53af1bc615b4ce2382e740bca",
       "mode": "100644"
     },
     ".chrono-harness/verification/check.sh": {
@@ -76,7 +76,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/copier-fixed-recipes.patch": {
-      "sha256": "4bacf1f8ad3d6ff1bbdf2423f95226fb9462d9c7390162f1042b6ae79b910a04",
+      "sha256": "96e137a811bf7269bbf1a6d78998d0eaf5293984bfe874cfad434936d4210f6c",
       "mode": "100644"
     },
     ".chrono-harness/verification/copier/.chrono-harness/ci/bootstrap.sh": {
@@ -416,7 +416,7 @@
       "mode": "100644"
     },
     "requirements.txt": {
-      "sha256": "4241405ed46773f6d85e94a5df872a84b62dda229db3cae0ff33523b50026cf8",
+      "sha256": "e638fac61afbe882a04cdb5292d0a19cc5275f439174284fc273e24be58b6cc1",
       "mode": "100644"
     },
     "skills/book-export/SKILL.md": {

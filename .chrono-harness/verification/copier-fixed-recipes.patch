@@ -2,10 +2,7 @@ diff --git a/.chrono-harness/install-policy.sh b/.chrono-harness/install-policy.
 index 5b3a19f..4b768d7 100644
 --- a/.chrono-harness/install-policy.sh
 +++ b/.chrono-harness/install-policy.sh
-@@ -30,6 +30,22 @@ select_tool() {
-         *) dynamic=1 ;;
-     esac
- }
+@@ -32,0 +33,16 @@ select_tool() {
 +select_recipe() {
 +    has_fixed=0
 +    if [ -n "$fixed_pins" ] && grep -Fqx "[tools.\"http:$command\"]" "$fixed_pins"; then
@@ -22,28 +19,16 @@ index 5b3a19f..4b768d7 100644
 +        1:1:x) resolve_dynamic; source=$manifest ;;
 +    esac
 +}
- select_platform() {
-     case "$1" in
-         Linux-x86_64) platform=linux-x64; asset=linux-x86_64; seed_sha=$2; other_platform=macos-arm64 ;;
 diff --git a/scaffold/.chrono-harness/{%include'render-tools.jinja'%}.jinja b/scaffold/.chrono-harness/{%include'render-tools.jinja'%}.jinja
 index 46612ee..5536032 100644
 --- a/scaffold/.chrono-harness/{%include'render-tools.jinja'%}.jinja
 +++ b/scaffold/.chrono-harness/{%include'render-tools.jinja'%}.jinja
-@@ -26,7 +26,9 @@ cleanup() {
- trap cleanup EXIT
- trap 'exit 1' HUP INT TERM
- manifest=$work/mise.toml
+@@ -29 +29,3 @@ manifest=$work/mise.toml
 -: > "$manifest"
 +fixed_pins=${CHRONO_CI_FIXED_PINS:-}
 +if [ -n "${CHRONO_TOOL_CHANNEL+x}" ]; then fixed_pins=; fi
 +if [ -n "$fixed_pins" ]; then cat "$fixed_pins" > "$manifest"; else : > "$manifest"; fi
- disabled=$(mise settings get disable_tools)
- legacy=$config_dir/zz-chrono-harness-resolved.toml
- projection=$config_dir/selected-chrono-harness.toml
-@@ -85,12 +87,7 @@ set --
- : > "$work/checksums"
- while read -r command repository default_selector; do
-     select_tool "$command" "$default_selector" || continue
+@@ -88,6 +90 @@ while read -r command repository default_selector; do
 -    if [ "$dynamic" = 0 ]; then
 -        source=$config_dir/chrono-harness.toml
 -    else
@@ -51,17 +36,11 @@ index 46612ee..5536032 100644
 -        source=$manifest
 -    fi
 +    select_recipe
-     version=$(mise config get --file "$source" "tools.\"http:$command\".version")
-     expected=$(mise config get --file "$source" "tools.\"http:$command\".platforms.$platform.checksum")
-     if [ "$dynamic" = 1 ]; then
 diff --git a/tests/test_install.py b/tests/test_install.py
 index b90fb56..d7552de 100644
 --- a/tests/test_install.py
 +++ b/tests/test_install.py
-@@ -349,6 +349,28 @@ def exercise(host, state, *, pinned, self_host=False, registered=False):
-     rejected = run(1, FAULT="seed-bytes")
-     check.assertFalse(any(c[0] == "chrono-host-release" for c in rejected))
-     check.assertTrue(not receipt.exists() and legacy.read_bytes() == b"# previous installation\n")
+@@ -351,0 +352,22 @@ def exercise(host, state, *, pinned, self_host=False, registered=False):
 +    # Use an Action recipe for one floating tool while resolving the other.
 +    fixed_pins = state / "action recipes.toml"
 +    command = "chrono-test-git-profile"
@@ -84,17 +63,11 @@ index b90fb56..d7552de 100644
 +    check.assertEqual(versions(), {"http:chrono-test-git": "1.2.3"})
 +    check.assertTrue(any(call[0] == "curl" for call in calls))
 +    legacy.write_bytes(b"# previous installation\n")
-     first = run(LAST_PAGE="10")
-     def seed_url(calls):
-         call, = [c for c in calls if c[0] == "curl" and "-D" not in c]
 diff --git a/verification/install_selection.rs b/verification/install_selection.rs
 index 072e1fc..a03c6d4 100644
 --- a/verification/install_selection.rs
 +++ b/verification/install_selection.rs
-@@ -88,9 +88,18 @@ pub(crate) fn channel(named: bool, safe: bool, exact: bool) -> (out: Override)
-     else if exact { Override::Use } else { Override::Invalid }
- }
- 
+@@ -91,3 +91,12 @@ pub(crate) fn channel(named: bool, safe: bool, exact: bool) -> (out: Override)
 -fn needs_resolver(pinned: bool) -> (dynamic: bool)
 -    ensures dynamic == !pinned,
 -{ !pinned }
@@ -110,29 +83,17 @@ index 072e1fc..a03c6d4 100644
 +    else if fixed && !override_supplied { Recipe::Fixed }
 +    else { Recipe::Resolve }
 +}
- 
- enum ExecutableSource { Verified, Ambient }
- 
-@@ -112,10 +121,12 @@ fn boundary_expectations() {
-     let tag = channel(false, true, true);
-     let invalid = channel(false, true, false);
-     let unsafe_text = channel(false, false, true);
+@@ -115,2 +124,4 @@ fn boundary_expectations() {
 -    let fixed = needs_resolver(true);
 -    let floating = needs_resolver(false);
 +    let pinned = recipe(true, true, false);
 +    let fixed = recipe(false, true, false);
 +    let missing = recipe(false, false, false);
 +    let requested = recipe(false, true, true);
-     assert(stable is Use && tag is Use && invalid is Invalid && unsafe_text is Unsafe);
+@@ -118 +129 @@ fn boundary_expectations() {
 -    assert(!fixed && floating);
 +    assert(pinned is Pinned && fixed is Fixed && missing is Resolve && requested is Resolve);
-     let observed = selection(true, false);
-     assert(observed is Disabled);
-     let observed = selection(true, true);
-@@ -280,7 +291,27 @@ pub fn emit() {
-     }
-     println!("    esac\n    case \"$selector\" in");
-     for (pattern, is_pinned) in [("pinned",true), ("*",false)] {
+@@ -283 +294,21 @@ pub fn emit() {
 -        println!("        {pattern}) dynamic={} ;;", u8::from(needs_resolver(is_pinned)));
 +        println!("        {pattern}) dynamic={} ;;", u8::from(!matches!(recipe(is_pinned, false, false), Recipe::Pinned)));
 +    }
@@ -155,6 +116,3 @@ index 072e1fc..a03c6d4 100644
 +                         if supplied { "x" } else { "" });
 +            }
 +        }
-     }
-     println!("    esac\n}}");
-     println!("select_platform() {{\n    case \"$1\" in");

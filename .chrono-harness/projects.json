@@ -144,7 +144,7 @@
           "tool": "sh",
           "argv": [
             "-ec",
-            "uv run --no-project --with copier==9.19.1 python -B .chrono-harness/verification/check-copier.py"
+            "\"${TBOOK_PYTHON:-.venv/bin/python}\" -B .chrono-harness/verification/check-copier.py"
           ]
         }
       }

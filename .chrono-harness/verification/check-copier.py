@@ -26,7 +26,7 @@ PROJECTIONS = {
 # chrono-harness/chrono-harness-copier v0.1.67 at 6966bbf6ccb123c352cebab6dca13d61f0611b9b.
 RELEASE_SUMS = "4e9941768d8a400cc2a1ffbe4c27e7109e50cb42fb8d34abc86932bb5af246f6"
 # Copier follow-up 49481fa22b4c2f528383123a8311b40c5be0e623 adds fixed Action recipes.
-FOLLOWUP_SUM = "4bacf1f8ad3d6ff1bbdf2423f95226fb9462d9c7390162f1042b6ae79b910a04"
+FOLLOWUP_SUM = "96e137a811bf7269bbf1a6d78998d0eaf5293984bfe874cfad434936d4210f6c"
 
 
 def require_digest(path, expected):
@@ -125,7 +125,7 @@ def main():
             out.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(FIXTURE / name, out)
         compare_projections(source, stage / "released")
-        subprocess.run(["git", "apply", str(PATCH)], cwd=source, check=True)
+        subprocess.run(["git", "apply", "--unidiff-zero", str(PATCH)], cwd=source, check=True)
         compare_projections(source, stage / "fixed-recipes")
         compare_host(source, stage / "host")
     verify_scheduled_update()
