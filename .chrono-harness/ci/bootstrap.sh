@@ -18,6 +18,10 @@ fi
 if [ "$#" -eq 0 ] && [ "${GITHUB_ACTIONS:-}" = true ]; then
     mise trust
     mise install
+    # tbook uses this environment and the lockfile in the checkout for publication tests.
+    python3 -m venv .venv
+    .venv/bin/python -m pip install -r requirements.txt
+    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --no-audit --no-fund
 fi
 
 bin=.chrono-harness/bin

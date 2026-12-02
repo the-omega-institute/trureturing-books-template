@@ -72,7 +72,8 @@
       "CHRONO_WORKFLOW_REVISION",
       "GITHUB_REPOSITORY",
       "PANDOC",
-      "TBOOK_PYTHON"
+      "TBOOK_PYTHON",
+      "JAVA_HOME"
     ],
     "values": {},
     "inputs": [],
