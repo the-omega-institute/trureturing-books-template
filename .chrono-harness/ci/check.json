@@ -81,6 +81,12 @@
           "test:template-manifest"
         ],
         "report_path": ".chrono-harness/state/book/check.json"
+      },
+      "publication": {
+        "tests": [
+          "test:harness-projections"
+        ],
+        "report_path": ".chrono-harness/state/publication/check.json"
       }
     },
     "shared_operations": {}
