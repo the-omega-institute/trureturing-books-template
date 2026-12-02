@@ -1328,7 +1328,7 @@
       "mode": "100644"
     },
     "tools/tests/test_template.py": {
-      "sha256": "fcb5f4c9e9867bffb78b862dc953993dc23a6cc635947c9e17a65cd3e3494d82",
+      "sha256": "5d8c44577c65fa68769adefb215d5e45b80b7923f40ea98de2b018f5bc44d363",
       "mode": "100644"
     },
     "tools/tests/test_template_layers.py": {

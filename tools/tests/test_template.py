@@ -112,17 +112,15 @@ def migrate(root: Path) -> list[str]:
 '''
 
 
-def copy_real_managed(dest: Path, *, include_books: bool = True) -> None:
+def copy_real_managed(dest: Path, *, example: bool = True) -> None:
     """This repository's managed files (and the owned files a template repository has).
 
     The example book is optional (books repositories may delete it): two of its files are copied when
-    it exists and ``include_books`` is true. The empty library has no book references or source lock.
+    it exists and ``example`` is true.
     """
     cfg = TemplateConfig.load(REAL_ROOT)
     files = [p for p in template.candidate_files(REAL_ROOT, cfg) if cfg.manages(p)]
-    files += ["template.toml", "site.toml", "README.md", "LICENSE"]
-    if include_books:
-        files.append("trureturing.lock.json")
+    files += ["template.toml", "site.toml", "README.md", "LICENSE", "trureturing.lock.json"]
     for rel in sorted(set(files)):
         src = REAL_ROOT / rel
         if not os.path.lexists(src):
@@ -133,7 +131,7 @@ def copy_real_managed(dest: Path, *, include_books: bool = True) -> None:
             os.symlink(os.readlink(src), dst)
         elif src.is_file():
             shutil.copy2(src, dst)
-    if include_books and example_fixture():
+    if example and example_fixture():
         for rel in ("books/example-monograph/book.toml", "books/example-monograph/zh/SUMMARY.md"):
             if (REAL_ROOT / rel).exists():
                 dst = dest / rel
@@ -1375,8 +1373,9 @@ class NoBooksTests(unittest.TestCase):
     def repository(self, name: str) -> Path:
         root = self.tmp / name
         root.mkdir()
-        copy_real_managed(root, include_books=False)
+        copy_real_managed(root, example=False)
         # This empty library has its own site configuration and no mounted assets.
+        (root / "trureturing.lock.json").unlink(missing_ok=True)
         write(root / "site.toml", '[site]\nlanguages = ["zh", "en"]\n[books]\norder = []\n')
         return root
 
