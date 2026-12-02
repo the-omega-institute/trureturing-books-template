@@ -1,3 +1,6 @@
+[tools]
+mdbook = "0.5.4"
+
 [tasks.harness-check]
 description = "按书库 FILEMAP 选择并运行受影响的检查"
 run = "python3 tools/ci/harness_check.py"

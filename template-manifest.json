@@ -96,7 +96,7 @@
       "mode": "100644"
     },
     ".config/mise/conf.d/books.toml": {
-      "sha256": "b8cbb414342b068f3dd1232564418dc91a9149cbfbf8fd6ba8dc680aa2f02923",
+      "sha256": "f68caf29f24602bbc041222a79183e4e8ee29691cf7c1a4fdd8feb62b47a9ce7",
       "mode": "100644"
     },
     ".config/mise/conf.d/chrono-harness.toml": {
