@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "ca341a1bdb24ebd8c7810768ec4544f260cad2b508c7cefe8b123d05957f1d25",
+      "sha256": "1ef672a77f0fbae3f1116e9da9be9f273d85a89d059f5957808edbf0aea752b5",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -24,15 +24,15 @@
       "mode": "100644"
     },
     ".chrono-harness/ci/check.json": {
-      "sha256": "df55cfdcbc4f686e9d3f7d246ac4b5eb4385c0bf1fbcacc3711488dc7664b277",
+      "sha256": "a49a50c9af92e3ad2c2827beb9ccd72f26d16b88ce7109fb3ca3498cd1a8d3c2",
       "mode": "100644"
     },
     ".chrono-harness/ci/github.json": {
-      "sha256": "09e19b40550e41e335c36e7c70fd43d95524ef7a3726217ff474d87ec8045ca7",
+      "sha256": "5a20edc6a21a8a4153c46f41cd64d96d20b3d38200d6a78a88e5b3406703cddf",
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
-      "sha256": "d74686982151222972195f4853691c749a25b1bbc36ac8d793a219f852d1253d",
+      "sha256": "02ffa3f962b4c8c95ddeddbe477bd4cd3aa2ba7569c622a075a768435bbada2f",
       "mode": "100644"
     },
     ".chrono-harness/install-tools.sh": {
@@ -48,7 +48,7 @@
       "mode": "100644"
     },
     ".chrono-harness/projects.json": {
-      "sha256": "70368261732519120fa13a21f1f8ecb6c75b15e53a0100787997c89b43866307",
+      "sha256": "034b022d98e4a8030a0e8e4d787a93a39e7f0c456493801a6f69007d6d2a82f8",
       "mode": "100644"
     },
     ".chrono-harness/rules.json": {
@@ -96,11 +96,11 @@
       "mode": "100644"
     },
     ".config/mise/conf.d/books.toml": {
-      "sha256": "b8cbb414342b068f3dd1232564418dc91a9149cbfbf8fd6ba8dc680aa2f02923",
+      "sha256": "69aa6d4d40b6ceb32240de9d6e4590ee7540381f21459c45651c64ec63cf7072",
       "mode": "100644"
     },
     ".config/mise/conf.d/chrono-harness.toml": {
-      "sha256": "a628c3d30b2e585699b77db4f87e5f1257eea4d036223ea797405d412abd78c7",
+      "sha256": "b8bb4fce862a4f9658656c37d60edeee88b25bba82ef70e9453811aff7439f4d",
       "mode": "100644"
     },
     ".config/mise/conf.d/selected-chrono-harness.toml": {
@@ -181,6 +181,10 @@
     },
     ".github/workflows/dependabot-auto-merge.yml": {
       "sha256": "abd92acc31d4fa78ba75f8bd693a4923bb20058803145b549283dd629a7a5219",
+      "mode": "100644"
+    },
+    ".github/workflows/file-checks.yml": {
+      "sha256": "76a115935f5ec0b3b5200aa9aa433f486c718855e83a485941b4aef81d6c31fd",
       "mode": "100644"
     },
     ".github/workflows/issue-roadmap.yml": {

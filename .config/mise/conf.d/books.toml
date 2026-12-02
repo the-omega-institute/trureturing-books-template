@@ -1,3 +1,10 @@
+[tools."http:publication-mdbook"]
+version = "0.5.4"
+bin = "mdbook"
+[tools."http:publication-mdbook".platforms]
+linux-x64 = { url = "https://github.com/rust-lang/mdBook/releases/download/v0.5.4/mdbook-v0.5.4-x86_64-unknown-linux-gnu.tar.gz", checksum = "sha256:3f28de05dafca9d0f2eab99c662116b0e37b89b1d96a08f8f430b9eeae958cd7" }
+macos-arm64 = { url = "https://github.com/rust-lang/mdBook/releases/download/v0.5.4/mdbook-v0.5.4-aarch64-apple-darwin.tar.gz", checksum = "sha256:03e8a6d8b13a2971e0b3280affd03b388373c1485e26f73407c3a76b0b1838df" }
+
 [tasks.harness-check]
 description = "按书库 FILEMAP 选择并运行受影响的检查"
 run = "python3 tools/ci/harness_check.py"

@@ -70,7 +70,11 @@
       "GITHUB_EVENT_NAME",
       "GITHUB_EVENT_PATH",
       "CHRONO_WORKFLOW_REVISION",
-      "GITHUB_REPOSITORY"
+      "GITHUB_REPOSITORY",
+      "PANDOC",
+      "TBOOK_PYTHON",
+      "JAVA_HOME",
+      "PLAYWRIGHT_BROWSERS_PATH"
     ],
     "values": {},
     "inputs": [],
@@ -265,6 +269,240 @@
       "path": ".chrono-harness/pr-reminders.sqlite3-shm",
       "owner": "host",
       "kind": "pr-reminder-state",
+      "tracked": false
+    },
+    {
+      "path": ".cache/",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": ".venv/",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "_site/",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/figures/carry-rules.en.svg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/figures/carry-rules.zh.svg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/figures/factor-skeleton.en.svg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/figures/factor-skeleton.zh.svg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/figures/golden-rotation.en.svg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/figures/golden-rotation.zh.svg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/figures/phase-square.en.svg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/figures/phase-square.zh.svg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/figures/revival-log.en.svg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/figures/revival-log.zh.svg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/golden-carry/.stills.json",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/golden-carry/fig-cancel.en.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/golden-carry/fig-cancel.zh.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/golden-carry/fig-fill.en.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/golden-carry/fig-fill.zh.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/golden-carry/fig-map.en.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/golden-carry/fig-map.zh.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/golden-carry/fig-window.en.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/golden-carry/fig-window.zh.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/golden-carry/thumb.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/phase-torus/.stills.json",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/phase-torus/fig-torus.en.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/phase-torus/fig-torus.zh.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/phase-torus/thumb.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "build/",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "node_modules/",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "theme/film/__pycache__/",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "theme/generated/tokens.css",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "theme/generated/tokens.mjs",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "theme/generated/tokens.typ",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "theme/slides/styles/backdrop.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "theme/slides/styles/backdrop.json",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "tools/ci/__pycache__/",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "tools/container/__pycache__/",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "tools/tbook/__pycache__/",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "tools/tests/__pycache__/",
+      "owner": "publication",
+      "kind": "build-output",
       "tracked": false
     }
   ]
