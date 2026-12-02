@@ -1,51 +1,56 @@
-_commit: v0.1.55
+_commit: v0.1.67
 _src_path: gh:chrono-harness/chrono-harness-copier
 dependabot_auto_merge: true
 dependabot_updates:
-- commit-message:
-    prefix: ci(deps)
-  directories:
+-   commit-message:
+        prefix: ci(deps)
+    directories:
     - /
     - /.github/actions/**
-  groups:
-    chrono-host-bootstrap:
-      patterns: [chrono-harness/chrono-harness-host-bootstrap]
-    chrono-pr:
-      patterns: [chrono-harness/chrono-harness-pr]
-    chrono-host-release:
-      patterns: [chrono-harness/chrono-harness-host-release]
-    github-actions:
-      patterns:
-      - '*'
-  package-ecosystem: github-actions
-  schedule:
-    interval: daily
-- package-ecosystem: npm
-  directory: /
-  schedule:
-    interval: daily
-  commit-message:
-    prefix: build(deps)
-  groups:
-    node:
-      patterns: ['*']
-- package-ecosystem: pip
-  directories:
+    groups:
+        chrono-host-bootstrap:
+            patterns:
+            - chrono-harness/chrono-harness-host-bootstrap
+        chrono-host-release:
+            patterns:
+            - chrono-harness/chrono-harness-host-release
+        chrono-pr:
+            patterns:
+            - chrono-harness/chrono-harness-pr
+        github-actions:
+            patterns:
+            - '*'
+    package-ecosystem: github-actions
+    schedule:
+        interval: daily
+-   commit-message:
+        prefix: build(deps)
+    directory: /
+    groups:
+        node:
+            patterns:
+            - '*'
+    package-ecosystem: npm
+    schedule:
+        interval: daily
+-   commit-message:
+        prefix: build(deps)
+    directories:
     - /
     - /theme/film
-  schedule:
-    interval: daily
-  commit-message:
-    prefix: build(deps)
-  groups:
-    python:
-      patterns: ['*']
-- package-ecosystem: docker
-  directory: /tools/container
-  schedule:
-    interval: daily
-  commit-message:
-    prefix: build(deps)
+    groups:
+        python:
+            patterns:
+            - '*'
+    package-ecosystem: pip
+    schedule:
+        interval: daily
+-   commit-message:
+        prefix: build(deps)
+    directory: /tools/container
+    package-ecosystem: docker
+    schedule:
+        interval: daily
 dev_branch: "main"
 features:
 - cache
@@ -83,5 +88,3 @@ roadmap_actions_lock: false
 strict_host_adapters: {}
 tool_install_channels: stable
 tool_versions: {}
-host_release_artifact: {"version": "0.1.15", "linux_sha256": "13cc8a4f0992f04c5f02da11933b433ad2772895cd161efc90b90be583bb32ac", "macos_sha256": "705cf0996404485bd53c6d9622f0903a010c3e555c58852b1949c48d5a43b21a"}
-install_resolver_artifact: {"version": "0.1.15", "linux_sha256": "13cc8a4f0992f04c5f02da11933b433ad2772895cd161efc90b90be583bb32ac", "macos_sha256": "705cf0996404485bd53c6d9622f0903a010c3e555c58852b1949c48d5a43b21a"}

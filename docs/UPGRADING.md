@@ -15,9 +15,9 @@
 
 `CONTRIBUTING.md`、`.github/ISSUE_TEMPLATE/` 与 `.github/pull_request_template.md` 同样由模板托管；下游额外的 Issue 表单使用 `.github/ISSUE_TEMPLATE/local-*`。升级会安装 PR 命名检查；分支保护与历史 PR 迁移变量需在各仓库分别设置，见 [贡献规范](../CONTRIBUTING.md)。
 
-书库模板随托管清单分发 Chrono Harness 的安装脚本、mise 配方、规则、许可和 GitHub 工作流，来源为 [chrono-harness-template](https://github.com/chrono-harness/chrono-harness-template/releases)。新建或升级书库后，在根目录运行 `mise trust` 和 `mise run harness-setup`。安装会把当前仓库和默认分支写入 `.chrono-harness/template-answers.yml`，并在本地生成 `.chrono-harness/pr.json`。提交答案中的宿主身份，运行时生成的绑定、工具选版回执与提醒数据库只留在本地。以后升级若产生答案文件冲突，合入新组件选项并保留本书库的仓库名与分支，再运行 setup 核对绑定。[维护工具说明](../.chrono-harness/USAGE.md)
+书库模板随托管清单分发 Chrono Harness 的安装脚本、mise 配方、规则、许可和 GitHub 工作流，来源为 [chrono-harness-copier](https://github.com/chrono-harness/chrono-harness-copier/releases)。新建或升级书库后，在根目录运行 `mise trust` 和 `mise run harness-setup`。安装会把当前仓库和默认分支写入 `.chrono-harness/template-answers.yml`，并在本地生成 `.chrono-harness/pr.json`。提交答案中的宿主身份，运行时生成的绑定、工具选版回执与提醒数据库只留在本地。以后升级若产生答案文件冲突，合入新组件选项并保留本书库的仓库名与分支，再运行 setup 核对绑定。[维护工具说明](../.chrono-harness/USAGE.md)
 
-书库模板每日检查 Chrono Harness 的 GitHub 正式发行。当前基准记录在 `.chrono-harness/upstream-version`。基准也可以是已采用的上游完整提交 SHA，此时定时任务等待包含它的正式发行。工作流把基准与目标之间的变更三方合入已集成的文件，随升级 PR 更新基准和清单。有冲突时，日志列出需要适配的文件。安装时 `mise run harness-setup` 为每个已选工具解析正式版，并用发行摘要校验下载。下游通过原有模板升级 PR 接收这些配置。
+书库模板每日检查 Copier 源的 GitHub 正式发行。`.chrono-harness/template-answers.yml` 的 `_src_path` 和 `_commit` 记录采用的来源和标签。稳定依赖工作流用 Copier 9.19.1 读取本仓答案，在独立检出中三方合并，随升级 PR 更新答案和托管清单。遇到冲突、固定工具降级或超出托管范围的路径时，日志列出需要适配的输入。安装时 `mise run harness-setup` 为每个已选工具解析正式版，并用发行摘要校验下载。下游通过原有模板升级 PR 接收这些配置。
 
 Dependabot 每天检查 GitHub Actions、根目录的 npm 和 Python 包、影片的 Python 包及工具链容器镜像。Playwright 的 npm 包与容器镜像在同一个 PR 升级，镜像自测对照实际浏览器版本。模板仓库的更新 PR 同步生成托管文件清单，自动合并遵循分支上的必需检查。定时任务沿用模板同步的 `BOT_TOKEN`。要让机器人能够更新工作流并自动触发后续 CI，令牌需要本仓库 Contents、Pull requests 和 Workflows 读写权限。
 
