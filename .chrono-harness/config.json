@@ -70,7 +70,9 @@
       "GITHUB_EVENT_NAME",
       "GITHUB_EVENT_PATH",
       "CHRONO_WORKFLOW_REVISION",
-      "GITHUB_REPOSITORY"
+      "GITHUB_REPOSITORY",
+      "PANDOC",
+      "TBOOK_PYTHON"
     ],
     "values": {},
     "inputs": [],
