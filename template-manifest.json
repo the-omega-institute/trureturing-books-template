@@ -1,14 +1,14 @@
 {
   "schema": "trureturing-books.template-manifest.v1",
   "template": "trureturing-books-template",
-  "version": "1.32.1",
+  "version": "1.32.2",
   "files": {
     ".chrono-harness/.gitignore": {
       "sha256": "dd4c1cc5a0ee9c56d696e84976634b38a9a50383af3dfad575d544bc5071ff24",
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "6b4156fd680c99d14758bb9e64bec8cc19293a425d3c41c9c6fadb0b6289f72a",
+      "sha256": "cba288582ae1b5a55e40502621cbc7d947608f88b02156ed5342e4dfeec771bb",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -24,7 +24,7 @@
       "mode": "100644"
     },
     ".chrono-harness/ci/check.json": {
-      "sha256": "76d372b7ed4bbcf34c6dd2363319e8cda063300ca874a516b5485243cad23579",
+      "sha256": "61c88a6333a775fd97ba5369f0d0df8f501985a5a05ae50dd8b81abbce890582",
       "mode": "100644"
     },
     ".chrono-harness/ci/github.json": {
@@ -48,7 +48,7 @@
       "mode": "100644"
     },
     ".chrono-harness/projects.json": {
-      "sha256": "6a5e32e734f4048295ed3a97777e0e3633d6fcef9757872fa3f848dd3539d163",
+      "sha256": "72756d964881a2974df7bd283dfc1fd82def0f0b51c94e2ffe629c9ff41f0898",
       "mode": "100644"
     },
     ".chrono-harness/rules.json": {
@@ -68,7 +68,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/README.md": {
-      "sha256": "2682b073c813a8b290cc983f5991d89456075c53e1a1fbd5cf4ce05d5bba66d2",
+      "sha256": "d10bd97423bf9622de8484b6994775d2ddc0462390e107debacb4fc1beabdef9",
       "mode": "100644"
     },
     ".chrono-harness/verification/check.sh": {
@@ -77,6 +77,10 @@
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
       "sha256": "6e65129b9bade6d75d8bbf09a177d2908b34401e010132329c66350aa5933436",
+      "mode": "100644"
+    },
+    ".chrono-harness/verification/publication_boundary.rs": {
+      "sha256": "6b33ab883555ec9390867a35d1bd9a23f676f7f45998d8b64c7d157eb54f9989",
       "mode": "100644"
     },
     ".chrono-harness/verification/template_setup.rs": {
@@ -256,7 +260,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "8978a231646a80a7a12d7a329e1c11ec709d1f540d9d2ccba8846e5282ceba6a",
+      "sha256": "c621041314ab822d5e2758d77c7f7ce24ffab540d6e295cec8d1f5860f4c32b6",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -1055,6 +1059,10 @@
       "sha256": "c1677cdb2789fa762ea92667c379d75be9062698f379149cee6808f68a5b305e",
       "mode": "100644"
     },
+    "tools/tbook/publication_boundary.py": {
+      "sha256": "764a820c972a3674261b49e2988acef013bc930a668d93e882f01c91097c82d7",
+      "mode": "100644"
+    },
     "tools/tbook/releases.py": {
       "sha256": "9bc2e0bda79b33d0025873cbeca25abb50b59a200a193e2579c2f09c7e7276f8",
       "mode": "100644"
@@ -1072,7 +1080,7 @@
       "mode": "100644"
     },
     "tools/tbook/site.py": {
-      "sha256": "cf8e67ffe6fd556ebed665c02a8693bab06179b9d4ccafc47c550406d4bf1413",
+      "sha256": "8e7f915b727b617cb7b35dd7c26ba7bf222bce96f5fff0b5ca3464e5dd958532",
       "mode": "100644"
     },
     "tools/tbook/site_pages.py": {
@@ -1304,7 +1312,7 @@
       "mode": "100644"
     },
     "tools/tests/test_site.py": {
-      "sha256": "29d328cbf97019a84eb12baecbb9b008d55bae8675f068f3e064776462bec368",
+      "sha256": "eff274edb8b6983e05e37a65652b81721d6f56835f1509e848ad62a9f7c870d4",
       "mode": "100644"
     },
     "tools/tests/test_site_post_build.py": {
