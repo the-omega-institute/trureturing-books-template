@@ -29,25 +29,24 @@ Dependabot 每天检查 GitHub Actions、根目录的 npm 和 Python 包、影�
 
 ### 下游文件登记
 
-各仓在 `.chrono-harness/FILEMAP.json` 的 `files` 数组中维护自己新增的行，原生判官直接读取该提交的完整登记。例如，在 `site.toml` 中选择下游自有的纯静态首页时，把下列行与 HTML 一起提交。两个语言版本有独立源文件时，各自登记实际路径。
+模板维护 `.chrono-harness/FILEMAP.json`。在同一目录创建 `filemap.project.json` 保存自己的登记。按需可使用多个 `filemap.*.json`，每个文件只包含 `files` 数组。每条路径在所有表中只登记一次，包括分片本身。
+
+The template owns the root FILEMAP. Put project rows in one or more sibling `filemap.*.json` files. Each file contains a `files` array. Register each path exactly once, including the fragment itself.
+
+例如，下游为自己的首页提交以下 `.chrono-harness/filemap.project.json`。中英文有独立源文件时，分别登记其路径。
 
 ```json
 {
-  "path": "pages/local/index.html",
-  "owner": "publication",
-  "surface": "product",
-  "cost": "unmeasured",
-  "edges": [
-    {"kind": "runtime-input", "to": "file:site.toml"},
-    {"kind": "test-execution", "to": "test:tbook"}
-  ],
-  "verification": {"role": "data", "roots": []}
+  "files": [
+    {"path": ".chrono-harness/filemap.project.json", "owner": "maintenance", "surface": "judge-policy", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
+    {"path": "pages/local/index.html", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}}
+  ]
 }
 ```
 
-`runtime-input` 指向使用该输入的登记项。此处的 `data` 描述作为静态内容发布的页面。执行逻辑须按自身行为登记。删除或改名时同步修改引用此路径的边。运行 `mise run harness-check --list` 查看所选检查和缺失的路径。
+升级已有书库时，对照已安装模板的基线，把旧主表中下游新增的行移入同级分片，并恢复模板主表。逐条保留下游行的归属、依赖和测试。旧主表如含有对模板行的自定义修改，先按现有升级流程保留本地文件与 `.template-new`，协调该行的单一归属后再提交。运行 `mise run harness-check --list` 核对路径与选测；以后的模板升级只更新托管文件。
 
-从 1.32.1 的升级器开始，当模板和下游都改了文件表，升级器会从同一来源的旧版本标签读取原表，与已安装清单中的 SHA-256 核对。如果下游只在原表中新增文件行，它会采用新版模板行并保留下游新增行。同一路径的两条相同登记合为一条。新版和本地对同一路径有不同登记、下游修改了原有模板行、或无法核实旧表时，普通升级保留本地文件，并用 `.template-new` 提供上游内容供合并。首次从较早的升级器安装此版本，仍按旧版的整文件规则处理冲突。合并后运行本仓的检查，再提交升级。模板源码仓维护公共行，宿主维护新增行。
+For an existing installation, compare the root to the installed template version and move project additions to the sibling file. Keep the local copy and the updater’s `.template-new` for conflicts on shared rows. Reconcile each row under one owner, then run `mise run harness-check --list`. Later template upgrades leave your project fragment in place.
 
 ## 2. 升级
 

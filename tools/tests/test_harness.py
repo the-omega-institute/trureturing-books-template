@@ -19,6 +19,9 @@ class Tree:
     def json(self, path):
         return self.data[path]
 
+    def read(self, path):
+        return json.dumps(self.data[path])
+
 
 def row(path, target="test:tbook"):
     return {"path": path, "owner": "template", "cost": "unmeasured",
@@ -39,6 +42,31 @@ class FilemapTests(unittest.TestCase):
         self.assertIn({"from":"file:old","kind":"test-execution","to":"test:tbook"}, query["base"])
         self.assertIn({"from":"file:" + added,"kind":"test-execution","to":"test:tbook"}, query["candidate"])
         self.assertEqual(len(result["selected_tests"]), 2)
+
+    def test_sibling_only_change_uses_each_endpoint_view_and_seeds_the_changed_row(self):
+        source = ".chrono-harness/filemap.project.json"
+        nested = ".chrono-harness/other/filemap.ignored.json"
+        old = Tree([row(source), row(nested)], "page.html", source, nested)
+        new = Tree([row(source), row(nested)], "page.html", source, nested)
+        for tree, target in [(old, "test:tbook"), (new, "test:template-manifest")]:
+            tree.data[source] = {"files": [row("page.html", target)]}
+        def reply(tree):
+            merged = {**tree.json(check.REGISTRY), "files": tree.json(check.REGISTRY)["files"] + tree.json(source)["files"]}
+            return subprocess.CompletedProcess([], 0, stdout=json.dumps({
+                "filemap": merged, "file_origins": {"page.html": {"path": source, "pointer": "/files/0"}}}))
+        selected = {"selected_tests": ["test:tbook", "test:template-manifest"]}
+        with patch.object(check.subprocess, "run", side_effect=[
+            reply(old), reply(new), subprocess.CompletedProcess([], 0, stdout=json.dumps(selected)),
+        ]) as run:
+            self.assertEqual(check.selection(old, new, [source]), selected)
+        for call, tree in zip(run.call_args_list[:2], [old, new]):
+            self.assertEqual(call.args[0], ["chrono-judge-registration", "filemap-view-v1"])
+            self.assertEqual(json.loads(call.kwargs["input"]), {
+                "path": check.REGISTRY, "documents": {check.REGISTRY: tree.json(check.REGISTRY), source: tree.json(source)}})
+        query = json.loads(run.call_args_list[-1].kwargs["input"])
+        self.assertEqual({seed["id"] for seed in query["seeds"]}, {source, "page.html"})
+        self.assertIn({"from": "file:page.html", "kind": "test-execution", "to": "test:tbook"}, query["base"])
+        self.assertIn({"from": "file:page.html", "kind": "test-execution", "to": "test:template-manifest"}, query["candidate"])
 
     def test_candidate_requires_a_row_for_each_path_and_a_path_for_each_row(self):
         page = "pages/developer/index.html"

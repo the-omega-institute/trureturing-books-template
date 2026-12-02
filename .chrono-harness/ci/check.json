@@ -79,8 +79,7 @@
         "tests": [
           "test:tbook",
           "test:template-manifest",
-          "test:filemap-inventory",
-          "test:filemap-merge"
+          "test:filemap-inventory"
         ],
         "report_path": ".chrono-harness/state/book/check.json"
       }

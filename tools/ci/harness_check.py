@@ -2,7 +2,7 @@
 import argparse
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import subprocess
 import sys
 
@@ -14,15 +14,44 @@ from tbook.template import TemplateConfig
 ROOT = TOOLS.parent
 REGISTRY = ".chrono-harness/FILEMAP.json"
 OPERATIONS = {"test:tbook", "test:template-manifest", "test:harness-projections", "test:setup-proof",
-              "test:filemap-inventory", "test:filemap-merge"}
+              "test:filemap-inventory"}
+
+
+def sibling(path):
+    parent, _, name = path.rpartition("/")
+    return parent == REGISTRY.rpartition("/")[0] and PurePosixPath(name).match("filemap.*.json")
+
+
+def filemap_view(tree, siblings):
+    def distinct(pairs):
+        obj = dict(pairs)
+        if len(obj) != len(pairs):
+            raise ValueError("duplicate JSON member")
+        return obj
+
+    documents = {}
+    for path in [REGISTRY, *sorted(siblings)]:
+        try:
+            documents[path] = json.loads(tree.read(path), object_pairs_hook=distinct)
+        except ValueError as error:
+            raise ValueError(f"{path}: {error}") from error
+    query = json.dumps({"path": REGISTRY, "documents": documents}, allow_nan=False)
+    result = subprocess.run(["chrono-judge-registration", "filemap-view-v1"], input=query,
+                            stdout=subprocess.PIPE, text=True, check=True)
+    return json.loads(result.stdout)
 
 
 def registry(tree, *, required, endpoint="candidate"):
     if REGISTRY not in tree.files:
         if required:
             raise ValueError(f"missing {REGISTRY}")
-        return {}
-    data = tree.json(REGISTRY)
+        return {}, {}
+    siblings = [path for path in tree.files if sibling(path)]
+    if siblings:
+        view = filemap_view(tree, siblings)
+        data, origins = view["filemap"], {p: source["path"] for p, source in view["file_origins"].items()}
+    else:
+        data, origins = tree.json(REGISTRY), {}
     if data["schema_version"] != 2:
         raise ValueError(f"{REGISTRY}: expected schema_version 2")
     rows = {}
@@ -46,7 +75,7 @@ def registry(tree, *, required, endpoint="candidate"):
             if edge["kind"] == "runtime-input" and target.startswith("file:") and target[5:] in rows:
                 continue
             raise ValueError(f"{REGISTRY}: invalid edge {path} -> {target}")
-    return rows
+    return rows, origins
 
 
 def edges(rows):
@@ -55,11 +84,12 @@ def edges(rows):
 
 def selection(old, current, changed):
     # Releases before native file checks shipped a partial (or no) base registry.
-    before = registry(old, required=".chrono-harness/ci/check.json" in old.files, endpoint="base")
-    after = registry(current, required=True)
+    before, old_sources = registry(old, required=".chrono-harness/ci/check.json" in old.files, endpoint="base")
+    after, new_sources = registry(current, required=True)
     paths = set(changed)
-    if REGISTRY in paths:
-        paths.update(p for p in before.keys() | after.keys() if before.get(p) != after.get(p))
+    if REGISTRY in paths or any(sibling(path) for path in paths):
+        paths.update(p for p in before.keys() | after.keys()
+                     if before.get(p) != after.get(p) or old_sources.get(p, REGISTRY) != new_sources.get(p, REGISTRY))
     query = {"base": edges(before), "candidate": edges(after), "reachable_only": True,
              "seeds": [{"id": p, "node": "file:" + p, "reference": p, "reason": "changed"} for p in sorted(paths)]}
     run = subprocess.run(["chrono-judge-filemap", "closure-v1"], input=json.dumps(query),
