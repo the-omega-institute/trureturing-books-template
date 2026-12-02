@@ -14,7 +14,7 @@ from tbook.template import TemplateConfig
 ROOT = TOOLS.parent
 REGISTRY = ".chrono-harness/FILEMAP.json"
 OPERATIONS = {"test:tbook", "test:template-manifest", "test:harness-projections", "test:setup-proof",
-              "test:filemap-inventory"}
+              "test:filemap-inventory", "test:copier-install"}
 
 
 def sibling(path):

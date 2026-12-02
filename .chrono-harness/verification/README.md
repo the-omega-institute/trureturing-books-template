@@ -28,3 +28,22 @@ mise 提供平台、禁用工具的引号列表、安装路径与固定配置。
 The emitter projects the four ownership decisions and the two byte operands into `tools/tbook/publication_boundary.py`. The site assembler uses that module for route selection and to write and hash each localized index. The boundary takes Python's case folding, filesystem operations, and `hashlib.sha256(...).hexdigest()` as primitives. The live site tests check the assembler's inputs and outputs, including a configured slug outside the current build, a post-build edit, and a media-only rebuild.
 
 The native `test:harness-projections` plan runs strict Verus with checksum dep-info for the root, generated module, assembler, and live test module. It then compiles a temporary emitter, compares its output byte for byte, and runs the selected Python tests with a fresh bytecode cache path. The executable stays in the temporary check directory. To regenerate the Python module, compile the root with `mise exec -- verus --no-cheating --no-external-by-default --compile --edition=2021 -o <temporary-executable> .chrono-harness/verification/publication_boundary.rs` and run the executable with `--write` from the checkout root. Refresh the template manifest with `./tbook template manifest`.
+
+## Copier installer and Dependabot
+
+Both source templates run `test:copier-install` through the registered native check.
+The book layer distributes the registration and `.chrono-harness/verification/copier/`.
+That directory holds the compiler and render inputs from Copier commit
+`5c21cb4299ace780304f898ef900d3824b7723ed`. The strict Verus operation verifies the complete
+installation crate. The replay verifies each pinned source digest, runs all five
+projections and compares their output with the published files. Explicit channel
+overrides bypass fixed CI recipes.
+
+The replay uses the installed Copier 9.19.1 and the checkout's
+`.chrono-harness/template-answers.yml` to render and compare the actual installer
+byte for byte. It compares the real Dependabot admission expression with the
+render, then checks the book-only manifest refresh and the head passed to
+`gh pr merge`. The scheduled stable update has its own workflow and Python
+boundary checks. Native CI installs the Python dependency from `requirements.txt`.
+The replay creates its render and executables in one temporary directory and
+removes it on exit.

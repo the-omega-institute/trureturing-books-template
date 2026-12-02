@@ -21,7 +21,7 @@ body:
     id: expected
     attributes:
       label: 期望结果与验收项
-      description: 每行填写一个按复现步骤可以验证的结果。
+      description: 在方框后填写预期结果，每项单独一行。
       value: '- [ ] '
     validations:
       required: true

@@ -31,13 +31,15 @@ jobs:
         if: matrix.group == 'three'
         with:
           node-version: '22'
+      - uses: astral-sh/setup-uv@v8
+        if: matrix.group == 'harness-template'
       - name: Apply published releases
         env:
           GH_TOKEN: ${{ github.token }}
           GROUP: ${{ matrix.group }}
         run: |
           if [[ "$GROUP" == harness-template ]]; then
-            python3 tools/ci/harness_release.py
+            PYTHONPATH=tools uv run --no-project --with copier==9.19.1 python tools/ci/harness_release.py
           else
             python3 tools/ci/tool_releases.py "$GROUP"
           fi

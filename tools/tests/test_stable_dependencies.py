@@ -20,7 +20,7 @@ class ReleaseTests(unittest.TestCase):
     def test_no_downgrade_or_changes_at_same_release(self):
         with patch.object(harness_release, "git") as git:
             for target in ("v1.0.0", "v1.2.0"):
-                harness_release.apply(Path("."), Path("."), "v1.2.0", target)
+                harness_release.apply(Path("."), "v1.2.0", target)
             git.assert_not_called()
 
     def test_manifest_hashes_blob_data_and_symlink_targets_without_checkout(self):

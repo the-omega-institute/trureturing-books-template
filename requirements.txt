@@ -9,3 +9,5 @@ pikepdf==10.18.3
 lxml==6.2.1
 # EPUB validator (bundles the W3C epubcheck jar; needs Java)
 epubcheck==5.4.0
+# Replays the fixed Copier source with the current host's selected answers.
+copier==9.19.1
