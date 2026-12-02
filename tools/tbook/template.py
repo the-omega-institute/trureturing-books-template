@@ -68,6 +68,7 @@ from typing import Callable, Iterable
 
 from . import paths
 
+FILEMAP = ".chrono-harness/FILEMAP.json"
 MANIFEST_NAME = "template-manifest.json"
 TEMPLATE_TOML = "template.toml"
 MANIFEST_SCHEMA = "trureturing-books.template-manifest.v1"
@@ -888,6 +889,9 @@ class Action:
     reason: str = ""  # i18n key for conflicts / kept files
     forced: bool = False  # a conflict resolved by --force
     upstream: Entry | None = None
+    # A disjoint FILEMAP merge is computed during planning, including dry runs.
+    merged_filemap: bytes | None = None
+    local_filemap: Entry | None = None
 
 
 def _safe_relpath(p: str) -> bool:
@@ -934,6 +938,70 @@ def never_installed(root: Path, base: Manifest | None) -> set[str]:
     return set(missing) - seen
 
 
+def _unique_keys(items: list) -> dict:
+    result = dict(items)
+    if len(result) != len(items):
+        raise ValueError("duplicate JSON key or FILEMAP path")
+    return result
+
+
+def _read_filemap(data: bytes) -> tuple[dict, dict]:
+    document = json.loads(data, object_pairs_hook=_unique_keys)
+    if document["schema_version"] != 2:
+        raise ValueError("unsupported FILEMAP version")
+    files = document["files"]
+    if not isinstance(files, list) or any(not isinstance(row["path"], str) or not row["path"] for row in files):
+        raise ValueError("invalid FILEMAP files")
+    # JSON strings distinguish booleans from numbers when comparing the documents.
+    rows = [(r["path"], json.dumps(r, ensure_ascii=False, sort_keys=True, allow_nan=False)) for r in files]
+    return document, _unique_keys(rows)
+
+
+def _merge_filemap(root: Path, up: Upstream, base: Manifest, tag_prefix: str) -> bytes | None:
+    """Carry downstream-added rows onto the upstream FILEMAP. Ambiguous ownership is a normal conflict."""
+    if not up.commit or not _inside(root, root / FILEMAP):
+        return None
+    # The fetched checkout is temporary. Only use baseline bytes that match the installed manifest.
+    tag = "refs/tags/" + tag_prefix + base.version
+    fetched = _git(up.dir, "fetch", "--depth", "1", "--no-tags", up.source, tag)
+    if fetched.returncode:
+        return None
+    old = _git(up.dir, "show", "FETCH_HEAD:" + FILEMAP)
+    if old.returncode or hashlib.sha256(old.stdout).hexdigest() != base.files[FILEMAP].sha256:
+        return None
+    try:
+        previous, old_rows = _read_filemap(old.stdout)
+        local, local_rows = _read_filemap((root / FILEMAP).read_bytes())
+        incoming = (up.dir / FILEMAP).read_bytes()
+        updated, new_rows = _read_filemap(incoming)
+        local_files = local.pop("files")
+        previous.pop("files")
+        if json.dumps(local, sort_keys=True) != json.dumps(previous, sort_keys=True):
+            return None
+        if any(local_rows.get(path) != row for path, row in old_rows.items()):
+            return None
+        for path in local_rows.keys() - old_rows.keys():
+            if path in new_rows and new_rows[path] != local_rows[path]:
+                return None
+    except (ValueError, KeyError, TypeError):
+        return None
+
+    additions = [row for row in local_files if row["path"] not in old_rows and row["path"] not in new_rows]
+    if not additions:
+        return incoming
+    # Keep the template's one-line-per-file format for code review.
+    files = sorted(updated["files"] + additions, key=lambda row: row["path"])
+    parts = []
+    for key, field_value in updated.items():
+        if key == "files":
+            rows = ("    " + json.dumps(row, ensure_ascii=False) for row in files)
+            value = "[\n" + ",\n".join(rows) + "\n  ]"
+        else:
+            value = json.dumps(field_value, ensure_ascii=False, indent=2).replace("\n", "\n  ")
+        parts.append("  " + json.dumps(key) + ": " + value)
+    return ("{\n" + ",\n".join(parts) + "\n}\n").encode()
+
+
 def plan_update(root: Path, local_cfg: TemplateConfig, base: Manifest | None, up: Upstream,
                 *, force: bool = False, never_had: set[str] | frozenset[str] = frozenset()) -> list[Action]:
     """The three-way plan. ``never_had``: base files to treat as not in the base (see never_installed)."""
@@ -966,6 +1034,11 @@ def plan_update(root: Path, local_cfg: TemplateConfig, base: Manifest | None, up
             kind = REMOVE if t is None else ADD if local is None else UPDATE
             actions.append(Action(p, kind, upstream=t))
             continue
+        if p == FILEMAP and b and local and t and b.mode == local.mode == t.mode == MODE_FILE:
+            merged = _merge_filemap(root, up, base, local_cfg.tag_prefix)
+            if merged is not None:
+                actions.append(Action(p, UPDATE, upstream=t, merged_filemap=merged, local_filemap=local))
+                continue
         # local changed and upstream changed differently: a conflict
         if local is not None and local.mode == MODE_OTHER:
             actions.append(Action(p, CONFLICT, "conflict_dir", upstream=t))
@@ -1008,7 +1081,7 @@ def _remove(path: Path) -> None:
         path.unlink()
 
 
-def _copy_entry(src: Path, dst: Path, entry: Entry, mask: int) -> None:
+def _copy_entry(src: Path, dst: Path, entry: Entry, mask: int, content: bytes | None = None) -> None:
     """Copy a file or symlink from the fetched template, with its mode, replacing ``dst`` atomically."""
     dst.parent.mkdir(parents=True, exist_ok=True)
     if entry.mode == MODE_LINK:
@@ -1020,8 +1093,12 @@ def _copy_entry(src: Path, dst: Path, entry: Entry, mask: int) -> None:
         return
     fd, tmp_name = tempfile.mkstemp(prefix=dst.name + ".", suffix=".tbook-tmp", dir=dst.parent)
     try:
-        with os.fdopen(fd, "wb") as out, src.open("rb") as inp:
-            shutil.copyfileobj(inp, out)
+        with os.fdopen(fd, "wb") as out:
+            if content is None:
+                with src.open("rb") as inp:
+                    shutil.copyfileobj(inp, out)
+            else:
+                out.write(content)
         os.chmod(tmp_name, (0o777 if entry.mode == MODE_EXEC else 0o666) & ~mask)
         if dst.is_dir() and not dst.is_symlink():
             raise TemplateError(f"{dst}: a directory is in the way")
@@ -1055,7 +1132,9 @@ def apply_plan(root: Path, up: Upstream, actions: list[Action]) -> list[str]:
             if a.kind in (ADD, UPDATE, REMOVE, CONFLICT) and not _inside(root, dst):
                 raise TemplateError(f"{a.path}: path leaves the repository through a symlink")
             if a.kind in (ADD, UPDATE):
-                _copy_entry(up.dir / a.path, dst, a.upstream, mask)
+                if a.merged_filemap is not None and file_entry(dst) != a.local_filemap:
+                    raise TemplateError(f"{a.path}: changed since the upgrade was planned")
+                _copy_entry(up.dir / a.path, dst, a.upstream, mask, a.merged_filemap)
                 if a.forced:
                     _remove(dst.with_name(dst.name + CONFLICT_SUFFIX))
             elif a.kind == REMOVE:
@@ -1311,7 +1390,7 @@ def render_summary(res: UpdateResult, lang: str) -> str:
     if res.conflicts:
         steps.append(t("next_conflicts"))
     steps += [t("next_install"), t("next_verify")]
-    if kept or res.conflicts:
+    if any(a.path != FILEMAP for a in kept + res.conflicts):
         steps.append(t("next_feedback"))
     lines += [f"### {t('sec_next')}", ""] + [f"{k}. {s}" for k, s in enumerate(steps, 1)]
     return "\n".join(lines).rstrip() + "\n"
