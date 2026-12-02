@@ -99,3 +99,43 @@ class AcceptanceTests(unittest.TestCase):
             self.assertEqual(run.call_args.args[0], ["git", "merge-base", "--is-ancestor", landed, deployed])
             self.assertEqual(diff.call_args_list[0].args[0][-3:], [landed + "^1", landed, "--"])
             self.assertEqual(diff.call_args_list[1].args[0][-3:], [landed, deployed, "--"])
+
+
+def inventory_observations():
+    """Exercise the Python adapter for the decisions checked by the Verus proof."""
+    for required in (False, True):
+        for extra_file in (False, True):
+            for extra_row in (False, True):
+                files = ["common", "unregistered"] if extra_file else ["common"]
+                rows = [row("common"), row("absent")] if extra_row else [row("common")]
+                try:
+                    check.registry(Tree(rows, *files), required=required)
+                    outcome = "Accept"
+                except ValueError as error:
+                    expected_errors = {
+                        f"{check.REGISTRY}: unregistered path in candidate: unregistered": "UnregisteredPath",
+                        f"{check.REGISTRY}: registered path absent from candidate: absent": "AbsentPath",
+                    }
+                    outcome = expected_errors[str(error)]
+                print("registry", str(required).lower(), str(extra_file).lower(), str(extra_row).lower(), outcome)
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        (root / "plain").touch()
+        (root / "dir").mkdir()
+        (root / "file-link").symlink_to("plain")
+        (root / "dir-link").symlink_to("dir", target_is_directory=True)
+        (root / "dangling").symlink_to("absent")
+        paths = ["plain", "dir", "file-link", "dir-link", "dangling", "absent"]
+        listed = ("\0".join(paths) + "\0").encode()
+        with patch.object(testing.subprocess, "check_output", return_value=listed):
+            observed = testing.WorkingTree(root).files
+        for path in paths:
+            print("working", path, str(path in observed).lower())
+
+
+if __name__ == "__main__":
+    import sys
+    if sys.argv[1:] == ["--inventory-observations"]:
+        inventory_observations()
+    else:
+        unittest.main()
