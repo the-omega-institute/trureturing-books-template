@@ -42,22 +42,22 @@
       "actions": {
         "execute": {
           "operation": "test.tbook",
-          "tool": "bash",
+          "tool": "mise",
           "argv": [
-            "tbook",
-            "test",
+            "run",
+            "harness-check",
             "--base",
             "{base}"
           ]
         },
         "manifest": {
-          "operation": "check.template-manifest",
+          "operation": "inspect.installed-templates",
           "tool": "bash",
           "argv": [
             "tbook",
             "template",
-            "manifest",
-            "--check"
+            "list",
+            "--json"
           ]
         }
       }
