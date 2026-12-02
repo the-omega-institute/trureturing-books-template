@@ -547,6 +547,10 @@ class SiteBuildTest(SiteCase):
 
         manifest = json.loads((out / "manifest.json").read_text())
         self.assertEqual(manifest["schema"], "trureturing-books.site.v1")
+        self.assertEqual(manifest["localized_catalogue_sha256"], {
+            lang: hashlib.sha256((out / lang / "index.html").read_bytes()).hexdigest()
+            for lang in ("zh", "en")
+        })
         b = manifest["books"][0]
         self.assertEqual(b["slug"], "test-book")
         self.assertEqual(b["version"], "1.2.3")
@@ -622,6 +626,29 @@ class SiteBuildTest(SiteCase):
         self.assertIn('href="./?lang=en" data-lang-set="en"', (out / "index.html").read_text())
         self.assertIn('id="book-title"', (out / "en" / "index.html").read_text())
         self.assertIn('data-page-lang="zh"', (out / "zh" / "en" / "index.html").read_text())
+
+    def test_single_language_site_has_no_localized_catalogues(self):
+        self.site = replace(self.site, languages=["zh"])
+        out = self.run_build([])
+        manifest = json.loads((out / "manifest.json").read_bytes())
+        self.assertEqual(manifest["localized_catalogue_sha256"], {})
+        self.assertTrue((out / "index.html").is_file())
+        self.assertFalse((out / "zh/index.html").exists())
+
+    def test_post_build_receives_catalogue_digests_before_changes(self):
+        def edit_catalogue(_site, out):
+            page = out / "zh" / "index.html"
+            original = page.read_bytes()
+            recorded = json.loads((out / "manifest.json").read_bytes())["localized_catalogue_sha256"]
+            self.assertEqual(recorded["zh"], hashlib.sha256(original).hexdigest())
+            page.write_bytes(original + b"<!-- hand edit -->\n")
+
+        with mock.patch.object(site, "post_build", side_effect=edit_catalogue) as hook:
+            out = self.run_build([])
+        hook.assert_called_once_with(self.site, out)
+        manifest = json.loads((out / "manifest.json").read_bytes())
+        page = (out / "zh" / "index.html").read_bytes()
+        self.assertNotEqual(manifest["localized_catalogue_sha256"]["zh"], hashlib.sha256(page).hexdigest())
 
     def test_escaping(self):
         book = make_book(self.tmp, title_zh='<script>alert("x")</script>', title_en="A & B")
@@ -701,10 +728,18 @@ class SiteBuildTest(SiteCase):
         fake_build(self.build_root, book)
         self.run_build([book])
         self.assertNotIn('id="viz"', (self.out / "test-book" / "index.html").read_text())
+        before = json.loads((self.out / "manifest.json").read_bytes())["localized_catalogue_sha256"]
         shutil.rmtree(self.build_root / "html")  # must not be needed for a media-only rebuild
         self.run_build([book], media=fake_media(viz_items=[VIZ_ITEM]), only={"viz"})
         self.assertTrue((self.out / "test-book" / "zh" / "ch01.html").exists())
         self.assertIn('id="viz"', (self.out / "test-book" / "index.html").read_text())
+        after = json.loads((self.out / "manifest.json").read_bytes())["localized_catalogue_sha256"]
+        self.assertEqual(after, {
+            lang: hashlib.sha256((self.out / lang / "index.html").read_bytes()).hexdigest()
+            for lang in ("zh", "en")
+        })
+        for lang in ("zh", "en"):
+            self.assertNotEqual(before[lang], after[lang])
         with self.assertRaises(site.SiteError):
             self.run_build([book], only={"html"})
 

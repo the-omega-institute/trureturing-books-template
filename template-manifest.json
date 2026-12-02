@@ -252,7 +252,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "8eb91093ad94ef2b5beb7bcf1e1e1942f615e67a27fa27af5ed8501dcf54706b",
+      "sha256": "4fbb417174f942295c1adef334061580d686133de979fb4baccccfa754c950f4",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -1300,7 +1300,7 @@
       "mode": "100644"
     },
     "tools/tests/test_site.py": {
-      "sha256": "3c1fd52c47beb5a5e6c0e0b79f44e3f68cd5881c86aa97768da18ce11b783421",
+      "sha256": "b4a330bb54d2507dc73122516287f2b26847113aa2b226c947de4f1aa890a312",
       "mode": "100644"
     },
     "tools/tests/test_site_post_build.py": {
