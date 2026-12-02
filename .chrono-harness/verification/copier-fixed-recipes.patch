@@ -55,10 +55,10 @@ index 46612ee..5536032 100644
      expected=$(mise config get --file "$source" "tools.\"http:$command\".platforms.$platform.checksum")
      if [ "$dynamic" = 1 ]; then
 diff --git a/tests/test_install.py b/tests/test_install.py
-index b90fb56..eb6bd9b 100644
+index b90fb56..d7552de 100644
 --- a/tests/test_install.py
 +++ b/tests/test_install.py
-@@ -349,6 +349,26 @@ def exercise(host, state, *, pinned, self_host=False, registered=False):
+@@ -349,6 +349,28 @@ def exercise(host, state, *, pinned, self_host=False, registered=False):
      rejected = run(1, FAULT="seed-bytes")
      check.assertFalse(any(c[0] == "chrono-host-release" for c in rejected))
      check.assertTrue(not receipt.exists() and legacy.read_bytes() == b"# previous installation\n")
@@ -74,13 +74,15 @@ index b90fb56..eb6bd9b 100644
 +    fixed_pins.write_text("\n".join(recipe) + "\n")
 +    calls = run(CHRONO_CI_FIXED_PINS=str(fixed_pins))
 +    check.assertEqual(versions(), {"http:chrono-test-git": "1.2.3", "http:" + command: version})
-+    check.assertFalse(any(call[0] == "curl" for call in calls))
++    resolved_tools = [call[3] for call in calls if call[:3] == [
++        "chrono-host-release", "resolve-install-v1", "--fresh-mise-tool"]]
++    check.assertEqual(resolved_tools, ["chrono-test-git"])
 +    calls = run(CHRONO_CI_FIXED_PINS=str(fixed_pins), CHRONO_TOOL_CHANNEL="stable")
 +    check.assertEqual(set(versions().values()), {"1.0.0"})
 +    check.assertTrue(any(call[0] == "curl" for call in calls))
 +    calls = run(CHRONO_CI_FIXED_PINS=str(fixed_pins), DISABLED=json.dumps(["http:" + command]))
-+    check.assertFalse(versions())
-+    check.assertFalse(any(call[0] == "curl" for call in calls))
++    check.assertEqual(versions(), {"http:chrono-test-git": "1.2.3"})
++    check.assertTrue(any(call[0] == "curl" for call in calls))
 +    legacy.write_bytes(b"# previous installation\n")
      first = run(LAST_PAGE="10")
      def seed_url(calls):

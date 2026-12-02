@@ -23,8 +23,8 @@ PROJECTIONS = {
 }
 # chrono-harness/chrono-harness-copier v0.1.67 at 6966bbf6ccb123c352cebab6dca13d61f0611b9b.
 RELEASE_SUMS = "4e9941768d8a400cc2a1ffbe4c27e7109e50cb42fb8d34abc86932bb5af246f6"
-# Copier follow-up 59c7158aad5b9c5bad29d69971682453b4f61eca adds fixed Action recipes.
-FOLLOWUP_SUM = "0da0c34632e4b0017a8387788ad8b6b1cc47b83d0dffed54010777b220575159"
+# Copier follow-up 49481fa22b4c2f528383123a8311b40c5be0e623 adds fixed Action recipes.
+FOLLOWUP_SUM = "4bacf1f8ad3d6ff1bbdf2423f95226fb9462d9c7390162f1042b6ae79b910a04"
 
 
 def require_digest(path, expected):
