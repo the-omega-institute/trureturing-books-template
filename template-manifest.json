@@ -28,7 +28,7 @@
       "mode": "100644"
     },
     ".chrono-harness/ci/github.json": {
-      "sha256": "89d6b1f9589b768dd3cc0ad26e8f4511fbf4cf8fde2ebe88cb95ddaff1076a0f",
+      "sha256": "d6d21c0f22fd8ab3a7a9bc36ce0c6a2ea504d52a48b1ba6719a283886dd62acc",
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
@@ -192,7 +192,7 @@
       "mode": "100644"
     },
     ".github/workflows/file-checks.yml": {
-      "sha256": "c2bdb8d74cd4a44cd0b5fd8d0b5a993e52ce73ed0745da0aec3b3c98475834f9",
+      "sha256": "f5efdf74650ea88f7d5b9685399990783cf5feda31493f7a860640702fb9306c",
       "mode": "100644"
     },
     ".github/workflows/issue-roadmap.yml": {
@@ -260,7 +260,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "44fb49645d119ce20980aa4f1fab51b78bcaca786b63ac1fc50d6c419cd8a0c1",
+      "sha256": "e4911001431c5a184353f850308a5484f163bff7eeb1d53ac801d4cdda4f3203",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
