@@ -1,7 +1,7 @@
 {
   "schema": "trureturing-books.template-manifest.v1",
   "template": "trureturing-books-template",
-  "version": "1.31.0",
+  "version": "1.32.0",
   "files": {
     ".chrono-harness/.gitignore": {
       "sha256": "dd4c1cc5a0ee9c56d696e84976634b38a9a50383af3dfad575d544bc5071ff24",
@@ -48,7 +48,7 @@
       "mode": "100644"
     },
     ".chrono-harness/projects.json": {
-      "sha256": "034b022d98e4a8030a0e8e4d787a93a39e7f0c456493801a6f69007d6d2a82f8",
+      "sha256": "08efbdc3b6173fb85c1575e55ee21cc7a56ff570de3bd113a24bef069198549f",
       "mode": "100644"
     },
     ".chrono-harness/rules.json": {
@@ -252,7 +252,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "507ae14561047367194181d2b647f5aaa727a48a7961c738022fcbcd2bd8425a",
+      "sha256": "80af33092d1ea6b2bb00194033e38185167d2a9f5bac16def72e473744717c33",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -960,7 +960,7 @@
       "mode": "100644"
     },
     "tools/tbook/cli.py": {
-      "sha256": "7b30d3a3e6fe934e4184c7bdbca9ce543f462eea1e9d9e5586467c1986ff8cd5",
+      "sha256": "f8bf8333d27efe23f129a3cb599b3db54457a08bdf914216aebb85fa1eba7490",
       "mode": "100644"
     },
     "tools/tbook/config.py": {
@@ -1088,7 +1088,7 @@
       "mode": "100644"
     },
     "tools/tbook/template.py": {
-      "sha256": "e0dd551e0fbd31ee1b78490221a110d9f77fb9b1a4f19d6eb52df9ba32b07f1f",
+      "sha256": "bb36038fbb00f0ed7cb630ef62a10f4c741f5b123cdb76d7a7c672afd4c50f27",
       "mode": "100644"
     },
     "tools/tbook/theme.py": {
@@ -1328,7 +1328,7 @@
       "mode": "100644"
     },
     "tools/tests/test_template.py": {
-      "sha256": "2b77115b8ce8aed129c0ea279b55a2ecdbefbd9879d24c4dc5cc2c5a69081138",
+      "sha256": "49d74088897451a82a7206b396e757185202755630655ac23a384b695f794bc8",
       "mode": "100644"
     },
     "tools/tests/test_template_layers.py": {
