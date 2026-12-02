@@ -9,7 +9,7 @@ import sys
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
 from ci import plan, testing
-from tbook.template import TemplateConfig
+from tbook import template
 
 ROOT = TOOLS.parent
 REGISTRY = ".chrono-harness/FILEMAP.json"
@@ -127,9 +127,10 @@ def main():
         changed = plan.changed_paths(ROOT, old.sha, current.sha)
     else:
         old, current, changed = testing.working_changes(ROOT, args.base)
-    template = TemplateConfig.load(ROOT)
-    repo = json.loads((ROOT / ".chrono-harness/pr.json").read_text())["repository"]
-    source_host = repo == template.repo
+    repo = template._origin_repo(ROOT)
+    if not repo:
+        raise ValueError("cannot determine the GitHub repository for this checkout")
+    source_host = repo == template.TemplateConfig.load(ROOT).repo
     result = selection(old, current, changed)
     selected = result["selected_tests"]
     print(json.dumps({"base": old.sha, "candidate": getattr(current, "sha", "working-tree"),
