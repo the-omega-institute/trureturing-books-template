@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "cba288582ae1b5a55e40502621cbc7d947608f88b02156ed5342e4dfeec771bb",
+      "sha256": "5647c8a8d78580695d979abf02da5765eb78e6a54e457c1b08fea0e7b4e45c01",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -80,7 +80,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/publication_boundary.rs": {
-      "sha256": "6b33ab883555ec9390867a35d1bd9a23f676f7f45998d8b64c7d157eb54f9989",
+      "sha256": "b7538a4ed505bc1f7de7e514c32e31f4f37183d1624c8e96d1736168dec8ea48",
       "mode": "100644"
     },
     ".chrono-harness/verification/template_setup.rs": {
@@ -252,7 +252,7 @@
       "mode": "100644"
     },
     "docs/ARCHITECTURE.md": {
-      "sha256": "1730b985b45860f9ed1f79db8441f5df11e582aef7987a9616b7122145b0be28",
+      "sha256": "1931cc91225afcc913945fbfa8a78f133ab88942aac88ef09bb5dd814bfd9ef0",
       "mode": "100644"
     },
     "docs/AUTHORING.md": {
@@ -260,7 +260,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "c621041314ab822d5e2758d77c7f7ce24ffab540d6e295cec8d1f5860f4c32b6",
+      "sha256": "d372fba4fb6d593608d6392b3f09a25f78b28c1da407f1e7a119234c75e71f71",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -324,7 +324,7 @@
       "mode": "100644"
     },
     "skills/book-new/SKILL.md": {
-      "sha256": "20f89a5cafa0a22793f8d6df64ed9c4b218a49198df02e6ec14d8399a25a0ef6",
+      "sha256": "a8a217aa34cd26c65977d4d3b134be26101f8d910345bfd310022e47a3f97a0a",
       "mode": "100644"
     },
     "skills/book-release/SKILL.md": {
@@ -584,7 +584,7 @@
       "mode": "100644"
     },
     "theme/site/site.js": {
-      "sha256": "9b72c64bb443c646f4a0849668b9ebdd324d77eab4e2c8e6b2550b098917bd39",
+      "sha256": "8e1fbfda931bc9ab7ccf67244ab463d9ae0ba0b1cba2b2b1520ee9a426ac2569",
       "mode": "100644"
     },
     "theme/slides/README.md": {
@@ -972,7 +972,7 @@
       "mode": "100644"
     },
     "tools/tbook/config.py": {
-      "sha256": "8ccbccb5dda513a843f8da114ef337c7888e5c66dd1b5f0c2c0988878c86b990",
+      "sha256": "32ff7e247f17035e7ed950be27f725a352dd204f07e25c5ae917eb94ea17013c",
       "mode": "100644"
     },
     "tools/tbook/cover.py": {
@@ -1080,7 +1080,7 @@
       "mode": "100644"
     },
     "tools/tbook/site.py": {
-      "sha256": "8e7f915b727b617cb7b35dd7c26ba7bf222bce96f5fff0b5ca3464e5dd958532",
+      "sha256": "a42a52af3ed5666c42d42069f18e6afd9457835edaf4a8cfb01a0f683ce0f79b",
       "mode": "100644"
     },
     "tools/tbook/site_pages.py": {
@@ -1188,7 +1188,7 @@
       "mode": "100644"
     },
     "tools/tests/test_core.py": {
-      "sha256": "de38ff827b61907379f363cfbb381ab873ce2e04ba19ebf72239e3482fce37d4",
+      "sha256": "f483323ac3f24d5b7d9168c022d92677a8826c5d81cb5861023b8e6d21e9af6f",
       "mode": "100644"
     },
     "tools/tests/test_cover_cache.py": {
@@ -1312,7 +1312,7 @@
       "mode": "100644"
     },
     "tools/tests/test_site.py": {
-      "sha256": "eff274edb8b6983e05e37a65652b81721d6f56835f1509e848ad62a9f7c870d4",
+      "sha256": "4e1b2930fd76e6fbd1e5f966ddee3d08551c22b4a3111afeaa306e3ec8bd1eef",
       "mode": "100644"
     },
     "tools/tests/test_site_post_build.py": {
