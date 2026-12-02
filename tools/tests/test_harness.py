@@ -1,22 +1,20 @@
 """Behaviour at the native FILEMAP and release evidence boundaries."""
 import json
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
-from ci import harness_accept as accept, harness_check as check
+from ci import harness_accept as accept, harness_check as check, testing
 
 
 class Tree:
     def __init__(self, rows, *files):
-        self.data = {check.REGISTRY: {"schema_version": 2, "files": rows},
-                     "template-manifest.json": {"files": {}}}
-        self.files = {*self.data, *files}
+        self.data = {check.REGISTRY: {"schema_version": 2, "files": [row(check.REGISTRY), *rows]}}
+        self.files = {check.REGISTRY, *files}
 
     def json(self, path):
         return self.data[path]
-
-    def read(self, path):
-        return '[template]\nname="books"\nversion="1.0.0"\n[managed]\npaths=["tools/"]'
 
 
 def row(path, target="test:tbook"):
@@ -26,23 +24,58 @@ def row(path, target="test:tbook"):
 
 class FilemapTests(unittest.TestCase):
     def test_changed_edges_and_deleted_files_reach_the_native_judge(self):
-        old = Tree([row("old"), row("shared")])
-        new = Tree([row("shared", "test:template-manifest")])
+        added = "pages/developer/index.html"
+        old = Tree([row("old"), row("shared")], "old", "shared")
+        new = Tree([row("shared", "test:template-manifest"), row(added)], "shared", added)
         with patch.object(check.subprocess, "run") as run:
             run.return_value.stdout = '{"selected_tests":["test:tbook","test:template-manifest"]}'
-            result = check.selection(old, new, [check.REGISTRY, "old", "books/new/ch.md"], source_host=False)
+            result = check.selection(old, new, [check.REGISTRY, "old", added])
         self.assertEqual(run.call_args.args[0], ["chrono-judge-filemap", "closure-v1"])
         query = json.loads(run.call_args.kwargs["input"])
-        self.assertEqual({s["id"] for s in query["seeds"]}, {check.REGISTRY, "old", "shared", "books/new/ch.md"})
+        self.assertEqual({s["id"] for s in query["seeds"]}, {check.REGISTRY, "old", "shared", added})
         self.assertIn({"from":"file:old","kind":"test-execution","to":"test:tbook"}, query["base"])
-        self.assertIn({"from":"file:books/new/ch.md","kind":"test-execution","to":"test:tbook"}, query["candidate"])
+        self.assertIn({"from":"file:" + added,"kind":"test-execution","to":"test:tbook"}, query["candidate"])
         self.assertEqual(len(result["selected_tests"]), 2)
 
-    def test_unknown_edges_and_new_unregistered_managed_files_are_rejected(self):
+    def test_candidate_requires_a_row_for_each_path_and_a_path_for_each_row(self):
+        page = "pages/developer/index.html"
+        registered = Tree([row(page)], page)
+        cases = [
+            (Tree([]), Tree([], page), [page]),
+            (registered, Tree([], page), [check.REGISTRY]),
+            (registered, Tree([row(page)]), [page]),
+        ]
+        with patch.object(check.subprocess, "run") as run:
+            for old, new, changes in cases:
+                with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, page):
+                    check.selection(old, new, changes)
+            run.assert_not_called()
+
+    def test_native_baseline_requires_registration_but_legacy_adoption_accepts_partial_map(self):
+        profile = ".chrono-harness/ci/check.json"
+        old = Tree([], "old-book.md")
+        new = Tree([row(profile), row("old-book.md")], profile, "old-book.md")
+        with patch.object(check.subprocess, "run") as run:
+            run.return_value.stdout = '{"selected_tests":["test:tbook"]}'
+            check.selection(old, new, [profile, check.REGISTRY])
+            self.assertEqual(run.call_count, 1)
+            old.files.add(profile)
+            old.data[check.REGISTRY]["files"].append(row(profile))
+            with self.assertRaisesRegex(ValueError, "old-book.md"):
+                check.selection(old, new, [check.REGISTRY])
+            self.assertEqual(run.call_count, 1)
+
+    def test_unknown_edges_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "unknown.py"):
-            check.registry(Tree([row("unknown.py", "test:missing")]), required=True)
-        with self.assertRaisesRegex(ValueError, "tools/new.py"):
-            check.selection(Tree([]), Tree([], "tools/new.py"), ["tools/new.py"], source_host=True)
+            check.registry(Tree([row("unknown.py", "test:missing")], "unknown.py"), required=True)
+
+    def test_working_inventory_includes_git_symlinks_to_directories(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "skills").mkdir()
+            (root / "alias").symlink_to("skills", target_is_directory=True)
+            with patch.object(testing.subprocess, "check_output", return_value=b"alias\0deleted\0"):
+                self.assertEqual(testing.WorkingTree(root).files, {"alias"})
 
 
 class AcceptanceTests(unittest.TestCase):

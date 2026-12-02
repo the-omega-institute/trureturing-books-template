@@ -193,7 +193,8 @@ class WorkingTree:
         self.root, self.cache = Path(root), {}
         raw = subprocess.check_output(["git", "-C", str(root), "ls-files", "--cached", "--others",
                                        "--exclude-standard", "-z"])
-        self.files = {p for p in raw.decode().split("\0") if p and (self.root / p).is_file()}
+        self.files = {p for p in raw.decode().split("\0")
+                      if p and ((self.root / p).is_file() or (self.root / p).is_symlink())}
 
     def read(self, name):
         if name not in self.cache:
