@@ -1,22 +1,26 @@
 """Behaviour at the native FILEMAP and release evidence boundaries."""
 import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+from textwrap import dedent
 import unittest
 from unittest.mock import patch
 
-from ci import harness_accept as accept, harness_check as check
+from ci import harness_accept as accept, harness_check as check, testing
 
 
 class Tree:
     def __init__(self, rows, *files):
-        self.data = {check.REGISTRY: {"schema_version": 2, "files": rows},
-                     "template-manifest.json": {"files": {}}}
-        self.files = {*self.data, *files}
+        self.data = {check.REGISTRY: {"schema_version": 2, "files": [row(check.REGISTRY), *rows]}}
+        self.files = {check.REGISTRY, *files}
 
     def json(self, path):
         return self.data[path]
 
     def read(self, path):
-        return '[template]\nname="books"\nversion="1.0.0"\n[managed]\npaths=["tools/"]'
+        return json.dumps(self.data[path])
 
 
 def row(path, target="test:tbook"):
@@ -26,23 +30,83 @@ def row(path, target="test:tbook"):
 
 class FilemapTests(unittest.TestCase):
     def test_changed_edges_and_deleted_files_reach_the_native_judge(self):
-        old = Tree([row("old"), row("shared")])
-        new = Tree([row("shared", "test:template-manifest")])
+        added = "pages/developer/index.html"
+        old = Tree([row("old"), row("shared")], "old", "shared")
+        new = Tree([row("shared", "test:template-manifest"), row(added)], "shared", added)
         with patch.object(check.subprocess, "run") as run:
             run.return_value.stdout = '{"selected_tests":["test:tbook","test:template-manifest"]}'
-            result = check.selection(old, new, [check.REGISTRY, "old", "books/new/ch.md"], source_host=False)
+            result = check.selection(old, new, [check.REGISTRY, "old", added])
         self.assertEqual(run.call_args.args[0], ["chrono-judge-filemap", "closure-v1"])
         query = json.loads(run.call_args.kwargs["input"])
-        self.assertEqual({s["id"] for s in query["seeds"]}, {check.REGISTRY, "old", "shared", "books/new/ch.md"})
+        self.assertEqual({s["id"] for s in query["seeds"]}, {check.REGISTRY, "old", "shared", added})
         self.assertIn({"from":"file:old","kind":"test-execution","to":"test:tbook"}, query["base"])
-        self.assertIn({"from":"file:books/new/ch.md","kind":"test-execution","to":"test:tbook"}, query["candidate"])
+        self.assertIn({"from":"file:" + added,"kind":"test-execution","to":"test:tbook"}, query["candidate"])
         self.assertEqual(len(result["selected_tests"]), 2)
 
-    def test_unknown_edges_and_new_unregistered_managed_files_are_rejected(self):
+    def test_sibling_only_change_uses_each_endpoint_view_and_seeds_the_changed_row(self):
+        source = ".chrono-harness/filemap.project.json"
+        nested = ".chrono-harness/other/filemap.ignored.json"
+        old = Tree([row(source), row(nested)], "page.html", source, nested)
+        new = Tree([row(source), row(nested)], "page.html", source, nested)
+        for tree, target in [(old, "test:tbook"), (new, "test:template-manifest")]:
+            tree.data[source] = {"files": [row("page.html", target)]}
+        def reply(tree):
+            merged = {**tree.json(check.REGISTRY), "files": tree.json(check.REGISTRY)["files"] + tree.json(source)["files"]}
+            return subprocess.CompletedProcess([], 0, stdout=json.dumps({
+                "filemap": merged, "file_origins": {"page.html": {"path": source, "pointer": "/files/0"}}}))
+        selected = {"selected_tests": ["test:tbook", "test:template-manifest"]}
+        with patch.object(check.subprocess, "run", side_effect=[
+            reply(old), reply(new), subprocess.CompletedProcess([], 0, stdout=json.dumps(selected)),
+        ]) as run:
+            self.assertEqual(check.selection(old, new, [source]), selected)
+        for call, tree in zip(run.call_args_list[:2], [old, new]):
+            self.assertEqual(call.args[0], ["chrono-judge-registration", "filemap-view-v1"])
+            self.assertEqual(json.loads(call.kwargs["input"]), {
+                "path": check.REGISTRY, "documents": {check.REGISTRY: tree.json(check.REGISTRY), source: tree.json(source)}})
+        query = json.loads(run.call_args_list[-1].kwargs["input"])
+        self.assertEqual({seed["id"] for seed in query["seeds"]}, {source, "page.html"})
+        self.assertIn({"from": "file:page.html", "kind": "test-execution", "to": "test:tbook"}, query["base"])
+        self.assertIn({"from": "file:page.html", "kind": "test-execution", "to": "test:template-manifest"}, query["candidate"])
+
+    def test_candidate_requires_a_row_for_each_path_and_a_path_for_each_row(self):
+        page = "pages/developer/index.html"
+        registered = Tree([row(page)], page)
+        cases = [
+            (Tree([]), Tree([], page), [page]),
+            (registered, Tree([], page), [check.REGISTRY]),
+            (registered, Tree([row(page)]), [page]),
+        ]
+        with patch.object(check.subprocess, "run") as run:
+            for old, new, changes in cases:
+                with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, page):
+                    check.selection(old, new, changes)
+            run.assert_not_called()
+
+    def test_native_baseline_requires_registration_but_legacy_adoption_accepts_partial_map(self):
+        profile = ".chrono-harness/ci/check.json"
+        old = Tree([], "old-book.md")
+        new = Tree([row(profile), row("old-book.md")], profile, "old-book.md")
+        with patch.object(check.subprocess, "run") as run:
+            run.return_value.stdout = '{"selected_tests":["test:tbook"]}'
+            check.selection(old, new, [profile, check.REGISTRY])
+            self.assertEqual(run.call_count, 1)
+            old.files.add(profile)
+            old.data[check.REGISTRY]["files"].append(row(profile))
+            with self.assertRaisesRegex(ValueError, "old-book.md"):
+                check.selection(old, new, [check.REGISTRY])
+            self.assertEqual(run.call_count, 1)
+
+    def test_unknown_edges_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "unknown.py"):
-            check.registry(Tree([row("unknown.py", "test:missing")]), required=True)
-        with self.assertRaisesRegex(ValueError, "tools/new.py"):
-            check.selection(Tree([]), Tree([], "tools/new.py"), ["tools/new.py"], source_host=True)
+            check.registry(Tree([row("unknown.py", "test:missing")], "unknown.py"), required=True)
+
+    def test_working_inventory_includes_git_symlinks_to_directories(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "skills").mkdir()
+            (root / "alias").symlink_to("skills", target_is_directory=True)
+            with patch.object(testing.subprocess, "check_output", return_value=b"alias\0deleted\0"):
+                self.assertEqual(testing.WorkingTree(root).files, {"alias"})
 
 
 class AcceptanceTests(unittest.TestCase):
@@ -66,3 +130,122 @@ class AcceptanceTests(unittest.TestCase):
             self.assertEqual(run.call_args.args[0], ["git", "merge-base", "--is-ancestor", landed, deployed])
             self.assertEqual(diff.call_args_list[0].args[0][-3:], [landed + "^1", landed, "--"])
             self.assertEqual(diff.call_args_list[1].args[0][-3:], [landed, deployed, "--"])
+
+
+def inventory_observations():
+    """Exercise the Python adapter for the decisions checked by the Verus proof."""
+    for required in (False, True):
+        for extra_file in (False, True):
+            for extra_row in (False, True):
+                files = ["common", "unregistered"] if extra_file else ["common"]
+                rows = [row("common"), row("absent")] if extra_row else [row("common")]
+                try:
+                    check.registry(Tree(rows, *files), required=required)
+                    outcome = "Accept"
+                except ValueError as error:
+                    expected_errors = {
+                        f"{check.REGISTRY}: unregistered path in candidate: unregistered": "UnregisteredPath",
+                        f"{check.REGISTRY}: registered path absent from candidate: absent": "AbsentPath",
+                    }
+                    outcome = expected_errors[str(error)]
+                print("registry", str(required).lower(), str(extra_file).lower(), str(extra_row).lower(), outcome)
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        (root / "plain").touch()
+        (root / "dir").mkdir()
+        (root / "file-link").symlink_to("plain")
+        (root / "dir-link").symlink_to("dir", target_is_directory=True)
+        (root / "dangling").symlink_to("absent")
+        paths = ["plain", "dir", "file-link", "dir-link", "dangling", "absent"]
+        listed = ("\0".join(paths) + "\0").encode()
+        with patch.object(testing.subprocess, "check_output", return_value=listed):
+            observed = testing.WorkingTree(root).files
+        for path in paths:
+            print("working", path, str(path in observed).lower())
+
+    workflow_observations()
+    recipe_observations()
+
+
+def recipe_observations():
+    """Run the actual composite action's recipe step with mise replaced at its call boundary."""
+    source = (check.ROOT / ".github/actions/harness-tools/action.yml").read_text()
+    shell = dedent(source.split("    - id: recipes\n", 1)[1].split("      run: |\n", 1)[1])
+    with tempfile.TemporaryDirectory() as temporary:
+        root = Path(temporary)
+        output = root / "outputs"
+        steps = {}
+        names = ("judge-registration", "judge-filemap", "judge-ci")
+        recipes = []
+        for i, tool in enumerate(names):
+            recipe = f'[tools."http:{tool}"]\nversion = "1.2.{i}"\n'
+            pin = root / f"{tool}.toml"
+            pin.write_text(recipe)
+            recipes.append(recipe)
+            steps[tool] = {"outputs": {"pin": str(pin), "executable": str(root / tool / "bin")}}
+        env = {"COMPONENT_STEPS": json.dumps(steps), "GITHUB_OUTPUT": str(output), "RUNNER_TEMP": temporary}
+        for limit in range(len(names) + 1):
+            def link(argv, *, check):
+                i = linked.call_count - 1
+                assert check and argv == ["mise", "link", "--force", f"http:{names[i]}@1.2.{i}", root / names[i]]
+                if i == limit:
+                    raise subprocess.CalledProcessError(1, argv)
+            with patch.dict(os.environ, env), patch.object(subprocess, "run", side_effect=link) as linked:
+                try:
+                    exec(compile(shell, "harness-tools/action.yml", "exec"), {})
+                except subprocess.CalledProcessError:
+                    pass
+            published = output.exists()
+            if published:
+                label, path = output.read_text().strip().split("=", 1)
+                assert label == "pins" and Path(path).read_text() == "".join(r.rstrip() + "\n\n" for r in recipes)
+                output.unlink()
+            print("recipes", limit, linked.call_count, str(published).lower())
+
+
+def workflow_observations():
+    """Execute the shipping bash step with its two external commands substituted."""
+    workflow = (check.ROOT / ".github/workflows/check.yml").read_text()
+    step = workflow.split("      - name: Check the book FILEMAP for this change\n", 1)[1]
+    step = step.split("\n      - ", 1)[0]
+    env_block, script = step.split("        run: |\n", 1)
+    for var, field in [("DEFAULT_BRANCH", "repository.default_branch"), ("BEFORE", "before"), ("FORCED", "forced")]:
+        if f"          {var}: ${{{{ github.event.{field} }}}}" not in env_block:
+            raise AssertionError(f"missing workflow environment binding for {var}")
+    stubs = r"""
+git() {
+    case "$*" in
+        "rev-parse HEAD^1") echo FirstParent ;;
+        "merge-base HEAD origin/main") echo MergeBase ;;
+        "cat-file -e incoming^{commit}") [[ "$PRESENT" == true ]] ;;
+        *) echo "unexpected Git arguments: $*" >&2; return 1 ;;
+    esac
+}
+mise() {
+    [[ $# == 7 && "$1 $2 $3 $4" == 'run harness-check --ci --base' &&
+        "$6 $7" == '--head candidate' ]] || return 1
+    if [[ "$5" == incoming ]]; then echo Before; else echo "$5"; fi
+}
+"""
+    for pr in (False, True):
+        for empty in (False, True):
+            for forced_branch in (False, True):
+                for present in (False, True):
+                    result = subprocess.run(
+                        ["bash", "-eu", "-o", "pipefail", "-c", stubs + dedent(script)],
+                        env=dict(os.environ, DEFAULT_BRANCH="main", BEFORE="0" * 40 if empty else "incoming",
+                                 GITHUB_EVENT_NAME="pull_request" if pr else "push",
+                                 GITHUB_REF_NAME="other" if forced_branch else "main",
+                                 FORCED=str(forced_branch).lower(), PRESENT=str(present).lower(), GITHUB_SHA="candidate"),
+                        capture_output=True, text=True, check=True,
+                    )
+                    print("workflow", str(pr).lower(), str(empty).lower(), str(forced_branch).lower(),
+                          str(present).lower(), result.stdout.strip())
+
+
+if __name__ == "__main__":
+    import sys
+    if sys.argv[1:] == ["--inventory-observations"]:
+        inventory_observations()
+    else:
+        unittest.main()

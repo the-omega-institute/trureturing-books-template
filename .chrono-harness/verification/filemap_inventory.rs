@@ -1,0 +1,139 @@
+use vstd::prelude::*;
+
+verus! {
+
+#[derive(Debug, PartialEq, Eq)]
+enum Inventory {
+    Accept,
+    UnregisteredPath,
+    AbsentPath,
+}
+
+// These inputs are emptiness observations of the two differences computed by Python.
+fn inventory(required: bool, unregistered: bool, absent: bool) -> (result: Inventory)
+    ensures
+        (result is Accept) == (!required || (!unregistered && !absent)),
+        (result is UnregisteredPath) == (required && unregistered),
+        (result is AbsentPath) == (required && !unregistered && absent),
+{
+    if required && unregistered { Inventory::UnregisteredPath }
+    else if required && absent { Inventory::AbsentPath }
+    else { Inventory::Accept }
+}
+
+// Equate the two difference observations with equality for arbitrary path sets.
+proof fn inventory_agrees_with_sets<P>(files: Set<P>, rows: Set<P>)
+    ensures (files =~= rows) == ((files - rows).is_empty() && (rows - files).is_empty()),
+{
+    if (files - rows).is_empty() && (rows - files).is_empty() {
+        assert forall|p: P| files.contains(p) <==> rows.contains(p) by {
+            if files.contains(p) && !rows.contains(p) { assert((files - rows).contains(p)); }
+            if rows.contains(p) && !files.contains(p) { assert((rows - files).contains(p)); }
+        }
+    } else if files =~= rows {
+        assert((files - rows) =~= Set::<P>::empty());
+        assert((rows - files) =~= Set::<P>::empty());
+    }
+}
+
+fn working_path(regular_file: bool, symlink: bool) -> (listed: bool)
+    ensures listed == (regular_file || symlink),
+{
+    regular_file || symlink
+}
+
+#[derive(Debug)]
+enum Baseline {
+    FirstParent,
+    MergeBase,
+    Before,
+}
+
+fn workflow_base(pr: bool, empty: bool, forced_branch: bool, present: bool) -> (base: Baseline)
+    ensures
+        (base is FirstParent) == pr,
+        (base is MergeBase) == (!pr && (empty || (forced_branch && !present))),
+        (base is Before) == (!pr && !empty && (!forced_branch || present)),
+{
+    if pr { Baseline::FirstParent }
+    else if empty || (forced_branch && !present) { Baseline::MergeBase }
+    else { Baseline::Before }
+}
+
+// The composite action attempts links in order and publishes recipes only after the final success.
+fn recipe_result(count: usize, first_failure: usize) -> (result: (usize, bool))
+    requires first_failure <= count,
+    ensures result.0 == (if first_failure < count { first_failure as int + 1 } else { count as int }),
+            result.1 == (first_failure == count),
+{
+    if first_failure < count { (first_failure + 1, false) } else { (count, true) }
+}
+
+fn expectations() {
+    let accepted = inventory(true, false, false);
+    assert(accepted is Accept);
+    let row_removed = inventory(true, true, false);
+    assert(row_removed is UnregisteredPath);
+    let file_deleted = inventory(true, false, true);
+    assert(file_deleted is AbsentPath);
+    let renamed = inventory(true, true, true);
+    assert(renamed is UnregisteredPath);
+    let legacy = inventory(false, true, true);
+    assert(legacy is Accept);
+    let directory_link = working_path(false, true);
+    assert(directory_link);
+    let deleted = working_path(false, false);
+    assert(!deleted);
+}
+
+}
+
+// Check the proof's observable decisions at the real Python selection and
+// filesystem boundaries. The fixed inputs let the driver run without Git.
+#[verifier::external]
+fn main() {
+    for (path, compiled) in [
+        (".github/actions/harness-tools/action.yml", include_bytes!("../../.github/actions/harness-tools/action.yml").as_slice()),
+        (".github/workflows/check.yml", include_bytes!("../../.github/workflows/check.yml").as_slice()),
+        ("tools/ci/harness_check.py", include_bytes!("../../tools/ci/harness_check.py").as_slice()),
+        ("tools/ci/testing.py", include_bytes!("../../tools/ci/testing.py").as_slice()),
+        ("tools/tests/test_harness.py", include_bytes!("../../tools/tests/test_harness.py").as_slice()),
+    ] {
+        assert_eq!(std::fs::read(path).expect(path).as_slice(), compiled, "{path} changed since compilation");
+    }
+    let mut expected = Vec::new();
+    for required in [false, true] {
+        for extra_file in [false, true] {
+            for extra_row in [false, true] {
+                let outcome = inventory(required, extra_file, extra_row);
+                expected.push(format!("registry {required} {extra_file} {extra_row} {outcome:?}"));
+            }
+        }
+    }
+    for (name, file, link) in [("plain", true, false), ("dir", false, false),
+        ("file-link", true, true), ("dir-link", false, true), ("dangling", false, true),
+        ("absent", false, false)] {
+        expected.push(format!("working {name} {}", working_path(file, link)));
+    }
+    for pr in [false, true] {
+        for empty in [false, true] {
+            for forced_branch in [false, true] {
+                for present in [false, true] {
+                    let base = workflow_base(pr, empty, forced_branch, present);
+                    expected.push(format!("workflow {pr} {empty} {forced_branch} {present} {base:?}"));
+                }
+            }
+        }
+    }
+    for limit in 0..=3 {
+        let (attempts, published) = recipe_result(3, limit);
+        expected.push(format!("recipes {limit} {attempts} {published}"));
+    }
+    let result = std::process::Command::new("python3")
+        .args(["-B", "tools/tests/test_harness.py", "--inventory-observations"])
+        .env("PYTHONPATH", "tools")
+        .output().expect("run inventory observations");
+    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
+    assert_eq!(String::from_utf8(result.stdout).unwrap().lines().collect::<Vec<_>>(), expected);
+    println!("Inventory decisions match Python for 8 registry, 6 filesystem 16 workflow cases and 4 component installation outcomes.");
+}

@@ -213,7 +213,7 @@ Issue 正文说清问题或期望结果，PR 正文说清改动及其影响。�
 2. **陈述忠实。** Lean 验证结果的书面陈述与 Lean 陈述一致，书面证明结果忠实于源文；不夸大（存在性 ≠ 算法，反例 ≠ 最小反例）。Lean 结果的 `proof` 用于解释；书面证明结果的 proof 是作者与评审负责的论证。绿色只给 Lean 已验证，定理框用蓝色标记明确无公理的 Lean 验证结果。琥珀色只给“现在/当前选择”，红色标开放问题，紫色标书面证明。
 3. **多语言逐条对齐。** 各语言版本章节文件名与顺序相同，每章环境序列（种类、`#id`、`lean`、`status`、`proof`、`doi`、`source`、`repository`、`request`）与媒体序列相同。先改权威版本，再同步其他版本；英文自然准确，不逐字硬译。
 4. **锁文件只由工具写。** `./tbook pin --follow` 将配置的分支写入锁文件，运行时解析完整 SHA 与引用。`./tbook pin` 更新所钉提交；`./tbook pin --refresh` 解析新增引用。升级提交时复核“陈述摘要变化”的定理（`skills/trureturing-pin`）。所钉提交必须在 `site.toml` 的 trureturing 分支（默认 `dev`）上，`./tbook pin` 与 `./tbook check` 都会核对；不要钉未合入的 PR 提交。
-5. **托管文件不在书库里改。** `template.toml` 的 `[managed].paths` 下的文件归模板所有；改进请回馈模板仓库（`skills/template-update`）。书库自己的 skill 放 `skills/local-<name>/`，自己的文档放 `docs/project/`。
+5. **托管文件不在书库里改。** `template.toml` 的 `[managed].paths` 下的文件归模板所有；改进请回馈模板仓库（`skills/template-update`）。宿主在 `.chrono-harness/filemap.project.json` 维护自有文件的登记行，升级规则见 `docs/UPGRADING.md` 的「下游文件登记」。书库自己的 skill 放 `skills/local-<name>/`，自己的文档放 `docs/project/`。
 6. **版式服从内容，契约不可改。** 交互可视化按 `skills/book-viz` 的方法做：舞台就是页面，每张实验卡都是正文可以单独引用的图（`::: {.viz src=… preset=…}`）；按对象选舞台，不把所有主题套进同一副骨架。共享运行时（`theme/viz/`）、页面契约、依据标注类名与质量门（`stageFirstChecks`）是硬约束，不自造私有运行时或非标徽章。静态图按 `skills/book-figure` 由脚本生成（`books/<slug>/figures/`），只写颜色角色、不写色值，在讲到它的那句话旁用 `::: {.figure src=…}` 引用。视频与演示文稿对齐 `books/example-monograph/` 的示例（`films/golden-deficit/`、`slides/overview/`）与 `templates/`。
 7. **只用相对链接。** 站点挂在 `/<repo>/` 下，以 `/` 开头的站内链接会断。
 

@@ -58,6 +58,9 @@ mise exec -- chrono-pr pr-reminders
 
 首次设置从本检出的 `origin` 读取仓库名和默认分支。书籍的结构检查、构建和发布沿用下文的 `./tbook` 命令。[上游版本](https://github.com/chrono-harness/chrono-harness-template/tree/v0.1.8) · [安装与选版](.chrono-harness/USAGE.md)
 
+宿主将自己的页面、书稿及测试登记在 `.chrono-harness/filemap.project.json`。模板发布同目录的主表，升级时宿主分片保留。Keep project-owned pages, chapters and tests in a sibling `filemap.project.json` so template upgrades preserve them. [文件登记示例 / Example](docs/UPGRADING.md#下游文件登记)
+
+
 ## 快速开始
 
 1. 在 GitHub 上点 **Use this template** 新建书库并克隆。
