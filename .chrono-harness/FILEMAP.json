@@ -425,6 +425,7 @@
     },
     "test:template-manifest": {
       "operations": [
+        "inspect.installed-templates",
         "test.tbook"
       ],
       "timeout_seconds": 1800,

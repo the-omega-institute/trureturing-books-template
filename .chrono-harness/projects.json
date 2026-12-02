@@ -37,7 +37,7 @@
       "tests_for": "book-tools",
       "test_groups": {
         "tbook": "execute",
-        "template-manifest": "execute"
+        "template-manifest": "manifest"
       },
       "actions": {
         "execute": {
@@ -48,6 +48,16 @@
             "harness-check",
             "--base",
             "{base}"
+          ]
+        },
+        "manifest": {
+          "operation": "inspect.installed-templates",
+          "tool": "bash",
+          "argv": [
+            "tbook",
+            "template",
+            "list",
+            "--json"
           ]
         }
       }
