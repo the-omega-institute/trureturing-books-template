@@ -73,7 +73,8 @@
       "GITHUB_REPOSITORY",
       "PANDOC",
       "TBOOK_PYTHON",
-      "JAVA_HOME"
+      "JAVA_HOME",
+      "PLAYWRIGHT_BROWSERS_PATH"
     ],
     "values": {},
     "inputs": [],
