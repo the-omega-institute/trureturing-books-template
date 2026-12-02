@@ -12,7 +12,7 @@
 
 用 `mise exec -- chrono-pr pr-reminders` 查看本地提醒，再运行 `mise exec -- chrono-pr pr-status --pr NUMBER --head-sha SHA` 查询 GitHub。
 
-首次设置读取当前检出的 `origin` 和默认分支。书库模板使用 Copier 9.19.1 从 [官方源](https://github.com/chrono-harness/chrono-harness-copier/tree/6966bbf6ccb123c352cebab6dca13d61f0611b9b) 更新共用文件。采用的标签和宿主选项存于 `.chrono-harness/template-answers.yml`。书库下游使用 `./tbook template update` 接收托管清单。[模板升级说明](../docs/UPGRADING.md)
+首次设置读取当前检出的 `origin` 和默认分支。书库模板使用 Copier 9.19.1 从 [官方源](https://github.com/chrono-harness/chrono-harness-copier/tree/5c21cb4299ace780304f898ef900d3824b7723ed) 更新共用文件。采用的标签和宿主选项存于 `.chrono-harness/template-answers.yml`。书库下游使用 `./tbook template update` 接收托管清单。[模板升级说明](../docs/UPGRADING.md)
 
 ## 从改动到下游采用
 

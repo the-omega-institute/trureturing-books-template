@@ -12,7 +12,7 @@
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
-      "sha256": "f523c78df27a0955c05a44ee0332140cf79bc6a4c6009a0ac46fdae489487517",
+      "sha256": "699a92e09a2540c62e82613620232a8a1f11128f7e8ced28d06ad7db24850e38",
       "mode": "100644"
     },
     ".chrono-harness/check-template-host.sh": {
@@ -60,7 +60,7 @@
       "mode": "100755"
     },
     ".chrono-harness/template-answers.yml": {
-      "sha256": "0293a9acb5a3e9c0affbdc4e83482a0a813fd783c34648e4a3853b8f07965c5e",
+      "sha256": "ab5426d7d5fdd548ef0789180aaeaab3260900c9f5635f3fc5e2a546450bd469",
       "mode": "100644"
     },
     ".chrono-harness/verification/README.md": {
@@ -68,7 +68,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/check-copier.py": {
-      "sha256": "d5d1386b94237d435112d37a1032037790a3a64b2a036e7a695830f272b2e580",
+      "sha256": "c6e1f3f32b13e484f52589d8d3a5edd8beea96744fa94862378ee7ad4698e728",
       "mode": "100644"
     },
     ".chrono-harness/verification/check.sh": {
