@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "ca341a1bdb24ebd8c7810768ec4544f260cad2b508c7cefe8b123d05957f1d25",
+      "sha256": "fa0a2920dfc386188287d6b010d2a4a73b40ec7de09db5084550d97f49e39fb5",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -181,6 +181,10 @@
     },
     ".github/workflows/dependabot-auto-merge.yml": {
       "sha256": "abd92acc31d4fa78ba75f8bd693a4923bb20058803145b549283dd629a7a5219",
+      "mode": "100644"
+    },
+    ".github/workflows/file-checks.yml": {
+      "sha256": "286906369ae98607e273a3068c5ad38ec382a119cdfb97e43767643a5a2d146c",
       "mode": "100644"
     },
     ".github/workflows/issue-roadmap.yml": {
