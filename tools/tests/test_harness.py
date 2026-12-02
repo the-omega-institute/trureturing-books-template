@@ -235,6 +235,9 @@ def inventory_observations():
 
     workflow_observations()
     recipe_observations()
+    for name in ("file-checks", "check", "pages", "unrecognized-workflow"):
+        path = f".github/workflows/{name}.yml"
+        print("maintenance", name, str(check.plan._harness_maintenance(path)).lower())
 
 
 def recipe_observations():

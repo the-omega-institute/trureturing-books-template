@@ -42,6 +42,18 @@ fn working_path(regular_file: bool, symlink: bool) -> (listed: bool)
     regular_file || symlink
 }
 
+#[derive(Clone, Copy)]
+enum Workflow { FileChecks, HarnessSetup, Pages, Unknown }
+
+fn maintenance_workflow(workflow: Workflow) -> (maintenance: bool)
+    ensures maintenance == ((workflow is FileChecks) || (workflow is HarnessSetup)),
+{
+    match workflow {
+        Workflow::FileChecks | Workflow::HarnessSetup => true,
+        Workflow::Pages | Workflow::Unknown => false,
+    }
+}
+
 #[derive(Debug)]
 enum Baseline {
     FirstParent,
@@ -96,6 +108,8 @@ fn main() {
         (".github/actions/harness-tools/action.yml", include_bytes!("../../.github/actions/harness-tools/action.yml").as_slice()),
         (".github/workflows/check.yml", include_bytes!("../../.github/workflows/check.yml").as_slice()),
         ("tools/ci/harness_check.py", include_bytes!("../../tools/ci/harness_check.py").as_slice()),
+        ("tools/ci/plan.py", include_bytes!("../../tools/ci/plan.py").as_slice()),
+        ("tools/tests/test_ci_performance.py", include_bytes!("../../tools/tests/test_ci_performance.py").as_slice()),
         ("tools/ci/testing.py", include_bytes!("../../tools/ci/testing.py").as_slice()),
         ("tools/tests/test_harness.py", include_bytes!("../../tools/tests/test_harness.py").as_slice()),
     ] {
@@ -129,11 +143,20 @@ fn main() {
         let (attempts, published) = recipe_result(3, limit);
         expected.push(format!("recipes {limit} {attempts} {published}"));
     }
+    for (name, workflow) in [("file-checks", Workflow::FileChecks), ("check", Workflow::HarnessSetup),
+        ("pages", Workflow::Pages), ("unrecognized-workflow", Workflow::Unknown)] {
+        expected.push(format!("maintenance {name} {}", maintenance_workflow(workflow)));
+    }
     let result = std::process::Command::new("python3")
         .args(["-B", "tools/tests/test_harness.py", "--inventory-observations"])
         .env("PYTHONPATH", "tools")
         .output().expect("run inventory observations");
     assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
     assert_eq!(String::from_utf8(result.stdout).unwrap().lines().collect::<Vec<_>>(), expected);
-    println!("Inventory decisions match Python for 8 registry, 6 filesystem 16 workflow cases and 4 component installation outcomes.");
+    let impact = std::process::Command::new("python3")
+        .args(["-B", "-m", "unittest", "test_ci_performance.AffectedPlanTest.test_collaboration_ownership_additions_do_not_select_publication_outputs"])
+        .env("PYTHONPATH", "tools:tools/tests")
+        .output().expect("run workflow impact regression");
+    assert!(impact.status.success(), "{}", String::from_utf8_lossy(&impact.stderr));
+    println!("Inventory decisions match Python for 8 registry, 6 filesystem, 16 baseline, 4 component installation and 4 workflow classification cases.");
 }
