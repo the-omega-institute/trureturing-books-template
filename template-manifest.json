@@ -104,7 +104,7 @@
       "mode": "100644"
     },
     ".config/mise/conf.d/chrono-harness.toml": {
-      "sha256": "2da4b58ddc1c6f6e107e7aba2c3a836ff76516997c29dffed9c8336b16d6148b",
+      "sha256": "403ca6db2dff9b7d4f95dd0004f6110d32216a3856354ffddfadfe628e00f34c",
       "mode": "100644"
     },
     ".config/mise/conf.d/selected-chrono-harness.toml": {
@@ -152,7 +152,7 @@
       "mode": "100644"
     },
     ".github/actions/harness-tools/action.yml": {
-      "sha256": "9aa4b8eda06f57d4831d78a21b46fa3e93f1e2d11fddc06ef4edc4df01133f9c",
+      "sha256": "563c3b8f7e7f3ae9fabd25a9bb4989c68d66a090b6fead671d42c774d89b51f3",
       "mode": "100644"
     },
     ".github/actions/resolve-lock/action.yml": {
