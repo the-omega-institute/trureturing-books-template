@@ -37,27 +37,17 @@
       "tests_for": "book-tools",
       "test_groups": {
         "tbook": "execute",
-        "template-manifest": "manifest"
+        "template-manifest": "execute"
       },
       "actions": {
         "execute": {
           "operation": "test.tbook",
-          "tool": "bash",
+          "tool": "mise",
           "argv": [
-            "tbook",
-            "test",
+            "run",
+            "harness-check",
             "--base",
             "{base}"
-          ]
-        },
-        "manifest": {
-          "operation": "check.template-manifest",
-          "tool": "bash",
-          "argv": [
-            "tbook",
-            "template",
-            "manifest",
-            "--check-installed"
           ]
         }
       }

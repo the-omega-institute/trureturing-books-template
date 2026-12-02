@@ -638,27 +638,6 @@ def _origin_repo(root: Path) -> str:
     return m.group(1) if m else ""
 
 
-def check_installed_manifest(root: Path, layer: str | None = None) -> int:
-    """Check source content at the publisher and the update baseline at consumers."""
-    cfg = TemplateConfig.load(root, layer)
-    repo = _origin_repo(root)
-    if not repo:
-        raise TemplateError("cannot identify the repository for the installed manifest check")
-    if repo.casefold() == cfg.repo.casefold():
-        return cmd_manifest(root, check=True, layer=layer)
-
-    validate_claims(root, cfg)
-    baseline = Manifest.load(root, cfg.manifest_path)
-    if baseline is None or (baseline.template, baseline.version) != (cfg.name, cfg.version):
-        raise TemplateError(f"{cfg.manifest_path}: expected the installed {cfg.name} {cfg.version} manifest")
-    for path, entry in baseline.files.items():
-        if (not _safe_relpath(path) or not cfg.manages(path) or entry.mode not in (MODE_FILE, MODE_EXEC, MODE_LINK)
-                or not re.fullmatch(r"[0-9a-f]{64}", entry.sha256)):
-            raise TemplateError(f"{cfg.manifest_path}: invalid installed entry for {path!r}")
-    print(f"{cfg.manifest_path}: installed {cfg.name} {cfg.version}, {len(baseline.files)} managed entries")
-    return EXIT_OK
-
-
 def cmd_manifest(root: Path, *, check: bool = False, layer: str | None = None, out: Callable[[str], None] = print) -> int:
     cfg = TemplateConfig.load(root, layer)
     validate_claims(root, cfg)
@@ -1488,8 +1467,6 @@ def main(args) -> int:
             print(json.dumps(rows) if getattr(args, "json", False) else "\n".join(r["name"] for r in rows))
             return EXIT_OK
         if cmd == "manifest":
-            if getattr(args, "check_installed", False):
-                return check_installed_manifest(root, layer)
             return cmd_manifest(root, check=bool(getattr(args, "check", False)), layer=layer)
         if cmd in ("status", "update", "install"):
             names = [layer] if selected or cmd == "install" else [None, *[c.layer for c in layer_configs(root)]]

@@ -940,39 +940,6 @@ class StatusTests(TemplateFixture):
         self.assertIn("No template-manifest.json", "\n".join(lines))
 
 
-class InstalledManifestTests(unittest.TestCase):
-    def test_consumer_validates_baseline_and_preserves_local_files(self):
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(template, "_origin_repo", return_value="org/book"):
-            root = Path(tmp)
-            config = '[template]\nname="books"\nrepo="org/source"\nversion="1.0.0"\n[managed]\npaths=["README.md"]\n'
-            (root / "template.toml").write_text(config)
-            (root / "README.md").write_text("host content")
-            path = root / "template-manifest.json"
-            baseline = Manifest("books", "1.0.0", {"README.md": template.Entry("a" * 64, template.MODE_FILE)})
-            path.write_text(baseline.to_json())
-            self.assertEqual(template.check_installed_manifest(root), 0)
-            self.assertEqual(path.read_text(), baseline.to_json())
-            for name, value in (("version", "0.9.0"), ("template", "other"), ("files", {
-                "README.md": {"mode": "100644", "sha256": "bad"}})):
-                with self.subTest(name=name):
-                    path.write_text(json.dumps({**json.loads(baseline.to_json()), name: value}))
-                    with self.assertRaises(TemplateError):
-                        template.check_installed_manifest(root)
-            path.unlink()
-            with self.assertRaises(TemplateError):
-                template.check_installed_manifest(root)
-
-    def test_source_uses_existing_content_check_and_unknown_origin_is_rejected(self):
-        cfg = TemplateConfig(name="books", repo="org/source", version="1.0.0")
-        with mock.patch.object(TemplateConfig, "load", return_value=cfg), mock.patch.object(
-                template, "cmd_manifest", return_value=1) as check:
-            with mock.patch.object(template, "_origin_repo", return_value="ORG/Source"):
-                self.assertEqual(template.check_installed_manifest(Path(".")), 1)
-                check.assert_called_once_with(Path("."), check=True, layer=None)
-            with mock.patch.object(template, "_origin_repo", return_value=""), self.assertRaises(TemplateError):
-                template.check_installed_manifest(Path("."))
-
-
 class ManifestTests(TemplateFixture):
     def test_manifest_contents(self):
         m = Manifest.load(self.tpl_dir())

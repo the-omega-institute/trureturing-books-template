@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "1ef672a77f0fbae3f1116e9da9be9f273d85a89d059f5957808edbf0aea752b5",
+      "sha256": "d2db983567739da9bc45bab9ee9bd9f6d24b623b91e186648fe2851330916c09",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -28,7 +28,7 @@
       "mode": "100644"
     },
     ".chrono-harness/ci/github.json": {
-      "sha256": "5a20edc6a21a8a4153c46f41cd64d96d20b3d38200d6a78a88e5b3406703cddf",
+      "sha256": "89d6b1f9589b768dd3cc0ad26e8f4511fbf4cf8fde2ebe88cb95ddaff1076a0f",
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
@@ -48,7 +48,7 @@
       "mode": "100644"
     },
     ".chrono-harness/projects.json": {
-      "sha256": "08efbdc3b6173fb85c1575e55ee21cc7a56ff570de3bd113a24bef069198549f",
+      "sha256": "aa18c91c355b3c646a666e5bf2906ed251c53334b3d4e5cde1bac8b72252364d",
       "mode": "100644"
     },
     ".chrono-harness/rules.json": {
@@ -184,7 +184,7 @@
       "mode": "100644"
     },
     ".github/workflows/file-checks.yml": {
-      "sha256": "76a115935f5ec0b3b5200aa9aa433f486c718855e83a485941b4aef81d6c31fd",
+      "sha256": "c2bdb8d74cd4a44cd0b5fd8d0b5a993e52ce73ed0745da0aec3b3c98475834f9",
       "mode": "100644"
     },
     ".github/workflows/issue-roadmap.yml": {
@@ -252,7 +252,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "80af33092d1ea6b2bb00194033e38185167d2a9f5bac16def72e473744717c33",
+      "sha256": "8eb91093ad94ef2b5beb7bcf1e1e1942f615e67a27fa27af5ed8501dcf54706b",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -960,7 +960,7 @@
       "mode": "100644"
     },
     "tools/tbook/cli.py": {
-      "sha256": "f8bf8333d27efe23f129a3cb599b3db54457a08bdf914216aebb85fa1eba7490",
+      "sha256": "7b30d3a3e6fe934e4184c7bdbca9ce543f462eea1e9d9e5586467c1986ff8cd5",
       "mode": "100644"
     },
     "tools/tbook/config.py": {
@@ -1088,7 +1088,7 @@
       "mode": "100644"
     },
     "tools/tbook/template.py": {
-      "sha256": "bb36038fbb00f0ed7cb630ef62a10f4c741f5b123cdb76d7a7c672afd4c50f27",
+      "sha256": "e0dd551e0fbd31ee1b78490221a110d9f77fb9b1a4f19d6eb52df9ba32b07f1f",
       "mode": "100644"
     },
     "tools/tbook/theme.py": {
@@ -1328,7 +1328,7 @@
       "mode": "100644"
     },
     "tools/tests/test_template.py": {
-      "sha256": "49d74088897451a82a7206b396e757185202755630655ac23a384b695f794bc8",
+      "sha256": "2b77115b8ce8aed129c0ea279b55a2ecdbefbd9879d24c4dc5cc2c5a69081138",
       "mode": "100644"
     },
     "tools/tests/test_template_layers.py": {
