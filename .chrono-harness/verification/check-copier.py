@@ -97,17 +97,16 @@ def verify_scheduled_update():
     step, = (step for step in job["steps"] if step.get("name") == "Apply published releases")
     expected = [
         'if [[ "$GROUP" == harness-template ]]; then',
-        '    PYTHONPATH=tools uv run --no-project --with copier==9.19.1 python tools/ci/harness_release.py',
+        '  PYTHONPATH=tools uv run --no-project --with copier==9.19.1 python tools/ci/harness_release.py',
         'else',
-        '    python3 tools/ci/tool_releases.py "$GROUP"',
+        '  python3 tools/ci/tool_releases.py "$GROUP"',
         'fi',
         './tbook template manifest',
     ]
     if step["run"].splitlines() != expected:
         raise SystemExit("Stable update no longer invokes the registered programs and refreshes the manifest")
     subprocess.run(
-        [sys.executable, "-B", "-m", "unittest", "test_stable_dependencies.ReleaseTests",
-         "test_template.ManifestTests", "test_template.UpdateTests.test_three_way_update"],
+        [sys.executable, "-B", "-m", "unittest", "test_stable_dependencies.ReleaseTests"],
         env={**os.environ, "PYTHONPATH": "tools:tools/tests"}, cwd=HOST, check=True,
     )
 

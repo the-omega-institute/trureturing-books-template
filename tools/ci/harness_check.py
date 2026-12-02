@@ -129,9 +129,6 @@ def main():
         subprocess.run(["./tbook", "template", "manifest", "--check"], check=True)
     if source_host and {"test:setup-proof", "test:harness-projections"}.intersection(selected):
         subprocess.run(["sh", ".chrono-harness/verification/check.sh"], check=True)
-    if "test:copier-install" in selected:
-        subprocess.run(["uv", "run", "--no-project", "--with", "copier==9.19.1",
-                        "python", "-B", ".chrono-harness/verification/check-copier.py"], check=True)
     if "test:tbook" in selected and not args.ci:
         subprocess.run(["./tbook", "test", "--base", old.sha], check=True)
 

@@ -68,7 +68,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/check-copier.py": {
-      "sha256": "62dbdd599e6d269e644101318767e317b41bfe9aac9568d6fa37bd5aca49e592",
+      "sha256": "ade3bb969b728a8a5a2474601b2f7de9ad142fcd8ceebb6d023467e5416d159d",
       "mode": "100644"
     },
     ".chrono-harness/verification/check.sh": {
@@ -868,7 +868,7 @@
       "mode": "100644"
     },
     "tools/ci/harness_check.py": {
-      "sha256": "4b3feb5654f450b318649c68a4575c8d953048b4403e8fddbe1218e12b7abe61",
+      "sha256": "8bc061a0dc1e288a7fedba30f636f54a616e440d9611ec096b925ef26f44c89d",
       "mode": "100644"
     },
     "tools/ci/harness_release.py": {
