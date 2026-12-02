@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import html.parser
 from dataclasses import replace
+import hashlib
 import json
 import os
 import re
@@ -557,7 +558,6 @@ class SiteBuildTest(SiteCase):
         pdf = files[f"test-book/downloads/{book.artifact('en', 'pdf', 'print')}"]
         self.assertEqual((pdf["kind"], pdf["lang"], pdf["variant"]), ("pdf", "en", "print"))
         self.assertEqual(pdf["size"], (out / pdf["path"]).stat().st_size)
-        import hashlib
         self.assertEqual(pdf["sha256"], hashlib.sha256((out / pdf["path"]).read_bytes()).hexdigest())
         self.assertIn("test-book/slides/overview/test-book-overview-zh.pdf", files)
         self.assertIn("test-book/cover-zh.png", files)
@@ -617,6 +617,8 @@ class SiteBuildTest(SiteCase):
         book = make_book(self.tmp, "en")
         fake_build(self.build_root, book)
         out = self.run_build([book])
+        self.assertEqual(json.loads((out / "manifest.json").read_bytes())["localized_catalogue_sha256"],
+                         {"zh": hashlib.sha256((out / "zh/index.html").read_bytes()).hexdigest()})
         self.assertIn('href="./?lang=en" data-lang-set="en"', (out / "index.html").read_text())
         self.assertIn('id="book-title"', (out / "en" / "index.html").read_text())
         self.assertIn('data-page-lang="zh"', (out / "zh" / "en" / "index.html").read_text())

@@ -1869,10 +1869,13 @@ def build(site, books, out_dir: Path, only: set[str] | None = None, *, build_roo
         (v.bdir / "index.html").write_text(landing_html(frame, v), encoding="utf-8")
     catalogue.parent.mkdir(parents=True, exist_ok=True)
     catalogue.write_text(index_html(frame, views), encoding="utf-8")
+    localized_catalogues = {}
     for lang in route_langs:
         directory = out / lang
         directory.mkdir(exist_ok=True)
-        (directory / "index.html").write_text(index_html(frame, views, lang), encoding="utf-8")
+        page = index_html(frame, views, lang).encode("utf-8")
+        (directory / "index.html").write_bytes(page)
+        localized_catalogues[lang] = hashlib.sha256(page).hexdigest()
         for slug in removed:
             (directory / slug / "index.html").unlink(missing_ok=True)
         for v in views:
@@ -1882,6 +1885,7 @@ def build(site, books, out_dir: Path, only: set[str] | None = None, *, build_roo
     (out / "404.html").write_text(not_found_html(site, library), encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
     data = manifest(site, views, lock, release_pdfs, release_epubs)
+    data["localized_catalogue_sha256"] = localized_catalogues
     (out / "manifest.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     _publish_inputs(inputs, out)
     if problems:
