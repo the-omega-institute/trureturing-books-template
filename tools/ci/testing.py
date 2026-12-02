@@ -196,6 +196,20 @@ class WorkingTree:
         self.files = {p for p in raw.decode().split("\0")
                       if p and ((self.root / p).is_file() or (self.root / p).is_symlink())}
 
+    @property
+    def file_modes(self):
+        import stat
+        modes = {}
+        for path in self.files:
+            mode = (self.root / path).lstat().st_mode
+            if stat.S_ISLNK(mode):
+                modes[path] = "120000"
+            elif stat.S_ISREG(mode):
+                modes[path] = "100755" if mode & stat.S_IXUSR else "100644"
+            else:
+                raise ValueError(f"expected a regular file or symlink: {path}")
+        return modes
+
     def read(self, name):
         if name not in self.cache:
             self.cache[name] = (self.root / name).read_text(encoding="utf-8")

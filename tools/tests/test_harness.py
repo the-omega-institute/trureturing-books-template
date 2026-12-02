@@ -15,6 +15,7 @@ class Tree:
     def __init__(self, rows, *files):
         self.data = {check.REGISTRY: {"schema_version": 2, "files": [row(check.REGISTRY), *rows]}}
         self.files = {check.REGISTRY, *files}
+        self.file_modes = dict.fromkeys(self.files, "100644")
 
     def json(self, path):
         return self.data[path]
@@ -165,6 +166,62 @@ mise() { printf '%s\n' "$*"; }
             with self.assertRaisesRegex(ValueError, "old-book.md"):
                 check.selection(old, new, [check.REGISTRY])
             self.assertEqual(run.call_count, 1)
+
+    def test_future_rows_use_each_endpoint_mode_map_and_protected_declarations(self):
+        solution = "lean/proofs/chosen/Solution.lean"
+        helper = "lean/proofs/chosen/Modules/Nested/Helper.lean"
+        old = Tree([])
+        new = Tree([], solution, helper)
+        for tree in (old, new):
+            tree.data[check.REGISTRY]["reserved_files"] = [
+                {"selector": {"path": solution}, "owner": "template", "surface": "product",
+                 "cost": "unmeasured", "edges": row(solution)["edges"]},
+                {"selector": {"directory": "lean/proofs/chosen/Modules", "suffix": ".lean"},
+                 "owner": "template", "surface": "product", "cost": "unmeasured", "edges": row(helper)["edges"]},
+            ]
+
+        def view(tree):
+            return {
+                "filemap": {"schema_version": 2, "files": [
+                    row(p) for p in sorted(tree.files) if p in (check.REGISTRY, solution, helper)
+                ]},
+                "file_origins": {
+                    p: {"path": check.REGISTRY, "pointer": f"/reserved_files/{index}"}
+                    for index, p in enumerate((solution, helper)) if p in tree.files
+                },
+            }
+
+        def execute(args, *, input, **kwargs):
+            query = json.loads(input)
+            if args[0] == "chrono-judge-registration":
+                self.assertEqual(args[1], "filemap-tree-view-v1")
+                endpoint = new if solution in query["tree"] else old
+                self.assertEqual(query["tree"], endpoint.file_modes)
+                self.assertEqual(query["documents"], endpoint.data)
+                if query["tree"].get(solution) == "120000":
+                    raise subprocess.CalledProcessError(2, args)
+                return subprocess.CompletedProcess(args, 0, stdout=json.dumps(view(endpoint)))
+            self.assertEqual(args, ["chrono-judge-filemap", "closure-v1"])
+            for path in (solution, helper):
+                self.assertIn({"from": "file:" + path, **row(path)["edges"][0]}, query["candidate"])
+            return subprocess.CompletedProcess(args, 0, stdout='{"selected_tests":["test:tbook"]}')
+
+        with patch.object(check.subprocess, "run", side_effect=execute):
+            self.assertEqual(check.selection(old, new, [solution, helper]), {"selected_tests": ["test:tbook"]})
+            new.data[check.REGISTRY]["reserved_files"].reverse()
+            with self.assertRaisesRegex(ValueError, "reservation.*" + solution):
+                check.selection(old, new, [check.REGISTRY, solution])
+            new.data[check.REGISTRY]["reserved_files"].reverse()
+            other = "lean/proofs/other/Solution.lean"
+            new.files.add(other)
+            new.file_modes[other] = "100644"
+            with self.assertRaisesRegex(ValueError, "unregistered path.*" + other):
+                check.selection(old, new, [solution, helper, other])
+            new.files.remove(other)
+            del new.file_modes[other]
+            new.file_modes[solution] = "120000"
+            with self.assertRaises(subprocess.CalledProcessError):
+                check.selection(old, new, [solution])
 
     def test_unknown_edges_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "unknown.py"):
