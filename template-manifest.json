@@ -180,7 +180,7 @@
       "mode": "100644"
     },
     ".github/workflows/check.yml": {
-      "sha256": "ec55ff1aea0432aa4c325ada51b748f8272e918407ab8bbc2f630046f0d333d6",
+      "sha256": "b01fc18f2b182f26571b025407d3911606a7ffad79727cf6933e8359a617d4c7",
       "mode": "100644"
     },
     ".github/workflows/ci.yml": {
@@ -260,7 +260,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "44fb49645d119ce20980aa4f1fab51b78bcaca786b63ac1fc50d6c419cd8a0c1",
+      "sha256": "d01e481cb2e95a88eed7b5d21b14ea85970811aee406f26dc9ffcbe4286bbfe7",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -1236,7 +1236,7 @@
       "mode": "100644"
     },
     "tools/tests/test_harness.py": {
-      "sha256": "33b1eca0697779f5ba19cda240b55d155d8ed39b65362a82e0076f31bc1eb5e9",
+      "sha256": "47eb41f7cacbe3899a59028b82cd516f84e56fbf24896c239b4c27479251283d",
       "mode": "100644"
     },
     "tools/tests/test_heading_checks.py": {
