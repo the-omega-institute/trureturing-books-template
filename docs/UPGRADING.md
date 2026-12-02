@@ -27,6 +27,28 @@ Dependabot 每天检查 GitHub Actions、根目录的 npm 和 Python 包、影�
 
 `template-manifest.json` 记录当前版本每个托管文件的 sha256 与权限位，用来判断“本地是否改过”。
 
+### 下游文件登记
+
+各仓在 `.chrono-harness/FILEMAP.json` 的 `files` 数组中维护自己新增的行，原生判官直接读取该提交的完整登记。例如，在 `site.toml` 中选择下游自有的纯静态首页时，把下列行与 HTML 一起提交。两个语言版本有独立源文件时，各自登记实际路径。
+
+```json
+{
+  "path": "pages/local/index.html",
+  "owner": "publication",
+  "surface": "product",
+  "cost": "unmeasured",
+  "edges": [
+    {"kind": "runtime-input", "to": "file:site.toml"},
+    {"kind": "test-execution", "to": "test:tbook"}
+  ],
+  "verification": {"role": "data", "roots": []}
+}
+```
+
+`runtime-input` 指向使用该输入的登记项。此处的 `data` 描述作为静态内容发布的页面。执行逻辑须按自身行为登记。删除或改名时同步修改引用此路径的边。运行 `mise run harness-check --list` 查看所选检查和缺失的路径。
+
+从 1.32.1 的升级器开始，当模板和下游都改了文件表，升级器会从同一来源的旧版本标签读取原表，与已安装清单中的 SHA-256 核对。如果下游只在原表中新增文件行，它会采用新版模板行并保留下游新增行。同一路径的两条相同登记合为一条。新版和本地对同一路径有不同登记、下游修改了原有模板行、或无法核实旧表时，普通升级保留本地文件，并用 `.template-new` 提供上游内容供合并。首次从较早的升级器安装此版本，仍按旧版的整文件规则处理冲突。合并后运行本仓的检查，再提交升级。模板源码仓维护公共行，宿主维护新增行。
+
 ## 2. 升级
 
 ```bash

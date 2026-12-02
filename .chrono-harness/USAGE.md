@@ -18,7 +18,7 @@
 
 在仓库根目录用 `mise run harness-check --list` 查看变更路径、FILEMAP 的依赖边和书库选测结果。用 `mise run harness-check` 执行所选检查。工作区默认与 `origin/main` 的分支点比较，包括未提交文件。可用 `--base <ref>` 指定基线。CI 的 Harness setup 作业取实际两个 Git 端点运行同一文件判官，书籍测试由原有 CI 矩阵执行。
 
-`.chrono-harness/FILEMAP.json` 逐文件登记模板维护责任、成本与消费边。`runtime-input` 指向读取它的文件，`test-execution` 指向书库选测、模板分发清单或首次设置的 Verus 验证。上游新增托管文件时同步登记。书库自有章节、模板层和附加文件进入该书库自己的 `tbook` 选测流程；结果中的书名、测试和导出格式来自实际书库。删除文件与边时同时读取基线。
+本仓和下游各自提交一份完整的 `.chrono-harness/FILEMAP.json`。模板发行提供公共行，下游维护自己的页面、章节、模板层和配置的登记行。增加或删除文件时一起更新该行及引用边。原生检查核对固定提交的清单，本地 `mise run harness-check --list` 也会指出缺失或多余的路径。成本未知时沿用 `unmeasured`。静态 HTML 的示例、升级时的合并与冲突处理见[下游文件登记](../docs/UPGRADING.md#下游文件登记)。
 
 开 PR 用 `mise exec -- chrono-pr pr-open`，按上节的 `pr-status` 核对候选提交。合入并部署后运行 `mise run harness-accept --pr <编号>`，核对该 PR 的落地提交、宿主安装与 Pages 的具体成功作业和步骤。模板发版使用现有 tag 工作流；在下游升级 PR 合入后，加上 `--release vX.Y.Z` 比较该提交安装的模板清单与上游 tag，按 Release 缓存清单核验附件摘要。命令向 stdout 写入证据链接，缺少对应运行、版本不一致或原始检查失败时以非零状态退出。
 
