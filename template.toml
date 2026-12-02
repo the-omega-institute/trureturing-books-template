@@ -24,6 +24,12 @@ paths = [
   "CONTRIBUTING.md",
   # 只同步 Harness 的发行文件，宿主绑定和运行状态属于各检出。
   ".chrono-harness/FILEMAP.json",
+  ".chrono-harness/ci/",
+  ".chrono-harness/config.json",
+  ".chrono-harness/judges.json",
+  ".chrono-harness/projects.json",
+  ".chrono-harness/workflow.json",
+  ".chrono-harness/worktree.json",
   ".chrono-harness/.gitignore",
   ".chrono-harness/USAGE.md",
   ".chrono-harness/check-template-host.sh",
