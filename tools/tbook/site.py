@@ -20,7 +20,7 @@ Pages are static HTML written here with every value escaped (:func:`html.escape`
 KaTeX's HTML, rendered with ``trust: false``). Pages load ``assets/site.js`` for language switching
 and optionally the Nyx reading assistant. Each page carries every interface string once
 per site language (elements with ``data-l="<lang>"``); an inline ``<style>`` hides the inactive
-ones, so the default language (the first of ``site.toml``) shows even without JavaScript.
+ones, so the selected page language shows even without JavaScript.
 Strings come from ``theme/i18n/<lang>.toml`` via :func:`tbook.config.s`, plus :data:`SITE_I18N`
 for the keys this component adds (overridable as ``[site]`` in the i18n tables). Links are
 relative (the site is served under ``/<repo>/``); only ``404.html`` uses the absolute base path,
@@ -236,11 +236,10 @@ class Bi:
             return plain[0]
         return "".join(fn(lang, f' data-l="{esc(lang)}" lang="{esc(self.bcp(lang))}"') for lang in self.langs)
 
-    def aria(self, fn: Callable[[str], str]) -> str:
+    def aria(self, fn: Callable[[str], str], lang: str) -> str:
         """``aria-label`` attributes switched by site.js."""
-        first = fn(self.langs[0])
         per = "".join(f' data-aria-{esc(lang)}="{esc(fn(lang))}"' for lang in self.langs)
-        return f'aria-label="{esc(first)}" data-aria{per}'
+        return f'aria-label="{esc(fn(lang))}" data-aria{per}'
 
 
 def lang_style(langs: list[str]) -> str:
@@ -877,7 +876,7 @@ class Frame:
 def page(frame: Frame, *, prefix: str, titles: Callable[[str], str], description: Callable[[str], str],
          body: str, og_image: str = "", canonical: str = "", lang: str = "", slug: str = "") -> str:
     langs = frame.bi.langs
-    default = lang or langs[0]
+    default = lang or frame.site.default_language
     routes = frame.language_paths(lang, slug)
     route_attrs = (f' data-page-lang="{esc(lang)}" data-language-paths="{esc(json.dumps(routes))}"'
                    if routes else "")
@@ -945,11 +944,11 @@ def lang_switch(frame: Frame, lang: str = "", slug: str = "") -> str:
     links = []
     for code in langs:
         href = routes.get(code) or f"{neutral}?lang={code}"
-        current = ' aria-current="page"' if code == (lang or langs[0]) else ""
+        current = ' aria-current="page"' if code == (lang or frame.site.default_language) else ""
         links.append(f'<a href="{esc(href)}" data-lang-set="{esc(code)}"{current} '
                      f'hreflang="{esc(config.bcp47(code))}" lang="{esc(config.bcp47(code))}" '
                      f'title="{esc(config.s(code, "meta.name"))}">{esc(config.s(code, "meta.short") or code.upper())}</a>')
-    return f'<div class="langs" role="group" {frame.bi.aria(lambda lang: t(lang, "lang_group"))}>{"".join(links)}</div>'
+    return f'<div class="langs" role="group" {frame.bi.aria(lambda code: t(code, "lang_group"), lang or frame.site.default_language)}>{"".join(links)}</div>'
 
 
 def footer(frame: Frame) -> str:
@@ -1107,7 +1106,7 @@ def index_html(frame: Frame, views: list[BookView], lang: str = "") -> str:
     header = (
         '<header class="top">'
         f'<div class="brand"><a class="logo" href="{esc(home)}" data-text="{esc(logo)}">{logo_html(logo)}</a></div>'
-        f'<nav class="status" {bi.aria(lambda lang: t(lang, "nav_site"))}>{"".join(pills)}{lang_switch(frame, lang)}</nav>'
+        f'<nav class="status" {bi.aria(lambda code: t(code, "nav_site"), lang or frame.site.default_language)}>{"".join(pills)}{lang_switch(frame, lang)}</nav>'
         "</header>"
     )
     badge_title = "badge.lean_source_title" if lock and lock.mode == "lean-source" else "badge.lean_title"
@@ -1537,7 +1536,7 @@ def landing_html(frame: Frame, view: BookView, lang: str = "") -> str:
         '<header class="top">'
         f'<div class="brand"><a class="crumb" href="{library}"><span aria-hidden="true">◂ </span>{bi.s("ui.back_to_library")}</a>'
         f'<p class="logo" data-text="{esc(book.code)}">{logo_html(book.code)}</p></div>'
-        f'<nav class="status" {bi.aria(lambda lang: t(lang, "nav_site"))}>{"".join(pills)}{lang_switch(frame, lang, book.slug)}</nav>'
+        f'<nav class="status" {bi.aria(lambda code: t(code, "nav_site"), lang or frame.site.default_language)}>{"".join(pills)}{lang_switch(frame, lang, book.slug)}</nav>'
         "</header>"
     )
     facts = []
@@ -1560,7 +1559,7 @@ def landing_html(frame: Frame, view: BookView, lang: str = "") -> str:
     for part, key in (("viz", "ui.visualizations"), ("films", "ui.films"), ("slides", "ui.slides")):
         if view.media.get(part):
             sections.append((part, bi.s(key)))
-    jump = (f'<nav {bi.aria(lambda lang: t(lang, "on_this_page"))}><ul class="jump">'
+    jump = (f'<nav {bi.aria(lambda code: t(code, "on_this_page"), lang or frame.site.default_language)}><ul class="jump">'
             + f'<li><a href="#downloads">{bi.t("read_download")}</a></li>'
             + "".join(f'<li><a href="#{sid}">{label}</a></li>' for sid, label in sections)
             + "</ul></nav>")
@@ -1627,6 +1626,7 @@ def not_found_html(site: config.Site, library: str = "") -> str:
     from .serve import base_path
 
     langs = site.languages
+    default = site.default_language
     base = base_path(site)
     tokens_css = (paths.GENERATED / "tokens.css").read_text(encoding="utf-8")
     texts = "".join(f'<p lang="{esc(config.bcp47(lang))}">{esc(t(lang, "lost_text"))}</p>' for lang in langs)
@@ -1637,12 +1637,12 @@ def not_found_html(site: config.Site, library: str = "") -> str:
         "    var seg = location.pathname.split('/').filter(Boolean)[0];\n"
         f"    document.getElementById('home').href = (seg ? '/' + seg + '/' : '/') + {json.dumps(library)};\n  }}")
     return f"""<!doctype html>
-<html lang="{esc(config.bcp47(langs[0]))}">
+<html lang="{esc(config.bcp47(default))}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>{esc(t(langs[0], "lost_title"))}</title>
+<title>{esc(t(default, "lost_title"))}</title>
 <style>
 /* tokens.css (theme/generated, from theme/tokens.json) inlined: this page loads no relative assets. */
 {tokens_css}
@@ -1666,7 +1666,7 @@ a:focus-visible {{ outline: 2px solid var(--tr-amber); outline-offset: 3px; }}
 </head>
 <body>
 <main>
-  <h1>{esc(t(langs[0], "lost_title"))}</h1>
+  <h1>{esc(t(default, "lost_title"))}</h1>
   {texts}
   <code id="path"></code>
   <a id="home" href="{esc(base + library)}">{home}</a>
@@ -1744,7 +1744,8 @@ def manifest(site: config.Site, views: list[BookView], lock: lean.Lock | None,
            and any(v.media.get("films") for v in views) else {}),
         "generated_at": _generated_at(),
         "site": {"title": {lang: site.text(site.title, lang) for lang in site.languages},
-                 "languages": site.languages, "base_url": site.base_url or None, "repo": site.repo or None},
+                 "languages": site.languages, "default_language": site.default_language,
+                 "base_url": site.base_url or None, "repo": site.repo or None},
         "template": {"name": name or None, "version": version or None},
         "trureturing": {"repo": lock.repo, "commit": lock.commit, "branch": lock.branch or None} if lock else None,
         "books": books,
@@ -1809,7 +1810,7 @@ def build(site, books, out_dir: Path, only: set[str] | None = None, *, build_roo
         if unknown:
             raise SiteError(f"only= accepts {', '.join(MEDIA_PARTS)}; got {', '.join(sorted(unknown))}")
     site_books = list(books) if parts is None else _site_books(list(books), out)
-    langs = list(site.languages) or ["zh", "en"]
+    langs = site.languages
     book_slugs = {book.slug for book in site_books} | set(config.book_slugs())
     route_langs = catalogue_languages(langs, book_slugs)
     reserved = {"index.html", "404.html", "assets", *MARKER_FILES, *route_langs, *book_slugs}

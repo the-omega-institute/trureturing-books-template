@@ -176,7 +176,7 @@ class SiteCase(unittest.TestCase):
         # These tests build their own library, with a stable project Pages prefix.
         self.site = config.Site(root=self.tmp, repo="the-omega-institute/trureturing-books-template",
                                 base_url="https://the-omega-institute.github.io/trureturing-books-template/",
-                                languages=["zh", "en"], title={"zh": "书库", "en": "Library"}, tagline={},
+                                languages=["zh", "en"], default_language="en", title={"zh": "书库", "en": "Library"}, tagline={},
                                 trureturing_repo="the-omega-institute/trureturing", trureturing_branch="dev",
                                 book_order=[])
         self.build_root = self.tmp / "build"
@@ -527,7 +527,7 @@ class SiteBuildTest(SiteCase):
         self.assertNotIn("@@", (out / "assets" / "favicon.svg").read_text())
 
         index = (out / "index.html").read_text()
-        self.assertIn('data-lang="zh"', index)
+        self.assertIn('data-lang="en"', index)
         self.assertIn('data-langs="zh en"', index)
         self.assertIn("测试之书", index)
         self.assertIn("A Test Book", index)
@@ -645,8 +645,23 @@ class SiteBuildTest(SiteCase):
         })
         self.assertFalse((out / "en-GB/index.html").exists())
 
+    def test_default_language_applies_to_neutral_pages(self):
+        book = make_book(self.tmp)
+        for default in ("en", "zh"):
+            with self.subTest(default=default):
+                self.site = replace(self.site, default_language=default)
+                out = self.run_build([book])
+                self.assertEqual(json.loads((out / "manifest.json").read_bytes())["site"]["default_language"], default)
+                for prefix, lang in (("", default), ("en/", "en"), ("zh/", "zh")):
+                    for page in ("index.html", "test-book/index.html"):
+                        html = (out / prefix / page).read_text()
+                        self.assertIn(f'<html lang="{config.bcp47(lang)}" data-lang="{lang}"', html)
+                        self.assertIn(f'data-lang-set="{lang}" aria-current="page"', html)
+                        self.assertIn(f'aria-label="{site.t(lang, "nav_site")}"', html)
+                self.assertIn(f'<html lang="{config.bcp47(default)}">', (out / "404.html").read_text())
+
     def test_single_language_site_has_no_localized_catalogues(self):
-        self.site = replace(self.site, languages=["zh"])
+        self.site = replace(self.site, languages=["zh"], default_language="zh")
         out = self.run_build([])
         manifest = json.loads((out / "manifest.json").read_bytes())
         self.assertEqual(manifest["localized_catalogue_sha256"], {})
@@ -1289,13 +1304,13 @@ class SharedLanguageTest(unittest.TestCase):
             for other in self.SCRIPTS:
                 self.assertEqual(self.run_script(other, stored=stored, nav="zh-CN")["lang"], "en", f"{picked_on} → {other}")
 
-    def test_query_beats_choice_and_browser_language_is_the_fallback(self):
+    def test_query_beats_choice_and_each_page_uses_its_own_default(self):
         for which in self.SCRIPTS:
             result = self.run_script(which, search="?lang=zh", stored={"tr-lang": "en"})
             self.assertEqual(result["lang"], "zh", which)
             self.assertEqual(result["stored"], {"tr-lang": "zh"}, which)
             self.assertEqual(self.run_script(which, search="?lang=invalid", stored={"tr-lang": "en"})["lang"], "en", which)
-            self.assertEqual(self.run_script(which, nav="en-US")["lang"], "zh" if which == "slides" else "en", which)
+            self.assertEqual(self.run_script(which, nav="en-US")["lang"], "zh" if which in ("slides", "site") else "en", which)
             self.assertEqual(self.run_script(which, nav="zh-TW")["lang"], "zh", which)
 
     def test_language_from_a_shared_link_carries_over_to_the_next_page(self):

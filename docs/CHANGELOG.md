@@ -2,6 +2,10 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
+## [Unreleased]
+
+- 书目和书籍主页首次访问默认使用英文。下游可在 `site.toml` 的 `[site]` 中设置 `default_language = "zh"` 以中文打开，或选择其他已启用语言。未启用英文且省略配置时取语言列表首项。分享链接和读者保存的选择优先。
+
 ## [1.32.2] - 2026-12-02
 
 - 下游可以在同级 `filemap.project.json` 中登记自有页面和书稿。升级器保留下游分片，本地检查和 CI 按端点核对路径并选测。见[下游文件登记](UPGRADING.md#下游文件登记)。
