@@ -30,7 +30,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 import tbook
-from tbook import config, doctor, lean, leanverify, paths, releases, serve, site, slides
+from tbook import config, doctor, lean, leanverify, paths, releases, serve, site, slides, theme
 
 GID_3V = "D5/S1/Deficit/DeficitThreeValued.deficit_three_valued"
 GID_INT = "D5/S1/Deficit/DeficitInteger.deficit_integer"
@@ -439,6 +439,13 @@ class StaticSiteTest(SiteCase):
 
 
 class SiteBuildTest(SiteCase):
+    def setUp(self):
+        super().setUp()
+        generated = self.tmp / "generated"
+        generated.mkdir()
+        (generated / "tokens.css").write_text(theme.css(theme.load_tokens()), encoding="utf-8")
+        self.enterContext(mock.patch.object(paths, "GENERATED", generated))
+
     def test_empty_release_only_site_needs_no_github_access(self):
         self.site = replace(self.site, pdf_release_only=True, epub_release_only=True, film_release_only=True)
         with (mock.patch.object(releases, "pdf_assets") as fetch_assets,
@@ -626,6 +633,17 @@ class SiteBuildTest(SiteCase):
         self.assertIn('href="./?lang=en" data-lang-set="en"', (out / "index.html").read_text())
         self.assertIn('id="book-title"', (out / "en" / "index.html").read_text())
         self.assertIn('data-page-lang="zh"', (out / "zh" / "en" / "index.html").read_text())
+
+    def test_casefolded_configured_slug_reserves_the_language_route(self):
+        self.site = replace(self.site, languages=["zh", "en-GB", "en"])
+        make_book(self.tmp, "en-gb")
+        out = self.run_build([])
+        manifest = json.loads((out / "manifest.json").read_bytes())
+        self.assertEqual(manifest["localized_catalogue_sha256"], {
+            lang: hashlib.sha256((out / lang / "index.html").read_bytes()).hexdigest()
+            for lang in ("zh", "en")
+        })
+        self.assertFalse((out / "en-GB/index.html").exists())
 
     def test_single_language_site_has_no_localized_catalogues(self):
         self.site = replace(self.site, languages=["zh"])

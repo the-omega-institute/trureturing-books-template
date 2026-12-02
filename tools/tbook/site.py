@@ -66,6 +66,7 @@ from urllib.parse import quote, urlsplit
 from . import config, lean, mathrender, mdscan, paths, releases, render, site_pages, stats
 from .ledger import LEDGER_FILE
 from .model import OPEN, EditionModel, Env, load_book_models
+from .publication_boundary import catalogue_languages, write_catalogue
 
 SCHEMA = "trureturing-books.site.v1"
 SITE_THEME = paths.THEME / "site"
@@ -1810,8 +1811,7 @@ def build(site, books, out_dir: Path, only: set[str] | None = None, *, build_roo
     site_books = list(books) if parts is None else _site_books(list(books), out)
     langs = list(site.languages) or ["zh", "en"]
     book_slugs = {book.slug for book in site_books} | set(config.book_slugs())
-    folded_slugs = {slug.casefold() for slug in book_slugs}
-    route_langs = tuple(lang for lang in langs if lang.casefold() not in folded_slugs) if len(langs) > 1 else ()
+    route_langs = catalogue_languages(langs, book_slugs)
     reserved = {"index.html", "404.html", "assets", *MARKER_FILES, *route_langs, *book_slugs}
     pages = site_pages.parse(site.raw.get("site", {}))
     library = LIBRARY_ROUTE if pages.homepage else ""
@@ -1874,8 +1874,7 @@ def build(site, books, out_dir: Path, only: set[str] | None = None, *, build_roo
         directory = out / lang
         directory.mkdir(exist_ok=True)
         page = index_html(frame, views, lang).encode("utf-8")
-        (directory / "index.html").write_bytes(page)
-        localized_catalogues[lang] = hashlib.sha256(page).hexdigest()
+        localized_catalogues[lang] = write_catalogue(directory / "index.html", page)
         for slug in removed:
             (directory / slug / "index.html").unlink(missing_ok=True)
         for v in views:
