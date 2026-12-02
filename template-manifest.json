@@ -868,7 +868,7 @@
       "mode": "100644"
     },
     "tools/ci/harness_release.py": {
-      "sha256": "a58ba8e59659671d26a30bcdf8f16fe86e6071588290e840b4543c016773dee4",
+      "sha256": "cde09088018800d0917a43b8044785995aeeba096b46b6ecdbc12dc113257ccb",
       "mode": "100644"
     },
     "tools/ci/pages_rate.py": {
@@ -1432,7 +1432,7 @@
       "mode": "100644"
     },
     "tools/tests/test_stable_dependencies.py": {
-      "sha256": "431b5ca75fbfacde1e80f474933996ac361202b3d49a8cf6459f36b7bf4a301b",
+      "sha256": "47782b189a8878814e78f839e07f8eb37994bfdb577618ab7f9e2728cffc886b",
       "mode": "100644"
     },
     "tools/tests/test_stats.py": {

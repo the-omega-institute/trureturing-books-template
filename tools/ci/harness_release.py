@@ -8,7 +8,7 @@ import tempfile
 import tomllib
 from pathlib import Path
 
-from tbook.template import TemplateConfig
+from tbook.template import TemplateConfig, parse_semver
 
 REPOSITORY = "chrono-harness/chrono-harness-copier"
 SOURCE = f"gh:{REPOSITORY}"
@@ -21,10 +21,14 @@ PREFIXES = (".chrono-harness/", ".config/mise/conf.d/", ".github/ISSUE_TEMPLATE/
 FILES = {"CLAUDE.md", "AGENTS.md", ".github/dependabot.yml", ".github/roadmap.cjs", *WORKFLOWS}
 
 
-def version(tag: str) -> tuple[int, ...]:
-    if not re.fullmatch(r"v(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", tag):
-        raise ValueError(f"Expected a stable vX.Y.Z release, got {tag!r}")
-    return tuple(map(int, tag[1:].split(".")))
+def version(tag: str, *, installed: bool = False) -> tuple:
+    number = r"(?:0|[1-9][0-9]*)"
+    pattern = rf"v{number}\.{number}\.{number}"
+    if installed:
+        pattern += rf"(?:-alpha\.{number})?"
+    if not re.fullmatch(pattern, tag):
+        raise ValueError(f"Invalid {'installed Copier tag' if installed else 'stable release tag'}: {tag!r}")
+    return parse_semver(tag[1:])
 
 
 def git(repo: Path, *args: str) -> bytes:
@@ -36,7 +40,7 @@ def pin_versions(source: str) -> dict[str, str]:
 
 
 def apply(root: Path, old: str, new: str) -> None:
-    if version(new) <= version(old):
+    if version(new) <= version(old, installed=True):
         print(f"Chrono Harness Copier already at {old}")
         return
     config = TemplateConfig.load(root)
