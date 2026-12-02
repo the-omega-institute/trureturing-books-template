@@ -374,6 +374,7 @@ def _harness_maintenance(path):
         ".config/mise/conf.d/.gitignore", ".config/mise/conf.d/books.toml", ".config/mise/conf.d/chrono-harness.toml",
         ".config/mise/conf.d/selected-chrono-harness.toml", ".config/mise/conf.d/template-bootstrap.toml",
         ".github/dependabot.yml", ".github/roadmap.cjs", ".github/workflows/check.yml",
+        ".github/workflows/file-checks.yml",
         ".github/workflows/dependabot-auto-merge.yml", ".github/workflows/issue-roadmap.yml",
         ".github/workflows/stable-dependencies.yml",
     }
