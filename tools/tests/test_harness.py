@@ -44,7 +44,7 @@ gh() { printf '%s\n' "$PR_DETAILS"; }
 git() {
     case "$*" in
         "rev-list --parents -n 1 HEAD") printf '%s\n' "$MERGE_PARENTS" ;;
-        "merge-base --is-ancestor base origin/main") [[ "$BASE_MATCHES" == true ]] ;;
+        "merge-base --is-ancestor $EXPECTED_BASE origin/main") [[ "$BASE_MATCHES" == true ]] ;;
         "rev-parse HEAD^1") echo base ;;
         "rev-parse HEAD") echo merge ;;
         *) return 1 ;;
@@ -54,12 +54,13 @@ mise() { printf '%s\n' "$*"; }
 """
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "output"
+            base_sha = "a" * 40
             metadata = dict(
                 DEFAULT_BRANCH="main", GITHUB_REF_TYPE="branch", PR_NUMBER="17",
                 GITHUB_REPOSITORY="owner/repo", GITHUB_REF_NAME="feature", GITHUB_SHA="head",
                 GITHUB_OUTPUT=str(output), GITHUB_EVENT_NAME="workflow_dispatch", BEFORE="",
-                PR_DETAILS="open\tmain\towner/repo\tfeature\thead",
-                MERGE_PARENTS="merge base head", BASE_MATCHES="true",
+                PR_DETAILS=f"open\tmain\t{base_sha}\towner/repo\tfeature\thead",
+                MERGE_PARENTS=f"merge {base_sha} head", BASE_MATCHES="true", EXPECTED_BASE=base_sha,
             )
 
             def run(script, **overrides):
@@ -69,19 +70,22 @@ mise() { printf '%s\n' "$*"; }
                 )
 
             self.assertEqual(run(resolver).returncode, 0)
-            self.assertEqual(output.read_text(), "merge-ref=refs/pull/17/merge\n")
-            for details in ("closed\tmain\towner/repo\tfeature\thead",
-                            "open\tdev\towner/repo\tfeature\thead",
-                            "open\tmain\tother/repo\tfeature\thead",
-                            "open\tmain\towner/repo\tother\thead",
-                            "open\tmain\towner/repo\tfeature\tstale"):
+            self.assertEqual(output.read_text(), f"merge-ref=refs/pull/17/merge\nbase-sha={base_sha}\n")
+            for details in (f"closed\tmain\t{base_sha}\towner/repo\tfeature\thead",
+                            f"open\tdev\t{base_sha}\towner/repo\tfeature\thead",
+                            f"open\tmain\t{base_sha}\tother/repo\tfeature\thead",
+                            f"open\tmain\t{base_sha}\towner/repo\tother\thead",
+                            f"open\tmain\t{base_sha}\towner/repo\tfeature\tstale",
+                            "open\tmain\tbad-base\towner/repo\tfeature\thead"):
                 with self.subTest(details=details):
                     self.assertNotEqual(run(resolver, PR_DETAILS=details).returncode, 0)
             self.assertNotEqual(run(resolver, GITHUB_REF_TYPE="tag").returncode, 0)
             self.assertNotEqual(run(resolver, PR_NUMBER="../17").returncode, 0)
             self.assertEqual(run(verify_tree).returncode, 0)
-            self.assertNotEqual(run(verify_tree, MERGE_PARENTS="merge base stale").returncode, 0)
-            self.assertNotEqual(run(verify_tree, MERGE_PARENTS="merge base head extra").returncode, 0)
+            self.assertNotEqual(run(verify_tree, MERGE_PARENTS=f"merge {base_sha} stale").returncode, 0)
+            self.assertNotEqual(run(verify_tree, MERGE_PARENTS=f"merge {base_sha} head extra").returncode, 0)
+            stale_base = "b" * 40
+            self.assertNotEqual(run(verify_tree, MERGE_PARENTS=f"merge {stale_base} head").returncode, 0)
             self.assertNotEqual(run(verify_tree, BASE_MATCHES="false").returncode, 0)
             invocation = run(check_filemap)
             self.assertEqual(invocation.returncode, 0, invocation.stderr)
