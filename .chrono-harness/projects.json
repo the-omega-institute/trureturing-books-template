@@ -144,7 +144,7 @@
           "tool": "sh",
           "argv": [
             "-ec",
-            "\"${TBOOK_PYTHON:-.venv/bin/python}\" -B .chrono-harness/verification/check-copier.py"
+            "python=${TBOOK_PYTHON:-.venv/bin/python}\nstage=$(mktemp -d)\ntrap 'rm -rf -- \"$stage\"' EXIT\n\"$python\" -m pip install --disable-pip-version-check --target \"$stage\" copier==9.19.1\nPYTHONPATH=\"$stage${PYTHONPATH:+:$PYTHONPATH}\" \"$python\" -B .chrono-harness/verification/check-copier.py"
           ]
         }
       }

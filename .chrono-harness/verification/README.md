@@ -44,6 +44,6 @@ The replay uses the installed Copier 9.19.1 and the checkout's
 byte for byte. It compares the real Dependabot admission expression with the
 render, then checks the book-only manifest refresh and the head passed to
 `gh pr merge`. The scheduled stable update has its own workflow and Python
-boundary checks. Native CI installs the Python dependency from `requirements.txt`.
+boundary checks. The registered verification operation installs Copier 9.19.1 in a temporary Python directory for this replay.
 The replay creates its render and executables in one temporary directory and
 removes it on exit.
