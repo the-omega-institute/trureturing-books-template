@@ -38,6 +38,7 @@ class FilemapTests(unittest.TestCase):
             return dedent(body.split("\n      - ", 1)[0].split("\n  setup:", 1)[0])
 
         resolver = script_for("Resolve the pull request for a manual rerun")
+        require_tree = script_for("Require a resolved merge tree for a manual rerun")
         verify_tree = script_for("Verify the pull request merge tree for a manual rerun")
         check_filemap = script_for("Check the book FILEMAP for this change")
         stubs = r"""
@@ -85,6 +86,8 @@ mise() { printf '%s\n' "$*"; }
                     self.assertNotEqual(run(resolver, PR_DETAILS=details).returncode, 0)
             self.assertNotEqual(run(resolver, GITHUB_REF_TYPE="tag").returncode, 0)
             self.assertNotEqual(run(resolver, PR_NUMBER="../17").returncode, 0)
+            self.assertEqual(run(require_tree, RESOLVER_RESULT="success").returncode, 0)
+            self.assertNotEqual(run(require_tree, RESOLVER_RESULT="failure").returncode, 0)
             self.assertEqual(run(verify_tree).returncode, 0)
             self.assertNotEqual(run(verify_tree, MERGE_PARENTS=f"{merge_sha} {base_sha} stale").returncode, 0)
             self.assertNotEqual(run(verify_tree, MERGE_PARENTS=f"{merge_sha} {base_sha} head extra").returncode, 0)

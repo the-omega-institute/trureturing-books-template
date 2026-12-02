@@ -180,7 +180,7 @@
       "mode": "100644"
     },
     ".github/workflows/check.yml": {
-      "sha256": "36d3dd5ae4d15151d2d34215f6f895bdeb6cea4926e9b3091fb0131233808a5a",
+      "sha256": "ec55ff1aea0432aa4c325ada51b748f8272e918407ab8bbc2f630046f0d333d6",
       "mode": "100644"
     },
     ".github/workflows/ci.yml": {
@@ -1236,7 +1236,7 @@
       "mode": "100644"
     },
     "tools/tests/test_harness.py": {
-      "sha256": "eaf292a672397470ca67bc4947d46ea8898d51d2cdaf9d699372c2203c6575f3",
+      "sha256": "12f3c47013839575ccaa670b88218435d6dd0e352219bd626fe7b6ab2e7798d8",
       "mode": "100644"
     },
     "tools/tests/test_heading_checks.py": {

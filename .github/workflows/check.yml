@@ -44,7 +44,7 @@ jobs:
           printf '%s\n' "merge-sha=$merge_sha" "base-sha=$base_sha" >> "$GITHUB_OUTPUT"
   setup:
     needs: resolve-manual-pr
-    if: ${{ !cancelled() && (github.event_name != 'workflow_dispatch' || needs.resolve-manual-pr.result == 'success') }}
+    if: ${{ !cancelled() }}
     name: ${{ matrix.runner == 'ubuntu-24.04' && (github.event_name != 'push' && 'Harness setup' || 'Push setup') || 'macOS setup' }}
     runs-on: ${{ matrix.runner }}
     strategy:
@@ -52,6 +52,16 @@ jobs:
       matrix:
         runner: [ubuntu-24.04, macos-15]
     steps:
+      - name: Require a resolved merge tree for a manual rerun
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          RESOLVER_RESULT: ${{ needs.resolve-manual-pr.result }}
+        run: |
+          if [[ "$RESOLVER_RESULT" != success ]]; then
+            echo 'Could not resolve one merge commit for this pull request.' >&2
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ needs.resolve-manual-pr.outputs.merge-sha }}
