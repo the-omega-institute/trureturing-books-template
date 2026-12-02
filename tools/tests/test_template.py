@@ -1071,6 +1071,19 @@ class HostFilemapTests(unittest.TestCase):
         result = json.loads((self.root / self.path).read_bytes())
         self.assertCountEqual(result["files"], [*self.new["files"], self.custom])
 
+    def test_local_edit_and_deletion_merge_with_disjoint_upstream_changes(self):
+        self.old["files"].append({"path": "local-only-delete", "owner": "host"})
+        self.baseline = json.dumps(self.old).encode()
+        self.base.files[self.path] = template.Entry(hashlib.sha256(self.baseline).hexdigest(), template.MODE_FILE)
+        edited = {"path": "old", "owner": "verification"}
+        self.local["files"] = [edited, self.old["files"][1], self.custom]
+        self.new["files"] = [self.old["files"][0], *self.new["files"], self.old["files"][2]]
+        up, actions = self.plan()
+        self.assertEqual(actions[0].kind, UPDATE)
+        self.assertEqual(template.apply_plan(self.root, up, actions), [])
+        result = json.loads((self.root / self.path).read_bytes())
+        self.assertCountEqual(result["files"], [edited, self.new["files"][1], self.custom])
+
     def test_already_adopted_custom_row_uses_exact_upstream_bytes(self):
         self.new["files"].append(self.custom)
         up, actions = self.plan()
@@ -1086,7 +1099,7 @@ class HostFilemapTests(unittest.TestCase):
         self.assertEqual((self.root / self.path).read_text(), newer)
 
     def test_conflicting_row_and_unverified_baseline_preserve_local_file(self):
-        for reason in ("same path", "digest", "deleted base row", "local policy", "duplicate"):
+        for reason in ("same path", "digest", "edit versus delete", "local policy", "duplicate"):
             with self.subTest(reason=reason):
                 self.conflicting_inputs(reason)
                 up, actions = self.plan(baseline=b"{}" if reason == "digest" else None)
@@ -1100,8 +1113,8 @@ class HostFilemapTests(unittest.TestCase):
         self.local = {**self.old, "files": [*self.old["files"], self.custom]}
         if reason == "same path":
             self.new["files"].append(dict(self.custom, owner="host"))
-        elif reason == "deleted base row":
-            self.local["files"].pop(0)
+        elif reason == "edit versus delete":
+            self.local["files"].pop(1)
         elif reason == "local policy":
             self.local["status"] = "inactive"
         elif reason == "duplicate":

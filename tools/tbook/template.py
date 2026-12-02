@@ -957,8 +957,16 @@ def _read_filemap(data: bytes) -> tuple[dict, dict]:
     return document, _unique_keys(rows)
 
 
+def _merged_row(base: str | None, local: str | None, incoming: str | None) -> str | None:
+    if local == base or local == incoming:
+        return incoming
+    if incoming == base:
+        return local
+    raise ValueError("conflicting FILEMAP row")
+
+
 def _merge_filemap(root: Path, up: Upstream, base: Manifest, tag_prefix: str) -> bytes | None:
-    """Carry downstream-added rows onto the upstream FILEMAP. Ambiguous ownership is a normal conflict."""
+    """Merge independent row edits against an authenticated baseline, including additions and deletions."""
     if not up.commit or not _inside(root, root / FILEMAP):
         return None
     # The fetched checkout is temporary. Only use baseline bytes that match the installed manifest.
@@ -978,19 +986,23 @@ def _merge_filemap(root: Path, up: Upstream, base: Manifest, tag_prefix: str) ->
         previous.pop("files")
         if json.dumps(local, sort_keys=True) != json.dumps(previous, sort_keys=True):
             return None
-        if any(local_rows.get(path) != row for path, row in old_rows.items()):
-            return None
-        for path in local_rows.keys() - old_rows.keys():
-            if path in new_rows and new_rows[path] != local_rows[path]:
-                return None
+        merged = {}
+        for path in old_rows.keys() | local_rows.keys() | new_rows.keys():
+            row = _merged_row(old_rows.get(path), local_rows.get(path), new_rows.get(path))
+            if row is not None:
+                merged[path] = row
     except (ValueError, KeyError, TypeError):
         return None
 
-    additions = [row for row in local_files if row["path"] not in old_rows and row["path"] not in new_rows]
-    if not additions:
+    if merged == new_rows:
         return incoming
-    # Keep the template's one-line-per-file format for code review.
-    files = sorted(updated["files"] + additions, key=lambda row: row["path"])
+    # Keep each row's original field order and the template's one-line-per-file format.
+    originals = {row["path"]: row for row in updated["files"]}
+    for row in local_files:
+        path = row["path"]
+        if merged.get(path) == local_rows[path]:
+            originals[path] = row
+    files = [originals[path] for path in sorted(merged)]
     parts = []
     for key, field_value in updated.items():
         if key == "files":
