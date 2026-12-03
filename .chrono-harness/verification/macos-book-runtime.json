@@ -3,8 +3,7 @@
   "python": "2ed35c02461cc1cb19691d5156be37e289e84528e3c55e8f49bd7493505043cb",
   "browsers": {
     "chromium-1255": "1191ac4f9361df07c05c68505fb95273bef77348271f224f34ab70d7d7ccf3b1",
-    "chromium_headless_shell-1255": "c51e36ba44463f36f650b3f88e4a2fdf824cad327516a69534f85e53df60d2f3",
-    "ffmpeg-1013": "cd0e628c24f5f8a5836ff54e892681a709d15ff60893fd1ce626d475fddbcfc0"
+    "chromium_headless_shell-1255": "c51e36ba44463f36f650b3f88e4a2fdf824cad327516a69534f85e53df60d2f3"
   },
   "fonts": {
     "/System/Library/Fonts/Apple Braille Outline 6 Dot.ttf": "aa7570d12d0bd44ef0d736683b600efa0c6eb28ab118a9261009cce1aa06aa1a",
@@ -202,18 +201,18 @@
     "/System/Library/Fonts/Supplemental/Zapfino.ttf": "f30e7620766b57a7dc73a43fa415b0ecd81a655684c41255abe5910fc7cd1fdd",
     "/System/Library/Fonts/Symbol.ttf": "fbd16f271abb9bb55708a15c138e3a45924dec215541e95595f7a6918304d867",
     "/System/Library/Fonts/ZapfDingbats.ttf": "8733fa2693d29fa75de52f6893bdfe0b224349c01a1596cf5b9ba2e3d8e81a40",
-    "/System/Library/Fonts/ヒラギノ丸ゴ ProN W4.ttc": "1129e740671eb79e89d820dfc9142adf647ee5e2594b59539cb9c243ae4ea1e0",
-    "/System/Library/Fonts/ヒラギノ明朝 ProN.ttc": "36adcf3dcbec5880364487b380178c6388fcf518cec729ba18a855e71b69495c",
-    "/System/Library/Fonts/ヒラギノ角ゴシック W0.ttc": "5c8cb449d9e69e17e71d07c9bbbc17b839b0f6447a6359195b11dfaa4742b66d",
-    "/System/Library/Fonts/ヒラギノ角ゴシック W1.ttc": "f2fb620234e6e189326051b73e8b422855eae85eaaf3b442f6647f80cf86346c",
-    "/System/Library/Fonts/ヒラギノ角ゴシック W2.ttc": "4c3e37c0c3949beff00f3054fb724af46630d3ef2456cecc6259c8efe773ce01",
-    "/System/Library/Fonts/ヒラギノ角ゴシック W3.ttc": "833776a6fd68e2c71c0c52fd8041195bd3d0a336cdb278170b7ad71c7e1b3475",
-    "/System/Library/Fonts/ヒラギノ角ゴシック W4.ttc": "e1ee608f584acdaffc898efac7e2c9fa1c19457474bf215f6b7031ca720993d1",
-    "/System/Library/Fonts/ヒラギノ角ゴシック W5.ttc": "ae3189442e5a293c1c1eb7dd09e163d6b8ded7f859e670b36317a980076a0f6a",
-    "/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc": "790fe535987adc662e83489e162dc54c1e50be8de15169300082f6cc7a082e4e",
-    "/System/Library/Fonts/ヒラギノ角ゴシック W7.ttc": "8ad617835895e4fb7ee4fc6ddc50f2be323f21506088b945f910c0ff89dd15c9",
-    "/System/Library/Fonts/ヒラギノ角ゴシック W8.ttc": "a304348b075d4383d2d5aa7a67be10688883b5189f7a1e3efe804c749b20339c",
-    "/System/Library/Fonts/ヒラギノ角ゴシック W9.ttc": "eb2d294fdc4e833705bd8a629097e6f40e59a03da8f12929a2d03b03182c28f0",
+    "/System/Library/Fonts/\u30d2\u30e9\u30ad\u3099\u30ce\u4e38\u30b3\u3099 ProN W4.ttc": "1129e740671eb79e89d820dfc9142adf647ee5e2594b59539cb9c243ae4ea1e0",
+    "/System/Library/Fonts/\u30d2\u30e9\u30ad\u3099\u30ce\u660e\u671d ProN.ttc": "36adcf3dcbec5880364487b380178c6388fcf518cec729ba18a855e71b69495c",
+    "/System/Library/Fonts/\u30d2\u30e9\u30ad\u3099\u30ce\u89d2\u30b3\u3099\u30b7\u30c3\u30af W0.ttc": "5c8cb449d9e69e17e71d07c9bbbc17b839b0f6447a6359195b11dfaa4742b66d",
+    "/System/Library/Fonts/\u30d2\u30e9\u30ad\u3099\u30ce\u89d2\u30b3\u3099\u30b7\u30c3\u30af W1.ttc": "f2fb620234e6e189326051b73e8b422855eae85eaaf3b442f6647f80cf86346c",
+    "/System/Library/Fonts/\u30d2\u30e9\u30ad\u3099\u30ce\u89d2\u30b3\u3099\u30b7\u30c3\u30af W2.ttc": "4c3e37c0c3949beff00f3054fb724af46630d3ef2456cecc6259c8efe773ce01",
+    "/System/Library/Fonts/\u30d2\u30e9\u30ad\u3099\u30ce\u89d2\u30b3\u3099\u30b7\u30c3\u30af W3.ttc": "833776a6fd68e2c71c0c52fd8041195bd3d0a336cdb278170b7ad71c7e1b3475",
+    "/System/Library/Fonts/\u30d2\u30e9\u30ad\u3099\u30ce\u89d2\u30b3\u3099\u30b7\u30c3\u30af W4.ttc": "e1ee608f584acdaffc898efac7e2c9fa1c19457474bf215f6b7031ca720993d1",
+    "/System/Library/Fonts/\u30d2\u30e9\u30ad\u3099\u30ce\u89d2\u30b3\u3099\u30b7\u30c3\u30af W5.ttc": "ae3189442e5a293c1c1eb7dd09e163d6b8ded7f859e670b36317a980076a0f6a",
+    "/System/Library/Fonts/\u30d2\u30e9\u30ad\u3099\u30ce\u89d2\u30b3\u3099\u30b7\u30c3\u30af W6.ttc": "790fe535987adc662e83489e162dc54c1e50be8de15169300082f6cc7a082e4e",
+    "/System/Library/Fonts/\u30d2\u30e9\u30ad\u3099\u30ce\u89d2\u30b3\u3099\u30b7\u30c3\u30af W7.ttc": "8ad617835895e4fb7ee4fc6ddc50f2be323f21506088b945f910c0ff89dd15c9",
+    "/System/Library/Fonts/\u30d2\u30e9\u30ad\u3099\u30ce\u89d2\u30b3\u3099\u30b7\u30c3\u30af W8.ttc": "a304348b075d4383d2d5aa7a67be10688883b5189f7a1e3efe804c749b20339c",
+    "/System/Library/Fonts/\u30d2\u30e9\u30ad\u3099\u30ce\u89d2\u30b3\u3099\u30b7\u30c3\u30af W9.ttc": "eb2d294fdc4e833705bd8a629097e6f40e59a03da8f12929a2d03b03182c28f0",
     "/System/Library/PrivateFrameworks/FontServices.framework/Resources/Reserved/PingFangUI.ttc": "ae0aeea8ce656655e84f947143eea225954845f97c110b4ef1efd83472850733"
   },
   "programs": {
@@ -277,10 +276,10 @@
     "/opt/homebrew/etc/openssl@4/certs": "5beb567a05624c3f2d67532feec8cf5788b112e83fa573a338477849e09a746a"
   },
   "book_fonts": "4afa88dd4b6896f653a6184029106f9c46172299bbbaf118a4a2a39a76d5052b",
-  "browser_programs": [
-    "chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
-    "chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell"
-  ],
+  "browser_programs": {
+    "full": "chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+    "headless": "chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell"
+  },
   "stdlib_only": [
     "test_harness.AcceptanceTests",
     "test_harness.FilemapTests",

@@ -46,13 +46,26 @@ class ProofRuntimeTests(unittest.TestCase):
                 (directory / "member").write_bytes(name.encode())
                 values[name] = hashlib.sha256(b"member\0F" + hashlib.sha256(name.encode()).digest()).hexdigest()
             (root / "macos-book-runtime.json").write_text(json.dumps({
-                "npm": values["node_modules"], "browsers": {"chromium": values["chromium"]}, "fonts": {},
+                "npm": values["node_modules"], "browsers": {"chromium": values["chromium"], "full": "absent"},
+                "browser_programs": {"headless": "chromium/member", "full": "full/member"}, "fonts": {},
                 "stdlib_only": ["fixed.CodeTests"]}))
             with patch.dict(verify.__globals__, HERE=root, font_paths=set), \
                     patch.dict(os.environ, PLAYWRIGHT_BROWSERS_PATH=str(root / "cache"), PW_CHROMIUM_PATH=""), \
                     patch.object(Path, "cwd", return_value=root):
                 with patch.dict(verify.__globals__, Path=lambda value: folders.get(value, Path(value))):
                     verify(python_tests=(), browser_tests=False, node_tests=True)
+                    with patch.dict(os.environ, PW_CHROMIUM_PATH=str(root / "cache/full/member")):
+                        with self.assertRaisesRegex(ValueError, "missing installed directory.*full"):
+                            verify(python_tests=(), browser_tests=False, node_tests=True)
+                    local_cache = folders["node_modules"] / "playwright-core/.local-browsers"
+                    local_cache.mkdir(parents=True)
+                    (local_cache / "chromium").mkdir()
+                    (local_cache / "chromium/member").write_bytes(b"chromium")
+                    with patch.dict(os.environ, PLAYWRIGHT_BROWSERS_PATH="0"):
+                        verify(python_tests=(), browser_tests=False, node_tests=True)
+                        (local_cache / "chromium/member").write_bytes(b"changed")
+                        with self.assertRaisesRegex(ValueError, "chromium: expected SHA-256"):
+                            verify(python_tests=(), browser_tests=False, node_tests=True)
                     (folders["node_modules"] / "member").write_bytes(b"damaged")
                     with self.assertRaisesRegex(ValueError, "expected SHA-256"):
                         verify(python_tests=(), browser_tests=False, node_tests=True)
