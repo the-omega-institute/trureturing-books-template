@@ -1,0 +1,82 @@
+name: Observe inputs selected by the macOS book operation
+on:
+  push:
+    branches: [ci/312-macos-book-assets]
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [template, rotor]
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: experiment
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: retained
+          ref: 2b2c8ba7f103cba0ecc8506ae92410ec45312600
+          sparse-checkout: .rotor-unit
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: matrix.case == 'template'
+        with:
+          path: books
+          ref: b84b97dae05fe6f655b1b1e74ee1e39194f2849e
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
+        with:
+          version: 2026.11.12
+          cache: false
+          install: false
+      - name: Prepare upstream template identities
+        if: matrix.case == 'template'
+        working-directory: books
+        run: |
+          mkdir "$RUNNER_TEMP/macos-selected-inputs"
+          jq -n --arg b "$(git rev-parse HEAD^)" --arg c "$(git rev-parse HEAD)" '{baseline:$b,candidate:$c}' > "$RUNNER_TEMP/macos-selected-inputs/identities.json"
+      - name: Restore the actual downstream two-file revision
+        if: matrix.case == 'rotor'
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/macos-selected-inputs"
+          cp retained/.rotor-unit/identities.json "$RUNNER_TEMP/macos-selected-inputs/"
+          ids=retained/.rotor-unit/identities.json
+          git init --bare "$RUNNER_TEMP/book.git"
+          git -C "$RUNNER_TEMP/book.git" fetch --depth=1 https://github.com/the-omega-institute/trureturing-books.git "$(jq -r .upstream "$ids")"
+          git -C "$RUNNER_TEMP/book.git" fetch "$PWD/retained/.rotor-unit/check.bundle" 'refs/rotor-unit/*:refs/rotor-unit/*'
+          git -C "$RUNNER_TEMP/book.git" update-ref refs/heads/book "$(jq -r .candidate "$ids")"
+          git clone --local --branch book "$RUNNER_TEMP/book.git" books
+          git -C books remote set-url origin https://github.com/the-omega-institute/trureturing-books.git
+          git -C books diff --stat "$(jq -r .baseline "$ids")" "$(jq -r .candidate "$ids")" | tee "$RUNNER_TEMP/macos-selected-inputs/delta.txt"
+      - name: Install the native publication dependencies
+        working-directory: books
+        run: |
+          set -euo pipefail
+          mise trust
+          python3 -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --no-audit --no-fund
+          ./node_modules/.bin/playwright install chromium
+      - name: Run the selected book and JavaScript checks
+        working-directory: books
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/macos-selected-inputs"
+          base=$(jq -r .baseline "$evidence/identities.json")
+          candidate=$(jq -r .candidate "$evidence/identities.json")
+          test "$(git rev-parse HEAD)" = "$candidate"
+          if test "${{ matrix.case }}" = rotor; then export GITHUB_REPOSITORY=the-omega-institute/trureturing-books; fi
+          python3 ../experiment/.github/measure-native-book.py "$base" "$candidate"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: macos-book-assets-${{ matrix.case }}
+          path: ${{ runner.temp }}/macos-selected-inputs
+          retention-days: 3
