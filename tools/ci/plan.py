@@ -1345,7 +1345,7 @@ def write_outputs(result):
                       **{k.replace("-", "_"): v for k, v in result["tasks"].items()},
                       build_matrix={"include": result["exports"]}, viz_matrix={"include": result["viz"]},
                       slow_matrix={"include": result["slow"]}, film_matrix={"include": result["films"]},
-                      still_matrix={"include": result["stills"]}, browser_matrix={"include": result["browser"]})
+                      still_matrix={"include": result["stills"]}, browser_matrix={"shard": [row["shard"] for row in result["browser"]]})
         with open(output, "a", encoding="utf-8") as f:
             for key, value in fields.items():
                 f.write(f"{key}={json.dumps(value, ensure_ascii=False, separators=(',', ':'))}\n")
