@@ -1,7 +1,7 @@
 name: Observe selected macOS book and compiler inputs
 on:
   push:
-    branches: [ci/264-macos-input-observation]
+    branches: [ci/312-integrated-browser-selection]
 permissions:
   contents: read
 jobs:
@@ -60,28 +60,20 @@ jobs:
           export GITHUB_REPOSITORY=the-omega-institute/trureturing-books
           ./tbook test --base "$base" --list > "$evidence/selection.json"
           suite=books/quantum-geometry/viz/tests/arc-completeness-missing-gap-sandbox.test.mjs
-          changed=node_modules/playwright-core/package.json
-          cp "$changed" "$RUNNER_TEMP/original-playwright.json"
-          echo ' ' >> "$changed"
+          cache="$HOME/Library/Caches/ms-playwright"
+          mv "$cache/ffmpeg-1013" "$RUNNER_TEMP/unused-ffmpeg"
           set +e
-          mise run harness-check --base "$base" --head "$candidate" --book-action node-suite --suite "$suite" > "$evidence/damaged.stdout" 2> "$evidence/damaged.stderr"
-          damaged=$?
+          mise run harness-check --base "$base" --head "$candidate" --book-action node-suite --suite "$suite" > "$evidence/integrated.stdout" 2> "$evidence/integrated.stderr"
+          result=$?
           set -e
-          mv "$RUNNER_TEMP/original-playwright.json" "$changed"
-          echo "$damaged" > "$evidence/damaged.exit"
-          set +e
-          DEBUG=pw:api mise run harness-check --base "$base" --head "$candidate" --book-action node-suite --suite "$suite" > "$evidence/suite.stdout" 2> "$evidence/suite.stderr"
-          suite_status=$?
-          mise run harness-check --base "$base" --head "$candidate" --book-action test > "$evidence/book.stdout" 2> "$evidence/book.stderr"
-          book_status=$?
-          set -e
-          echo "$suite_status" > "$evidence/suite.exit"
-          echo "$book_status" > "$evidence/book.exit"
-          test "$damaged" -ne 0 && grep -F 'node_modules: expected SHA-256' "$evidence/damaged.stderr"
-          test "$suite_status" -eq 0 && test "$book_status" -eq 0
+          echo "$result" > "$evidence/integrated.exit"
+          test "$result" -ne 0 && grep 'missing installed directory.*ffmpeg-1013' "$evidence/integrated.stderr"
+          node -- "$suite" > "$evidence/actual.stdout" 2> "$evidence/actual.stderr"
+          grep '366/366 passed' "$evidence/actual.stdout"
+          mv "$RUNNER_TEMP/unused-ffmpeg" "$cache/ffmpeg-1013"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: macos-integrated-rotor-acceptance
+          name: macos-verified-component-selection
           path: ${{ runner.temp }}/macos-selected-inputs
           retention-days: 3
