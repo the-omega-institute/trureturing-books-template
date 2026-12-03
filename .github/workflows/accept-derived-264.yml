@@ -76,7 +76,8 @@ jobs:
           cd "$RUNNER_TEMP/candidate"
           if test -d .chrono-harness/state; then
             mkdir -p "$RUNNER_TEMP/receipt/state"
-            cp -a .chrono-harness/state/. "$RUNNER_TEMP/receipt/state/"
+            find .chrono-harness/state -maxdepth 1 -type f -name 'run-*.json' -exec cp {} "$RUNNER_TEMP/receipt/state/" \;
+            if test -f .chrono-harness/state/local/context.json; then cp .chrono-harness/state/local/context.json "$RUNNER_TEMP/receipt/state/context.json"; fi
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
