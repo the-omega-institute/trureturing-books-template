@@ -43,7 +43,11 @@ overrides bypass fixed CI recipes.
 
 The replay uses the installed Copier 9.19.1 and the checkout's
 `.chrono-harness/template-answers.yml` to render and compare the actual installer
-byte for byte. It compares the real Dependabot admission expression with the
+byte for byte. When the host selects a later stable Copier tag, the replay also
+renders that exact official release and checks the installed bytes and workflow
+against both renders. The newer tag requires access to the official Copier
+repository. The five verified projections refer to the pinned source above.
+It compares the real Dependabot admission expression with the
 render, then checks the book-only manifest refresh and the head passed to
 `gh pr merge`. The scheduled stable update has its own workflow and Python
 boundary checks. The registered verification operation installs Copier 9.19.1 in a temporary Python directory for this replay.

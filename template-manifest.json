@@ -64,11 +64,11 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/README.md": {
-      "sha256": "e706045f41cd32560fbff0b7df6c566ff745c8922a79246f9be81bccb8b5ea4e",
+      "sha256": "e1e97065fa8b2dd83caaa61910f7f85f9bbb4c1b7124972239126b36e347cfd2",
       "mode": "100644"
     },
     ".chrono-harness/verification/check-copier.py": {
-      "sha256": "e444e6f5545e7d10f42cf7d838215a8788bcc1d9da62f60f654633163e696fcc",
+      "sha256": "6b97acee597e5c1daa43fcd8a3c8a2d6eb864e7c446e144cec83a9d67fa65392",
       "mode": "100644"
     },
     ".chrono-harness/verification/check.sh": {

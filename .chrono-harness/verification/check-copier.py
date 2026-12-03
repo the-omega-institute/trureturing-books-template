@@ -1,6 +1,7 @@
 """Check the released Copier proof and replay the installation for this checkout."""
 import hashlib
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -23,6 +24,8 @@ PROJECTIONS = {
     ("--delivery",): ".github/delivery_decisions.py",
 }
 # chrono-harness/chrono-harness-copier at 5c21cb4299ace780304f898ef900d3824b7723ed.
+REFERENCE_TAG = "v0.1.68"
+COPIER_SOURCE = "gh:chrono-harness/chrono-harness-copier"
 RELEASE_SUMS = "adcc69339e9abf215b8443f0dca453ec0e855f71a1cb7f54fcb1795b9733ac58"
 
 
@@ -42,14 +45,9 @@ def compare_projections(source, binary):
             raise SystemExit(f"Copier executable projection differs: {path}")
 
 
-def compare_host(source, destination):
-    answers = yaml.safe_load((HOST / ".chrono-harness/template-answers.yml").read_bytes())
-    if (answers.pop("_src_path"), answers.pop("_commit")) != (
-        "gh:chrono-harness/chrono-harness-copier", "v0.1.68"
-    ):
-        raise SystemExit("The host answers must select the registered Copier release")
-    run_copy(str(source), destination, data=answers, defaults=True, quiet=True,
-             skip_tasks=True, settings=Settings())
+def compare_host(source, destination, answers, *, vcs_ref=None):
+    run_copy(str(source), destination, vcs_ref=vcs_ref, data=answers, defaults=True,
+             quiet=True, skip_tasks=True, settings=Settings())
     if (destination / INSTALLER).read_bytes() != (HOST / INSTALLER).read_bytes():
         raise SystemExit(f"Installed file differs from the selected Copier render: {INSTALLER}")
     # The book workflow also refreshes the manifest from the trusted base when
@@ -120,7 +118,16 @@ def main():
             out.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(FIXTURE / name, out)
         compare_projections(source, stage / "released")
-        compare_host(source, stage / "host")
+        answers = yaml.safe_load((HOST / ".chrono-harness/template-answers.yml").read_bytes())
+        installed_source = answers.pop("_src_path")
+        installed_tag = answers.pop("_commit")
+        if installed_source != COPIER_SOURCE or not re.fullmatch(
+            r"v(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", installed_tag
+        ):
+            raise SystemExit("The host answers must select a stable release of the official Copier source")
+        compare_host(source, stage / "verified-host", answers)
+        if installed_tag != REFERENCE_TAG:
+            compare_host(COPIER_SOURCE, stage / "installed-host", answers, vcs_ref=installed_tag)
     verify_scheduled_update()
     print("Released Copier installer: five projections match, installer bytes and Dependabot admission match")
 
