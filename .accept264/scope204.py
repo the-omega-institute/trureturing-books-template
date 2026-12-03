@@ -6,6 +6,13 @@ def write(path,data): path.write_text(json.dumps(data,indent=2,ensure_ascii=Fals
 def commit(title): git('add','-A');git('commit','-qm',title);return git('rev-parse','HEAD')
 ids=json.loads(held.read_text()); initial=ids['baseline']; git('switch','--detach',initial); digest=hashlib.sha256(binary.read_bytes()).hexdigest();
 p=repo/f'.chrono-harness/config-{profile}.json';config=json.loads(p.read_text());next(row for row in config['environment']['inputs'] if row['id']=='installed-registration')['sha256']=digest
+release_recipe = pathlib.Path(sys.argv[6]).read_text()
+pin_file = repo / '.config/mise/conf.d/chrono-harness.toml'
+old = pin_file.read_text()
+current = old.index('[tools."http:chrono-judge-registration"]')
+end = old.index('\n[tools."http:chrono-judge-routes"]',current)
+pin_file.write_text(old[:current] + release_recipe.rstrip() + '\n' + old[end:])
+next(t for t in config['tools'] if t['id']=='chrono-judge-registration')['expected_version']='chrono-judge-registration 0.1.28'
 closure=config['input_closure']; closure['scope']='selected-tests'; rows=[]; groups={};
 for binding in closure['bindings']:
     consumer=binding['consumer']; domain=binding['id']; groups.setdefault(consumer,[]).append(domain); rows.append(dict(consumer=consumer,domain=domain,state='bound',bindings=[domain],reason=binding['kind']))
@@ -13,7 +20,7 @@ unknown={'test:tbook':'selected book Python packages, Node installation, Chromiu
 for consumer,reason in unknown.items():
     groups.setdefault(consumer,[]).append('unresolved-runtime');rows.append(dict(consumer=consumer,domain='unresolved-runtime',state='unresolved',bindings=[],reason=reason))
 closure['unresolved']=list(unknown.values());closure['coverage']={'schema':'chrono-input-coverage/v1','required':[{'consumer':k,'domains':v} for k,v in groups.items()],'rows':rows}; write(p,config)
-jp=repo/config['registries']['judges'];judges=json.loads(jp.read_text());next(j for j in judges['judges'] if j['id']=='registration')['sha256']=digest;write(jp,judges);base=commit('Register the candidate judge and the real Books input domains');git('push','origin',base+':refs/heads/main');git('fetch','origin','main');
+jp=repo/config['registries']['judges'];judges=json.loads(jp.read_text());next(j for j in judges['judges'] if j['id']=='registration').update(version='0.1.28',sha256=digest);write(jp,judges);base=commit('Register the candidate judge and the real Books input domains');git('push','origin',base+':refs/heads/main');git('fetch','origin','main');
 if case=='opaque':
     p=repo/'tools/tbook/pandoc.py'; p.write_bytes(p.read_bytes()+b'\n# Exercise the native obligation for the registered book tool.\n');
 else:
