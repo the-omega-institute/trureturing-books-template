@@ -19,6 +19,11 @@ jobs:
           ref: c038c8ab81503bf3bba6b0df70cdcddfd728ff1d
           fetch-depth: 0
           persist-credentials: false
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
+        with:
+          version: 2026.11.12
+          cache: false
+          install: false
       - name: Install the selected compiler and local book environment
         working-directory: books
         run: |
