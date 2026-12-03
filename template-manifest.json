@@ -1,7 +1,7 @@
 {
   "schema": "trureturing-books.template-manifest.v1",
   "template": "trureturing-books-template",
-  "version": "1.33.3",
+  "version": "1.34.0",
   "files": {
     ".chrono-harness/.gitignore": {
       "sha256": "dd4c1cc5a0ee9c56d696e84976634b38a9a50383af3dfad575d544bc5071ff24",
@@ -32,7 +32,7 @@
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
-      "sha256": "2debc1ecda0badd992cad70f3df9608234a553e16d7a9798adc3a5575713b643",
+      "sha256": "04e3a18fbdb9af0f18a57b558f143cf1a8ba9b2fb8ac05ba4376dbaab9e01856",
       "mode": "100644"
     },
     ".chrono-harness/install-tools.sh": {
@@ -40,7 +40,7 @@
       "mode": "100644"
     },
     ".chrono-harness/judges.json": {
-      "sha256": "93577711f6e2ca5cc1691979f4779d32a9c4b11e35e145b9776ed790cfaa063b",
+      "sha256": "a5f8fb33501c7c91bababfa46b2b377ab99b15061099ea6ce37456356d53db21",
       "mode": "100644"
     },
     ".chrono-harness/pr-policy.json": {
@@ -216,7 +216,7 @@
       "mode": "100644"
     },
     ".config/mise/conf.d/chrono-harness.toml": {
-      "sha256": "12343f6bfcbf3996358f1c4d448b550a623703cb8da9e81bea96e6ea4aef725a",
+      "sha256": "9874a7c70b50050ac56facfecb8202030c7bf82977aa1a30ce5e5312cc3945c6",
       "mode": "100644"
     },
     ".config/mise/conf.d/selected-chrono-harness.toml": {
@@ -264,7 +264,7 @@
       "mode": "100644"
     },
     ".github/actions/harness-tools/action.yml": {
-      "sha256": "237ac662014db88f5e184b50e0ad3007f02bb1d09ec4ca177098ade59cd06ab9",
+      "sha256": "9f34d4ed52a457dfe463072e750dc5c9f8d4f4db3861ef099054030aa6c73e18",
       "mode": "100644"
     },
     ".github/actions/resolve-lock/action.yml": {
@@ -368,7 +368,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "294ebab08bd61128f43ce4b80e67a742c14112ced497cc13576210ccd7c42998",
+      "sha256": "993a2a502cca3d2162899f58b2a98f2e9da47156b15bb9833e23608d43ed0ab1",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -392,7 +392,7 @@
       "mode": "100644"
     },
     "docs/UPGRADING.md": {
-      "sha256": "a4b12313cfc67f729570feb1bc2ccf0b8dca215ca78313ee5219b4f5e6f1d6a9",
+      "sha256": "e2cb9c58b1b51328908b875dc62bf667abe9cf08e7afda7f247e9ff5b24f477f",
       "mode": "100644"
     },
     "docs/VERIFICATION.md": {
