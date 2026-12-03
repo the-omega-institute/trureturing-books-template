@@ -180,7 +180,7 @@
       "mode": "100644"
     },
     ".github/workflows/check.yml": {
-      "sha256": "ec55ff1aea0432aa4c325ada51b748f8272e918407ab8bbc2f630046f0d333d6",
+      "sha256": "b01fc18f2b182f26571b025407d3911606a7ffad79727cf6933e8359a617d4c7",
       "mode": "100644"
     },
     ".github/workflows/ci.yml": {
@@ -244,7 +244,7 @@
       "mode": "120000"
     },
     "CLAUDE.md": {
-      "sha256": "d4bf7ad95c7583d0ae40a40da89af6ffca952e2e06f88006560ded269c6095c4",
+      "sha256": "45548c46b417baa1beb342481dd9f85d11d840b80c952428da5847177ff38ac7",
       "mode": "100644"
     },
     "CONTRIBUTING.md": {
@@ -260,7 +260,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "f2722a1dc933e823b20fe15d7c2cc6ec3c9cec72458795b87998e685fa9b0b0c",
+      "sha256": "627653ac244956f3af5d91bc8832e44af8503a8f55b498520fcaf7bc30c7750a",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -1236,7 +1236,7 @@
       "mode": "100644"
     },
     "tools/tests/test_harness.py": {
-      "sha256": "ff736c830694cf664142fe2c118e5c188fe5dea956e70408ae4dc194fce4546a",
+      "sha256": "2b24a7b8c4cc8a1eac00ca90dab6f92a578923e41c54431596becd5267375aca",
       "mode": "100644"
     },
     "tools/tests/test_heading_checks.py": {
