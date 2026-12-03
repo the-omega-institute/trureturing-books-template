@@ -654,97 +654,97 @@
     },
     {
       "from": "tool:mise",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:tbook"
     },
     {
       "from": "tool:bash",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:tbook"
     },
     {
       "from": "environment:TBOOK_PYTHON",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:tbook"
     },
     {
       "from": "environment:PANDOC",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:tbook"
     },
     {
       "from": "environment:PLAYWRIGHT_BROWSERS_PATH",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:tbook"
     },
     {
       "from": "tool:bash",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:template-manifest"
     },
     {
       "from": "environment:TBOOK_PYTHON",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:template-manifest"
     },
     {
       "from": "tool:sh",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:copier-install"
     },
     {
       "from": "environment:TBOOK_PYTHON",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:copier-install"
     },
     {
       "from": "environment:TMPDIR",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:copier-install"
     },
     {
       "from": "tool:sh",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:setup-proof"
     },
     {
       "from": "environment:RUSTUP_HOME",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:setup-proof"
     },
     {
       "from": "environment:RUSTUP_TOOLCHAIN",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:setup-proof"
     },
     {
       "from": "tool:sh",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:harness-projections"
     },
     {
       "from": "environment:RUSTUP_HOME",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:harness-projections"
     },
     {
       "from": "environment:RUSTUP_TOOLCHAIN",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:harness-projections"
     },
     {
       "from": "tool:sh",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:filemap-inventory"
     },
     {
       "from": "environment:RUSTUP_HOME",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:filemap-inventory"
     },
     {
       "from": "environment:RUSTUP_TOOLCHAIN",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:filemap-inventory"
     },
     {
