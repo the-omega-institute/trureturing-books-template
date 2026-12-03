@@ -46,6 +46,12 @@ def expected(path: Path, value: str, registered: str) -> None:
         raise ValueError(f'{path}: expected SHA-256 {registered}, got {value}')
 
 
+def installed_path(name: str) -> Path:
+    if name.startswith('mise:'):
+        return Path(os.environ.get('MISE_DATA_DIR') or Path.home() / '.local/share/mise') / name.removeprefix('mise:')
+    return Path(name)
+
+
 def font_paths() -> set[Path]:
     foundation = ctypes.CDLL('/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation')
     text = ctypes.CDLL('/System/Library/Frameworks/CoreText.framework/CoreText')
@@ -107,10 +113,12 @@ def verify_selected(*, python_tests: bool, browser_tests: bool, node_tests: bool
         for name, wanted in manifest['programs'].items():
             path = shutil.which(name)
             actual = str(Path(path).resolve()) if path else None
+            if wanted:
+                wanted = str(installed_path(wanted).resolve())
             if actual != wanted:
                 raise ValueError(f'{name} resolves to {actual}, expected {wanted}')
         for name, value in manifest['files'].items():
-            path = Path(name)
+            path = installed_path(name)
             expected(path, file_digest(path).hex(), value)
         for name, value in manifest['trees'].items():
             path = Path(name)
