@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "780d4cfe815d6e6c2cdfe112586d0faaf608c8bb49e02ea8edb506ac941305bb",
+      "sha256": "05bde4127b4ee125a6b93306cd969c5786e085ffcb794bd40dbe4b8ec6b77ab0",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -36,11 +36,11 @@
       "mode": "100644"
     },
     ".chrono-harness/config-linux-x86_64.json": {
-      "sha256": "49f0ae1bb8fef7a37a4280e1044828561abe45895920adc67496d7abbb63c9d6",
+      "sha256": "23de481961ccead425064c7a5b5b9d1bb7deab550cb1a8b9f34bc0da3bcd67c3",
       "mode": "100644"
     },
     ".chrono-harness/config-macos-aarch64.json": {
-      "sha256": "67d4bbc3f51a64b6be05a780c0f6d04007496a223dcabdb98315eebe57331421",
+      "sha256": "fc1bf9c8bfca7fa125bd5cead0666639d36d4f57d18adf691a36bf1b35eac2b6",
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
@@ -64,7 +64,7 @@
       "mode": "100644"
     },
     ".chrono-harness/projects.json": {
-      "sha256": "a74e58c60fe2ef810b64818766b4158fc5664d4b732ba6a187226f13335919f1",
+      "sha256": "f90e67cfe0867fe7e72ffdca571a0dceba7583ccdb2dc05c21538ff880fd630d",
       "mode": "100644"
     },
     ".chrono-harness/rules.json": {
@@ -80,7 +80,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/README.md": {
-      "sha256": "e1e97065fa8b2dd83caaa61910f7f85f9bbb4c1b7124972239126b36e347cfd2",
+      "sha256": "1fb1f801d29454f21be59e2ef25cacaf3ab1d977222c2bf5614c00fcb6abd9b0",
       "mode": "100644"
     },
     ".chrono-harness/verification/check-copier.py": {
@@ -89,6 +89,10 @@
     },
     ".chrono-harness/verification/check.sh": {
       "sha256": "1f12e541ddd33b5ae52340477088cb7359056b7b1e8ac8da55515214049be4f7",
+      "mode": "100644"
+    },
+    ".chrono-harness/verification/copier-requirements.txt": {
+      "sha256": "56c3c20b4d2af566b77eb6db555c8ede2ee2b3499a345b0ce058267c8cbd2211",
       "mode": "100644"
     },
     ".chrono-harness/verification/copier/.chrono-harness/ci/bootstrap.sh": {
