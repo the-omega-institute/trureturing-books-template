@@ -1482,10 +1482,18 @@ class BuildCacheWorkflowTests(unittest.TestCase):
                        for s in steps):
                 continue
             setup = next(s for s in steps if s.get("uses") == "./.github/actions/setup")
-            self.assertEqual(setup["with"].get("fonts"), "true", f"{wf}, job {job}")
+            fonts = setup["with"].get("fonts")
+            if (wf, job) == ("ci.yml", "build"):
+                for target, expected in (("html", False), ("pdf", True), ("epub", True)):
+                    self.assertEqual(gha_if(fonts, event="pull_request", ref="refs/pull/1/merge",
+                                            context={"matrix.target": target}), expected, target)
+            else:
+                self.assertEqual(fonts, "true", f"{wf}, job {job}")
             checked.append((wf, job))
         self.assertEqual(sorted(checked), [("ci.yml", "build"), ("pages.yml", "build"), ("release.yml", "build"),
                                            ("template-release.yml", "site")])
+
+    def test_system_font_packages_cover_playwright_fonts(self):
         text = (GITHUB_DIR / "actions" / "setup" / "action.yml").read_text(encoding="utf-8")
         block = re.search(r'if \[ "\$FONTS" = "true" \]; then\n(.*?)\n\s*fi\n', text, re.S).group(1)
         listed = set(re.findall(r"\b(x?fonts-[\w.-]+)", block))
@@ -1499,6 +1507,77 @@ class BuildCacheWorkflowTests(unittest.TestCase):
         playwright = set(r.stdout.split())
         self.assertTrue(playwright)
         self.assertLessEqual(playwright, listed, "fonts 'true' installs every font Playwright's --with-deps adds")
+
+    def test_chromium_install_is_bounded_and_cleans_up_on_linux(self):
+        install = next(step["run"] for step in action_steps("setup")
+                       if step.get("name") == "Install Chromium for Playwright")
+        # Keep every write inside the test directory, even if the step requests /etc.
+        stand_ins = r"""
+sudo() {
+    case "$1" in
+        mktemp) mktemp ./apt-XXXXXXXX ;;
+        tee) [[ "$2" == ./apt-* ]] && tee "$2" ;;
+        rm) [[ "$4" == ./apt-* ]] && rm -- "$4" ;;
+        *) return 1 ;;
+    esac
+}
+timeout() {
+    [[ "$1" == "--kill-after=15s" && "$2" == "8m" ]]
+    touch used-timeout
+    shift 2
+    "$@"
+}
+npx() {
+    [[ "$*" == "playwright install --with-deps chromium" ]]
+    touch ran-playwright
+    if [[ "$RUNNER_OS" == Linux ]]; then
+        grep -Fxq 'Acquire::Retries "2";' apt-*
+        grep -Fxq 'Acquire::http::Timeout "30";' apt-*
+        grep -Fxq 'Acquire::https::Timeout "30";' apt-*
+    fi
+    return "$INSTALL_RESULT"
+}
+"""
+        for runner_os, code in (("Linux", 0), ("Linux", 1), ("Linux", 124), ("macOS", 0), ("macOS", 1)):
+            with self.subTest(runner_os=runner_os, code=code), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                result = run_bash(stand_ins + install, root, {"RUNNER_OS": runner_os, "INSTALL_RESULT": str(code)})
+                self.assertEqual(result.returncode, code, result.stderr)
+                self.assertTrue((root / "ran-playwright").exists())
+                self.assertEqual((root / "used-timeout").exists(), runner_os == "Linux")
+                self.assertEqual(list(root.glob("apt-*")), [])
+
+    def test_system_package_installation_has_apt_deadlines(self):
+        install = next(step["run"] for step in action_steps("setup")
+                       if step.get("name") == "Install system fonts and ffmpeg")
+        stand_ins = r"""
+sudo() {
+    [[ "$1 $2 $3 $4" == "timeout --kill-after=15s 8m apt-get" ]]
+    shift 4
+    [[ "$1 $2 $3 $4 $5 $6" == "-o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30" ]]
+    shift 6
+    printf '%s\n' "$*" >> apt-calls
+    if [[ "$1" == "$FAIL_PHASE" ]]; then
+        return 124
+    fi
+}
+fc-cache() {
+    [[ "$*" == "-f" ]] && touch refreshed-fonts
+}
+"""
+        for phase in ("", "update", "install"):
+            with self.subTest(failing_phase=phase), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                result = run_bash(stand_ins + install, root, {"FONTS": "true", "FILMS": "true", "FAIL_PHASE": phase})
+                self.assertEqual(result.returncode, 124 if phase else 0, result.stderr)
+                calls = (root / "apt-calls").read_text().splitlines()
+                self.assertEqual(calls[0], "update -qq")
+                self.assertEqual(len(calls), 1 if phase == "update" else 2)
+                if phase != "update":
+                    self.assertTrue(calls[1].startswith("install -y -qq --no-install-recommends "))
+                    self.assertIn("fonts-noto-cjk", calls[1].split())
+                    self.assertIn("ffmpeg", calls[1].split())
+                self.assertEqual((root / "refreshed-fonts").exists(), not phase)
 
     def test_films_render_once_per_change(self):
         """ci.yml leaves the films to pages.yml on the default branch and to the release workflows on tags,

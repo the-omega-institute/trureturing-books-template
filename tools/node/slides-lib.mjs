@@ -18,6 +18,22 @@ import { parseGid, sourceUrl } from './lean-gid.mjs';
 
 export { GID_RE, parseGid } from './lean-gid.mjs';
 
+// DevTools resolves the exact element whose platform font was reported.
+export async function fontSample(cdp, nodeId) {
+  const { object } = await cdp.send('DOM.resolveNode', { nodeId });
+  try {
+    const { result, exceptionDetails } = await cdp.send('Runtime.callFunctionOn', {
+      objectId: object.objectId,
+      functionDeclaration: 'function () { return this.textContent.trim().slice(0, 40); }',
+      returnByValue: true,
+    });
+    if (exceptionDetails) throw new Error(exceptionDetails.text);
+    return result.value;
+  } finally {
+    await cdp.send('Runtime.releaseObject', { objectId: object.objectId });
+  }
+}
+
 // tools/node/slides-lib.mjs -> repository root (TBOOK_ROOT overrides, as in tools/tbook/paths.py)
 export const ROOT = resolve(process.env.TBOOK_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..', '..'));
 // Materialize palette derivatives for direct Node commands after a source-only checkout.

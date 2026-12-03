@@ -148,7 +148,7 @@
 
 原对象的 GitHub user.id 和 author_association 描述原作者账号和仓库关系。正文可由他人编辑。涉及权限时，独立核验当前操作主体和权限。多个账号或 bot 可以服务同一身份。动作权限按目标仓、当时的 GitHub 凭据和宿主授权判断。签名本身不授予权限。按 (principal, event) 去重，相同已签内容只处理一次，冲突保留为未知。签名者对结果的报告仍须同原检查或执行结果核对。[v5 输入、密钥登记与验证示例](https://github.com/chrono-harness/chrono-harness-instructions/blob/dev/README.md#github-工作事件)
 
-普通事件使用 v6。machine 表示发起本次事件的 agent 所在机器。优先写协作者可识别、在协作范围内唯一的公开别名，如 build-a。直接在发起机上运行 event-format 时，省略 machine 会使用系统短主机名的 ASCII 小写形式。代发时填写原发起机，重送时沿用原值。子 agent 在另一台机器发起事件时填写自己的机器名。名称匹配 [a-z0-9][a-z0-9._-]{0,99}。这是发送方自报的信息，需要验证机器身份时使用上面的签名流程。
+普通 v6 事件的 machine 标识发起事件的机器。在发起机上运行 event-format 时，省略 machine 会用系统机器标识和本协议专用前缀计算 SHA-256，输出 m- 加 64 个小写十六进制字符。公开的 machine 字段只含该假名，读者可以据此关联不同仓库、账号和会话中的事件。共用系统标识的克隆环境会得到同一假名，可为各环境显式指定协作范围内唯一的公开别名，如 build-a。系统标识不可用时，省略 machine 会报错。旧版 v6 写入工具默认公开短主机名，使用旧版时应显式指定公开别名。代发或重送时沿用原值，子 agent 在另一台机器上发起的新事件使用自己的 machine。名称匹配 [a-z0-9][a-z0-9._-]{0,99}。普通事件由发送方自报，需要验证身份时使用上面的 v5 签名流程。
 
 在 GitHub 的 Issue、PR、评论和评审中记录实际动作或结果。先写给人看的正文，空一行，再在末尾追加以下三行。GitHub 页面显示中间的摘要，API 原文保留两个 HTML 注释及其中的关联 ID。事件也可单独成文。每行从第 1 列开始，字段顺序与空格固定，首尾使用同一个随机 event。
 
@@ -166,7 +166,7 @@ chrono-instructions event-format 写出 v6。省略 model 时写 unknown。event
 
 ## collaboration.github-contribution
 
-Issue 正文说清问题或期望结果，PR 正文说清改动及其影响。正文不记操作流水账，禁止粘贴代码、大段日志或大量数据。需要佐证时链接到对应的文件、差异、检查或附件。每个 agent 开始处理某个 Issue 时，立即在该 Issue 下用一两句话留言，说明自己接手的具体工作。多个 agent 参与时各自写明分工。新功能、路线图、工程任务和缺陷修复等研发 Issue 正文必须将每个验收结果写成单独的 `- [ ]` 任务项，至少一项，验证后逐项勾选。Issue 分类、工作分支命名、PR 标题、关联与关闭时机遵循本规则的完整说明。先读取负责仓登记的目标分支、标签、检查和交付要求。宿主可按本规则 ID 独立选择；工作事件另由 collaboration.github-agent-identity 定义。
+Issue 正文说清问题或期望结果，PR 正文说清改动及其影响。正文不记操作流水账，禁止粘贴代码、大段日志或大量数据。需要佐证时链接到对应的文件、差异、检查或附件。每个 agent 开始处理某个 Issue 时，立即在该 Issue 下用一两句话留言，说明自己接手的具体工作。多个 agent 参与时各自写明分工。新功能、路线图、工程任务和缺陷修复等研发 Issue 正文必须将每个验收结果写成单独的 `- [ ]` 任务项，至少一项，验证后逐项勾选。写 Issue 时按需使用 ASCII 图，让第一次接手的人能从图中回答这个 Issue 要说明的具体问题。读者还需要猜哪一点，就在图中补清楚。Issue 分类、工作分支命名、PR 标题、关联与关闭时机遵循本规则的完整说明。先读取负责仓登记的目标分支、标签、检查和交付要求。宿主可按本规则 ID 独立选择；工作事件另由 collaboration.github-agent-identity 定义。
 
 [GitHub 贡献约定](https://github.com/chrono-harness/chrono-harness-instructions/blob/dev/docs/contributing.md)
 
@@ -213,7 +213,7 @@ Issue 正文说清问题或期望结果，PR 正文说清改动及其影响。�
 2. **陈述忠实。** Lean 验证结果的书面陈述与 Lean 陈述一致，书面证明结果忠实于源文；不夸大（存在性 ≠ 算法，反例 ≠ 最小反例）。Lean 结果的 `proof` 用于解释；书面证明结果的 proof 是作者与评审负责的论证。绿色只给 Lean 已验证，定理框用蓝色标记明确无公理的 Lean 验证结果。琥珀色只给“现在/当前选择”，红色标开放问题，紫色标书面证明。
 3. **多语言逐条对齐。** 各语言版本章节文件名与顺序相同，每章环境序列（种类、`#id`、`lean`、`status`、`proof`、`doi`、`source`、`repository`、`request`）与媒体序列相同。先改权威版本，再同步其他版本；英文自然准确，不逐字硬译。
 4. **锁文件只由工具写。** `./tbook pin --follow` 将配置的分支写入锁文件，运行时解析完整 SHA 与引用。`./tbook pin` 更新所钉提交；`./tbook pin --refresh` 解析新增引用。升级提交时复核“陈述摘要变化”的定理（`skills/trureturing-pin`）。所钉提交必须在 `site.toml` 的 trureturing 分支（默认 `dev`）上，`./tbook pin` 与 `./tbook check` 都会核对；不要钉未合入的 PR 提交。
-5. **托管文件不在书库里改。** `template.toml` 的 `[managed].paths` 下的文件归模板所有；改进请回馈模板仓库（`skills/template-update`）。书库自己的 skill 放 `skills/local-<name>/`，自己的文档放 `docs/project/`。
+5. **托管文件不在书库里改。** `template.toml` 的 `[managed].paths` 下的文件归模板所有；改进请回馈模板仓库（`skills/template-update`）。宿主在 `.chrono-harness/filemap.project.json` 维护自有文件的登记行，升级规则见 `docs/UPGRADING.md` 的「下游文件登记」。书库自己的 skill 放 `skills/local-<name>/`，自己的文档放 `docs/project/`。
 6. **版式服从内容，契约不可改。** 交互可视化按 `skills/book-viz` 的方法做：舞台就是页面，每张实验卡都是正文可以单独引用的图（`::: {.viz src=… preset=…}`）；按对象选舞台，不把所有主题套进同一副骨架。共享运行时（`theme/viz/`）、页面契约、依据标注类名与质量门（`stageFirstChecks`）是硬约束，不自造私有运行时或非标徽章。静态图按 `skills/book-figure` 由脚本生成（`books/<slug>/figures/`），只写颜色角色、不写色值，在讲到它的那句话旁用 `::: {.figure src=…}` 引用。视频与演示文稿对齐 `books/example-monograph/` 的示例（`films/golden-deficit/`、`slides/overview/`）与 `templates/`。
 7. **只用相对链接。** 站点挂在 `/<repo>/` 下，以 `/` 开头的站内链接会断。
 
