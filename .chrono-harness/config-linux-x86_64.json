@@ -962,7 +962,10 @@
           "input:proof-link-libc-nonshared-a",
           "input:proof-link-ld-linux-x86-64-so-2",
           "input:proof-link-crtends-o",
-          "input:proof-link-crtn-o"
+          "input:proof-link-crtn-o",
+          "tool:node",
+          "tool:python3",
+          "tool:git"
         ]
       },
       {
@@ -1007,7 +1010,11 @@
           "input:proof-link-libc-nonshared-a",
           "input:proof-link-ld-linux-x86-64-so-2",
           "input:proof-link-crtends-o",
-          "input:proof-link-crtn-o"
+          "input:proof-link-crtn-o",
+          "tool:bash",
+          "tool:node",
+          "tool:python3",
+          "tool:git"
         ]
       },
       {

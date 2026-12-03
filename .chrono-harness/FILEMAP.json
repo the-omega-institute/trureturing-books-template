@@ -1793,6 +1793,41 @@
             "from": "tool:docker",
             "kind": "test-execution",
             "to": "test:template-manifest"
+          },
+          {
+            "from": "tool:bash",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "tool:node",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "tool:python3",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "tool:git",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "tool:node",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "tool:python3",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "tool:git",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
           }
         ]
       },
