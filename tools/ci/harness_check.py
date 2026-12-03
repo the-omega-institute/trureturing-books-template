@@ -2,9 +2,11 @@
 import argparse
 import json
 import os
+import re
 from pathlib import Path, PurePosixPath
 import subprocess
 import sys
+import tempfile
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
@@ -116,14 +118,75 @@ def selection(old, current, changed):
     return json.loads(run.stdout)
 
 
+def fixed_book_command(root, base, candidate, repo, command):
+    """Run a clean admitted candidate against its immutable Linux publishing image."""
+    image = (root / ".chrono-harness/ci/book-runtime-image").read_text(encoding="ascii").strip()
+    if not re.fullmatch(r"[a-z0-9./_-]+@sha256:[0-9a-f]{64}", image):
+        raise ValueError("book runtime must be an OCI image pinned by SHA-256")
+    if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", repo) or repo.split("/")[1] in (".", ".."):
+        raise ValueError("book runtime requires a public GitHub owner/repository identity")
+    with tempfile.TemporaryDirectory(prefix="fixed-book-") as temporary:
+        source = Path(temporary) / "source.git"
+        subprocess.run(["git", "init", "--quiet", "--bare", "--template=", str(source)], check=True)
+        fetch = ["git", "-C", str(source), "fetch", "--quiet", "--no-tags", "--update-shallow"]
+        # Give the transfer a common commit before asking for the candidate.
+        # Only Git objects and the two explicit refs enter the container.
+        subprocess.run([*fetch, "--depth=1", str(root), f"{base}:refs/heads/base"], check=True)
+        subprocess.run([*fetch, str(root), f"{candidate}:refs/heads/book"], check=True)
+        subprocess.run([
+            "/usr/bin/docker", "run", "--rm", "--init", "--read-only", "--network", "none",
+            "--tmpfs", "/tmp:exec", "--tmpfs", "/root:exec",
+            # Slidev writes optimized modules alongside its read-only package installation.
+            "--tmpfs", "/opt/tbook/node_modules/.vite",
+            "--volume", f"{source}:/source:ro", image, "bash", "-eu", "-o", "pipefail", "-c",
+            'git config --global --add safe.directory /source\n'
+            'git clone --quiet --no-local --branch book file:///source /tmp/book\n'
+            'cd /tmp/book\n'
+            'test "$(git rev-parse HEAD)" = "$1"\n'
+            'git remote set-url origin "$2"\n'
+            'shift 2\n'
+            'python "$TBOOK_TOOLCHAIN/container/prepare.py"\n'
+            'exec "$@"',
+            "book-runtime", candidate, f"https://github.com/{repo}.git", *command,
+        ], check=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="origin/main")
+    parser.add_argument("--book-action", choices=("test", "inspect", "node-suite"),
+                        help="run the selected registered publication operation at the fixed candidate")
+    parser.add_argument("--suite", help="registered JavaScript suite for --book-action node-suite")
     parser.add_argument("--head", help="exact checked-out candidate commit; default includes working changes")
     parser.add_argument("--list", action="store_true")
     parser.add_argument("--ci", action="store_true", help="book units run in the existing CI matrix")
     args = parser.parse_args()
     os.chdir(ROOT)
+    if args.book_action:
+        if not args.head or args.ci or args.list:
+            parser.error("--book-action requires --head and runs the selected operation")
+        if bool(args.suite) != (args.book_action == "node-suite"):
+            parser.error("--suite is required exclusively for --book-action node-suite")
+        head = plan.git(ROOT, "rev-parse", "--verify", "HEAD").decode().strip()
+        if args.head != head or not re.fullmatch(r"(?:[a-f0-9]{40}|[a-f0-9]{64})", args.base):
+            parser.error("registered book actions require a full base OID and the checked-out candidate OID")
+        repo = template._origin_repo(ROOT)
+        if args.book_action == "test":
+            command = ["./tbook", "test", "--base", args.base]
+        elif args.book_action == "inspect":
+            command = ["./tbook", "template", "list", "--json"]
+            if repo.lower() == template.TemplateConfig.load(ROOT).repo.lower():
+                command = ["bash", "-ec", './tbook template manifest --check >&2\nexec "$@"', "manifest", *command]
+        else:
+            suite = PurePosixPath(args.suite)
+            if suite.is_absolute() or ".." in suite.parts or args.suite != suite.as_posix():
+                parser.error("--suite requires a repository-relative path")
+            command = ["node", "--", args.suite]
+        if sys.platform.startswith("linux"):
+            fixed_book_command(ROOT, args.base, head, repo, command)
+        else:
+            subprocess.run(command, cwd=ROOT, check=True)
+        return
     if args.head:
         old, current = plan.Tree(ROOT, args.base), plan.Tree(ROOT, args.head)
         if current.sha != plan.Tree(ROOT, "HEAD").sha:

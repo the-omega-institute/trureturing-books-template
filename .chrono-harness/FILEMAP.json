@@ -5,20 +5,39 @@
     {"path": ".chrono-harness/.gitignore", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
     {"path": ".chrono-harness/FILEMAP.json", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:tools/ci/harness_check.py"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "data", "roots": []}},
     {"path": ".chrono-harness/USAGE.md", "owner": "maintenance", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/ci/book-runtime-image", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
     {"path": ".chrono-harness/check-template-host.sh", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.chrono-harness/verification/check.sh"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:setup-proof"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/template_setup.rs", "operation": "verify.setup-source"}]}},
-    {"path": ".chrono-harness/ci/bootstrap.sh", "owner": "host", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
+    {"path": ".chrono-harness/ci/bootstrap.sh", "owner": "host", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.github/workflows/check.yml"}, {"kind": "runtime-input", "to": "file:.chrono-harness/verification/check.sh"}, {"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/template_setup.rs", "operation": "verify.setup-source"}]}},
     {"path": ".chrono-harness/ci/check.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "data", "roots": []}},
     {"path": ".chrono-harness/ci/github.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/config-linux-x86_64.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/config-macos-aarch64.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
     {"path": ".chrono-harness/config.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
     {"path": ".chrono-harness/install-tools.sh", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/judges.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/judges-linux-x86_64.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/judges-macos-aarch64.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
     {"path": ".chrono-harness/pr-policy.json", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.chrono-harness/setup.sh"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
     {"path": ".chrono-harness/projects.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "data", "roots": []}},
     {"path": ".chrono-harness/rules.json", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": ".chrono-harness/setup.sh", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.chrono-harness/verification/check.sh"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:setup-proof"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/template_setup.rs", "operation": "verify.setup-source"}]}},
     {"path": ".chrono-harness/template-answers.yml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:tools/ci/harness_release.py"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "data", "roots": []}},
     {"path": ".chrono-harness/verification/README.md", "owner": "maintenance", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/verification/check.sh", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:setup-proof"}]},
+    {"path": ".chrono-harness/verification/check.sh", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:filemap-inventory"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
+    {"path": ".chrono-harness/verification/copier/.chrono-harness/published-rules.en.json", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/verification/copier/.github/roadmap.cjs", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
+    {"path": ".chrono-harness/verification/copier/locales/messages.yml", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/verification/copier/registered-check.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
+    {"path": ".chrono-harness/verification/copier/registered-config.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
+    {"path": ".chrono-harness/verification/copier/registered-judges.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
+    {"path": ".chrono-harness/verification/copier/release-tool-step.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
+    {"path": ".chrono-harness/verification/copier/scaffold/.github/workflows/{%if(manage_roadmap)%}issue-roadmap.yml{%endif%}.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
+    {"path": ".chrono-harness/verification/copier/scaffold/.github/{%if(manage_roadmap)%}roadmap.cjs{%endif%}", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
+    {"path": ".chrono-harness/verification/copier/scaffold/.github/{%if(release_plan)%}release{%endif%}/plan.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
+    {"path": ".chrono-harness/verification/copier/scaffold/.github/{%if(release_plan)%}release{%endif%}/publish.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
+    {"path": ".chrono-harness/verification/copier/scaffold/.github/{%if(release_plan)%}release{%endif%}/publish_pin.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
+    {"path": ".chrono-harness/verification/copier/scaffold/.github/{%if(release_plan)%}release{%endif%}/setup-component.yml", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
+    {"path": ".chrono-harness/verification/copier/tests/check_render.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
+    {"path": ".chrono-harness/verification/copier/tests/test_release.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
     {"path": ".chrono-harness/verification/filemap_inventory.rs", "owner": "book-tools", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:filemap-inventory"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
     {"path": ".chrono-harness/verification/markup.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "specification", "roots": [{"path": ".chrono-harness/verification/publication_boundary.rs", "operation": "verify.publication-source"}]}},
     {"path": ".chrono-harness/verification/publication_boundary.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "specification", "roots": [{"path": ".chrono-harness/verification/publication_boundary.rs", "operation": "verify.publication-source"}]}},
@@ -28,8 +47,8 @@
     {"path": ".claude/skills", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "symlink": "../skills"},
     {"path": ".config/mise/conf.d/.gitignore", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": ".config/mise/conf.d/books.toml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.github/workflows/check.yml"}, {"kind": "runtime-input", "to": "file:.github/workflows/template-release.yml"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "runtime-input", "to": "file:.github/workflows/file-checks.yml"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".config/mise/conf.d/chrono-harness.toml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:tools/ci/harness_release.py"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "runtime-input", "to": "file:.config/mise/conf.d/selected-chrono-harness.toml"}, {"kind": "runtime-input", "to": "file:.github/workflows/file-checks.yml"}, {"kind": "runtime-input", "to": "file:.chrono-harness/install-tools.sh"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".config/mise/conf.d/selected-chrono-harness.toml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:setup-proof"}]},
+    {"path": ".config/mise/conf.d/chrono-harness.toml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.chrono-harness/ci/github.json"}, {"kind": "runtime-input", "to": "file:tools/ci/harness_release.py"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "runtime-input", "to": "file:.config/mise/conf.d/selected-chrono-harness.toml"}, {"kind": "runtime-input", "to": "file:.github/workflows/file-checks.yml"}, {"kind": "runtime-input", "to": "file:.chrono-harness/install-tools.sh"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".config/mise/conf.d/selected-chrono-harness.toml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
     {"path": ".config/mise/conf.d/template-bootstrap.toml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.chrono-harness/verification/check.sh"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:setup-proof"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/template_setup.rs", "operation": "verify.setup-source"}]}},
     {"path": ".editorconfig", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": ".github/ISSUE_TEMPLATE/bug.yml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
@@ -409,7 +428,11 @@
     {"path": "tools/tests/viz_scroll_harness.mjs", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "tools/tests/viz_solid_program_harness.mjs", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "trureturing.lock.json", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/verification/proof-runtime.sh", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}, {"kind": "test-execution", "to": "test:filemap-inventory"}, {"kind": "test-execution", "to": "test:harness-projections"}, {"kind": "test-execution", "to": "test:setup-proof"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
+    {"path": ".chrono-harness/verification/ubuntu-proof-runtime.json", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}, {"kind": "test-execution", "to": "test:filemap-inventory"}, {"kind": "test-execution", "to": "test:harness-projections"}, {"kind": "test-execution", "to": "test:setup-proof"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/verification/ubuntu-proof-runtime.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}, {"kind": "test-execution", "to": "test:filemap-inventory"}, {"kind": "test-execution", "to": "test:harness-projections"}, {"kind": "test-execution", "to": "test:setup-proof"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
     {"path": ".chrono-harness/verification/check-copier.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
+    {"path": ".chrono-harness/verification/copier-requirements.txt", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "data", "roots": []}},
     {"path": ".chrono-harness/verification/copier/.chrono-harness/ci/bootstrap.sh", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
     {"path": ".chrono-harness/verification/copier/.chrono-harness/install-policy.sh", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
     {"path": ".chrono-harness/verification/copier/.chrono-harness/install-target.sh", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "data", "roots": []}},
@@ -427,6 +450,7 @@
     {"path": ".chrono-harness/verification/copier/scaffold/.chrono-harness/{%include'render-adapter-directory.jinja'%}/host_adapters.rs.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
     {"path": ".chrono-harness/verification/copier/scaffold/.chrono-harness/{%include'render-tools.jinja'%}.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
     {"path": ".chrono-harness/verification/copier/scaffold/.github/workflows/{% import 'render-selection.jinja' as policy %}{% if policy.enable_auto_merge[not not dependabot_updates, dependabot_auto_merge] %}dependabot-auto-merge.yml{% endif %}.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/verification/copier/selected-chrono-harness.toml.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
     {"path": ".chrono-harness/verification/copier/tests/check.sh", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
     {"path": ".chrono-harness/verification/copier/tests/test_install.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
     {"path": ".chrono-harness/verification/copier/tool-catalog.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
@@ -437,14 +461,2924 @@
     {"path": ".chrono-harness/verification/copier/verification/template_admission.rs", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
     {"path": ".chrono-harness/verification/copier_install.rs", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}}
   ],
-  "project_edges": [],
+  "project_edges": [
+    {
+      "from": "environment:TMPDIR",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:MISE_DATA_DIR",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:MISE_CACHE_DIR",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:MISE_STATE_DIR",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:MISE_TRUSTED_CONFIG_PATHS",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:RUSTUP_HOME",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:CARGO_HOME",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:CHRONO_CHECK_SOURCE",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:GITHUB_EVENT_NAME",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:GITHUB_EVENT_PATH",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:CHRONO_WORKFLOW_REVISION",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:GITHUB_REPOSITORY",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:PANDOC",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:TBOOK_PYTHON",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:JAVA_HOME",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:PLAYWRIGHT_BROWSERS_PATH",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:RUSTUP_TOOLCHAIN",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:SDKROOT",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:DEVELOPER_DIR",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:RUNNER_TEMP",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:CHRONO_CI_DETECTION",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:CHRONO_CI_NEEDS",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:GITHUB_RUN_ID",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:GITHUB_RUN_ATTEMPT",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:GITHUB_JOB",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:GH_TOKEN",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:TMPDIR",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:MISE_DATA_DIR",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:MISE_CACHE_DIR",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:MISE_STATE_DIR",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:MISE_TRUSTED_CONFIG_PATHS",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:RUSTUP_HOME",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:CARGO_HOME",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:CHRONO_CHECK_SOURCE",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:PANDOC",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:TBOOK_PYTHON",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:JAVA_HOME",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:PLAYWRIGHT_BROWSERS_PATH",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:RUSTUP_TOOLCHAIN",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:SDKROOT",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:DEVELOPER_DIR",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:RUNNER_TEMP",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "tool:sh",
+      "kind": "test-execution",
+      "to": "test:copier-install"
+    },
+    {
+      "from": "environment:TBOOK_PYTHON",
+      "kind": "test-execution",
+      "to": "test:copier-install"
+    },
+    {
+      "from": "environment:TMPDIR",
+      "kind": "test-execution",
+      "to": "test:copier-install"
+    },
+    {
+      "from": "tool:sh",
+      "kind": "test-execution",
+      "to": "test:setup-proof"
+    },
+    {
+      "from": "environment:RUSTUP_HOME",
+      "kind": "test-execution",
+      "to": "test:setup-proof"
+    },
+    {
+      "from": "environment:RUSTUP_TOOLCHAIN",
+      "kind": "test-execution",
+      "to": "test:setup-proof"
+    },
+    {
+      "from": "tool:sh",
+      "kind": "test-execution",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "environment:RUSTUP_HOME",
+      "kind": "test-execution",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "environment:RUSTUP_TOOLCHAIN",
+      "kind": "test-execution",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "tool:sh",
+      "kind": "test-execution",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "environment:RUSTUP_HOME",
+      "kind": "test-execution",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "environment:RUSTUP_TOOLCHAIN",
+      "kind": "test-execution",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "tool:chrono-judge-registration",
+      "kind": "runtime-input",
+      "to": "judge:registration"
+    },
+    {
+      "from": "input:installed-registration",
+      "kind": "runtime-input",
+      "to": "judge:registration"
+    },
+    {
+      "from": "tool:chrono-judge-filemap",
+      "kind": "runtime-input",
+      "to": "judge:filemap"
+    },
+    {
+      "from": "input:installed-filemap",
+      "kind": "runtime-input",
+      "to": "judge:filemap"
+    },
+    {
+      "from": "tool:chrono-judge-projects",
+      "kind": "runtime-input",
+      "to": "judge:projects"
+    },
+    {
+      "from": "input:installed-projects",
+      "kind": "runtime-input",
+      "to": "judge:projects"
+    },
+    {
+      "from": "tool:chrono-judge-routes",
+      "kind": "runtime-input",
+      "to": "judge:routes"
+    },
+    {
+      "from": "input:installed-routes",
+      "kind": "runtime-input",
+      "to": "judge:routes"
+    },
+    {
+      "from": "tool:chrono-judge-cost",
+      "kind": "runtime-input",
+      "to": "judge:cost"
+    },
+    {
+      "from": "input:installed-cost",
+      "kind": "runtime-input",
+      "to": "judge:cost"
+    },
+    {
+      "from": "tool:chrono-judge-mixed",
+      "kind": "runtime-input",
+      "to": "judge:mixed"
+    },
+    {
+      "from": "input:installed-mixed",
+      "kind": "runtime-input",
+      "to": "judge:mixed"
+    },
+    {
+      "from": "tool:chrono-judge-workflow",
+      "kind": "runtime-input",
+      "to": "judge:workflow"
+    },
+    {
+      "from": "input:installed-workflow",
+      "kind": "runtime-input",
+      "to": "judge:workflow"
+    },
+    {
+      "from": "tool:chrono-harness",
+      "kind": "runtime-input",
+      "to": "operation:validate.delta"
+    },
+    {
+      "from": "input:installed-harness",
+      "kind": "runtime-input",
+      "to": "operation:validate.delta"
+    },
+    {
+      "from": "tool:git",
+      "kind": "runtime-input",
+      "to": "operation:validate.delta"
+    },
+    {
+      "from": "environment:CHRONO_CHECK_SOURCE",
+      "kind": "runtime-input",
+      "to": "operation:validate.delta"
+    },
+    {
+      "from": "environment:PATH",
+      "kind": "runtime-input",
+      "to": "operation:validate.delta"
+    },
+    {
+      "from": "tool:chrono-worktree",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "input:installed-worktree",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "tool:chrono-inputs",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "input:installed-inputs",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "tool:git",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:PATH",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:HOME",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "tool:chrono-ci",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "input:installed-ci",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "tool:chrono-judge-ci",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "input:installed-judge-ci",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "tool:chrono-inputs",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "input:installed-inputs",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "tool:git",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:PATH",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:HOME",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:GITHUB_EVENT_NAME",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:GITHUB_EVENT_PATH",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:CHRONO_WORKFLOW_REVISION",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:GITHUB_REPOSITORY",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:CHRONO_CI_DETECTION",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:CHRONO_CI_NEEDS",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:GITHUB_RUN_ID",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:GITHUB_RUN_ATTEMPT",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:GITHUB_JOB",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:GH_TOKEN",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "input:installed-mise",
+      "kind": "test-execution",
+      "to": "test:tbook"
+    },
+    {
+      "from": "input:installed-mise",
+      "kind": "test-execution",
+      "to": "test:template-manifest"
+    },
+    {
+      "from": "tool:verus",
+      "kind": "test-execution",
+      "to": "test:setup-proof"
+    },
+    {
+      "from": "input:verus",
+      "kind": "test-execution",
+      "to": "test:setup-proof"
+    },
+    {
+      "from": "input:verus-backend",
+      "kind": "test-execution",
+      "to": "test:setup-proof"
+    },
+    {
+      "from": "input:verus-solver",
+      "kind": "test-execution",
+      "to": "test:setup-proof"
+    },
+    {
+      "from": "input:verus-vstd-proof",
+      "kind": "test-execution",
+      "to": "test:setup-proof"
+    },
+    {
+      "from": "input:verus-vstd-rlib",
+      "kind": "test-execution",
+      "to": "test:setup-proof"
+    },
+    {
+      "from": "input:verus-builtin-rlib",
+      "kind": "test-execution",
+      "to": "test:setup-proof"
+    },
+    {
+      "from": "input:verus-builtin-macros",
+      "kind": "test-execution",
+      "to": "test:setup-proof"
+    },
+    {
+      "from": "input:verus-state-machine-macros",
+      "kind": "test-execution",
+      "to": "test:setup-proof"
+    },
+    {
+      "from": "tool:verus",
+      "kind": "test-execution",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "input:verus",
+      "kind": "test-execution",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "input:verus-backend",
+      "kind": "test-execution",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "input:verus-solver",
+      "kind": "test-execution",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "input:verus-vstd-proof",
+      "kind": "test-execution",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "input:verus-vstd-rlib",
+      "kind": "test-execution",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "input:verus-builtin-rlib",
+      "kind": "test-execution",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "input:verus-builtin-macros",
+      "kind": "test-execution",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "input:verus-state-machine-macros",
+      "kind": "test-execution",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "tool:verus",
+      "kind": "test-execution",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "input:verus",
+      "kind": "test-execution",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "input:verus-backend",
+      "kind": "test-execution",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "input:verus-solver",
+      "kind": "test-execution",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "input:verus-vstd-proof",
+      "kind": "test-execution",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "input:verus-vstd-rlib",
+      "kind": "test-execution",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "input:verus-builtin-rlib",
+      "kind": "test-execution",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "input:verus-builtin-macros",
+      "kind": "test-execution",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "input:verus-state-machine-macros",
+      "kind": "test-execution",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "tool:verus",
+      "kind": "test-execution",
+      "to": "test:copier-install"
+    },
+    {
+      "from": "input:verus",
+      "kind": "test-execution",
+      "to": "test:copier-install"
+    },
+    {
+      "from": "input:verus-backend",
+      "kind": "test-execution",
+      "to": "test:copier-install"
+    },
+    {
+      "from": "input:verus-solver",
+      "kind": "test-execution",
+      "to": "test:copier-install"
+    },
+    {
+      "from": "input:verus-vstd-proof",
+      "kind": "test-execution",
+      "to": "test:copier-install"
+    },
+    {
+      "from": "input:verus-vstd-rlib",
+      "kind": "test-execution",
+      "to": "test:copier-install"
+    },
+    {
+      "from": "input:verus-builtin-rlib",
+      "kind": "test-execution",
+      "to": "test:copier-install"
+    },
+    {
+      "from": "input:verus-builtin-macros",
+      "kind": "test-execution",
+      "to": "test:copier-install"
+    },
+    {
+      "from": "input:verus-state-machine-macros",
+      "kind": "test-execution",
+      "to": "test:copier-install"
+    },
+    {
+      "from": "tool:python3",
+      "kind": "test-execution",
+      "to": "test:copier-install"
+    },
+    {
+      "from": "environment:GITHUB_REPOSITORY",
+      "kind": "test-execution",
+      "to": "test:tbook"
+    },
+    {
+      "from": "environment:PATH",
+      "kind": "test-execution",
+      "to": "test:tbook"
+    },
+    {
+      "from": "tool:git",
+      "kind": "test-execution",
+      "to": "test:tbook"
+    },
+    {
+      "from": "tool:mise",
+      "kind": "test-execution",
+      "to": "test:tbook"
+    },
+    {
+      "from": "tool:python3",
+      "kind": "test-execution",
+      "to": "test:tbook"
+    },
+    {
+      "from": "environment:GITHUB_REPOSITORY",
+      "kind": "test-execution",
+      "to": "test:template-manifest"
+    },
+    {
+      "from": "environment:PATH",
+      "kind": "test-execution",
+      "to": "test:template-manifest"
+    },
+    {
+      "from": "tool:git",
+      "kind": "test-execution",
+      "to": "test:template-manifest"
+    },
+    {
+      "from": "tool:mise",
+      "kind": "test-execution",
+      "to": "test:template-manifest"
+    },
+    {
+      "from": "tool:python3",
+      "kind": "test-execution",
+      "to": "test:template-manifest"
+    }
+  ],
   "configuration_edges": {
     "schema": "chrono-filemap-configuration-edges/v1",
     "configurations": [
       {
-        "config": ".chrono-harness/config.json",
+        "config": ".chrono-harness/config-linux-x86_64.json",
         "edges": [
-          {"from": "file:template.toml", "kind": "runtime-input", "to": "file:tools/tbook/site.py"}
+          {
+            "from": "input:ubuntu-native-proof-runtime",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:ubuntu-native-proof-runtime",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:ubuntu-native-proof-runtime",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:ubuntu-native-proof-runtime",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:installed-verus",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-shell",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:installed-verus",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-shell",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:installed-verus",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-shell",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:installed-verus",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:proof-shell",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "file:template.toml",
+            "kind": "runtime-input",
+            "to": "file:tools/tbook/site.py"
+          },
+          {
+            "from": "input:proof-link-scrt1-o",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-crti-o",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-crtbegins-o",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libstd-7d3c8b3343c9c95a",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libpanic_unwind-ff93ac03b0a682c8",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libobject-a7ba6115ade4b705",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libmemchr-1ba61398ed2c734a",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libaddr2line-7b0f6e97825481e2",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libgimli-1a6fc8b0208bb8fc",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libcfg_if-9c6f2168fa87763d",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-librustc_demangle-472a59a7b73a19f5",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libstd_detect-401278cbbb34fdda",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libhashbrown-4ff56eecd226607f",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-librustc_std_workspace_alloc-d8ea523cfa8887c8",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libminiz_oxide-a7264d6b6be47ce0",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libadler2-e2ce665ff67b57c0",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libunwind-340d0bf6f5821f74",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-liblibc-7d5a06a231119d28",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-librustc_std_workspace_core-dfb2205f94d45e38",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-liballoc-85247acc020adff6",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libcore-5cc9b44b3cc93987",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libcompiler_builtins-ea8da5fbd1b77660",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-libgcc-s-so",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-libgcc-s-so-1",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-libgcc-a",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-libutil-a",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-librt-a",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-libpthread-a",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-libm-so",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-libm-so-6",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-libmvec-so-1",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-libdl-a",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-libc-so",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-libc-so-6",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-libc-nonshared-a",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-ld-linux-x86-64-so-2",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-crtends-o",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-crtn-o",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-scrt1-o",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-crti-o",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-crtbegins-o",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libstd-7d3c8b3343c9c95a",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libpanic_unwind-ff93ac03b0a682c8",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libobject-a7ba6115ade4b705",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libmemchr-1ba61398ed2c734a",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libaddr2line-7b0f6e97825481e2",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libgimli-1a6fc8b0208bb8fc",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libcfg_if-9c6f2168fa87763d",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-librustc_demangle-472a59a7b73a19f5",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libstd_detect-401278cbbb34fdda",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libhashbrown-4ff56eecd226607f",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-librustc_std_workspace_alloc-d8ea523cfa8887c8",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libminiz_oxide-a7264d6b6be47ce0",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libadler2-e2ce665ff67b57c0",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libunwind-340d0bf6f5821f74",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-liblibc-7d5a06a231119d28",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-librustc_std_workspace_core-dfb2205f94d45e38",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-liballoc-85247acc020adff6",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libcore-5cc9b44b3cc93987",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libcompiler_builtins-ea8da5fbd1b77660",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-libgcc-s-so",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-libgcc-s-so-1",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-libgcc-a",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-libutil-a",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-librt-a",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-libpthread-a",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-libm-so",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-libm-so-6",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-libmvec-so-1",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-libdl-a",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-libc-so",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-libc-so-6",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-libc-nonshared-a",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-ld-linux-x86-64-so-2",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-crtends-o",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-crtn-o",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-scrt1-o",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-crti-o",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-crtbegins-o",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libstd-7d3c8b3343c9c95a",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libpanic_unwind-ff93ac03b0a682c8",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libobject-a7ba6115ade4b705",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libmemchr-1ba61398ed2c734a",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libaddr2line-7b0f6e97825481e2",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libgimli-1a6fc8b0208bb8fc",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libcfg_if-9c6f2168fa87763d",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-librustc_demangle-472a59a7b73a19f5",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libstd_detect-401278cbbb34fdda",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libhashbrown-4ff56eecd226607f",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-librustc_std_workspace_alloc-d8ea523cfa8887c8",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libminiz_oxide-a7264d6b6be47ce0",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libadler2-e2ce665ff67b57c0",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libunwind-340d0bf6f5821f74",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-liblibc-7d5a06a231119d28",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-librustc_std_workspace_core-dfb2205f94d45e38",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-liballoc-85247acc020adff6",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libcore-5cc9b44b3cc93987",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libcompiler_builtins-ea8da5fbd1b77660",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-libgcc-s-so",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-libgcc-s-so-1",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-libgcc-a",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-libutil-a",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-librt-a",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-libpthread-a",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-libm-so",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-libm-so-6",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-libmvec-so-1",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-libdl-a",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-libc-so",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-libc-so-6",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-libc-nonshared-a",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-ld-linux-x86-64-so-2",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-crtends-o",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-crtn-o",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "environment:TMPDIR",
+            "kind": "test-execution",
+            "to": "test:tbook"
+          },
+          {
+            "from": "input:book-docker-client",
+            "kind": "test-execution",
+            "to": "test:tbook"
+          },
+          {
+            "from": "input:book-runtime-pin",
+            "kind": "test-execution",
+            "to": "test:tbook"
+          },
+          {
+            "from": "tool:docker",
+            "kind": "test-execution",
+            "to": "test:tbook"
+          },
+          {
+            "from": "environment:TMPDIR",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:book-docker-client",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:book-runtime-pin",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "tool:docker",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "tool:bash",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "tool:node",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "tool:python3",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "tool:git",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "tool:node",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "tool:python3",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "tool:git",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:copier-replay-wheels",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          }
+        ]
+      },
+      {
+        "config": ".chrono-harness/config-macos-aarch64.json",
+        "edges": [
+          {
+            "from": "file:template.toml",
+            "kind": "runtime-input",
+            "to": "file:tools/tbook/site.py"
+          },
+          {
+            "from": "input:rust-libaddr2line-e677dca3e2f8f084",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libadler2-8cf0f3f2f1ca45ef",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-liballoc-c96559a71b457e0d",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libcfg_if-4edb5643e19b9d8c",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libcompiler_builtins-509456429c759ecd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libcore-a6ee5e65cbfb3a82",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libgimli-d2a4493530cdeb33",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libhashbrown-c5394667b213f2c8",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-liblibc-9f0ce7408ee0ef11",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libmemchr-a407e6519bcf1bbb",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libminiz_oxide-e3a27b24d948ffe9",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libobject-e3d0871761a622ea",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libpanic_unwind-446528f4dd58176f",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-librustc_demangle-ce6a87af66ec6ebd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-librustc_std_workspace_alloc-a8c6c701828a2c18",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-librustc_std_workspace_core-1d05f239abeb164b",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libstd-5b7294fd1957169d",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libstd_detect-09542c0c94860075",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libunwind-da52949f5823d29e",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libaddr2line-e677dca3e2f8f084",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libadler2-8cf0f3f2f1ca45ef",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-liballoc-c96559a71b457e0d",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libcfg_if-4edb5643e19b9d8c",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libcompiler_builtins-509456429c759ecd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libcore-a6ee5e65cbfb3a82",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libgimli-d2a4493530cdeb33",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libhashbrown-c5394667b213f2c8",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-liblibc-9f0ce7408ee0ef11",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libmemchr-a407e6519bcf1bbb",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libminiz_oxide-e3a27b24d948ffe9",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libobject-e3d0871761a622ea",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libpanic_unwind-446528f4dd58176f",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-librustc_demangle-ce6a87af66ec6ebd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-librustc_std_workspace_alloc-a8c6c701828a2c18",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-librustc_std_workspace_core-1d05f239abeb164b",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libstd-5b7294fd1957169d",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libstd_detect-09542c0c94860075",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libunwind-da52949f5823d29e",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libaddr2line-e677dca3e2f8f084",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libadler2-8cf0f3f2f1ca45ef",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-liballoc-c96559a71b457e0d",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libcfg_if-4edb5643e19b9d8c",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libcompiler_builtins-509456429c759ecd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libcore-a6ee5e65cbfb3a82",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libgimli-d2a4493530cdeb33",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libhashbrown-c5394667b213f2c8",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-liblibc-9f0ce7408ee0ef11",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libmemchr-a407e6519bcf1bbb",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libminiz_oxide-e3a27b24d948ffe9",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libobject-e3d0871761a622ea",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libpanic_unwind-446528f4dd58176f",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-librustc_demangle-ce6a87af66ec6ebd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-librustc_std_workspace_alloc-a8c6c701828a2c18",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-librustc_std_workspace_core-1d05f239abeb164b",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libstd-5b7294fd1957169d",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libstd_detect-09542c0c94860075",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libunwind-da52949f5823d29e",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "environment:PANDOC",
+            "kind": "test-execution",
+            "to": "test:tbook"
+          },
+          {
+            "from": "environment:PLAYWRIGHT_BROWSERS_PATH",
+            "kind": "test-execution",
+            "to": "test:tbook"
+          },
+          {
+            "from": "environment:TBOOK_PYTHON",
+            "kind": "test-execution",
+            "to": "test:tbook"
+          },
+          {
+            "from": "tool:bash",
+            "kind": "test-execution",
+            "to": "test:tbook"
+          },
+          {
+            "from": "tool:node",
+            "kind": "test-execution",
+            "to": "test:tbook"
+          },
+          {
+            "from": "environment:PANDOC",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "environment:PLAYWRIGHT_BROWSERS_PATH",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "environment:TBOOK_PYTHON",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "tool:bash",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "tool:node",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:copier-replay-wheels",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "tool:mise",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:installed-mise",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-sh",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-dirname",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-mktemp",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-rm",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-mkdir",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "environment:PATH",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "environment:TMPDIR",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "environment:RUNNER_TEMP",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "environment:DEVELOPER_DIR",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-rustc",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rustc-driver",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:apple-clang",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:apple-ld",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-llvm-dylib",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-libsystem-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-libc-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-libm-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcache-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcommoncrypto-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcompiler-rt-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcopyfile-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcorecrypto-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libdispatch-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libdyld-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libkeymgr-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libmacho-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libquarantine-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libremovefile-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-asl-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-blocks-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-c-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-collections-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-configuration-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-containermanager-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-coreservices-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-darwin-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-darwindirectory-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-dnssd-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-eligibility-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-featureflags-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-info-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-kernel-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-m-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-malloc-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-networkextension-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-notify-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-platform-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-pthread-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-sandbox-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-sanitizers-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-secinit-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-symptoms-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-trace-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libunwind-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libxpc-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-rustc",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rustc-driver",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:apple-clang",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:apple-ld",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-llvm-dylib",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-libsystem-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-libc-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-libm-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcache-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcommoncrypto-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcompiler-rt-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcopyfile-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcorecrypto-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libdispatch-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libdyld-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libkeymgr-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libmacho-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libquarantine-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libremovefile-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-asl-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-blocks-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-c-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-collections-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-configuration-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-containermanager-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-coreservices-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-darwin-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-darwindirectory-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-dnssd-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-eligibility-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-featureflags-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-info-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-kernel-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-m-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-malloc-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-networkextension-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-notify-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-platform-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-pthread-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-sandbox-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-sanitizers-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-secinit-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-symptoms-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-trace-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libunwind-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libxpc-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-rustc",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rustc-driver",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:apple-clang",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:apple-ld",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-llvm-dylib",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-libsystem-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-libc-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-libm-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcache-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcommoncrypto-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcompiler-rt-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcopyfile-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcorecrypto-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libdispatch-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libdyld-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libkeymgr-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libmacho-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libquarantine-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libremovefile-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-asl-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-blocks-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-c-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-collections-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-configuration-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-containermanager-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-coreservices-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-darwin-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-darwindirectory-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-dnssd-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-eligibility-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-featureflags-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-info-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-kernel-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-m-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-malloc-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-networkextension-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-notify-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-platform-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-pthread-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-sandbox-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-sanitizers-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-secinit-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-symptoms-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-trace-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libunwind-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libxpc-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libaddr2line-e677dca3e2f8f084",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libadler2-8cf0f3f2f1ca45ef",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-liballoc-c96559a71b457e0d",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libcfg_if-4edb5643e19b9d8c",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libcompiler_builtins-509456429c759ecd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libcore-a6ee5e65cbfb3a82",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libgimli-d2a4493530cdeb33",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libhashbrown-c5394667b213f2c8",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-liblibc-9f0ce7408ee0ef11",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libmemchr-a407e6519bcf1bbb",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libminiz_oxide-e3a27b24d948ffe9",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libobject-e3d0871761a622ea",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libpanic_unwind-446528f4dd58176f",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-librustc_demangle-ce6a87af66ec6ebd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-librustc_std_workspace_alloc-a8c6c701828a2c18",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-librustc_std_workspace_core-1d05f239abeb164b",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libstd-5b7294fd1957169d",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libstd_detect-09542c0c94860075",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libunwind-da52949f5823d29e",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-rustc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rustc-driver",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:apple-clang",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:apple-ld",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-llvm-dylib",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-libsystem-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-libc-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-libm-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcache-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcommoncrypto-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcompiler-rt-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcopyfile-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcorecrypto-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libdispatch-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libdyld-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libkeymgr-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libmacho-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libquarantine-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libremovefile-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-asl-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-blocks-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-c-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-collections-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-configuration-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-containermanager-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-coreservices-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-darwin-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-darwindirectory-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-dnssd-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-eligibility-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-featureflags-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-info-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-kernel-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-m-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-malloc-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-networkextension-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-notify-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-platform-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-pthread-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-sandbox-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-sanitizers-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-secinit-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-symptoms-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-trace-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libunwind-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libxpc-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "environment:SDKROOT",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "environment:DEVELOPER_DIR",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "environment:SDKROOT",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "environment:DEVELOPER_DIR",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "environment:SDKROOT",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "environment:DEVELOPER_DIR",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "environment:SDKROOT",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          }
         ]
       }
     ]

@@ -8,19 +8,23 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "43e597ca359f367f17a61d4fc9c53906dbce76a0d7e7f95076ae3dbc9986b17b",
+      "sha256": "4da70799dc458aca64c005b33ec221f82a78088bbdb2a4ab156bcbbacbc55ec3",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
-      "sha256": "6ca7f2d83a3ff57b10b69cc86a5ff415e7bef6a467e3eb36a812a5b153962c46",
+      "sha256": "0c22dd6c92dfeb7190d041784eceb6f9f056e66edc3483111443b9fac65ae469",
       "mode": "100644"
     },
     ".chrono-harness/check-template-host.sh": {
       "sha256": "24a6421501fbe9b704458d62431ae013882a13ef6bd730e3181aa61d96172690",
       "mode": "100644"
     },
+    ".chrono-harness/ci/book-runtime-image": {
+      "sha256": "ad4167873227983fe5cd21f4fe8824767b5c03823dba8f2c3a871ef61a496695",
+      "mode": "100644"
+    },
     ".chrono-harness/ci/bootstrap.sh": {
-      "sha256": "8f33a8df07b15d235909de760efdbb9226bec0d27808a31ca49f95663ae509e8",
+      "sha256": "6870871961c4edf0b38b01545f1fa33f6ab4c9ee02691a0fcd96a563381eb475",
       "mode": "100644"
     },
     ".chrono-harness/ci/check.json": {
@@ -31,16 +35,28 @@
       "sha256": "0812bb539ad31cac49f8867d60b22754c7859af870597be7ad3c7c11f3d2cb75",
       "mode": "100644"
     },
+    ".chrono-harness/config-linux-x86_64.json": {
+      "sha256": "c76c7f257593672b22ffbc918c4ebb0a99dd880247bf0d626b57c3dcb5463454",
+      "mode": "100644"
+    },
+    ".chrono-harness/config-macos-aarch64.json": {
+      "sha256": "05af84e4caf2d9f3f39b932333b5aa00b276ad1da3f7ed31254a1dd2089e2449",
+      "mode": "100644"
+    },
     ".chrono-harness/config.json": {
-      "sha256": "04e3a18fbdb9af0f18a57b558f143cf1a8ba9b2fb8ac05ba4376dbaab9e01856",
+      "sha256": "e9efdb08a9a464cbd14551dc31fecab4b30d7de9a3460d1cbf20ec727e2b7f21",
       "mode": "100644"
     },
     ".chrono-harness/install-tools.sh": {
       "sha256": "2de5a303189258d379cd48f7114f58e9883f2875832993475ae5f92a64d13fdd",
       "mode": "100644"
     },
-    ".chrono-harness/judges.json": {
-      "sha256": "a5f8fb33501c7c91bababfa46b2b377ab99b15061099ea6ce37456356d53db21",
+    ".chrono-harness/judges-linux-x86_64.json": {
+      "sha256": "c1a4cf6ad1b11868ff60219fe17c79054c899f4276f6727771e6c928697cfcba",
+      "mode": "100644"
+    },
+    ".chrono-harness/judges-macos-aarch64.json": {
+      "sha256": "13e5061fa6942f4aa9033d82c7ccd2d2fdb447cbd617fda50b5633ae9cc41fcf",
       "mode": "100644"
     },
     ".chrono-harness/pr-policy.json": {
@@ -48,7 +64,7 @@
       "mode": "100644"
     },
     ".chrono-harness/projects.json": {
-      "sha256": "655d18ddf1f1ddbfa1ff200ce0b5eaeaf19538f9335d4e12acedbfad4cd34311",
+      "sha256": "3d5ff134244d3207d459bf6bd75a97b2c9083549c5601b10fef177cf3df8cd5f",
       "mode": "100644"
     },
     ".chrono-harness/rules.json": {
@@ -64,15 +80,19 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/README.md": {
-      "sha256": "e1e97065fa8b2dd83caaa61910f7f85f9bbb4c1b7124972239126b36e347cfd2",
+      "sha256": "3e2ee6b0c0524df8db41b503dc5c6091273883e66244993a53bbba18e22dbc56",
       "mode": "100644"
     },
     ".chrono-harness/verification/check-copier.py": {
-      "sha256": "88575da22165544051d2439ee2127f2946107a1434df5689d44cc47da389edb6",
+      "sha256": "e29ac5f43772ce3170cc3ca50490c6c1f8dd98321a8866cc4a87b18339c926dd",
       "mode": "100644"
     },
     ".chrono-harness/verification/check.sh": {
-      "sha256": "1f12e541ddd33b5ae52340477088cb7359056b7b1e8ac8da55515214049be4f7",
+      "sha256": "0f79d8b3aea3a14fe47bb8b659e11142d8cab207a5edff7cd49c2f07462d9758",
+      "mode": "100644"
+    },
+    ".chrono-harness/verification/copier-requirements.txt": {
+      "sha256": "56c3c20b4d2af566b77eb6db555c8ede2ee2b3499a345b0ce058267c8cbd2211",
       "mode": "100644"
     },
     ".chrono-harness/verification/copier/.chrono-harness/ci/bootstrap.sh": {
@@ -91,16 +111,24 @@
       "sha256": "7c4f889792a6321ab4cbb114841bb2e6185f1284ec9d8eb407899c1f38bd6a93",
       "mode": "100644"
     },
+    ".chrono-harness/verification/copier/.chrono-harness/published-rules.en.json": {
+      "sha256": "2da9039a299e640b1e30d777417d30a4d8c76b973cbcae3b63a3290220c3628e",
+      "mode": "100644"
+    },
     ".chrono-harness/verification/copier/.chrono-harness/published-rules.json": {
       "sha256": "12fcaee51ea75c4ef33e05636dd2be8de0dfe760ba6b69b48a7e46d3af3b6a07",
       "mode": "100644"
     },
     ".chrono-harness/verification/copier/.config/mise/conf.d/chrono-harness.toml": {
-      "sha256": "819b79e13fe6f516db82e2016e944be213cb801dcef69b179ae73fe165c58560",
+      "sha256": "0fec6e668d41576b2ae313f9c343c18f71c406b1a7c8727c0dcdfaf410fb98e6",
       "mode": "100644"
     },
     ".chrono-harness/verification/copier/.github/delivery_decisions.py": {
       "sha256": "c991e20bc06c367feca8ddf59256406d209bf28842aa01655941303314f16be1",
+      "mode": "100644"
+    },
+    ".chrono-harness/verification/copier/.github/roadmap.cjs": {
+      "sha256": "e658d175ae45dd926038baeea0431ed0795d752c79d3413c1fd03dc0e9703ed0",
       "mode": "100644"
     },
     ".chrono-harness/verification/copier/.github/workflows/issue-roadmap.yml": {
@@ -108,15 +136,35 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/copier/SHA256SUMS": {
-      "sha256": "adcc69339e9abf215b8443f0dca453ec0e855f71a1cb7f54fcb1795b9733ac58",
+      "sha256": "856660758dcadd170de1df5221beefd2a91c1ebcb8cc4aa235dd57e361624d3f",
       "mode": "100644"
     },
     ".chrono-harness/verification/copier/copier.yml": {
-      "sha256": "4e61de50f6495e64d5cf9edd4640937fb40885a0b47f7ed81bdf6d29270503ee",
+      "sha256": "78779e5f056e7681ceb4cc9a9e542925f0e2c0bce757cce048e2769179d8d0a1",
       "mode": "100644"
     },
     ".chrono-harness/verification/copier/install-target.jinja": {
       "sha256": "8a34f9fba25b1c91917d669a64cdf06e601a01157c61c8cc88947ead069febd3",
+      "mode": "100644"
+    },
+    ".chrono-harness/verification/copier/locales/messages.yml": {
+      "sha256": "edb1f3f0a3f9307ef6eb7e12f2d0a9545af12ad1e131ed8039c772f853c420ad",
+      "mode": "100644"
+    },
+    ".chrono-harness/verification/copier/registered-check.jinja": {
+      "sha256": "b6663a951dd6a1dff933c31155a489ecdd09d46d6d83833e2c7245cedd063a70",
+      "mode": "100644"
+    },
+    ".chrono-harness/verification/copier/registered-config.jinja": {
+      "sha256": "dd0d942ed91e9e72c1a625589010d350cf87f893e85364fb88296287c71c528b",
+      "mode": "100644"
+    },
+    ".chrono-harness/verification/copier/registered-judges.jinja": {
+      "sha256": "13bdc5efc47ad964da21d7f3427e361746bb6f5b391a1136e7241593b20a52e5",
+      "mode": "100644"
+    },
+    ".chrono-harness/verification/copier/release-tool-step.jinja": {
+      "sha256": "be16b739a0d7b3e6ff3fc91866e9a2f71f6346456cfc4844ef583264bf7c4906",
       "mode": "100644"
     },
     ".chrono-harness/verification/copier/render-adapter-directory.jinja": {
@@ -124,7 +172,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/copier/render-selection.jinja": {
-      "sha256": "37dc53f023d8dbb5a33f498938edc45796b66e4e747c69912cf73a0fb8c4d93a",
+      "sha256": "68f342b8a3cd244c3c87da6ce97984517b8eab777e519c89a6519e05769292ff",
       "mode": "100644"
     },
     ".chrono-harness/verification/copier/render-tools.jinja": {
@@ -132,35 +180,71 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/copier/scaffold/.chrono-harness/{%include'render-adapter-directory.jinja'%}/host_adapters.rs.jinja": {
-      "sha256": "bb69c631b7f9b8188369cf8174d7a79a4662019f75aaf9096fe2b7a6da64c9f3",
+      "sha256": "c7e0d70826eb3fd674dc3c5bf9c67b430886e06f776bb3de52fce6485918395e",
       "mode": "100644"
     },
     ".chrono-harness/verification/copier/scaffold/.chrono-harness/{%include'render-tools.jinja'%}.jinja": {
-      "sha256": "5c7bfeb4e5276902fcdf2e3a05c09b039dd8d79051a2e756edb1d8ef76292cc9",
+      "sha256": "031a1f8b4aea79f5449932bd132146bc29ae5b12bc0fd9541c5ac5a54c4a3126",
       "mode": "100644"
     },
     ".chrono-harness/verification/copier/scaffold/.github/workflows/{% import 'render-selection.jinja' as policy %}{% if policy.enable_auto_merge[not not dependabot_updates, dependabot_auto_merge] %}dependabot-auto-merge.yml{% endif %}.jinja": {
       "sha256": "ab53acaa2c58fc76a80db441c341e9e1ac7f2565fe9cfa87f4adacb57c6b5f7e",
       "mode": "100644"
     },
+    ".chrono-harness/verification/copier/scaffold/.github/workflows/{%if(manage_roadmap)%}issue-roadmap.yml{%endif%}.jinja": {
+      "sha256": "dde104edb7d723882327c491604d5536bbb9874b1ad2ef06b9cd5e9f55722e5a",
+      "mode": "100644"
+    },
+    ".chrono-harness/verification/copier/scaffold/.github/{%if(manage_roadmap)%}roadmap.cjs{%endif%}": {
+      "sha256": "e658d175ae45dd926038baeea0431ed0795d752c79d3413c1fd03dc0e9703ed0",
+      "mode": "100644"
+    },
+    ".chrono-harness/verification/copier/scaffold/.github/{%if(release_plan)%}release{%endif%}/plan.py": {
+      "sha256": "5e0d5d89592935509c67f67ced0d2467d55912b586512cd5ad0894c429ec39ef",
+      "mode": "100644"
+    },
+    ".chrono-harness/verification/copier/scaffold/.github/{%if(release_plan)%}release{%endif%}/publish.py": {
+      "sha256": "93906be0ad4e8c984fe611cf1ab5fcc5bdf325223b103ad52d0148f61e34e282",
+      "mode": "100644"
+    },
+    ".chrono-harness/verification/copier/scaffold/.github/{%if(release_plan)%}release{%endif%}/publish_pin.py": {
+      "sha256": "3e3957f301a14203daa8f47263a2b7d3b167ef6e725a7256b26129e8b5068823",
+      "mode": "100644"
+    },
+    ".chrono-harness/verification/copier/scaffold/.github/{%if(release_plan)%}release{%endif%}/setup-component.yml": {
+      "sha256": "a3bc36a7f8dc63baaa316b483737a354fffbec454a9fd194abd73e4a6df485fb",
+      "mode": "100644"
+    },
+    ".chrono-harness/verification/copier/selected-chrono-harness.toml.jinja": {
+      "sha256": "fbe3c6cd58a2018995facdd61c220714c94cdb24706d1667fb109bb83dbeff52",
+      "mode": "100644"
+    },
     ".chrono-harness/verification/copier/tests/check.sh": {
-      "sha256": "5d32d70a1a54575abd6f1b802378ca89983b450ad200d9d4944e7242ddaea88f",
+      "sha256": "1cbd89aea908605dc6b5191c0186244979335e405aa28a52a0d7b1fba1165b71",
+      "mode": "100644"
+    },
+    ".chrono-harness/verification/copier/tests/check_render.py": {
+      "sha256": "0a66d32c4ecc8b03178ad2bf076e5e3a40ade230d862dff90060542034f64f85",
       "mode": "100644"
     },
     ".chrono-harness/verification/copier/tests/test_install.py": {
-      "sha256": "911f08fc078a2a67926af54da602e60758154567e83ef3d37f88cc3a9f790e08",
+      "sha256": "a88aed57c64726acc9a0a6ea47bcfbf238d836d4eafbb42b1a873e897607fcd0",
+      "mode": "100644"
+    },
+    ".chrono-harness/verification/copier/tests/test_release.py": {
+      "sha256": "d09cc09b8da3b4d9db17c8cfca1843c1e0dfc0d184ac34db6b74f0e861c93516",
       "mode": "100644"
     },
     ".chrono-harness/verification/copier/tool-catalog.jinja": {
-      "sha256": "7ba515e4b360bae652cfed57663df92b556da4b47d5645e8b70311b5ee28968c",
+      "sha256": "bb5906615211cd44d966b8380a3cd0bd0a0e34782411fa416c830946d078da0d",
       "mode": "100644"
     },
     ".chrono-harness/verification/copier/verification/delivery.rs": {
-      "sha256": "f6641e8c1ecab6c4e60aa6eebde8ec9dffdcb99d3a0564ff011f23a447ad7651",
+      "sha256": "58640e13aa4f8ca4c01310a0d37d1ff92a58599c5f86257d949c00e903237d7b",
       "mode": "100644"
     },
     ".chrono-harness/verification/copier/verification/install_selection.rs": {
-      "sha256": "d3d2fb2b062b7479d2f28348ac1fd41abbcd35f2d0b8fac9fd3216dddff59007",
+      "sha256": "2530e0aa76f4dc25eb672d28487f2c90bfcd27d933b7bcf3e079e4d8e7c2a85b",
       "mode": "100644"
     },
     ".chrono-harness/verification/copier/verification/install_target.rs": {
@@ -168,7 +252,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/copier/verification/render_selection.rs": {
-      "sha256": "cbd744fc55325ab773eda6f3314335e24e81ffe4c6a99ef6ec5f0340a3b24422",
+      "sha256": "19f5c3e23fa965f9f5397e3affccd0e0ce377d6637ea063c79a590ef3811cf23",
       "mode": "100644"
     },
     ".chrono-harness/verification/copier/verification/template_admission.rs": {
@@ -176,15 +260,19 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/copier_install.rs": {
-      "sha256": "d287574b662fee09718bab92f0e553ac7d6d0fc56eea82a932e247307cc50256",
+      "sha256": "9837a8a6ac103490d8a843416e8a85ddf89ef3f2eb71aba9cc472a5df97bb1bf",
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
-      "sha256": "35412018b6f1a20af253169e81db52fdc4b8da3bee32680da56ca3d803f16b30",
+      "sha256": "a21465cdee470a381cd72f6ae5cbe85ffa5d68323d49938c944ed8b341cf9d9b",
       "mode": "100644"
     },
     ".chrono-harness/verification/markup.rs": {
       "sha256": "df589132adc2bffab1c36e8c88a7c4c733d40df245f7266e9ce3884502baedfd",
+      "mode": "100644"
+    },
+    ".chrono-harness/verification/proof-runtime.sh": {
+      "sha256": "63f3f2bac97c1bd78bc3ed90a03002b7aec7c4c04785d29d629c6c7c7eb42a69",
       "mode": "100644"
     },
     ".chrono-harness/verification/publication_boundary.rs": {
@@ -192,7 +280,15 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/template_setup.rs": {
-      "sha256": "0ce7755257c75d9989599408ddafad06676509cc954ff3e3035cad4a2929b0e7",
+      "sha256": "bc77f4eca2fb0453fefcc917fcce31003b2a4515113b38790c215015ccccb545",
+      "mode": "100644"
+    },
+    ".chrono-harness/verification/ubuntu-proof-runtime.json": {
+      "sha256": "ba46b9a27795ca26f1593698061a640e2656acd54ff640a0f92763333a5708f4",
+      "mode": "100644"
+    },
+    ".chrono-harness/verification/ubuntu-proof-runtime.py": {
+      "sha256": "0fed3ae1b8faceb02f0b196f20a88d1fef07b9be74d380e1ed66abc40b009413",
       "mode": "100644"
     },
     ".chrono-harness/workflow.json": {
@@ -200,7 +296,7 @@
       "mode": "100644"
     },
     ".chrono-harness/worktree.json": {
-      "sha256": "31eb3f4ba4257ebc1d7ced5e5dc343ab37bb256574f30695261b525369057bc4",
+      "sha256": "28676037d6713e9a5ce0bd2195d356bb6bb42f05f7fa95b4a0cc28c17d295561",
       "mode": "100644"
     },
     ".claude/skills": {
@@ -216,7 +312,7 @@
       "mode": "100644"
     },
     ".config/mise/conf.d/chrono-harness.toml": {
-      "sha256": "9874a7c70b50050ac56facfecb8202030c7bf82977aa1a30ce5e5312cc3945c6",
+      "sha256": "e4df8c099f680d206ecaaef31bfd1efcdaa86e8e7be9f4f95a40ac817a667e51",
       "mode": "100644"
     },
     ".config/mise/conf.d/selected-chrono-harness.toml": {
@@ -264,7 +360,7 @@
       "mode": "100644"
     },
     ".github/actions/harness-tools/action.yml": {
-      "sha256": "9f34d4ed52a457dfe463072e750dc5c9f8d4f4db3861ef099054030aa6c73e18",
+      "sha256": "390f52f2c88808ecefafc13290d05f91fe40b319b876636e124c24653116964a",
       "mode": "100644"
     },
     ".github/actions/resolve-lock/action.yml": {
@@ -288,7 +384,7 @@
       "mode": "100644"
     },
     ".github/workflows/check.yml": {
-      "sha256": "b70d83e3e2798d384361f419f44e4e8c79b7f06ae7758996084fc060fecbebea",
+      "sha256": "371b7cf91441e20ed7d9c3a9d35c85fe2693d4febf75aa8ec5c66fd7ac1bd11f",
       "mode": "100644"
     },
     ".github/workflows/ci.yml": {
@@ -372,7 +468,7 @@
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
-      "sha256": "255edcb3cc4872a963dde70e9dc5b81355a6522d3d5edc6c66a3b70ed99d9eb4",
+      "sha256": "96f5dabd6069313520204783ad052c8c3e48785bd51e59c1c7e88ece6951952f",
       "mode": "100644"
     },
     "docs/FORMALIZATION-REQUESTS.md": {
@@ -868,7 +964,7 @@
       "mode": "100644"
     },
     "tools/ci/harness_check.py": {
-      "sha256": "e88cde43852b1d65f1b271ae1b3130eccac69065af45443ccea9d6dedca22037",
+      "sha256": "04fe729c5a919e0f9a56737f5a7026dc70a11b6fdb0eb94f5d72f89e7ee601f7",
       "mode": "100644"
     },
     "tools/ci/harness_release.py": {
@@ -1352,7 +1448,7 @@
       "mode": "100644"
     },
     "tools/tests/test_harness.py": {
-      "sha256": "fded977db59826a49366b6271f9a17f17a151a295adc453a37df98c22eaab953",
+      "sha256": "198fd35939fb8a60acca4490acb5ee53c2e837044eed3d30493490fcb2b85315",
       "mode": "100644"
     },
     "tools/tests/test_heading_checks.py": {

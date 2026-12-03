@@ -23,18 +23,30 @@ fi
 bin=.chrono-harness/bin
 mkdir -p "$bin"
 # Only the executables declared as host-local entry points need links.
-programs=$(jq -er '.tools[].program | select(startswith(".chrono-harness/bin/"))' .chrono-harness/config.json)
+case "$(uname -s)-$(uname -m)" in
+    Linux-x86_64) platform=linux-x86_64 ;;
+    Darwin-arm64) platform=macos-aarch64 ;;
+    *) echo 'Unsupported installation platform.' >&2; exit 1 ;;
+esac
+config=$(jq -er --arg platform "$platform" '.platforms[$platform]' .chrono-harness/config.json)
+programs=$(jq -er '.tools[].program | select(startswith(".chrono-harness/bin/"))' "$config")
 while IFS= read -r program; do
     case "${program#"$bin"/}" in */*|""|.|..) echo "Invalid tool path: $program" >&2; exit 1 ;; esac
     name=${program##*/}
-    if [ "${1:-}" = --installed ]; then
-        selected=$(mise ls --current --json "http:$name")
-        if [ "$(printf '%s\n' "$selected" | jq -er 'length')" = 0 ]; then continue; fi
-    fi
-    installed=$(mise which "$name")
     if [ -e "$program" ] && [ ! -L "$program" ]; then
         echo "A file already occupies the registered tool path: $program" >&2
         exit 1
+    fi
+    if [ "$name" = mise ]; then
+        installed=$(command -v mise)
+        if [ "$installed" -ef "$program" ]; then continue; fi
+        installed=$(cd -P "$(dirname "$installed")" && pwd)/mise
+    else
+        if [ "${1:-}" = --installed ]; then
+            selected=$(mise ls --current --json "http:$name")
+            if [ "$(printf '%s\n' "$selected" | jq -er 'length')" = 0 ]; then continue; fi
+        fi
+        installed=$(mise which "$name")
     fi
     ln -sfn "$installed" "$program"
 done <<EOF
