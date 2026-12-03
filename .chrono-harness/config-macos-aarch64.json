@@ -1256,6 +1256,12 @@
         "location": ".chrono-harness/verification/macos-runtime.json",
         "presence": "present",
         "sha256": "04d0581fbc87a841a9d588757565738e0b370f602f2d5467f9507c96317612e0"
+      },
+      {
+        "id": "macos-book-runtime",
+        "location": ".chrono-harness/verification/macos-book-runtime.json",
+        "presence": "present",
+        "sha256": "b7903ab60e62755871073aebc64d67a18c63983a0e9b4a3b7ea9b5a0ebf94e1a"
       }
     ],
     "credential_environment": [
@@ -1267,9 +1273,7 @@
   },
   "input_closure": {
     "status": "incomplete",
-    "unresolved": [
-      "The test.tbook operation shared by test:tbook and test:template-manifest can use Python packages, Node packages, Chromium, publishing binaries and fonts. Its suite-specific runtime inputs are not yet bound."
-    ],
+    "unresolved": [],
     "bindings": [
       {
         "id": "execute-registration",
@@ -1880,6 +1884,24 @@
         "inputs": [
           "input:macos-publication-runtime"
         ]
+      },
+      {
+        "id": "tbook-book-macos-runtime",
+        "consumer": "test:tbook",
+        "kind": "verified-selected-book-runtime",
+        "inputs": [
+          "input:macos-publication-runtime",
+          "input:macos-book-runtime"
+        ]
+      },
+      {
+        "id": "template-manifest-book-macos-runtime",
+        "consumer": "test:template-manifest",
+        "kind": "verified-selected-book-runtime",
+        "inputs": [
+          "input:macos-publication-runtime",
+          "input:macos-book-runtime"
+        ]
       }
     ],
     "scope": "selected-tests",
@@ -2169,9 +2191,11 @@
         {
           "consumer": "test:tbook",
           "domain": "execution-environment",
-          "state": "unresolved",
-          "bindings": [],
-          "reason": "The test.tbook operation shared by test:tbook and test:template-manifest can use Python packages, Node packages, Chromium, publishing binaries and fonts. Its suite-specific runtime inputs are not yet bound."
+          "state": "bound",
+          "bindings": [
+            "tbook-book-macos-runtime"
+          ],
+          "reason": "test.tbook validates each selected native book test against its registered runtime inputs."
         },
         {
           "consumer": "test:copier-install",
@@ -2194,9 +2218,11 @@
         {
           "consumer": "test:template-manifest",
           "domain": "execution-environment",
-          "state": "unresolved",
-          "bindings": [],
-          "reason": "The test.tbook operation shared by test:tbook and test:template-manifest can use Python packages, Node packages, Chromium, publishing binaries and fonts. Its suite-specific runtime inputs are not yet bound."
+          "state": "bound",
+          "bindings": [
+            "template-manifest-book-macos-runtime"
+          ],
+          "reason": "test.tbook validates each selected native book test against its registered runtime inputs."
         },
         {
           "consumer": "test:setup-proof",
