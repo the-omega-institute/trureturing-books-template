@@ -259,6 +259,64 @@ class TrustedCacheTest(unittest.TestCase):
                                   "artifact-scope": "films" if dedicated else "all"})
 
 
+class PostBuildSelectionTest(unittest.TestCase):
+    def test_script_at_both_endpoints_and_other_inputs(self):
+        import json
+        import tomllib
+        from types import SimpleNamespace
+
+        old_path = "publishing/compact-pages.mjs"
+        new_path = "publishing/new-pages.mjs"
+        unknown = "publishing/other.mjs"
+        suite = "books/demo/viz/tests/read-hook.test.mjs"
+        config = '[site]\npost_build = ["node", "{}"]\npdf_release_only = true\nepub_release_only = true'
+
+        def tree(path, *, extra_files=(), args=None):
+            files = {
+                "site.toml": config.format(path) if args is None else args,
+                "books/demo/book.toml": "",
+                suite: "",
+                "books/demo/viz/tests/dependencies.json": json.dumps({
+                    "schema": planner.DEPENDENCIES, "suites": {"read-hook.test.mjs": [old_path]},
+                }),
+                "tools/tests/test_site_post_build.py":
+                    "class PostBuildTests(TestCase):\n def test_call(self): pass",
+                "tools/tests/test_other.py": "class OtherTests(TestCase):\n def test_other(self): pass",
+                path: "", unknown: "", **dict.fromkeys(extra_files, ""),
+            }
+            return SimpleNamespace(files=set(files), _blob_ids=files, read=files.__getitem__,
+                                   json=lambda name: json.loads(files[name]),
+                                   toml=lambda name: tomllib.loads(files.get(name, "")))
+
+        old, new = tree(old_path), tree(new_path)
+        for current, previous, changed in (
+            (old, old, [old_path]), (new, old, ["site.toml", old_path, new_path]),
+            (old, new, ["site.toml", old_path, new_path]),
+            (tree(unknown, args='[site]\npdf_release_only = true\nepub_release_only = true'), old, ["site.toml", old_path]),
+        ):
+            with self.subTest(paths=changed):
+                selected = planner.impact(current, previous, changed, repo="downstream/books")
+                self.assertTrue(selected["site"])
+                self.assertEqual(selected["unit_tests"], ["test_site_post_build.PostBuildTests"])
+                self.assertEqual(selected["suites"], [suite])
+                self.assertEqual(selected["exports"], [])
+
+        changed_runner = tree(old_path, args=config.format(old_path).replace('"node"', '"python3"'))
+        selected = planner.impact(changed_runner, old, ["site.toml"], repo="downstream/books")
+        self.assertTrue(selected["site"])
+        self.assertIn("test_site_post_build.PostBuildTests", selected["unit_tests"])
+
+        for current, previous, changed in (
+            (old, old, [unknown]),
+            (tree(new_path, extra_files=[old_path]), old, [old_path]),
+            (tree(old_path, args='[site]\npost_build = ["node", "-e", "dynamic"]'), old, [old_path]),
+        ):
+            with self.subTest(unknown=changed):
+                selected = planner.impact(current, previous, changed, repo="downstream/books")
+                self.assertIn("test_other.OtherTests", selected["unit_tests"])
+                self.assertTrue(selected["exports"])
+
+
 class FilmShardsTest(unittest.TestCase):
     def test_every_film_of_every_book_runs_once_even_with_empty_shards(self):
         for size in (0, 1, 3, 8, 19):
