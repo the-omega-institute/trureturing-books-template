@@ -1250,6 +1250,12 @@
         "location": "/bin/mkdir",
         "presence": "present",
         "sha256": "cbdc89d258f93cc9f18abbdaa3a938b3d7cbc2fcd4167c8dda0718d979f84997"
+      },
+      {
+        "id": "macos-publication-runtime",
+        "location": ".chrono-harness/verification/macos-runtime.json",
+        "presence": "present",
+        "sha256": "04d0581fbc87a841a9d588757565738e0b370f602f2d5467f9507c96317612e0"
       }
     ],
     "credential_environment": [
@@ -1262,11 +1268,7 @@
   "input_closure": {
     "status": "incomplete",
     "unresolved": [
-      "The selected tbook suite can use the Python environment, Node packages, Chromium, publishing binaries and fonts. Its suite-specific runtime inputs are not yet bound.",
-      "The fresh installer uses the selected host Python runtime and its standard library to install and execute the locked wheels.",
-      "The template command starts through the selected tbook Python environment.",
-      "The compiled projection runs site publication tests in the selected Python environment.",
-      "The inventory replay runs Node and Python to exercise the installed publication planner on the selected checkout."
+      "The test.tbook operation shared by test:tbook and test:template-manifest can use Python packages, Node packages, Chromium, publishing binaries and fonts. Its suite-specific runtime inputs are not yet bound."
     ],
     "bindings": [
       {
@@ -1846,6 +1848,38 @@
         "inputs": [
           "input:copier-replay-wheels"
         ]
+      },
+      {
+        "id": "copier-install-macos-runtime",
+        "consumer": "test:copier-install",
+        "kind": "verified-native-publication-runtime",
+        "inputs": [
+          "input:macos-publication-runtime"
+        ]
+      },
+      {
+        "id": "template-manifest-macos-runtime",
+        "consumer": "test:template-manifest",
+        "kind": "verified-native-publication-runtime",
+        "inputs": [
+          "input:macos-publication-runtime"
+        ]
+      },
+      {
+        "id": "harness-projections-macos-runtime",
+        "consumer": "test:harness-projections",
+        "kind": "verified-native-publication-runtime",
+        "inputs": [
+          "input:macos-publication-runtime"
+        ]
+      },
+      {
+        "id": "filemap-inventory-macos-runtime",
+        "consumer": "test:filemap-inventory",
+        "kind": "verified-native-publication-runtime",
+        "inputs": [
+          "input:macos-publication-runtime"
+        ]
       }
     ],
     "scope": "selected-tests",
@@ -1947,6 +1981,7 @@
           "consumer": "test:template-manifest",
           "domains": [
             "template-manifest-runtime",
+            "template-manifest-inspection-runtime",
             "execution-environment"
           ]
         },
@@ -2136,21 +2171,32 @@
           "domain": "execution-environment",
           "state": "unresolved",
           "bindings": [],
-          "reason": "The selected tbook suite can use the Python environment, Node packages, Chromium, publishing binaries and fonts. Its suite-specific runtime inputs are not yet bound."
+          "reason": "The test.tbook operation shared by test:tbook and test:template-manifest can use Python packages, Node packages, Chromium, publishing binaries and fonts. Its suite-specific runtime inputs are not yet bound."
         },
         {
           "consumer": "test:copier-install",
           "domain": "execution-environment",
-          "state": "unresolved",
-          "bindings": [],
-          "reason": "The fresh installer uses the selected host Python runtime and its standard library to install and execute the locked wheels."
+          "state": "bound",
+          "bindings": [
+            "copier-install-macos-runtime"
+          ],
+          "reason": "The selected native operation verifies Apple, Python and its process dependencies before execution."
+        },
+        {
+          "consumer": "test:template-manifest",
+          "domain": "template-manifest-inspection-runtime",
+          "state": "bound",
+          "bindings": [
+            "template-manifest-macos-runtime"
+          ],
+          "reason": "inspect.installed-templates verifies Apple, the selected tools and its private Python environment before reading the template."
         },
         {
           "consumer": "test:template-manifest",
           "domain": "execution-environment",
           "state": "unresolved",
           "bindings": [],
-          "reason": "The template command starts through the selected tbook Python environment."
+          "reason": "The test.tbook operation shared by test:tbook and test:template-manifest can use Python packages, Node packages, Chromium, publishing binaries and fonts. Its suite-specific runtime inputs are not yet bound."
         },
         {
           "consumer": "test:setup-proof",
@@ -2165,16 +2211,20 @@
         {
           "consumer": "test:harness-projections",
           "domain": "execution-environment",
-          "state": "unresolved",
-          "bindings": [],
-          "reason": "The compiled projection runs site publication tests in the selected Python environment."
+          "state": "bound",
+          "bindings": [
+            "harness-projections-macos-runtime"
+          ],
+          "reason": "The selected native operation verifies Apple, Python and its process dependencies before execution."
         },
         {
           "consumer": "test:filemap-inventory",
           "domain": "execution-environment",
-          "state": "unresolved",
-          "bindings": [],
-          "reason": "The inventory replay runs Node and Python to exercise the installed publication planner on the selected checkout."
+          "state": "bound",
+          "bindings": [
+            "filemap-inventory-macos-runtime"
+          ],
+          "reason": "The selected native operation verifies Apple, Python and its process dependencies before execution."
         },
         {
           "consumer": "test:copier-install",

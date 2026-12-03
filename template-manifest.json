@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "b3913d8bd4c848997ff0ad60fb9c254506ab172930b3b7244801da79597acb79",
+      "sha256": "dfb70581f179d4137c2a889a48024c3288da672ff742dee82decd02fc4b37f22",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -40,7 +40,7 @@
       "mode": "100644"
     },
     ".chrono-harness/config-macos-aarch64.json": {
-      "sha256": "4eb137cc87b48eadc0993be78ff88bb126148607966f1e37d15143432648a617",
+      "sha256": "14926af4f02433faa515c938e5cb5c0911a5096a7cb7c4fb3b88b76bd5e6d0dc",
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
@@ -264,7 +264,15 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
-      "sha256": "2897457aba368bffbe22d5173fecf604acc69b65d7a4023dfc768ebcaa1762a5",
+      "sha256": "60935b43540add71c584a486ddf99ff87a954127f414e3f1d39ad8bdda5f65f7",
+      "mode": "100644"
+    },
+    ".chrono-harness/verification/macos-runtime.json": {
+      "sha256": "04d0581fbc87a841a9d588757565738e0b370f602f2d5467f9507c96317612e0",
+      "mode": "100644"
+    },
+    ".chrono-harness/verification/macos-runtime.py": {
+      "sha256": "d27110a1325a9c392e02289b75b485efb5c8fdc186a5f40abbdd6387e0b9f865",
       "mode": "100644"
     },
     ".chrono-harness/verification/markup.rs": {
@@ -272,11 +280,11 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/proof-runtime.sh": {
-      "sha256": "63f3f2bac97c1bd78bc3ed90a03002b7aec7c4c04785d29d629c6c7c7eb42a69",
+      "sha256": "67f777f36f75bb9e523608081b53cfe4c48d5e352572771e1a313473e57c40a5",
       "mode": "100644"
     },
     ".chrono-harness/verification/publication_boundary.rs": {
-      "sha256": "ae594e6c0e12e1d71e15bf3989856062febab7bd9e82d5656da0ee3f3054e68e",
+      "sha256": "02aa31bb5eab26915f5e23e8171f296f52cd5dbb1dc243cd6fc76dcc1d5c7f01",
       "mode": "100644"
     },
     ".chrono-harness/verification/template_setup.rs": {
@@ -388,7 +396,7 @@
       "mode": "100644"
     },
     ".github/workflows/ci.yml": {
-      "sha256": "0832f65b503863e39d7cd1061da720bcc22d048c56f90fef51d55017fc351463",
+      "sha256": "25917d32ac8199a7cfc8e9381d4747d4a679e9c11da8721a5d62a05ede3da338",
       "mode": "100644"
     },
     ".github/workflows/dependabot-auto-merge.yml": {
@@ -416,7 +424,7 @@
       "mode": "100644"
     },
     ".github/workflows/release.yml": {
-      "sha256": "2d6261f491965602252623d6fc6b326c9cbdbc6d604f1512fd1b5985903eb0ad",
+      "sha256": "cee8febab384eb03b2ad1484d0135008437968f0c5e51fe4c6777b6171bdb0bc",
       "mode": "100644"
     },
     ".github/workflows/stable-dependencies.yml": {
@@ -424,7 +432,7 @@
       "mode": "100644"
     },
     ".github/workflows/template-release.yml": {
-      "sha256": "b682495b1870eb353b05886267c85dcf921726fce508b95a7dc1d406c111a15d",
+      "sha256": "56d808ecc34f8f78ee1613eb682ebd85d2392f4c89bd55cd35fbd5ed7eeb5894",
       "mode": "100644"
     },
     ".github/workflows/template-sync.yml": {
@@ -964,7 +972,7 @@
       "mode": "100644"
     },
     "tools/ci/harness_check.py": {
-      "sha256": "1b9c5df3a098a1a924868f1dc268f0c997f635ae1eb87ed8b0d09f72b539d323",
+      "sha256": "8db07c200d7fdc43220786e13acf79d70ef3840be457a0f13cebcacfde955b7e",
       "mode": "100644"
     },
     "tools/ci/harness_release.py": {
@@ -1448,7 +1456,7 @@
       "mode": "100644"
     },
     "tools/tests/test_harness.py": {
-      "sha256": "5edf48571e917b6e295200ee7190729c740ced6eb977587d45f72cd19a0f8552",
+      "sha256": "5c1c43238fe899a0ba006c6607063d3166bd6f259a73058200796abf5949ab07",
       "mode": "100644"
     },
     "tools/tests/test_heading_checks.py": {

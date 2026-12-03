@@ -34,6 +34,25 @@ def row(path, target="test:tbook"):
 
 
 class ProofRuntimeTests(unittest.TestCase):
+    def test_macos_standard_library_requires_the_registered_source_bytes(self):
+        runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/macos-runtime.py"))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            module = root / "module.py"
+            module.write_bytes(b"original")
+            expected = hashlib.sha256(b"module.py\0" + hashlib.sha256(b"original").digest()).hexdigest()
+            manifest = {
+                "operations": {"template-manifest": {"programs": [], "files": []}},
+                "stdlib": {"path": str(root), "sha256": expected},
+                "dyld_shared_cache": "known",
+            }
+            verify = runtime["verify"]
+            with patch.dict(verify.__globals__, shared_cache=lambda: "known"):
+                verify("template-manifest", manifest)
+                module.write_bytes(b"Original")
+                with self.assertRaisesRegex(ValueError, "expected SHA-256"):
+                    verify("template-manifest", manifest)
+
     def test_selected_rust_component_rejects_changed_installed_bytes(self):
         runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/ubuntu-proof-runtime.py"))
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, RUSTUP_HOME=directory):
