@@ -392,7 +392,7 @@
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
-      "sha256": "255edcb3cc4872a963dde70e9dc5b81355a6522d3d5edc6c66a3b70ed99d9eb4",
+      "sha256": "96f5dabd6069313520204783ad052c8c3e48785bd51e59c1c7e88ece6951952f",
       "mode": "100644"
     },
     "docs/FORMALIZATION-REQUESTS.md": {
@@ -888,7 +888,7 @@
       "mode": "100644"
     },
     "tools/ci/harness_check.py": {
-      "sha256": "8ab51fe4cb6b3a2f3b1e144e2b1d25f1e00ae064c95e2a9bbbc1b941d2ac5196",
+      "sha256": "1b9c5df3a098a1a924868f1dc268f0c997f635ae1eb87ed8b0d09f72b539d323",
       "mode": "100644"
     },
     "tools/ci/harness_release.py": {

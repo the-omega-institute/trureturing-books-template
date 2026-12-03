@@ -137,6 +137,7 @@ def fixed_book_command(root, base, candidate, repo, command):
             "/usr/bin/docker", "run", "--rm", "--init", "--read-only", "--network", "none",
             "--tmpfs", "/tmp:exec", "--tmpfs", "/root:exec",
             "--volume", f"{source}:/source:ro", image, "bash", "-eu", "-o", "pipefail", "-c",
+            'git config --global --add safe.directory /source\n'
             'git clone --quiet --no-local --branch book file:///source /tmp/book\n'
             'cd /tmp/book\n'
             'test "$(git rev-parse HEAD)" = "$1"\n'
