@@ -14,26 +14,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Install the candidate tools
-        run: |
-          sh .chrono-harness/ci/bootstrap.sh
-          python3 -m venv .venv
-          .venv/bin/python -m pip install -r requirements.txt
-      - name: Capture both compiler roles and the real Ubuntu shell
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/proof-environment" .chrono-harness/state/native-capture
-          .chrono-harness/bin/chrono-judge-registration --version
-          .chrono-harness/bin/chrono-inputs capture --host-root . --config .chrono-harness/config.json --commit "$GITHUB_SHA" --output .chrono-harness/state/native-capture/inputs.json --unit setup > "$RUNNER_TEMP/proof-environment/capture.stdout"
-          python3 - <<'PYTHON'
-          import hashlib, json, os
-          from pathlib import Path
-          s=json.loads(Path('.chrono-harness/state/native-capture/inputs.json').read_text())
-          out=Path(os.environ['RUNNER_TEMP'])/'proof-environment'
-          (out/'snapshot.json').write_text(json.dumps(s,indent=2))
-          print('snapshot',s.keys())
-          print('compiler',Path('.chrono-harness/bin/verus').resolve(),hashlib.sha256(Path('.chrono-harness/bin/verus').read_bytes()).hexdigest())
-          PYTHON
+      - name: Group measured runtime inputs by the native package that provides the bytes
+        run: python3 .github/project-package-inputs.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
