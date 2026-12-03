@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "c7fe581bc3973c2759fa30a881761e0ee6c55cbf22f5e6eb31e0d0948180a28b",
+      "sha256": "d3c087714d796f987f396e869840789b360de531c382b879feb88b8d332bd70c",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -44,7 +44,7 @@
       "mode": "100644"
     },
     ".chrono-harness/pr-policy.json": {
-      "sha256": "58bf7d02b42338e69781f90cd42c0177873094efcf23f45bf985404af2287330",
+      "sha256": "1cd77b38488c3e352999cead650108657baff3ef378155eb17f4f37f202cd835",
       "mode": "100644"
     },
     ".chrono-harness/projects.json": {
@@ -356,7 +356,7 @@
       "mode": "100644"
     },
     "CONTRIBUTING.md": {
-      "sha256": "d05d214892714402075017469a3c65e097cb58943ab707c9fa6e734b2e19db40",
+      "sha256": "5851d7c430f0eafcf0ffa99b81dbc2773b651d4180be46eca3840cfc1a810149",
       "mode": "100644"
     },
     "docs/ARCHITECTURE.md": {
