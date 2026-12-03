@@ -24,6 +24,6 @@
     "katex": "0.19.1",
     "media-chrome": "4.19.5",
     "pdf-lib": "1.17.1",
-    "playwright-chromium": "1.65.1"
+    "playwright-chromium": "1.65.2"
   }
 }
