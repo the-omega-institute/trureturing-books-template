@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "854e6ff14fda563920b122a931e4062c0db0f8a2411660dbc5ab5e31141120da",
+      "sha256": "0f6fe0d9721e6ce69c894d592d6e10f75d85e44dff95847ab8161e801a4a789d",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -180,11 +180,11 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
-      "sha256": "9b20f6da9bb8fdb998298ae089bc84e7415d21d9ceccf899c8f1c895b241bc6f",
+      "sha256": "4ff3954acb5fa440171756af32a4a3ecb832108f6fa17f5cd8a9ad65b5826575",
       "mode": "100644"
     },
     ".chrono-harness/verification/publication_boundary.rs": {
-      "sha256": "b7538a4ed505bc1f7de7e514c32e31f4f37183d1624c8e96d1736168dec8ea48",
+      "sha256": "f1dac0648d660756caf8f01d6494ab7e585689a9e594b1ef925369008ec676fc",
       "mode": "100644"
     },
     ".chrono-harness/verification/template_setup.rs": {
@@ -284,7 +284,7 @@
       "mode": "100644"
     },
     ".github/workflows/check.yml": {
-      "sha256": "b01fc18f2b182f26571b025407d3911606a7ffad79727cf6933e8359a617d4c7",
+      "sha256": "a3452cf5c8a7d33357b1550e7cb69c0dc8ca16ce2cd43da615550b02cdd773b5",
       "mode": "100644"
     },
     ".github/workflows/ci.yml": {
@@ -324,7 +324,7 @@
       "mode": "100644"
     },
     ".github/workflows/template-release.yml": {
-      "sha256": "efbc4b89412b5331c25279e9b0571b8500c411b6a695a323baec953fa2a143fb",
+      "sha256": "b682495b1870eb353b05886267c85dcf921726fce508b95a7dc1d406c111a15d",
       "mode": "100644"
     },
     ".github/workflows/template-sync.yml": {
@@ -368,7 +368,7 @@
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
-      "sha256": "2a845011d1bb69aea4214f81806485981271c530c9ceb6d367f86d7239c030c1",
+      "sha256": "255edcb3cc4872a963dde70e9dc5b81355a6522d3d5edc6c66a3b70ed99d9eb4",
       "mode": "100644"
     },
     "docs/FORMALIZATION-REQUESTS.md": {
@@ -404,11 +404,11 @@
       "mode": "100644"
     },
     "package-lock.json": {
-      "sha256": "2402ab765271b93e80993bbb121cb7c9dc4b42dc3721782274fd09e48a530a26",
+      "sha256": "d789ade85e8272687cd9e28956620fcb524a20a1db981b2147269e3d6352a07d",
       "mode": "100644"
     },
     "package.json": {
-      "sha256": "55fea164dfe5e91e9ff9b5ad3cf456df35314db17eefe7580609420c66e3e6c8",
+      "sha256": "af7e4a222e24756a43c445e7d3c0400fad3408aa45d529db71eb51c1a1d28ed9",
       "mode": "100644"
     },
     "requirements.txt": {
@@ -880,7 +880,7 @@
       "mode": "100644"
     },
     "tools/ci/plan.py": {
-      "sha256": "6733f07b7646c4b8394375f4faa3216aad1f63745214e662a6fc06d2d42205de",
+      "sha256": "0aab571062332e5519724bc2c4520f51373d2fc9a192d5497253c3e989eef418",
       "mode": "100644"
     },
     "tools/ci/pr_conventions.py": {
@@ -912,7 +912,7 @@
       "mode": "100644"
     },
     "tools/container/Dockerfile": {
-      "sha256": "fad64263620b784d3863e485059a95d1946492c9859161b2e40a2da9c9034f2d",
+      "sha256": "66dbfe634fb680547884223f4c6bbef3f0b208c23c92715e390504d9eaaa1a55",
       "mode": "100644"
     },
     "tools/container/Dockerfile.dockerignore": {
@@ -1264,7 +1264,7 @@
       "mode": "100644"
     },
     "tools/tests/test_ci_performance.py": {
-      "sha256": "332a22343a3e4b6e8e066604a00dd44d5efd5df80cb970fef0ae893142392a83",
+      "sha256": "ba7c8eb36fe45b93ff249c90ef7a891a749379c96b0d40294fb583a9e2b95db1",
       "mode": "100644"
     },
     "tools/tests/test_ci_stills.py": {
@@ -1340,7 +1340,7 @@
       "mode": "100644"
     },
     "tools/tests/test_harness.py": {
-      "sha256": "2b24a7b8c4cc8a1eac00ca90dab6f92a578923e41c54431596becd5267375aca",
+      "sha256": "bbd5d2e26b90eb51c8f92452d8d65ddc89a09332b584c292abdc0e8457497203",
       "mode": "100644"
     },
     "tools/tests/test_heading_checks.py": {
@@ -1444,7 +1444,7 @@
       "mode": "100644"
     },
     "tools/tests/test_template.py": {
-      "sha256": "2b77115b8ce8aed129c0ea279b55a2ecdbefbd9879d24c4dc5cc2c5a69081138",
+      "sha256": "376c25ac858883e6a0bd5acb8201ed8e2359ae59b225bc95e81a45529095b2ad",
       "mode": "100644"
     },
     "tools/tests/test_template_layers.py": {

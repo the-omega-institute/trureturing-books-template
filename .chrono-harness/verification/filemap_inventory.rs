@@ -81,6 +81,25 @@ fn recipe_result(count: usize, first_failure: usize) -> (result: (usize, bool))
     if first_failure < count { (first_failure + 1, false) } else { (count, true) }
 }
 
+// The image build installs the npm lock and launches the browser shipped in FROM.
+fn matching_driver(image: &String, package: &String, locked: &String) -> (ok: bool)
+    ensures ok == (image@ == package@ && package@ == locked@),
+{
+    image == package && package == locked
+}
+
+// Release publication needs a verified template and a complete example site. A skipped
+// CI job is admissible only when the version check found a successful CI run for the tag.
+fn release_allowed(cancelled: bool, verified: bool, built: bool, ci_passed: bool, ci_skipped: bool,
+                   prior_ci: bool) -> (allowed: bool)
+    ensures
+        allowed ==> !cancelled && verified && built,
+        allowed && !ci_passed ==> ci_skipped && prior_ci,
+        !cancelled && verified && built && (ci_passed || ci_skipped && prior_ci) ==> allowed,
+{
+    !cancelled && verified && built && (ci_passed || ci_skipped && prior_ci)
+}
+
 fn expectations() {
     let accepted = inventory(true, false, false);
     assert(accepted is Accept);
@@ -104,11 +123,28 @@ fn expectations() {
 // filesystem boundaries. The fixed inputs let the driver run without Git.
 #[verifier::external]
 fn main() {
+    let recipe = include_str!("../../tools/container/Dockerfile");
+    let image = recipe.lines()
+        .find_map(|line| line.strip_prefix("FROM mcr.microsoft.com/playwright:v"))
+        .expect("Playwright base image")
+        .split_once('-').expect("Playwright version and distribution").0.to_owned();
+    let npm = std::process::Command::new("node")
+        .args(["-p", "require('./package.json').devDependencies['playwright-chromium'] + ' ' + require('./package-lock.json').packages['node_modules/playwright-chromium'].version"])
+        .output().expect("read Playwright package and lock");
+    assert!(npm.status.success(), "{}", String::from_utf8_lossy(&npm.stderr));
+    let versions = String::from_utf8(npm.stdout).expect("npm versions");
+    let (package, locked) = versions.trim_end().split_once(' ').expect("two npm versions");
+    assert!(matching_driver(&image, &package.to_owned(), &locked.to_owned()),
+        "Playwright image {image}, npm package {package}, and npm lock {locked} must match");
     for (path, compiled) in [
+        ("package.json", include_bytes!("../../package.json").as_slice()),
+        ("package-lock.json", include_bytes!("../../package-lock.json").as_slice()),
+        ("tools/container/Dockerfile", recipe.as_bytes()),
         (".github/actions/harness-tools/action.yml", include_bytes!("../../.github/actions/harness-tools/action.yml").as_slice()),
         (".github/actions/setup/action.yml", include_bytes!("../../.github/actions/setup/action.yml").as_slice()),
         (".github/workflows/check.yml", include_bytes!("../../.github/workflows/check.yml").as_slice()),
         (".github/workflows/ci.yml", include_bytes!("../../.github/workflows/ci.yml").as_slice()),
+        (".github/workflows/template-release.yml", include_bytes!("../../.github/workflows/template-release.yml").as_slice()),
         ("tools/ci/harness_check.py", include_bytes!("../../tools/ci/harness_check.py").as_slice()),
         ("tools/ci/plan.py", include_bytes!("../../tools/ci/plan.py").as_slice()),
         ("tools/tests/test_ci_performance.py", include_bytes!("../../tools/tests/test_ci_performance.py").as_slice()),
@@ -150,6 +186,20 @@ fn main() {
         ("pages", Workflow::Pages), ("unrecognized-workflow", Workflow::Unknown)] {
         expected.push(format!("maintenance {name} {}", maintenance_workflow(workflow)));
     }
+    let statuses = ["success", "skipped", "failure", "cancelled"];
+    for cancelled in [false, true] {
+        for verify in statuses {
+            for site in statuses {
+                for ci in statuses {
+                    for reused in [false, true] {
+                        let allowed = release_allowed(cancelled, verify == "success", site == "success",
+                            ci == "success", ci == "skipped", reused);
+                        expected.push(format!("release {cancelled} {verify} {site} {ci} {reused} {allowed}"));
+                    }
+                }
+            }
+        }
+    }
     let result = std::process::Command::new("python3")
         .args(["-B", "tools/tests/test_harness.py", "--inventory-observations"])
         .env("PYTHONPATH", "tools")
@@ -157,7 +207,8 @@ fn main() {
     assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
     assert_eq!(String::from_utf8(result.stdout).unwrap().lines().collect::<Vec<_>>(), expected);
     let impact = std::process::Command::new("python3")
-        .args(["-B", "-m", "unittest", "test_ci_performance.AffectedPlanTest.test_collaboration_ownership_additions_do_not_select_publication_outputs"])
+        .args(["-B", "-m", "unittest", "test_ci_performance.AffectedPlanTest.test_collaboration_ownership_additions_do_not_select_publication_outputs",
+            "test_ci_performance.PostBuildSelectionTest"])
         .env("PYTHONPATH", "tools:tools/tests")
         .output().expect("run workflow impact regression");
     assert!(impact.status.success(), "{}", String::from_utf8_lossy(&impact.stderr));
@@ -169,5 +220,5 @@ fn main() {
         .env("PYTHONPATH", "tools:tools/tests")
         .output().expect("run book toolchain matrix regression");
     assert!(toolchain.status.success(), "{}", String::from_utf8_lossy(&toolchain.stderr));
-    println!("Inventory decisions match Python for 8 registry, 6 filesystem, 16 baseline, 4 component installation and 4 workflow classification cases.");
+    println!("Inventory decisions match Python for 8 registry, 6 filesystem, 16 baseline, 4 component installation 4 workflow classification cases and 256 template release publication cases.");
 }
