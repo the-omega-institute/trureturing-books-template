@@ -213,6 +213,15 @@
         "--version"
       ],
       "expected_version": null
+    },
+    {
+      "id": "node",
+      "program": "node",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "v22.23.5"
     }
   ],
   "semantic_fields": [],
