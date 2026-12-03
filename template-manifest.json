@@ -212,7 +212,7 @@
       "mode": "100644"
     },
     ".config/mise/conf.d/chrono-harness.toml": {
-      "sha256": "76c650e9e98e986bded0f17706cdbb1db8b16e3997ec9c695905ef8bbb191928",
+      "sha256": "12343f6bfcbf3996358f1c4d448b550a623703cb8da9e81bea96e6ea4aef725a",
       "mode": "100644"
     },
     ".config/mise/conf.d/selected-chrono-harness.toml": {
@@ -260,7 +260,7 @@
       "mode": "100644"
     },
     ".github/actions/harness-tools/action.yml": {
-      "sha256": "0e4ece83e7aa280cb47484e87a40a27a26f04f4daab686ca323ecfcd125a808c",
+      "sha256": "237ac662014db88f5e184b50e0ad3007f02bb1d09ec4ca177098ade59cd06ab9",
       "mode": "100644"
     },
     ".github/actions/resolve-lock/action.yml": {
@@ -284,7 +284,7 @@
       "mode": "100644"
     },
     ".github/workflows/check.yml": {
-      "sha256": "ec55ff1aea0432aa4c325ada51b748f8272e918407ab8bbc2f630046f0d333d6",
+      "sha256": "b01fc18f2b182f26571b025407d3911606a7ffad79727cf6933e8359a617d4c7",
       "mode": "100644"
     },
     ".github/workflows/ci.yml": {
@@ -348,7 +348,7 @@
       "mode": "120000"
     },
     "CLAUDE.md": {
-      "sha256": "d4bf7ad95c7583d0ae40a40da89af6ffca952e2e06f88006560ded269c6095c4",
+      "sha256": "45548c46b417baa1beb342481dd9f85d11d840b80c952428da5847177ff38ac7",
       "mode": "100644"
     },
     "CONTRIBUTING.md": {
@@ -364,7 +364,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "57117ae4dcf239f2e26a508c344f23129498f8ac0be0f21ea76b270cb2023975",
+      "sha256": "2bca53e6774feded860fc2f31f9e822d7b12785bb8fbc7760b03df059b082fe9",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -1340,7 +1340,7 @@
       "mode": "100644"
     },
     "tools/tests/test_harness.py": {
-      "sha256": "ff736c830694cf664142fe2c118e5c188fe5dea956e70408ae4dc194fce4546a",
+      "sha256": "2b24a7b8c4cc8a1eac00ca90dab6f92a578923e41c54431596becd5267375aca",
       "mode": "100644"
     },
     "tools/tests/test_heading_checks.py": {
