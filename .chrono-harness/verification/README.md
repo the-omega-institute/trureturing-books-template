@@ -29,6 +29,8 @@ The emitter projects the four ownership decisions and the two byte operands into
 
 The native `test:harness-projections` plan runs strict Verus with checksum dep-info for the root, generated module, assembler, and live test module. It then compiles a temporary emitter, compares its output byte for byte, and runs the selected Python tests with a fresh bytecode cache path. The executable stays in the temporary check directory. To regenerate the Python module, compile the root with `mise exec -- verus --no-cheating --no-external-by-default --compile --edition=2021 -o <temporary-executable> .chrono-harness/verification/publication_boundary.rs` and run the executable with `--write` from the checkout root. Refresh the template manifest with `./tbook template manifest`.
 
+The file inventory proof checks the publication planner’s classification of the native and setup workflows, the Pages workflow and an unknown workflow. Its executable compares the Python decisions and exercises the planner on both directions of a template upgrade.
+
 ## Copier installer and Dependabot
 
 Both source templates run `test:copier-install` through the registered native check.

@@ -56,10 +56,14 @@ class Tree:
         self.root = Path(root)
         self.sha = git(root, "rev-parse", "--verify", ref + "^{commit}").decode().strip()
         self.objects = {}
+        self.file_modes = {}
         for entry in git(root, 'ls-tree', '-r', '-z', self.sha).split(b'\0'):
             if entry:
                 meta, name = entry.split(b'\t', 1)
-                self.objects[name.decode()] = meta.split()[-1].decode()
+                mode, _, object_id = meta.split()
+                path = name.decode()
+                self.objects[path] = object_id.decode()
+                self.file_modes[path] = mode.decode()
         self.files = set(self.objects)
         self.cache = {}
         self.reader = None
@@ -374,6 +378,7 @@ def _harness_maintenance(path):
         ".config/mise/conf.d/.gitignore", ".config/mise/conf.d/books.toml", ".config/mise/conf.d/chrono-harness.toml",
         ".config/mise/conf.d/selected-chrono-harness.toml", ".config/mise/conf.d/template-bootstrap.toml",
         ".github/dependabot.yml", ".github/roadmap.cjs", ".github/workflows/check.yml",
+        ".github/workflows/file-checks.yml",
         ".github/workflows/dependabot-auto-merge.yml", ".github/workflows/issue-roadmap.yml",
         ".github/workflows/stable-dependencies.yml",
     }

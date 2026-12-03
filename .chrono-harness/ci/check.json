@@ -64,7 +64,7 @@
       ".chrono-harness/config.json"
     ],
     "operation_timeout_seconds": 600,
-    "operation_output_limit_bytes": 2097152,
+    "operation_output_limit_bytes": 8388608,
     "environment": {},
     "registration_config": ".chrono-harness/config.json",
     "facts_config": ".chrono-harness/config.json",

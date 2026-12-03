@@ -45,7 +45,7 @@ def compare_projections(source, binary):
 def compare_host(source, destination):
     answers = yaml.safe_load((HOST / ".chrono-harness/template-answers.yml").read_bytes())
     if (answers.pop("_src_path"), answers.pop("_commit")) != (
-        "gh:chrono-harness/chrono-harness-copier", "v0.1.68-alpha.346"
+        "gh:chrono-harness/chrono-harness-copier", "v0.1.68"
     ):
         raise SystemExit("The host answers must select the registered Copier release")
     run_copy(str(source), destination, data=answers, defaults=True, quiet=True,

@@ -15,6 +15,7 @@ class Tree:
     def __init__(self, rows, *files):
         self.data = {check.REGISTRY: {"schema_version": 2, "files": [row(check.REGISTRY), *rows]}}
         self.files = {check.REGISTRY, *files}
+        self.file_modes = dict.fromkeys(self.files, "100644")
 
     def json(self, path):
         return self.data[path]
@@ -29,6 +30,76 @@ def row(path, target="test:tbook"):
 
 
 class FilemapTests(unittest.TestCase):
+    def test_manual_harness_recovery_requires_the_open_pull_request_merge_tree(self):
+        workflow = (check.ROOT / ".github/workflows/check.yml").read_text()
+
+        def script_for(name):
+            step = workflow.split(f"      - name: {name}\n", 1)[1]
+            body = step.split("        run: |\n", 1)[1]
+            return dedent(body.split("\n      - ", 1)[0].split("\n  setup:", 1)[0])
+
+        resolver = script_for("Resolve the pull request for a manual rerun")
+        require_tree = script_for("Require a resolved merge tree for a manual rerun")
+        verify_tree = script_for("Verify the pull request merge tree for a manual rerun")
+        check_filemap = script_for("Check the book FILEMAP for this change")
+        stubs = r"""
+gh() { printf '%s\n' "$PR_DETAILS"; }
+git() {
+    case "$*" in
+        "rev-list --parents -n 1 HEAD") printf '%s\n' "$MERGE_PARENTS" ;;
+        "merge-base --is-ancestor $EXPECTED_BASE origin/main") [[ "$BASE_MATCHES" == true ]] ;;
+        "rev-parse HEAD^1") echo base ;;
+        "rev-parse HEAD") echo "$EXPECTED_MERGE" ;;
+        *) return 1 ;;
+    esac
+}
+mise() { printf '%s\n' "$*"; }
+"""
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "output"
+            base_sha = "a" * 40
+            merge_sha = "c" * 40
+            metadata = dict(
+                DEFAULT_BRANCH="main", GITHUB_REF_TYPE="branch", PR_NUMBER="17",
+                GITHUB_REPOSITORY="owner/repo", GITHUB_REF_NAME="feature", GITHUB_SHA="head",
+                GITHUB_OUTPUT=str(output), GITHUB_EVENT_NAME="workflow_dispatch", BEFORE="",
+                PR_DETAILS=f"open\tmain\t{base_sha}\towner/repo\tfeature\thead\t{merge_sha}",
+                MERGE_PARENTS=f"{merge_sha} {base_sha} head", BASE_MATCHES="true",
+                EXPECTED_BASE=base_sha, EXPECTED_MERGE=merge_sha,
+            )
+
+            def run(script, **overrides):
+                return subprocess.run(
+                    ["bash", "-eu", "-o", "pipefail", "-c", stubs + script],
+                    env={**os.environ, **metadata, **overrides}, capture_output=True, text=True,
+                )
+
+            self.assertEqual(run(resolver).returncode, 0)
+            self.assertEqual(output.read_text(), f"merge-sha={merge_sha}\nbase-sha={base_sha}\n")
+            for details in (f"closed\tmain\t{base_sha}\towner/repo\tfeature\thead\t{merge_sha}",
+                            f"open\tdev\t{base_sha}\towner/repo\tfeature\thead\t{merge_sha}",
+                            f"open\tmain\t{base_sha}\tother/repo\tfeature\thead\t{merge_sha}",
+                            f"open\tmain\t{base_sha}\towner/repo\tother\thead\t{merge_sha}",
+                            f"open\tmain\t{base_sha}\towner/repo\tfeature\tstale\t{merge_sha}",
+                            f"open\tmain\tbad-base\towner/repo\tfeature\thead\t{merge_sha}",
+                            f"open\tmain\t{base_sha}\towner/repo\tfeature\thead\tbad-merge"):
+                with self.subTest(details=details):
+                    self.assertNotEqual(run(resolver, PR_DETAILS=details).returncode, 0)
+            self.assertNotEqual(run(resolver, GITHUB_REF_TYPE="tag").returncode, 0)
+            self.assertNotEqual(run(resolver, PR_NUMBER="../17").returncode, 0)
+            self.assertEqual(run(require_tree, RESOLVER_RESULT="success").returncode, 0)
+            self.assertNotEqual(run(require_tree, RESOLVER_RESULT="failure").returncode, 0)
+            self.assertEqual(run(verify_tree).returncode, 0)
+            self.assertNotEqual(run(verify_tree, MERGE_PARENTS=f"{merge_sha} {base_sha} stale").returncode, 0)
+            self.assertNotEqual(run(verify_tree, MERGE_PARENTS=f"{merge_sha} {base_sha} head extra").returncode, 0)
+            stale_base = "b" * 40
+            self.assertNotEqual(run(verify_tree, MERGE_PARENTS=f"{merge_sha} {stale_base} head").returncode, 0)
+            self.assertNotEqual(run(verify_tree, MERGE_PARENTS=f"other {base_sha} head").returncode, 0)
+            self.assertNotEqual(run(verify_tree, BASE_MATCHES="false").returncode, 0)
+            invocation = run(check_filemap)
+            self.assertEqual(invocation.returncode, 0, invocation.stderr)
+            self.assertEqual(invocation.stdout, f"run harness-check --ci --base base --head {merge_sha}\n")
+
     def test_changed_edges_and_deleted_files_reach_the_native_judge(self):
         added = "pages/developer/index.html"
         old = Tree([row("old"), row("shared")], "old", "shared")
@@ -95,6 +166,62 @@ class FilemapTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "old-book.md"):
                 check.selection(old, new, [check.REGISTRY])
             self.assertEqual(run.call_count, 1)
+
+    def test_future_rows_use_each_endpoint_mode_map_and_protected_declarations(self):
+        solution = "lean/proofs/chosen/Solution.lean"
+        helper = "lean/proofs/chosen/Modules/Nested/Helper.lean"
+        old = Tree([])
+        new = Tree([], solution, helper)
+        for tree in (old, new):
+            tree.data[check.REGISTRY]["reserved_files"] = [
+                {"selector": {"path": solution}, "owner": "template", "surface": "product",
+                 "cost": "unmeasured", "edges": row(solution)["edges"]},
+                {"selector": {"directory": "lean/proofs/chosen/Modules", "suffix": ".lean"},
+                 "owner": "template", "surface": "product", "cost": "unmeasured", "edges": row(helper)["edges"]},
+            ]
+
+        def view(tree):
+            return {
+                "filemap": {"schema_version": 2, "files": [
+                    row(p) for p in sorted(tree.files) if p in (check.REGISTRY, solution, helper)
+                ]},
+                "file_origins": {
+                    p: {"path": check.REGISTRY, "pointer": f"/reserved_files/{index}"}
+                    for index, p in enumerate((solution, helper)) if p in tree.files
+                },
+            }
+
+        def execute(args, *, input, **kwargs):
+            query = json.loads(input)
+            if args[0] == "chrono-judge-registration":
+                self.assertEqual(args[1], "filemap-tree-view-v1")
+                endpoint = new if solution in query["tree"] else old
+                self.assertEqual(query["tree"], endpoint.file_modes)
+                self.assertEqual(query["documents"], endpoint.data)
+                if query["tree"].get(solution) == "120000":
+                    raise subprocess.CalledProcessError(2, args)
+                return subprocess.CompletedProcess(args, 0, stdout=json.dumps(view(endpoint)))
+            self.assertEqual(args, ["chrono-judge-filemap", "closure-v1"])
+            for path in (solution, helper):
+                self.assertIn({"from": "file:" + path, **row(path)["edges"][0]}, query["candidate"])
+            return subprocess.CompletedProcess(args, 0, stdout='{"selected_tests":["test:tbook"]}')
+
+        with patch.object(check.subprocess, "run", side_effect=execute):
+            self.assertEqual(check.selection(old, new, [solution, helper]), {"selected_tests": ["test:tbook"]})
+            new.data[check.REGISTRY]["reserved_files"].reverse()
+            with self.assertRaisesRegex(ValueError, "reservation.*" + solution):
+                check.selection(old, new, [check.REGISTRY, solution])
+            new.data[check.REGISTRY]["reserved_files"].reverse()
+            other = "lean/proofs/other/Solution.lean"
+            new.files.add(other)
+            new.file_modes[other] = "100644"
+            with self.assertRaisesRegex(ValueError, "unregistered path.*" + other):
+                check.selection(old, new, [solution, helper, other])
+            new.files.remove(other)
+            del new.file_modes[other]
+            new.file_modes[solution] = "120000"
+            with self.assertRaises(subprocess.CalledProcessError):
+                check.selection(old, new, [solution])
 
     def test_unknown_edges_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "unknown.py"):
@@ -165,6 +292,9 @@ def inventory_observations():
 
     workflow_observations()
     recipe_observations()
+    for name in ("file-checks", "check", "pages", "unrecognized-workflow"):
+        path = f".github/workflows/{name}.yml"
+        print("maintenance", name, str(check.plan._harness_maintenance(path)).lower())
 
 
 def recipe_observations():

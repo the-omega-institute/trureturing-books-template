@@ -158,7 +158,22 @@ runs:
     - name: Install Chromium for Playwright
       if: steps.toolchain.outputs.preinstalled != 'true' && (inputs.browsers == 'true')
       shell: bash
-      run: npx playwright install --with-deps chromium
+      run: |
+        if [[ "$RUNNER_OS" != Linux ]]; then
+          npx playwright install --with-deps chromium
+          exit
+        fi
+
+        # Playwright invokes apt through sudo, so apply its settings in apt's
+        # configuration directory for this step.
+        apt_config="$(sudo mktemp /etc/apt/apt.conf.d/99-tbook-playwright-XXXXXXXX)"
+        trap 'sudo rm -f -- "$apt_config"' EXIT
+        sudo tee "$apt_config" >/dev/null <<'APT_CONFIG'
+        Acquire::Retries "2";
+        Acquire::http::Timeout "30";
+        Acquire::https::Timeout "30";
+        APT_CONFIG
+        timeout --kill-after=15s 8m npx playwright install --with-deps chromium
 
     - name: Save Playwright browsers
       if: steps.toolchain.outputs.preinstalled != 'true' && (inputs.browsers == 'true' && steps.browsers-cache.outputs.cache-hit != 'true' && !startsWith(github.event_name, 'pull_request'))
@@ -200,8 +215,10 @@ runs:
           # ffmpeg encodes the films; DejaVu and FreeFont cover math glyphs the @fontsource fonts lack.
           packages+=(ffmpeg fonts-dejavu-core fonts-freefont-ttf)
         fi
-        sudo apt-get update -qq
-        sudo apt-get install -y -qq --no-install-recommends "${packages[@]}"
+        apt_options=(-o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
+        # Run the deadline with the same privileges as apt and its helpers.
+        sudo timeout --kill-after=15s 8m apt-get "${apt_options[@]}" update -qq
+        sudo timeout --kill-after=15s 8m apt-get "${apt_options[@]}" install -y -qq --no-install-recommends "${packages[@]}"
         fc-cache -f >/dev/null
 
     - name: Restore fetched fonts

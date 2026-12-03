@@ -452,13 +452,14 @@ class AffectedPlanTest(unittest.TestCase):
             'paths=["tools/"]',
             'paths=["tools/", "CONTRIBUTING.md", ".github/ISSUE_TEMPLATE/", '
             '".chrono-harness/setup.sh", ".config/mise/conf.d/chrono-harness.toml", '
-            '".github/roadmap.cjs", ".github/pull_request_template.md"]\nexclude=[".github/ISSUE_TEMPLATE/local-"]')
+            '".github/workflows/file-checks.yml", ".github/roadmap.cjs", ".github/pull_request_template.md"]\nexclude=[".github/ISSUE_TEMPLATE/local-"]')
         self.write("template.toml", metadata)
         new = planner.Tree(self.root, self.commit())
         for current, previous in ((new, old), (old, new), (new, head), (head, new)):
             with self.subTest(current=current.sha, previous=previous.sha):
                 paths = ["template.toml", ".chrono-harness/setup.sh", ".config/mise/conf.d/chrono-harness.toml",
-                         ".github/roadmap.cjs", ".github/workflows/check.yml", ".github/dependabot.yml"]
+                         ".github/workflows/file-checks.yml", ".github/roadmap.cjs",
+                         ".github/workflows/check.yml", ".github/dependabot.yml"]
                 result = planner.impact(current, previous, paths, template=True)
                 for key in ("suites", "films", "slides", "exports", "books", "browser_tests"):
                     self.assertEqual(result[key], [], key)
