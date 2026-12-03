@@ -18,6 +18,8 @@
 
 在仓库根目录用 `mise run harness-check --list` 查看变更路径、FILEMAP 的依赖边和书库选测结果。用 `mise run harness-check` 执行所选检查。工作区默认与 `origin/main` 的分支点比较，包括未提交文件。可用 `--base <ref>` 指定基线。CI 在 PR 合并候选和实际默认分支的 push 上运行 Linux 安装、宿主绑定和 FILEMAP 检查。首次安装、安装输入变化和手动恢复会额外验证 macOS arm64；模板发布标签复用同一提交的默认分支安装结果。书籍测试由原有 CI 矩阵执行。原生文件检查在干净的 PR 合并树上核对两个父提交、已安装的 CI 工作流和已登记的必需检查；符合时，工具浏览器和可视化套件的执行结果见该 PR 的必需 `Check`，原生作业继续执行所选单元测试。自定义工作流、其他事件和本地检查执行各自的完整选测。
 
+书库作者从最新的 `origin/main` 建立贡献分支并开 PR。GitHub 的文件检查从分支创建记录取得首次发布的提交、时间与当时的目标分支，再核对 PR 合并提交的两个父提交。目标分支接收改动后，判官使用相应 PR 已成功的运行和实际 push 范围核对落地。来源缺失、发生歧义或超过宿主时效时，检测器或工作流判官会报告对应证据。可在 `Template file checks` 运行中查看各单元和汇总结果。
+
 模板发布 `.chrono-harness/FILEMAP.json`。下游可在同目录的 `filemap.project.json` 登记自有文件，或按团队分成多个 `filemap.*.json`。登记判官按每个端点读取这些文件。运行 `mise run harness-check --list` 查看漏登、失效路径和所选检查。[迁移与示例](../docs/UPGRADING.md#下游文件登记)
 
 The template ships the root FILEMAP. Keep your own rows in sibling files named `filemap.*.json`, such as `.chrono-harness/filemap.project.json`. The registration judge reads them at each endpoint. Run `mise run harness-check --list` to see the selected checks.

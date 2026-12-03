@@ -12,7 +12,7 @@
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
-      "sha256": "e7bbadd302945fecd66beb14dc2f7be6036d7ac7adc98bbe05023c735304bfcc",
+      "sha256": "a4162c5e3fd71bfa2959b3c316ad5258da995a2b972fc4c3ece32194405a3c9e",
       "mode": "100644"
     },
     ".chrono-harness/check-template-host.sh": {
@@ -32,7 +32,7 @@
       "mode": "100644"
     },
     ".chrono-harness/ci/github.json": {
-      "sha256": "abd7ab9d4a6c4590207170aaa5b199044833bfbed3a12cf50d5668dbff989e99",
+      "sha256": "f7e5afdffe37236e204b0c4301872588f3bfa65836e2ca62598cc741f201149d",
       "mode": "100644"
     },
     ".chrono-harness/config-linux-x86_64.json": {
