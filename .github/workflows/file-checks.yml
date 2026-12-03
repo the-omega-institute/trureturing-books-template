@@ -1,5 +1,5 @@
 # chrono-ci: owned github-job-gating/v1
-name: "Template file checks"
+name: "check"
 on:
   push:
     branches: ["dev","main"]
@@ -198,7 +198,7 @@ jobs:
           retention-days: 1
           include-hidden-files: true
   aggregate:
-    name: "Template file checks"
+    name: "check"
     needs: ["detect","unit_book","unit_publication","unit_setup"]
     if: ${{ always() && needs.detect.result != 'skipped' }}
     runs-on: "ubuntu-24.04"

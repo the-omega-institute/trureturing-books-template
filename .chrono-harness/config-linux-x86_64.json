@@ -134,7 +134,7 @@
         "id": "installed-workflow",
         "location": ".chrono-harness/bin/chrono-judge-workflow",
         "presence": "present",
-        "sha256": "47ea720332c75e215f1853850b391f83b63bb507de2b627b88b84df97416848b"
+        "sha256": "3b1a6c07c64ea01c7ef184d03e24b1d25916a3546d12043bb87d644687840f43"
       },
       {
         "id": "installed-inputs",
@@ -158,7 +158,7 @@
         "id": "installed-ci",
         "location": ".chrono-harness/bin/chrono-ci",
         "presence": "present",
-        "sha256": "7247cd7427a7e1e2e2d448f5c8a07557cb88e7ffb6c4c4c50180bf59b5677ebd"
+        "sha256": "9449a26f426afa1e6e28d8ccb22dce255978294a02fa9621dfc7502c67047bd0"
       },
       {
         "id": "installed-judge-ci",
@@ -1549,7 +1549,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-ci 0.1.18"
+      "expected_version": "chrono-ci 0.1.19"
     },
     {
       "id": "verus",
@@ -1585,7 +1585,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-judge-workflow 0.1.12"
+      "expected_version": "chrono-judge-workflow 0.1.14"
     },
     {
       "id": "chrono-inputs",
