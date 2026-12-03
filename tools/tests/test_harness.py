@@ -14,7 +14,8 @@ from ci import harness_accept as accept, harness_check as check, testing
 
 class Tree:
     def __init__(self, rows, *files):
-        self.data = {check.REGISTRY: {"schema_version": 2, "files": [row(check.REGISTRY), *rows]}}
+        self.data = {check.REGISTRY: {"schema_version": 2, "files": [row(check.REGISTRY), *rows],
+                                      "execution_plans": {"test:tbook": {}, "test:template-manifest": {}}}}
         self.files = {check.REGISTRY, *files}
         self.file_modes = dict.fromkeys(self.files, "100644")
 
@@ -270,7 +271,7 @@ mise() { printf '%s\n' "$*"; }
 
         def view(tree):
             return {
-                "filemap": {"schema_version": 2, "files": [
+                "filemap": {**tree.json(check.REGISTRY), "files": [
                     row(p) for p in sorted(tree.files) if p in (check.REGISTRY, solution, helper)
                 ]},
                 "file_origins": {
@@ -310,6 +311,23 @@ mise() { printf '%s\n' "$*"; }
             new.file_modes[solution] = "120000"
             with self.assertRaises(subprocess.CalledProcessError):
                 check.selection(old, new, [solution])
+
+    def test_book_test_target_must_have_a_plan_at_the_same_endpoint(self):
+        source = ".chrono-harness/filemap.project.json"
+        test_id = "test:rotor-readout"
+        book = Tree([row(source)], source, "rotor.js")
+        book.data[source] = {"files": [row("rotor.js", test_id)],
+                             "execution_plans": {test_id: {"operations": ["verify.rotor"]}}}
+        merged = {**book.json(check.REGISTRY),
+                  "files": [*book.json(check.REGISTRY)["files"], *book.data[source]["files"]],
+                  "execution_plans": {**book.json(check.REGISTRY)["execution_plans"],
+                                      **book.data[source]["execution_plans"]}}
+        with patch.object(check, "filemap_view", return_value={"filemap": merged, "file_origins": {}}):
+            rows, *_ = check.registry(book, required=True)
+            self.assertEqual(rows["rotor.js"]["edges"], [{"kind": "test-execution", "to": test_id}])
+            del merged["execution_plans"][test_id]
+            with self.assertRaisesRegex(ValueError, "rotor.js.*" + test_id):
+                check.registry(book, required=True)
 
     def test_unknown_edges_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "unknown.py"):
