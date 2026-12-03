@@ -4,8 +4,8 @@
   "enforcement": "enabled",
   "runner": {
     "path": ".chrono-harness/bin/chrono-harness",
-    "version": "0.1.35",
-    "sha256": "b534fd2c270bd88593b961beacb766aee5589a4643dcfd51303c911cf43b312a"
+    "version": "0.1.36",
+    "sha256": "23e8643e58db6dfa31088c1200f91c309c11e3502616e8f59afb00c28cecec61"
   },
   "registries": {
     "judges": ".chrono-harness/judges-linux-x86_64.json",
@@ -140,7 +140,7 @@
         "id": "installed-harness",
         "location": ".chrono-harness/bin/chrono-harness",
         "presence": "present",
-        "sha256": "b534fd2c270bd88593b961beacb766aee5589a4643dcfd51303c911cf43b312a"
+        "sha256": "23e8643e58db6dfa31088c1200f91c309c11e3502616e8f59afb00c28cecec61"
       },
       {
         "id": "installed-worktree",
@@ -1095,7 +1095,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-harness 0.1.35"
+      "expected_version": "chrono-harness 0.1.36"
     },
     {
       "id": "sh",
