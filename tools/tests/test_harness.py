@@ -30,6 +30,26 @@ def row(path, target="test:tbook"):
 
 
 class FilemapTests(unittest.TestCase):
+    def test_harness_reuses_landed_setup_only_for_template_release_tags(self):
+        workflow = (check.ROOT / ".github/workflows/check.yml").read_text()
+        resolve = workflow.split("  resolve:\n", 1)[1].split("    runs-on:", 1)[0]
+        self.assertIn("github.event_name == 'workflow_dispatch' ||", resolve)
+        self.assertIn("github.event_name == 'push' && github.repository == 'the-omega-institute/trureturing-books-template' &&", resolve)
+        self.assertIn("github.ref_type == 'tag' && startsWith(github.ref_name, 'v')", resolve)
+        self.assertIn("!cancelled() && needs.resolve.outputs.template-release != 'true'", workflow)
+        step = workflow.split("      - name: Identify the template release tag\n", 1)[1].split("\n      - ", 1)[0]
+        self.assertIn("if: github.event_name == 'push'", step)
+        script = dedent(step.split("        run: |\n", 1)[1])
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "output"
+            for tag in ("v1.33.2", "v2.0.0-rc.1", "V1.33.2", "v1/preview", "example-v1.0.0"):
+                with self.subTest(tag=tag):
+                    output.write_text("")
+                    subprocess.run(["bash", "-eu", "-c", script], check=True,
+                                   env=dict(os.environ, GITHUB_REF_NAME=tag, GITHUB_OUTPUT=str(output)))
+                    self.assertEqual(output.read_text(), "template-release=true\n"
+                                     if tag in ("v1.33.2", "v2.0.0-rc.1") else "")
+
     def test_manual_harness_recovery_requires_the_open_pull_request_merge_tree(self):
         workflow = (check.ROOT / ".github/workflows/check.yml").read_text()
 
