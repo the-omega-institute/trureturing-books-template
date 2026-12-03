@@ -4,7 +4,8 @@
   "required_checks": [
     "Check",
     "PR conventions",
-    "Harness setup"
+    "Harness setup",
+    "check"
   ],
   "api_timeout_seconds": 60,
   "watch_timeout_seconds": 3600,
