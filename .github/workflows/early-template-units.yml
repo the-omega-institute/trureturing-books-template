@@ -1,0 +1,93 @@
+name: Verify the three template units from the fixed worktree baseline
+on:
+  push:
+    branches: [ci/319-default-judge-units]
+permissions:
+  contents: read
+jobs:
+  unit:
+    name: Local worktree / ${{ matrix.unit }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        unit: [book, publication, setup]
+    env:
+      BASE: b9e254ecf6a1c543a99e4fa14546f6fab435c2d1
+      SOURCE: 1ffd13354dd0f1eac4b7925ded45bbec887fb20d
+      UNIT: ${{ matrix.unit }}
+    steps:
+      - name: Restore the fixed baseline and the candidate tree
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/receipt"
+          git init --bare --initial-branch=main "$RUNNER_TEMP/template.git"
+          repo="$RUNNER_TEMP/template.git"
+          git -C "$repo" fetch --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$BASE" "$SOURCE"
+          git -C "$repo" update-ref refs/heads/main "$BASE"
+          tree=$(git -C "$repo" rev-parse "$SOURCE^{tree}")
+          export GIT_AUTHOR_NAME="Book template scoped replay" GIT_COMMITTER_NAME="Book template scoped replay"
+          export GIT_AUTHOR_EMAIL="replay@example.invalid" GIT_COMMITTER_EMAIL="replay@example.invalid"
+          export GIT_AUTHOR_DATE="$(git -C "$repo" show -s --format=%aI "$SOURCE")"
+          export GIT_COMMITTER_DATE="$GIT_AUTHOR_DATE"
+          candidate=$(git -C "$repo" commit-tree "$tree" -p "$BASE" -m "Replay fixed PR 313 tree on the fixed PR 319 baseline")
+          git -C "$repo" update-ref refs/heads/candidate "$candidate"
+          git clone "$repo" "$RUNNER_TEMP/owner"
+          test "$(git -C "$RUNNER_TEMP/owner" rev-parse HEAD)" = "$BASE"
+          jq -n --arg source "$SOURCE" --arg base "$BASE" --arg tree "$tree" --arg candidate "$candidate" '{source:$source,base:$base,tree:$tree,candidate:$candidate}' > "$RUNNER_TEMP/receipt/identity.json"
+      - name: Bootstrap the worktree owner
+        working-directory: ${{ runner.temp }}/owner
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: sh .chrono-harness/ci/bootstrap.sh
+      - name: Start the local integration worktree
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/owner"
+          export PATH="$PWD/.chrono-harness/bin:$PATH"
+          chrono-worktree start --host-root "$PWD" --config .chrono-harness/worktree.json --kind integration --name "319-$UNIT" --path "$RUNNER_TEMP/candidate" > "$RUNNER_TEMP/receipt/worktree.json"
+          cd "$RUNNER_TEMP/candidate"
+          candidate=$(jq -r .candidate "$RUNNER_TEMP/receipt/identity.json")
+          git merge --ff-only "$candidate"
+          test "$(git rev-parse HEAD)" = "$candidate"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$(jq -r .tree "$RUNNER_TEMP/receipt/identity.json")"
+      - name: Install the candidate's registered prerequisites
+        working-directory: ${{ runner.temp }}/candidate
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: sh -ec 'python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt && . .chrono-harness/ci/bootstrap.sh'
+      - name: Run the registered unit using local worktree input
+        working-directory: ${{ runner.temp }}/candidate
+        env:
+          CHRONO_CHECK_SOURCE: local
+        run: |
+          set -eu
+          export PATH="$PWD/.chrono-harness/bin:$PATH"
+          receipt="$RUNNER_TEMP/receipt"
+          .chrono-harness/bin/chrono-harness --version > "$receipt/runner-version.txt"
+          git diff HEAD^ HEAD --name-status > "$receipt/delta.txt"
+          set +e
+          .chrono-harness/bin/chrono-harness check --unit "$UNIT" > "$receipt/unit.stdout" 2> "$receipt/unit.stderr"
+          code=$?
+          set -e
+          echo "$code" > "$receipt/unit.exit"
+          cat "$receipt/unit.stdout" "$receipt/unit.stderr" | tail -c 3500
+          exit "$code"
+      - name: Retain the original report and errors
+        if: always()
+        run: |
+          set -eu
+          state="$RUNNER_TEMP/candidate/.chrono-harness/state"
+          receipt="$RUNNER_TEMP/receipt"
+          mkdir -p "$receipt"
+          if test -s "$state/$UNIT/check.json"; then cp "$state/$UNIT/check.json" "$receipt/unit.json"; fi
+          if test -d "$state/preparation"; then find "$state/preparation" -name 'check-error-*.json' -exec cp {} "$receipt/" \;; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: early-${{ matrix.unit }}
+          path: ${{ runner.temp }}/receipt
+          if-no-files-found: error
+          retention-days: 1
+
