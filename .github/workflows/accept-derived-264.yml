@@ -59,6 +59,19 @@ jobs:
           git diff --stat HEAD^ HEAD
           mise trust
           sh .chrono-harness/ci/bootstrap.sh
+      - name: Observe the existing native selector against the same endpoints
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/candidate"
+          export PATH="$PWD/.chrono-harness/bin:$PATH"
+          evidence="$RUNNER_TEMP/receipt"
+          jq -n --slurpfile ids "$evidence/identities.json" --arg c "$CASE" '{config:".chrono-harness/config.json",base:$ids[0].baseline,candidate:$ids[0][$c]}' > "$evidence/selector-request.json"
+          set +e
+          .chrono-harness/bin/chrono-judge-filemap endpoint-tests < "$evidence/selector-request.json" > "$evidence/selector-out.json" 2> "$evidence/selector.err"
+          rc=$?
+          set -e
+          echo "$rc" > "$evidence/selector.exit"
+          cat "$evidence/selector-out.json" "$evidence/selector.err" | tail -c 2700
       - name: Exercise the canonical entry point on the published book
         run: |
           set -euo pipefail
