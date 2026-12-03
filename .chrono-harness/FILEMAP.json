@@ -3355,6 +3355,3416 @@
             "from": "environment:SDKROOT",
             "kind": "test-execution",
             "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-openssl-4-4-1-0-lib-libcrypto-4-dylib",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-openssl-4-4-1-0-lib-libssl-4-dylib",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-python",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-bin-python3-15",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__future__-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-__future__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-_py_warnings-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-_weakrefset-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-annotationlib-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-argparse-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-ast-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-base64-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-bisect-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-bz2-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-contextlib-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-copy-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-dataclasses-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-datetime-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-fnmatch-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-gettext-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-glob-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-hashlib-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-ipaddress-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-locale-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-lzma-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-platform-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-quopri-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-random-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-selectors-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-shutil-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-signal-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-socket-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-ssl-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-struct-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-subprocess-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-tarfile-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-tempfile-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-threading-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-typing-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-uuid-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-warnings-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-__pycache__-weakref-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-_collections_abc-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-_py_warnings-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-_sitebuiltins-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-_weakrefset-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-abc-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-annotationlib-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-argparse-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-ast-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-base64-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-bisect-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-bz2-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-codecs-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-collections-__init__-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-compression-__init__-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-compression-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-compression-_common-__init__-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-compression-_common-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-compression-_common-__pycache__-_streams-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-compression-_common-_streams-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-compression-zstd-__init__-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-compression-zstd-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-compression-zstd-__pycache__-_zstdfile-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-compression-zstd-_zstdfile-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-contextlib-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-copy-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-copyreg-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-dataclasses-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-datetime-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-__init__-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-_encoded_words-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-_parseaddr-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-_policybase-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-base64mime-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-charset-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-encoders-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-errors-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-feedparser-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-header-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-iterators-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-message-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-parser-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-quoprimime-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-utils-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-_encoded_words-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-_parseaddr-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-_policybase-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-base64mime-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-charset-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-encoders-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-errors-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-feedparser-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-header-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-iterators-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-message-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-parser-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-quoprimime-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-email-utils-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-encodings-__init__-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-encodings-__pycache__-ascii-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-encodings-aliases-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-encodings-ascii-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-encodings-utf_8-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-enum-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-fnmatch-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-functools-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-genericpath-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-gettext-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-glob-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-hashlib-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-html-__init__-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-html-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-html-__pycache__-entities-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-html-entities-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-http-__init__-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-http-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-http-__pycache__-client-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-http-client-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-importlib-__init__-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-importlib-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-importlib-__pycache__-_abc-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-importlib-_abc-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-importlib-_bootstrap-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-importlib-_bootstrap_external-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-importlib-machinery-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-importlib-util-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-io-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-ipaddress-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-json-__init__-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-json-decoder-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-json-encoder-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-json-scanner-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-keyword-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_bisect-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_blake2-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_bz2-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_hashlib-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_json-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_lzma-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_math_integer-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_posixsubprocess-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_random-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_scproxy-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_socket-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_ssl-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_struct-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_uuid-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_zstd-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-binascii-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-fcntl-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-grp-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-math-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-select-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-unicodedata-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-zlib-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-locale-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-lzma-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-ntpath-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-operator-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-os-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-pathlib-__init__-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-pathlib-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-pathlib-__pycache__-_os-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-pathlib-_os-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-platform-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-posixpath-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-quopri-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-random-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-re-__init__-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-re-_casefix-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-re-_compiler-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-re-_constants-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-re-_parser-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-reprlib-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-runpy-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-selectors-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-shutil-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-signal-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-site-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-socket-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-ssl-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-stat-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-string-__init__-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-string-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-struct-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-subprocess-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-tarfile-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-tempfile-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-threading-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-tomllib-__init__-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-tomllib-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-tomllib-__pycache__-_parser-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-tomllib-_parser-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-types-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-typing-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-urllib-__init__-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-urllib-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-urllib-__pycache__-error-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-urllib-__pycache__-parse-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-urllib-__pycache__-request-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-urllib-__pycache__-response-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-urllib-error-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-urllib-parse-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-urllib-request-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-urllib-response-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-uuid-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-warnings-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-weakref-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-zipfile-__init__-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-zipfile-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-zipfile-_path-__init__-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-zipfile-_path-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-zipfile-_path-__pycache__-_functools-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-zipfile-_path-__pycache__-glob-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-zipfile-_path-_functools-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-zipfile-_path-glob-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-zipimport-py",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-xz-5-8-4-lib-liblzma-5-dylib",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-zstd-1-6-0-lib-libzstd-1-6-0-dylib",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:mac-python-mpdecimal-4-0-1-lib-libmpdec-4-0-1-dylib",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-openssl-4-4-1-0-lib-libcrypto-4-dylib",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-openssl-4-4-1-0-lib-libssl-4-dylib",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-python",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__future__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-__future__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-_compat_pickle-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-_markupbase-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-_missing_stdlib_info-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-_opcode_metadata-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-_osx_support-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-_py_warnings-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-_sysconfigdata__darwin_darwin-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-_weakrefset-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-annotationlib-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-argparse-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-ast-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-base64-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-bisect-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-bz2-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-calendar-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-codeop-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-colorsys-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-compileall-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-configparser-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-contextlib-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-contextvars-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-copy-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-csv-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-dataclasses-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-datetime-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-decimal-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-dis-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-filecmp-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-fnmatch-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-fractions-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-getpass-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-gettext-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-glob-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-gzip-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-hashlib-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-heapq-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-hmac-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-inspect-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-ipaddress-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-locale-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-lzma-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-mimetypes-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-netrc-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-numbers-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-opcode-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-optparse-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-pickle-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-pkgutil-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-platform-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-plistlib-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-py_compile-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-queue-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-quopri-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-random-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-selectors-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-shlex-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-shutil-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-signal-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-socket-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-socketserver-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-ssl-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-stringprep-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-struct-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-subprocess-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-tarfile-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-tempfile-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-textwrap-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-threading-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-token-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-tokenize-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-traceback-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-typing-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-uuid-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-warnings-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-__pycache__-weakref-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-_collections_abc-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-_compat_pickle-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-_markupbase-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-_missing_stdlib_info-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-_opcode_metadata-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-_osx_support-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-_py_warnings-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-_sitebuiltins-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-_sysconfigdata__darwin_darwin-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-_weakrefset-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-abc-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-annotationlib-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-argparse-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-ast-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-base_events-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-base_futures-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-base_subprocess-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-base_tasks-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-constants-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-coroutines-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-events-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-exceptions-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-format_helpers-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-futures-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-graph-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-locks-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-log-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-mixins-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-protocols-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-queues-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-runners-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-selector_events-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-sslproto-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-staggered-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-streams-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-subprocess-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-taskgroups-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-tasks-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-threads-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-timeouts-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-transports-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-trsock-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-asyncio-unix_events-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-base64-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-bisect-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-bz2-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-calendar-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-codecs-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-codeop-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-collections-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-colorsys-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-compileall-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-compression-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-compression-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-compression-_common-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-compression-_common-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-compression-_common-__pycache__-_streams-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-compression-_common-_streams-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-compression-zstd-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-compression-zstd-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-compression-zstd-__pycache__-_zstdfile-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-compression-zstd-_zstdfile-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-concurrent-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-concurrent-futures-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-concurrent-futures-_base-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-configparser-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-contextlib-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-contextvars-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-copy-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-copyreg-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-csv-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-ctypes-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-ctypes-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-ctypes-__pycache__-_endian-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-ctypes-__pycache__-util-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-ctypes-_endian-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-ctypes-macholib-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-ctypes-macholib-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-ctypes-macholib-__pycache__-dyld-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-ctypes-macholib-__pycache__-dylib-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-ctypes-macholib-__pycache__-framework-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-ctypes-macholib-dyld-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-ctypes-macholib-dylib-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-ctypes-macholib-framework-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-ctypes-util-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-dataclasses-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-datetime-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-decimal-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-dis-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-_encoded_words-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-_header_value_parser-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-_parseaddr-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-_policybase-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-base64mime-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-charset-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-contentmanager-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-encoders-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-errors-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-feedparser-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-header-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-headerregistry-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-iterators-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-message-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-parser-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-policy-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-quoprimime-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-__pycache__-utils-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-_encoded_words-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-_header_value_parser-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-_parseaddr-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-_policybase-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-base64mime-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-charset-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-contentmanager-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-encoders-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-errors-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-feedparser-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-header-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-headerregistry-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-iterators-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-message-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-parser-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-policy-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-quoprimime-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-email-utils-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-encodings-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-encodings-__pycache__-ascii-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-encodings-__pycache__-cp437-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-encodings-__pycache__-idna-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-encodings-aliases-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-encodings-ascii-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-encodings-cp437-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-encodings-idna-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-encodings-unicode_escape-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-encodings-utf_8-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-ensurepip-_bundled-pip-26-2-2-py3-none-any-whl",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-enum-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-filecmp-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-fnmatch-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-fractions-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-functools-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-genericpath-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-getpass-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-gettext-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-glob-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-gzip-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-hashlib-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-heapq-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-hmac-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-html-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-html-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-html-__pycache__-entities-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-html-__pycache__-parser-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-html-entities-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-html-parser-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-http-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-http-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-http-__pycache__-client-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-http-__pycache__-cookiejar-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-http-__pycache__-cookies-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-http-client-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-http-cookiejar-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-http-cookies-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-__pycache__-_abc-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-__pycache__-abc-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-__pycache__-readers-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-_abc-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-_bootstrap-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-_bootstrap_external-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-abc-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-machinery-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-metadata-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-metadata-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-metadata-__pycache__-_adapters-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-metadata-__pycache__-_collections-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-metadata-__pycache__-_context-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-metadata-__pycache__-_functools-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-metadata-__pycache__-_itertools-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-metadata-__pycache__-_meta-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-metadata-__pycache__-_text-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-metadata-__pycache__-_typing-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-metadata-_adapters-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-metadata-_collections-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-metadata-_context-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-metadata-_functools-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-metadata-_itertools-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-metadata-_meta-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-metadata-_text-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-metadata-_typing-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-readers-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-resources-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-resources-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-resources-__pycache__-_adapters-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-resources-__pycache__-_common-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-resources-__pycache__-_functional-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-resources-__pycache__-_itertools-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-resources-__pycache__-abc-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-resources-__pycache__-readers-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-resources-_adapters-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-resources-_common-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-resources-_functional-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-resources-_itertools-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-resources-abc-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-resources-readers-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-importlib-util-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-inspect-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-io-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-ipaddress-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-json-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-json-decoder-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-json-encoder-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-json-scanner-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-keyword-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_bisect-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_blake2-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_bz2-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_csv-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_ctypes-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_decimal-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_elementtree-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_hashlib-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_heapq-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_hmac-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_interpreters-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_json-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_lzma-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_math_integer-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_pickle-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_posixsubprocess-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_queue-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_random-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_scproxy-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_socket-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_ssl-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_struct-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_uuid-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_zoneinfo-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-_zstd-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-array-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-binascii-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-fcntl-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-grp-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-math-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-mmap-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-pyexpat-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-select-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-termios-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-unicodedata-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lib-dynload-zlib-cpython-315-darwin-so",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-linecache-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-locale-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-logging-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-logging-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-logging-__pycache__-config-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-logging-__pycache__-handlers-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-logging-config-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-logging-handlers-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-lzma-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-mimetypes-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-netrc-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-ntpath-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-numbers-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-opcode-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-operator-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-optparse-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-os-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-pathlib-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-pathlib-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-pathlib-__pycache__-_os-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-pathlib-_os-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-pickle-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-pkgutil-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-platform-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-plistlib-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-posixpath-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-pprint-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-py_compile-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-queue-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-quopri-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-random-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-re-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-re-_casefix-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-re-_compiler-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-re-_constants-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-re-_parser-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-reprlib-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-runpy-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-secrets-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-selectors-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-shlex-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-shutil-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-signal-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-site-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-socket-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-socketserver-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-ssl-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-stat-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-string-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-string-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-stringprep-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-struct-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-subprocess-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-sysconfig-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-sysconfig-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-tarfile-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-tempfile-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-textwrap-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-threading-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-timeit-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-token-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-tokenize-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-tomllib-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-tomllib-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-tomllib-__pycache__-_parser-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-tomllib-_parser-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-traceback-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-types-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-typing-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-urllib-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-urllib-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-urllib-__pycache__-error-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-urllib-__pycache__-parse-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-urllib-__pycache__-request-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-urllib-__pycache__-response-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-urllib-error-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-urllib-parse-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-urllib-request-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-urllib-response-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-uuid-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-venv-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-venv-__main__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-venv-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-venv-__pycache__-__main__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-venv-scripts-common-activate-ps1",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-venv-scripts-common-activate",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-venv-scripts-common-activate-fish",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-venv-scripts-posix-activate-csh",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-warnings-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-weakref-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-xml-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-xml-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-xml-__pycache__-utils-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-xml-dom-nodefilter-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-xml-dom-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-xml-dom-domreg-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-xml-dom-expatbuilder-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-xml-dom-minicompat-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-xml-dom-minidom-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-xml-dom-xmlbuilder-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-xml-etree-elementpath-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-xml-etree-elementtree-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-xml-etree-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-xml-parsers-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-xml-parsers-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-xml-parsers-__pycache__-expat-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-xml-parsers-expat-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-xml-utils-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-xmlrpc-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-xmlrpc-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-xmlrpc-__pycache__-client-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-xmlrpc-client-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-zipfile-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-zipfile-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-zipfile-_path-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-zipfile-_path-__pycache__-__init__-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-zipfile-_path-__pycache__-_functools-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-zipfile-_path-__pycache__-glob-cpython-315-pyc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-zipfile-_path-_functools-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-zipfile-_path-glob-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-zipimport-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-zoneinfo-__init__-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-zoneinfo-_common-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-zoneinfo-_tzpath-py",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-xz-5-8-4-lib-liblzma-5-dylib",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:mac-python-zstd-1-6-0-lib-libzstd-1-6-0-dylib",
+            "kind": "test-execution",
+            "to": "test:copier-install"
           }
         ]
       }
