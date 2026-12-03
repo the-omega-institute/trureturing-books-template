@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: books
-          ref: 3ae2b1147ffc43ed36c94468a66b49a21c856996
+          ref: 0a1357afcdcb7e7bb3c66fe68c59a3d23596c756
           fetch-depth: 0
           persist-credentials: false
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
@@ -32,6 +32,7 @@ jobs:
           .venv/bin/python -m pip install -r requirements.txt
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --no-audit --no-fund
           bash tools/fetch-fonts.sh
+          ./node_modules/.bin/playwright install chromium
       - name: Exercise the registered macOS operations and damaged Git runtime input
         working-directory: books
         env:
