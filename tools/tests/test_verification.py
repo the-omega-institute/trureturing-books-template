@@ -1547,6 +1547,38 @@ npx() {
                 self.assertEqual((root / "used-timeout").exists(), runner_os == "Linux")
                 self.assertEqual(list(root.glob("apt-*")), [])
 
+    def test_system_package_installation_has_apt_deadlines(self):
+        install = next(step["run"] for step in action_steps("setup")
+                       if step.get("name") == "Install system fonts and ffmpeg")
+        stand_ins = r"""
+sudo() {
+    [[ "$1 $2 $3 $4" == "timeout --kill-after=15s 8m apt-get" ]]
+    shift 4
+    [[ "$1 $2 $3 $4 $5 $6" == "-o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30" ]]
+    shift 6
+    printf '%s\n' "$*" >> apt-calls
+    if [[ "$1" == "$FAIL_PHASE" ]]; then
+        return 124
+    fi
+}
+fc-cache() {
+    [[ "$*" == "-f" ]] && touch refreshed-fonts
+}
+"""
+        for phase in ("", "update", "install"):
+            with self.subTest(failing_phase=phase), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                result = run_bash(stand_ins + install, root, {"FONTS": "true", "FILMS": "true", "FAIL_PHASE": phase})
+                self.assertEqual(result.returncode, 124 if phase else 0, result.stderr)
+                calls = (root / "apt-calls").read_text().splitlines()
+                self.assertEqual(calls[0], "update -qq")
+                self.assertEqual(len(calls), 1 if phase == "update" else 2)
+                if phase != "update":
+                    self.assertTrue(calls[1].startswith("install -y -qq --no-install-recommends "))
+                    self.assertIn("fonts-noto-cjk", calls[1].split())
+                    self.assertIn("ffmpeg", calls[1].split())
+                self.assertEqual((root / "refreshed-fonts").exists(), not phase)
+
     def test_films_render_once_per_change(self):
         """ci.yml leaves the films to pages.yml on the default branch and to the release workflows on tags,
         which build them (pages.yml also stores them); a film is not rendered by two runs of one push."""

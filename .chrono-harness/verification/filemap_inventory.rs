@@ -164,7 +164,8 @@ fn main() {
     let toolchain = std::process::Command::new("python3")
         .args(["-B", "-m", "unittest",
             "test_verification.BuildCacheWorkflowTests.test_pdf_and_epub_jobs_see_the_same_system_fonts",
-            "test_verification.BuildCacheWorkflowTests.test_chromium_install_is_bounded_and_cleans_up_on_linux"])
+            "test_verification.BuildCacheWorkflowTests.test_chromium_install_is_bounded_and_cleans_up_on_linux",
+            "test_verification.BuildCacheWorkflowTests.test_system_package_installation_has_apt_deadlines"])
         .env("PYTHONPATH", "tools:tools/tests")
         .output().expect("run book toolchain matrix regression");
     assert!(toolchain.status.success(), "{}", String::from_utf8_lossy(&toolchain.stderr));
