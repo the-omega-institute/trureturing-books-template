@@ -131,8 +131,11 @@ def fixed_book_command(root, base, candidate, repo, command):
         fetch = ["git", "-C", str(source), "fetch", "--quiet", "--no-tags", "--update-shallow"]
         # Give the transfer a common commit before asking for the candidate.
         # Only Git objects and the two explicit refs enter the container.
-        subprocess.run([*fetch, "--depth=1", str(root), f"{base}:refs/heads/base"], check=True)
-        subprocess.run([*fetch, str(root), f"{candidate}:refs/heads/book"], check=True)
+        # The host checkout may be a partial clone. Let its upload-pack
+        # obtain missing objects before the offline container receives the refs.
+        fetch_env = {**os.environ, "GIT_NO_LAZY_FETCH": "0"}
+        subprocess.run([*fetch, "--depth=1", str(root), f"{base}:refs/heads/base"], check=True, env=fetch_env)
+        subprocess.run([*fetch, str(root), f"{candidate}:refs/heads/book"], check=True, env=fetch_env)
         subprocess.run([
             "/usr/bin/docker", "run", "--rm", "--init", "--read-only", "--network", "none",
             "--tmpfs", "/tmp:exec", "--tmpfs", "/root:exec",

@@ -143,6 +143,9 @@ class FilemapTests(unittest.TestCase):
                 calls = [invocation.args[0] for invocation in run.call_args_list]
                 self.assertEqual(calls[1][-1], f"{'b' * 40}:refs/heads/base")
                 self.assertEqual(calls[2][-1], f"{'c' * 40}:refs/heads/book")
+                for fetch in run.call_args_list[1:3]:
+                    self.assertEqual(fetch.kwargs["env"]["GIT_NO_LAZY_FETCH"], "0")
+                self.assertNotIn("env", run.call_args_list[-1].kwargs)
                 argv = calls[-1]
                 self.assertEqual(argv[0], "/usr/bin/docker")
                 self.assertIn(image, argv)

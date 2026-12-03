@@ -980,7 +980,7 @@
       "mode": "100644"
     },
     "tools/ci/harness_check.py": {
-      "sha256": "ccfd52e7c4384625963ad311636a37f213f2c2fe397ac1ae00ab58dc34be2ad3",
+      "sha256": "355dcd3bc35364c4c9305fc8bad2a4fe6c3c57df8a6a5b4c33e57a55e573bbb4",
       "mode": "100644"
     },
     "tools/ci/harness_release.py": {
@@ -1468,7 +1468,7 @@
       "mode": "100644"
     },
     "tools/tests/test_harness.py": {
-      "sha256": "c7c46169ac0427458bd3097344cb23e8c901f3db7df4d1d87856956c81bdc37f",
+      "sha256": "06eb326d8ef30a73b9d383921e738e4e608dd68e128d42ddca0095a89469debc",
       "mode": "100644"
     },
     "tools/tests/test_heading_checks.py": {
