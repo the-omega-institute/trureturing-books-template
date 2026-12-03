@@ -58,7 +58,7 @@ for key in git('ls-tree','-r','--name-only',candidate,reg).decode().splitlines()
     if key.endswith('.json'):docs[key]=json.loads(git('show',candidate+':'+key))
 conf=docs[reg+'config-linux-x86_64.json']
 with tempfile.TemporaryDirectory() as directory:
-    root=Path(directory); bin_dir=root/reg/'bin';bin_dir.mkdir(parents=True)
+    root=Path(directory)/'host'; bin_dir=root/reg/'bin';bin_dir.mkdir(parents=True)
     import tomllib
     pins=tomllib.loads(git('show',candidate+':.config/mise/conf.d/chrono-harness.toml').decode())['tools']
     for tool in conf['tools']:
@@ -71,7 +71,7 @@ with tempfile.TemporaryDirectory() as directory:
             target.symlink_to(location)
         else:
             selected=entry['platforms']['linux-x64']
-            installed=root/'selected'/name;installed.parent.mkdir(exist_ok=True)
+            installed=Path(directory)/'selected'/name;installed.parent.mkdir(exist_ok=True)
             subprocess.run(['curl','--fail','--silent','--show-error','--location',selected['url'],'--output',str(installed)],check=True)
             with installed.open('rb') as f: observed='sha256:'+hashlib.file_digest(f,'sha256').hexdigest()
             if observed!=selected['checksum']: raise SystemExit('Candidate download differs for '+name)
