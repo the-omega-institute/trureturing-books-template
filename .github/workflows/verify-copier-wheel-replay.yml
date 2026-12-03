@@ -1,0 +1,47 @@
+name: Verify actual hashed Copier installs
+on:
+  push:
+    branches: [ci/264-copier-wheel-replay]
+permissions:
+  contents: read
+jobs:
+  installer:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install registered compiler and Python
+        run: |
+          set -eu
+          sh .chrono-harness/ci/bootstrap.sh
+          python3 -m venv .venv
+      - name: Run the unchanged source proof and installer replay
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          db=json.loads(Path(".chrono-harness/projects.json").read_bytes())
+          plans=json.loads(Path(".chrono-harness/FILEMAP.json").read_bytes())["execution_plans"]["test:copier-install"]["operations"]
+          actions={a["operation"]:a for p in db["projects"]+db["scripts"] for a in p.get("actions",{}).values()}
+          for operation in plans:
+              a=actions[operation]
+              print(operation,flush=True)
+              subprocess.run([a["tool"],*a["argv"]],check=True)
+          PY
+      - name: Reject a wheel whose recorded digest was changed
+        run: |
+          set -eu
+          sed -n '/^copier==/{p; n; p;}' .chrono-harness/verification/copier-requirements.txt | sed 's/1779270f5082b168982a4ec356afbca24545b3cf1ebb587d1dff843bb5bc9858/0779270f5082b168982a4ec356afbca24545b3cf1ebb587d1dff843bb5bc9858/' > "$RUNNER_TEMP/bad.txt"
+          set +e
+          .venv/bin/python -m pip --isolated install --disable-pip-version-check --only-binary=:all: --no-deps --require-hashes -r "$RUNNER_TEMP/bad.txt" > "$RUNNER_TEMP/rejected.log" 2>&1
+          status=$?
+          set -e
+          cat "$RUNNER_TEMP/rejected.log"
+          test "$status" -eq 1
+          grep -q 'THESE PACKAGES DO NOT MATCH THE HASHES' "$RUNNER_TEMP/rejected.log"
