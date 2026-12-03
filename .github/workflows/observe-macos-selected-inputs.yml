@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: books
-          ref: c038c8ab81503bf3bba6b0df70cdcddfd728ff1d
+          ref: ef991b5000102680b1e7017bc28d7c8089cf0130
           fetch-depth: 0
           persist-credentials: false
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
@@ -29,14 +29,14 @@ jobs:
         run: |
           sh .chrono-harness/ci/bootstrap.sh
           python3 -m venv .venv
-      - name: Resolve the observed linker aliases and native LLVM runtime
+      - name: Capture the selected setup inputs and exercise the pinned book proof programs
         working-directory: books
         env:
           RUSTUP_TOOLCHAIN: 1.100.0-aarch64-apple-darwin
-        run: python3 ../experiment/.github/resolve-apple-members.py
+        run: python3 ../experiment/.github/verify-macos-book-bindings.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: macos-apple-input-members
+          name: macos-native-capture-validation
           path: ${{ runner.temp }}/macos-selected-inputs
           retention-days: 3
