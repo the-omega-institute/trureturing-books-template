@@ -182,6 +182,10 @@ def main():
             command = ["node", "--", args.suite]
         if sys.platform.startswith("linux"):
             fixed_book_command(ROOT, args.base, head, repo, command)
+        elif sys.platform == "darwin" and args.book_action == "inspect":
+            subprocess.run(["/opt/homebrew/bin/python3", "-I", "-S", "-B", "-X", "pycache_prefix=/dev/null",
+                            ".chrono-harness/verification/macos-runtime.py", "template-manifest", *command],
+                           cwd=ROOT, check=True)
         else:
             subprocess.run(command, cwd=ROOT, check=True)
         return
