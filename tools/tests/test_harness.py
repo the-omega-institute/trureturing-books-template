@@ -46,7 +46,9 @@ class FilemapTests(unittest.TestCase):
 gh() { printf '%s\n' "$PR_DETAILS"; }
 git() {
     case "$*" in
-        "rev-list --parents -n 1 HEAD") printf '%s\n' "$MERGE_PARENTS" ;;
+        "-c credential.helper= -c credential.helper=!gh auth git-credential fetch --no-tags origin $EXPECTED_MERGE") : ;;
+        "checkout --detach $EXPECTED_MERGE") echo selected ;;
+        "rev-list --parents -n 1 $EXPECTED_MERGE") printf '%s\n' "$MERGE_PARENTS" ;;
         "merge-base --is-ancestor $EXPECTED_BASE origin/main") [[ "$BASE_MATCHES" == true ]] ;;
         "rev-parse HEAD^1") echo base ;;
         "rev-parse HEAD") echo "$EXPECTED_MERGE" ;;
@@ -89,13 +91,19 @@ mise() { printf '%s\n' "$*"; }
             self.assertNotEqual(run(resolver, PR_NUMBER="../17").returncode, 0)
             self.assertEqual(run(require_tree, RESOLVER_RESULT="success").returncode, 0)
             self.assertNotEqual(run(require_tree, RESOLVER_RESULT="failure").returncode, 0)
-            self.assertEqual(run(verify_tree).returncode, 0)
+            default_pr = metadata["PR_DETAILS"].replace("feature", "main")
+            self.assertNotEqual(run(resolver, GITHUB_REF_NAME="main", PR_DETAILS=default_pr).returncode, 0)
+            valid = run(verify_tree)
+            self.assertEqual(valid.returncode, 0, valid.stderr)
+            self.assertEqual(valid.stdout, "selected\n")
             self.assertNotEqual(run(verify_tree, MERGE_PARENTS=f"{merge_sha} {base_sha} stale").returncode, 0)
             self.assertNotEqual(run(verify_tree, MERGE_PARENTS=f"{merge_sha} {base_sha} head extra").returncode, 0)
             stale_base = "b" * 40
             self.assertNotEqual(run(verify_tree, MERGE_PARENTS=f"{merge_sha} {stale_base} head").returncode, 0)
             self.assertNotEqual(run(verify_tree, MERGE_PARENTS=f"other {base_sha} head").returncode, 0)
-            self.assertNotEqual(run(verify_tree, BASE_MATCHES="false").returncode, 0)
+            wrong_branch = run(verify_tree, BASE_MATCHES="false")
+            self.assertNotEqual(wrong_branch.returncode, 0)
+            self.assertEqual(wrong_branch.stdout, "")
             invocation = run(check_filemap)
             self.assertEqual(invocation.returncode, 0, invocation.stderr)
             self.assertEqual(invocation.stdout, f"run harness-check --ci --base base --head {merge_sha}\n")
