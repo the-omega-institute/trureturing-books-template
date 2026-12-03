@@ -36,11 +36,11 @@
       "mode": "100644"
     },
     ".chrono-harness/config-linux-x86_64.json": {
-      "sha256": "205a0de9e21642b61b32c10f78f7666a678d8a684933773c0f729d1fa340dd69",
+      "sha256": "b6814fac24be6623166992e88af97ce9ee3d30f28138c4b97d37b23073907fc2",
       "mode": "100644"
     },
     ".chrono-harness/config-macos-aarch64.json": {
-      "sha256": "f617eb2fed20f9b0b7558deb3cd0b52e37f27bffb3d8a2d99765305992de9550",
+      "sha256": "4eb137cc87b48eadc0993be78ff88bb126148607966f1e37d15143432648a617",
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
@@ -52,11 +52,11 @@
       "mode": "100644"
     },
     ".chrono-harness/judges-linux-x86_64.json": {
-      "sha256": "26058e22019195719201d74760e2460ffe83ade87d5799e7a654c27111b1e138",
+      "sha256": "c1a4cf6ad1b11868ff60219fe17c79054c899f4276f6727771e6c928697cfcba",
       "mode": "100644"
     },
     ".chrono-harness/judges-macos-aarch64.json": {
-      "sha256": "a5d21970e0db4db191a1125f80ab1ca09396f9631b2fb62c149681fb8d2f20b6",
+      "sha256": "13e5061fa6942f4aa9033d82c7ccd2d2fdb447cbd617fda50b5633ae9cc41fcf",
       "mode": "100644"
     },
     ".chrono-harness/pr-policy.json": {
@@ -312,7 +312,7 @@
       "mode": "100644"
     },
     ".config/mise/conf.d/chrono-harness.toml": {
-      "sha256": "d312321e7a6b47409d52579a9d22000a3604290d2d5f8b2086d75f4b88633d33",
+      "sha256": "e4df8c099f680d206ecaaef31bfd1efcdaa86e8e7be9f4f95a40ac817a667e51",
       "mode": "100644"
     },
     ".config/mise/conf.d/selected-chrono-harness.toml": {
@@ -360,7 +360,7 @@
       "mode": "100644"
     },
     ".github/actions/harness-tools/action.yml": {
-      "sha256": "4c65571b453137c96240b0162fa15bf970ce4050dacc1de470deb45b97e1e69f",
+      "sha256": "390f52f2c88808ecefafc13290d05f91fe40b319b876636e124c24653116964a",
       "mode": "100644"
     },
     ".github/actions/resolve-lock/action.yml": {
