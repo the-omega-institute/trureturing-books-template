@@ -40,7 +40,7 @@
       "mode": "100644"
     },
     ".chrono-harness/config-macos-aarch64.json": {
-      "sha256": "fb9c943c2ae99167f218db482e60859f0d836c2279ac36078b5597fa9c89cad8",
+      "sha256": "0789cd499a08fade4622559e54ae246657c9348398d439796654a1ba445da0d5",
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
@@ -268,11 +268,11 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/macos-runtime.json": {
-      "sha256": "89ae705ef17b23ba73e3ea3053fd9dc4fb96371377400f3f08e1c17938c8ce5c",
+      "sha256": "0772ad7a72239d7c66b22c5ec647d98db8f1fc7d455a69c190cccf3dc1c2fa87",
       "mode": "100644"
     },
     ".chrono-harness/verification/macos-runtime.py": {
-      "sha256": "b6653afd34264b7bd1ceb6ee1ae9f3fc78c14b650e26cca16fbd585e461b9c8c",
+      "sha256": "644710c24069f139ee5ec88f182693ff371d191eb723a1c4b46e4c5786482db7",
       "mode": "100644"
     },
     ".chrono-harness/verification/markup.rs": {

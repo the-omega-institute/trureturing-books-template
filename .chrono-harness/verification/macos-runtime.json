@@ -230,6 +230,15 @@
       "/System/Library/Fonts/SFNS.ttf": "1c81ead87ca36eee7d51dbe816c3202ba8052fc88228a46de930339c4ec1df22",
       "/System/Library/Fonts/Supplemental/STIXTwoMath.otf": "3a5f3f26f40d5698b3c62dd085d48d6663696a3f80825aab8b553d5097518e8c",
       "/System/Library/Fonts/Times.ttc": "20e3dc89912f4b37f2c29add764855164efafb4c66ca32551d9eb52c7411c7c7"
+    },
+    "full_application": {
+      "executable": [
+        "Google Chrome for Testing.app",
+        "Contents",
+        "MacOS",
+        "Google Chrome for Testing"
+      ],
+      "sha256": "868170cf6d7b0d9bed20bd5b3759f3e1bdc118bc66cb9ec6418544c9f7922aa2"
     }
   }
 }

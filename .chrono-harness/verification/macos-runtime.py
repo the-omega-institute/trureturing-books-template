@@ -62,6 +62,17 @@ def verify(role: str, manifest: dict) -> None:
         raise ValueError(f'{stdlib["path"]}: expected SHA-256 {stdlib["sha256"]}, got {actual}')
 
 
+def app_digest(root: Path) -> str:
+    result = hashlib.sha256()
+    for path in sorted(root.rglob('*')):
+        name = os.fsencode(path.relative_to(root))
+        if path.is_symlink():
+            result.update(b'link\0' + name + b'\0' + os.fsencode(os.readlink(path)) + b'\0')
+        elif path.is_file():
+            result.update(b'file\0' + name + b'\0' + bytes.fromhex(digest(path)))
+    return result.hexdigest()
+
+
 def visualization_browser(manifest: dict) -> Path:
     profile = manifest['visualization_chromium']
     configured = os.environ.get('PW_CHROMIUM_PATH')
@@ -76,7 +87,15 @@ def visualization_browser(manifest: dict) -> Path:
         else:
             root = Path.home() / 'Library/Caches/ms-playwright'
         executable = (root / profile['path']).resolve()
-    for name, expected in {**profile['files'], **profile['system_fonts']}.items():
+    expected_files = profile['files']
+    full = profile.get('full_application')
+    if full and executable.parts[-len(full['executable']):] == tuple(full['executable']):
+        application = executable.parents[len(full['executable']) - 2]
+        actual = app_digest(application)
+        if actual != full['sha256']:
+            raise ValueError(f'{application}: expected SHA-256 {full["sha256"]}, got {actual}')
+        expected_files = {}
+    for name, expected in {**expected_files, **profile['system_fonts']}.items():
         path = executable if name == Path(profile['path']).name else executable.parent / name
         actual = digest(path)
         if actual != expected:
