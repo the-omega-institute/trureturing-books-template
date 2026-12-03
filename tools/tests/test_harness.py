@@ -34,6 +34,26 @@ def row(path, target="test:tbook"):
 
 
 class ProofRuntimeTests(unittest.TestCase):
+    def test_apple_runtime_checks_the_selected_stdlib_and_program(self):
+        runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/macos-runtime.py"))
+        verify = runtime["verify"]
+        with tempfile.TemporaryDirectory() as directory, patch.dict(verify.__globals__, shared_cache=lambda: "apple-15"):
+            root = Path(directory)
+            library = root / "enum.py"
+            library.write_bytes(b"registered source")
+            expected = hashlib.sha256(b"enum.py\0" + hashlib.sha256(library.read_bytes()).digest()).hexdigest()
+            manifest = {"operations": {"template-manifest": {"programs": ["git"], "files": []}},
+                        "programs": {"git": str(root / "git")}, "dyld_shared_cache": "apple-15",
+                        "stdlib": {"path": directory, "sha256": expected}}
+            with patch("shutil.which", return_value=str(root / "git")):
+                verify("template-manifest", manifest)
+                library.write_bytes(b"changed source")
+                with self.assertRaisesRegex(ValueError, "expected SHA-256"):
+                    verify("template-manifest", manifest)
+            with patch("shutil.which", return_value=str(root / "other-git")):
+                with self.assertRaisesRegex(ValueError, "git resolves to"):
+                    verify("template-manifest", manifest)
+
     def test_selected_rust_component_rejects_changed_installed_bytes(self):
         runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/ubuntu-proof-runtime.py"))
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, RUSTUP_HOME=directory):
