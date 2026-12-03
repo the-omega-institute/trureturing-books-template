@@ -110,7 +110,7 @@
         "id": "installed-projects",
         "location": ".chrono-harness/bin/chrono-judge-projects",
         "presence": "present",
-        "sha256": "31341e66e388f6e727780b38b65b35925742834677fd8cb4b5c4e530d6b248eb"
+        "sha256": "00ca965dded90b4ac32b9c9f916929d148c1265adec2151292d4be72ed968854"
       },
       {
         "id": "installed-routes",
@@ -1535,7 +1535,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-judge-projects 0.1.21"
+      "expected_version": "chrono-judge-projects 0.1.22"
     },
     {
       "id": "chrono-judge-routes",
