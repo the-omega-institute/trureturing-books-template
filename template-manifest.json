@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "c0e60964008ea0445846276e0af4c872ba57a3b15854644e4e88cfd08f97bf4c",
+      "sha256": "0603e2a7af8deded7f4cd2c401f69032b76869bed14c17712993156a9cb52a72",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -80,7 +80,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/check-copier.py": {
-      "sha256": "6b97acee597e5c1daa43fcd8a3c8a2d6eb864e7c446e144cec83a9d67fa65392",
+      "sha256": "fffc3e4ed3cc4881bf73223aa4949a4b0a54a84c1b81825e405790491a31ca6b",
       "mode": "100644"
     },
     ".chrono-harness/verification/check.sh": {
@@ -120,7 +120,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/copier/SHA256SUMS": {
-      "sha256": "adcc69339e9abf215b8443f0dca453ec0e855f71a1cb7f54fcb1795b9733ac58",
+      "sha256": "b1c93e927a77011d39246f7ff92e1b4a8b1a855a584cab976663236f9e74468e",
       "mode": "100644"
     },
     ".chrono-harness/verification/copier/copier.yml": {
@@ -153,6 +153,10 @@
     },
     ".chrono-harness/verification/copier/scaffold/.github/workflows/{% import 'render-selection.jinja' as policy %}{% if policy.enable_auto_merge[not not dependabot_updates, dependabot_auto_merge] %}dependabot-auto-merge.yml{% endif %}.jinja": {
       "sha256": "ab53acaa2c58fc76a80db441c341e9e1ac7f2565fe9cfa87f4adacb57c6b5f7e",
+      "mode": "100644"
+    },
+    ".chrono-harness/verification/copier/selected-chrono-harness.toml.jinja": {
+      "sha256": "fbe3c6cd58a2018995facdd61c220714c94cdb24706d1667fb109bb83dbeff52",
       "mode": "100644"
     },
     ".chrono-harness/verification/copier/tests/check.sh": {
@@ -188,7 +192,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/copier_install.rs": {
-      "sha256": "1a62844e78ca17a914decfc1b0c6f9a62a41aa007aa60fd26b1147a33a1c7a4c",
+      "sha256": "05cbb0ebecb0d8a6fa315c642500962df3727abdbd353c844ebe8714184d25b0",
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
@@ -204,7 +208,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/template_setup.rs": {
-      "sha256": "0ce7755257c75d9989599408ddafad06676509cc954ff3e3035cad4a2929b0e7",
+      "sha256": "bc77f4eca2fb0453fefcc917fcce31003b2a4515113b38790c215015ccccb545",
       "mode": "100644"
     },
     ".chrono-harness/workflow.json": {
