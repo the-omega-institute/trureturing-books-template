@@ -2,10 +2,12 @@
   "upstream": "2b00c4bd92051c9a2c9230344b94c322e9f1eff0",
   "original_base": "18f2f519c33853d473fd305ee8be3f251a44a255",
   "original_candidate": "6a8cdd0b26095659c3283395b892e6729053b9c4",
-  "baseline": "4955209ccf576004129c4c85cd863dd7ac59280c",
-  "candidate": "b77c6f2ff070fcf1e4098d472eafe1eaeefeaa56",
+  "baseline": "e63d65997025fdca7d46c4edb6ad43734fd9dd27",
+  "candidate": "1c52c4b0f02d7f4e92e058c8c6221971334098de",
   "proof_shell_template": "1d1316982ec44f45c86f6004d2bc1382ebf45741",
   "shell_edges_template": "27a1ae4b67a2da814983444356f14271b1c99853",
   "release": "v0.1.37-alpha.1",
-  "template_judges": "27a1ae4b67a2da814983444356f14271b1c99853"
+  "template_judges": "27a1ae4b67a2da814983444356f14271b1c99853",
+  "pair_template": "35248a29a2d676e225b32d2f64a1447e04f6e62d",
+  "rotor_edge_location": "root for runner-only verification pending registration #212"
 }
