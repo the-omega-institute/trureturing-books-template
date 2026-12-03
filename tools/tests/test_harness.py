@@ -6,7 +6,8 @@ import subprocess
 import tempfile
 from textwrap import dedent
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
+from types import SimpleNamespace
 
 from ci import harness_accept as accept, harness_check as check, testing
 
@@ -30,6 +31,55 @@ def row(path, target="test:tbook"):
 
 
 class FilemapTests(unittest.TestCase):
+    def test_harness_reuses_landed_setup_only_for_template_release_tags(self):
+        workflow = (check.ROOT / ".github/workflows/check.yml").read_text()
+        resolve = workflow.split("  resolve:\n", 1)[1].split("    runs-on:", 1)[0]
+        self.assertIn("github.event_name == 'workflow_dispatch' ||", resolve)
+        self.assertIn("github.event_name == 'push' && github.repository == 'the-omega-institute/trureturing-books-template' &&", resolve)
+        self.assertIn("github.ref_type == 'tag' && startsWith(github.ref_name, 'v')", resolve)
+        self.assertIn("!cancelled() && needs.resolve.outputs.template-release != 'true'", workflow)
+        step = workflow.split("      - name: Identify the template release tag\n", 1)[1].split("\n      - ", 1)[0]
+        self.assertIn("if: github.event_name == 'push'", step)
+        script = dedent(step.split("        run: |\n", 1)[1])
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "output"
+            for tag in ("v1.33.2", "v2.0.0-rc.1", "V1.33.2", "v1/preview", "example-v1.0.0"):
+                with self.subTest(tag=tag):
+                    output.write_text("")
+                    subprocess.run(["bash", "-eu", "-c", script], check=True,
+                                   env=dict(os.environ, GITHUB_REF_NAME=tag, GITHUB_OUTPUT=str(output)))
+                    self.assertEqual(output.read_text(), "template-release=true\n"
+                                     if tag in ("v1.33.2", "v2.0.0-rc.1") else "")
+
+    def test_native_file_check_installs_only_tools_for_selected_tests(self):
+        args = SimpleNamespace(base="HEAD^", full=False, list=False, slow=False)
+        npm = ["npm", "ci", "--no-audit", "--no-fund"]
+        chromium = ["./node_modules/.bin/playwright", "install", "--with-deps", "chromium"]
+        for source, units, browsers, suites, setup in (
+            ("ci", [], [], [], []),
+            ("ci", ["ordinary"], [], [], [npm]),
+            ("ci", [], ["browser"], [], [npm, chromium]),
+            ("ci", [], [], ["scene"], [npm, chromium]),
+            ("local", [], ["browser"], [], []),
+        ):
+            selected = dict(unit_tests=units, browser_tests=browsers, suites=suites, layer_manifests=[])
+            with (self.subTest(source=source, selected=selected),
+                  patch.dict(os.environ, CHRONO_CHECK_SOURCE=source),
+                  patch.object(testing, "working_changes", return_value=(None, None, [])),
+                  patch.object(testing.template, "_origin_repo", return_value="library"),
+                  patch.object(check.plan, "impact", return_value=selected),
+                  patch.object(testing, "run_tests") as tests,
+                  patch.object(testing.subprocess, "run") as run):
+                self.assertEqual(testing.local(args), 0)
+                commands = [call.args[0] for call in run.call_args_list]
+                self.assertEqual(commands[:len(setup)], setup)
+                self.assertEqual(len(commands), len(setup) + bool(suites))
+                if npm in setup:
+                    self.assertEqual(run.call_args_list[0].kwargs["env"]["PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD"], "1")
+                if suites:
+                    self.assertEqual(commands[-1][:2], ["node", "tools/node/viz-test.mjs"])
+                self.assertEqual(tests.call_args_list, [call(units), call(browsers, required=True)])
+
     def test_manual_harness_recovery_requires_the_open_pull_request_merge_tree(self):
         workflow = (check.ROOT / ".github/workflows/check.yml").read_text()
 
