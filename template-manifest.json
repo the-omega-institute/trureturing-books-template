@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "45ab763bebbc185886f9701f076e3fdbe9d5b02c6bbef1e871471df2be908770",
+      "sha256": "16f4a93473b299eb461ede2ecca191799ee29c2f04b410fe51aef2f269c70993",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -320,7 +320,7 @@
       "mode": "100644"
     },
     ".github/workflows/release.yml": {
-      "sha256": "e10f2e5060f200b8aaf60dcce0e90931e3a322a86aa9c30b5b52f88016b488a2",
+      "sha256": "2d6261f491965602252623d6fc6b326c9cbdbc6d604f1512fd1b5985903eb0ad",
       "mode": "100644"
     },
     ".github/workflows/stable-dependencies.yml": {
@@ -368,7 +368,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "1cde73d6399f28cd485978f3c3796527eba6f51a4e9206316bbd7352cc0af9fb",
+      "sha256": "4b52f480d9298772e0ebbab9057fcbed914d2a1d656270bf71133ebc66e8ca54",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -384,7 +384,7 @@
       "mode": "100644"
     },
     "docs/PUBLISHING.md": {
-      "sha256": "1fc86fc43f55defc149c94392e87fe77d789a2d7175febc0d19c7713f2f86112",
+      "sha256": "13992befb33781098a2fa18c2e642efbb844887460e227a745ac60eb1d0d0476",
       "mode": "100644"
     },
     "docs/SOURCE-ONLY.md": {
@@ -1456,7 +1456,7 @@
       "mode": "100644"
     },
     "tools/tests/test_template.py": {
-      "sha256": "376c25ac858883e6a0bd5acb8201ed8e2359ae59b225bc95e81a45529095b2ad",
+      "sha256": "0b89f336f3001588ae7a4a82355bbd43de3b480540711f3b766c1c5c60aa8f66",
       "mode": "100644"
     },
     "tools/tests/test_template_layers.py": {
