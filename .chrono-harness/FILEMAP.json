@@ -2250,6 +2250,1111 @@
             "from": "input:copier-replay-wheels",
             "kind": "test-execution",
             "to": "test:copier-install"
+          },
+          {
+            "from": "tool:mise",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:installed-mise",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-sh",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-dirname",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-mktemp",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-rm",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-mkdir",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "environment:PATH",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "environment:TMPDIR",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "environment:RUNNER_TEMP",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "environment:DEVELOPER_DIR",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-rustc",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rustc-driver",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:apple-clang",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:apple-ld",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-llvm-dylib",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-libsystem-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-libc-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-libm-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcache-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcommoncrypto-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcompiler-rt-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcopyfile-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcorecrypto-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libdispatch-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libdyld-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libkeymgr-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libmacho-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libquarantine-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libremovefile-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-asl-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-blocks-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-c-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-collections-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-configuration-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-containermanager-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-coreservices-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-darwin-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-darwindirectory-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-dnssd-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-eligibility-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-featureflags-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-info-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-kernel-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-m-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-malloc-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-networkextension-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-notify-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-platform-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-pthread-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-sandbox-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-sanitizers-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-secinit-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-symptoms-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-trace-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libunwind-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libxpc-tbd",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-rustc",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rustc-driver",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:apple-clang",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:apple-ld",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-llvm-dylib",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-libsystem-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-libc-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-libm-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcache-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcommoncrypto-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcompiler-rt-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcopyfile-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcorecrypto-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libdispatch-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libdyld-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libkeymgr-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libmacho-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libquarantine-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libremovefile-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-asl-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-blocks-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-c-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-collections-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-configuration-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-containermanager-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-coreservices-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-darwin-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-darwindirectory-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-dnssd-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-eligibility-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-featureflags-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-info-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-kernel-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-m-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-malloc-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-networkextension-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-notify-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-platform-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-pthread-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-sandbox-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-sanitizers-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-secinit-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-symptoms-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-trace-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libunwind-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libxpc-tbd",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-rustc",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rustc-driver",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:apple-clang",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:apple-ld",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-llvm-dylib",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-libsystem-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-libc-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-libm-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcache-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcommoncrypto-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcompiler-rt-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcopyfile-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcorecrypto-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libdispatch-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libdyld-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libkeymgr-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libmacho-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libquarantine-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libremovefile-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-asl-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-blocks-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-c-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-collections-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-configuration-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-containermanager-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-coreservices-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-darwin-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-darwindirectory-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-dnssd-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-eligibility-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-featureflags-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-info-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-kernel-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-m-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-malloc-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-networkextension-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-notify-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-platform-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-pthread-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-sandbox-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-sanitizers-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-secinit-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-symptoms-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-trace-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libunwind-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libxpc-tbd",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libaddr2line-e677dca3e2f8f084",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libadler2-8cf0f3f2f1ca45ef",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-liballoc-c96559a71b457e0d",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libcfg_if-4edb5643e19b9d8c",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libcompiler_builtins-509456429c759ecd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libcore-a6ee5e65cbfb3a82",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libgimli-d2a4493530cdeb33",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libhashbrown-c5394667b213f2c8",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-liblibc-9f0ce7408ee0ef11",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libmemchr-a407e6519bcf1bbb",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libminiz_oxide-e3a27b24d948ffe9",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libobject-e3d0871761a622ea",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libpanic_unwind-446528f4dd58176f",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-librustc_demangle-ce6a87af66ec6ebd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-librustc_std_workspace_alloc-a8c6c701828a2c18",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-librustc_std_workspace_core-1d05f239abeb164b",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libstd-5b7294fd1957169d",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libstd_detect-09542c0c94860075",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-libunwind-da52949f5823d29e",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-rustc",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rustc-driver",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:apple-clang",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:apple-ld",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:rust-llvm-dylib",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-libsystem-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-libc-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-libm-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcache-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcommoncrypto-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcompiler-rt-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcopyfile-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libcorecrypto-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libdispatch-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libdyld-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libkeymgr-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libmacho-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libquarantine-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libremovefile-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-asl-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-blocks-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-c-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-collections-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-configuration-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-containermanager-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-coreservices-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-darwin-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-darwindirectory-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-dnssd-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-eligibility-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-featureflags-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-info-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-kernel-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-m-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-malloc-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-networkextension-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-notify-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-platform-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-pthread-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-sandbox-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-sanitizers-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-secinit-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-symptoms-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libsystem-trace-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libunwind-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:sdk-usr-lib-system-libxpc-tbd",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "environment:SDKROOT",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "environment:DEVELOPER_DIR",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "environment:SDKROOT",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "environment:DEVELOPER_DIR",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "environment:SDKROOT",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "environment:DEVELOPER_DIR",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "environment:SDKROOT",
+            "kind": "test-execution",
+            "to": "test:copier-install"
           }
         ]
       }

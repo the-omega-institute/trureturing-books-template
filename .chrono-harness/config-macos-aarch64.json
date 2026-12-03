@@ -77,6 +77,7 @@
       "PLAYWRIGHT_BROWSERS_PATH",
       "RUSTUP_TOOLCHAIN",
       "DEVELOPER_DIR",
+      "SDKROOT",
       "RUNNER_TEMP",
       "CHRONO_CI_DETECTION",
       "CHRONO_CI_NEEDS",
@@ -454,6 +455,801 @@
         "location": ".chrono-harness/verification/copier-requirements.txt",
         "presence": "present",
         "sha256": "56c3c20b4d2af566b77eb6db555c8ede2ee2b3499a345b0ce058267c8cbd2211"
+      },
+      {
+        "id": "sdk-usr-lib-libsystem-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/libSystem.tbd",
+        "presence": "present",
+        "sha256": "4f96f1402e1950b1764ac6accd0d2b9c1ca197b7783caae5e838fd0a4b474028",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            },
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/libSystem.tbd",
+              "target": "libSystem.B.tbd"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/libSystem.B.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-libc-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/libc.tbd",
+        "presence": "present",
+        "sha256": "4f96f1402e1950b1764ac6accd0d2b9c1ca197b7783caae5e838fd0a4b474028",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            },
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/libc.tbd",
+              "target": "libSystem.tbd"
+            },
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/libSystem.tbd",
+              "target": "libSystem.B.tbd"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/libSystem.B.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-libm-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/libm.tbd",
+        "presence": "present",
+        "sha256": "4f96f1402e1950b1764ac6accd0d2b9c1ca197b7783caae5e838fd0a4b474028",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            },
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/libm.tbd",
+              "target": "libSystem.tbd"
+            },
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/libSystem.tbd",
+              "target": "libSystem.B.tbd"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/libSystem.B.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libcache-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libcache.tbd",
+        "presence": "present",
+        "sha256": "6fd3be29067a32b455451700d0a839bdbf314d5fb0042d92f58bf23c2fb62db9",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libcache.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libcommoncrypto-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libcommonCrypto.tbd",
+        "presence": "present",
+        "sha256": "32c8cd94ac6e2334e860aee268c3ca56abe29b19045b752c6d070a3419f29a83",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libcommonCrypto.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libcompiler-rt-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libcompiler_rt.tbd",
+        "presence": "present",
+        "sha256": "eaa03d5cac40dc650439f6a1aba8b8a56a7751fe579c107ec5ded1475e0d722e",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libcompiler_rt.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libcopyfile-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libcopyfile.tbd",
+        "presence": "present",
+        "sha256": "a10ac3f629d80666b507e4592d5c34cd26e8f9763266b4304ebc1d085fb46578",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libcopyfile.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libcorecrypto-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libcorecrypto.tbd",
+        "presence": "present",
+        "sha256": "794d6f09517a42431a64ed429f5b7ddf8cc3ec87a998fda9d46eece606102d76",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libcorecrypto.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libdispatch-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libdispatch.tbd",
+        "presence": "present",
+        "sha256": "a24e76121eb9948b6f6b68d19d68381b80eefed84a9e1b4a81478fb457820a50",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libdispatch.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libdyld-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libdyld.tbd",
+        "presence": "present",
+        "sha256": "9b31801ca13227f701fcf270bc3ccb4b26940c606842fba3bee58eb511968dfa",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libdyld.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libkeymgr-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libkeymgr.tbd",
+        "presence": "present",
+        "sha256": "14592bc77a4302c68d6a7d52513b0dbdd483c82578fa20d1a0077a167b54d2d4",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libkeymgr.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libmacho-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libmacho.tbd",
+        "presence": "present",
+        "sha256": "54c404de703d6924a7528162a59290cef5edc6e49e087485fa8775e2a568a0dc",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libmacho.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libquarantine-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libquarantine.tbd",
+        "presence": "present",
+        "sha256": "f21cd3a82618e1a8959a1bf7e3f6cc1961e5e6cd36de920ab3987b3e005c9191",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libquarantine.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libremovefile-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libremovefile.tbd",
+        "presence": "present",
+        "sha256": "71ed7da70aea6f69bfa24b2ac5bb1804628c817d53e33cad52cb94a089f762ef",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libremovefile.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libsystem-asl-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libsystem_asl.tbd",
+        "presence": "present",
+        "sha256": "b014fa905ccac655bf6513a1f0ca4e67a2c536446f1c5fc85bf0333ab41fa945",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libsystem_asl.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libsystem-blocks-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libsystem_blocks.tbd",
+        "presence": "present",
+        "sha256": "b9d26f7a24fca9b68506a84b683d970b56008ce76b54c7af370d4fd34dcc872d",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libsystem_blocks.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libsystem-c-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libsystem_c.tbd",
+        "presence": "present",
+        "sha256": "36ef9c7239b90f1de6ab753e64ed34459f7deab0cb0bebe70a12f93f953e2d07",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libsystem_c.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libsystem-collections-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libsystem_collections.tbd",
+        "presence": "present",
+        "sha256": "6e7bb87993f47308c7da1b0ec41e38c1b42fe7550d8f13dd2eae0ed662faae0f",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libsystem_collections.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libsystem-configuration-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libsystem_configuration.tbd",
+        "presence": "present",
+        "sha256": "144a74427759bfd8bf4b9869a798f638bf8d07f6560ec31ce09aab5bb77474b1",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libsystem_configuration.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libsystem-containermanager-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libsystem_containermanager.tbd",
+        "presence": "present",
+        "sha256": "2007254f25420eee384c1c33c1b994ce9b81f83405dedfa4c24cd4c5eee910dc",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libsystem_containermanager.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libsystem-coreservices-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libsystem_coreservices.tbd",
+        "presence": "present",
+        "sha256": "4708fc903f9bd899669b3ef7a81418358f58ae744562577b9c0faf9131fe1164",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libsystem_coreservices.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libsystem-darwin-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libsystem_darwin.tbd",
+        "presence": "present",
+        "sha256": "fd0f1152ccec85e6c7929717c5932bb728154267b0e7facaf3ac5e38e62a9e16",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libsystem_darwin.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libsystem-darwindirectory-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libsystem_darwindirectory.tbd",
+        "presence": "present",
+        "sha256": "9e68e669dfa8921c6421b1fbf714f76b7e2372febda5bdf2da642a365e39d8ce",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libsystem_darwindirectory.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libsystem-dnssd-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libsystem_dnssd.tbd",
+        "presence": "present",
+        "sha256": "54724a7f88e01829a2563cb5fd9bb172f91c6e4d29423f2da9e69ea0c9460e13",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libsystem_dnssd.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libsystem-eligibility-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libsystem_eligibility.tbd",
+        "presence": "present",
+        "sha256": "51c712109f0cd3d3ef0f8d52e64d6e79755bed900e06df4a536a156e0babfca5",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libsystem_eligibility.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libsystem-featureflags-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libsystem_featureflags.tbd",
+        "presence": "present",
+        "sha256": "b9f13bc542d3d7ee8830e29c7f144fcfec4b7d5b6050aae0eccb91071f46bf46",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libsystem_featureflags.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libsystem-info-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libsystem_info.tbd",
+        "presence": "present",
+        "sha256": "9ba6e1d7adbd75e5583a8fa34fdc3a1ef769f1eeddae5ef66f7831439a64a628",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libsystem_info.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libsystem-kernel-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libsystem_kernel.tbd",
+        "presence": "present",
+        "sha256": "e43e612a310833b16da9d8a8eea02b62877ad5950288cbbd363d68e46940cf98",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libsystem_kernel.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libsystem-m-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libsystem_m.tbd",
+        "presence": "present",
+        "sha256": "85996e30b7fc14da5dbe78cc0fc2027c7e02a907189a643a0095bbff1e2804a1",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libsystem_m.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libsystem-malloc-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libsystem_malloc.tbd",
+        "presence": "present",
+        "sha256": "abe4817ff82f1c06bd88e721cd20b0714e17ad2e9a2210378d211c17adb4306d",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libsystem_malloc.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libsystem-networkextension-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libsystem_networkextension.tbd",
+        "presence": "present",
+        "sha256": "70c76b413b6409fe6954f3bcab802f2fa851a2407b745c738effd30b14e244b3",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libsystem_networkextension.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libsystem-notify-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libsystem_notify.tbd",
+        "presence": "present",
+        "sha256": "e26ba5e81cf3a97461dafc07f913c3e96044f90062e574ffea73e0872b2013d8",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libsystem_notify.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libsystem-platform-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libsystem_platform.tbd",
+        "presence": "present",
+        "sha256": "e607e3cda6b3c1b5e1f2d77b6848db64c650a52c8191aa69a692c4d7a7e8aea2",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libsystem_platform.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libsystem-pthread-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libsystem_pthread.tbd",
+        "presence": "present",
+        "sha256": "76fa53316fc510ec8b24f4a10b57b475c0fa36549b905eb4bfbd4f8d849b3c6d",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libsystem_pthread.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libsystem-sandbox-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libsystem_sandbox.tbd",
+        "presence": "present",
+        "sha256": "1ca27451c293486c04e529a26b832492caeffcf2d738c5b12001ef6fa1cc7c68",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libsystem_sandbox.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libsystem-sanitizers-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libsystem_sanitizers.tbd",
+        "presence": "present",
+        "sha256": "e0ad25f94464b1bf5d92ba432f6ec7abda2efe0489c9bb3601ce99c5bf92fcc8",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libsystem_sanitizers.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libsystem-secinit-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libsystem_secinit.tbd",
+        "presence": "present",
+        "sha256": "a8109884c7a0d2305871b4f615d18b9cc99d9285512105ced62f853728cc2e7c",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libsystem_secinit.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libsystem-symptoms-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libsystem_symptoms.tbd",
+        "presence": "present",
+        "sha256": "662d20211b39a76900e5a2b8a93342a8bae879e09095b0d63d5e6737a6c4b681",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libsystem_symptoms.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libsystem-trace-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libsystem_trace.tbd",
+        "presence": "present",
+        "sha256": "e7bce626f0ee8bb95904bab2a90f073e901653726ad0bb2eab4a78ae94419f90",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libsystem_trace.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libunwind-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libunwind.tbd",
+        "presence": "present",
+        "sha256": "c503660b11078801c40ef7d17ebf17e9fccf7818db4bac9da3c8e4d710f1fffb",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libunwind.tbd"
+        }
+      },
+      {
+        "id": "sdk-usr-lib-system-libxpc-tbd",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/system/libxpc.tbd",
+        "presence": "present",
+        "sha256": "45480c8def4d07dedac3e9fa0d04d49b3cd80f752f207f5496e37ba8ce58a478",
+        "sdk_alias": {
+          "platform": "macos-aarch64",
+          "sdk_root": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+          "links": [
+            {
+              "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk",
+              "target": "MacOSX.sdk"
+            }
+          ],
+          "resolved": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/system/libxpc.tbd"
+        }
+      },
+      {
+        "id": "rust-rustc",
+        "location": "bin/rustc",
+        "presence": "present",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "toolchain": "1.100.0-aarch64-apple-darwin",
+          "target": "aarch64-apple-darwin"
+        },
+        "length": 409960,
+        "sha256": "574f8ce13814c332aa5e63445f68ce7fee7c506f802d6135194731d2ae8370ad"
+      },
+      {
+        "id": "rustc-driver",
+        "location": "lib/librustc_driver-da641ad591e58110.dylib",
+        "presence": "present",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "toolchain": "1.100.0-aarch64-apple-darwin",
+          "target": "aarch64-apple-darwin"
+        },
+        "length": 89386824,
+        "sha256": "45866f392e8b9e585e98ed19d4471b60cc7a2dc2a835dd0ca6e8cc3450aff385"
+      },
+      {
+        "id": "apple-clang",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+        "presence": "present",
+        "sha256": "4c458256bcdf913774de1bb4a37768244d3b41f32ad55afb2dfec3432f46f4fe"
+      },
+      {
+        "id": "apple-ld",
+        "location": "/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld",
+        "presence": "present",
+        "sha256": "648a8aac7f6f829a42305d24dddd7a3cfa48ee0bd9d4e7ec1ded5c51edea372b"
+      },
+      {
+        "id": "rust-llvm-dylib",
+        "location": "lib/libLLVM.dylib",
+        "presence": "present",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "toolchain": "1.100.0-aarch64-apple-darwin",
+          "target": "aarch64-apple-darwin"
+        },
+        "length": 143678400,
+        "sha256": "8fd04415517af8c9d124e72815cd56272156306788d13e1e20e50762028d8126"
+      },
+      {
+        "id": "proof-sh",
+        "location": "/bin/sh",
+        "presence": "present",
+        "sha256": "324f9aeacfe8e36831b4537765771ea2926af255d15440a9038008413006201d"
+      },
+      {
+        "id": "proof-dirname",
+        "location": "/usr/bin/dirname",
+        "presence": "present",
+        "sha256": "a026b0b21bbb1c01075ffb814a568456276b9c32636925b7963277ba0a043503"
+      },
+      {
+        "id": "proof-mktemp",
+        "location": "/usr/bin/mktemp",
+        "presence": "present",
+        "sha256": "f28efc8dd5bf980649d8e2cb7861f053cf930223d181dd2f1c2292e7fbf91046"
+      },
+      {
+        "id": "proof-rm",
+        "location": "/bin/rm",
+        "presence": "present",
+        "sha256": "e9451f2dbc6f9bad62b31065249e27f59435bf452b7147e96be7fc72c6486f4b"
+      },
+      {
+        "id": "proof-mkdir",
+        "location": "/bin/mkdir",
+        "presence": "present",
+        "sha256": "cbdc89d258f93cc9f18abbdaa3a938b3d7cbc2fcd4167c8dda0718d979f84997"
       }
     ],
     "credential_environment": [
@@ -467,11 +1263,10 @@
     "status": "incomplete",
     "unresolved": [
       "The selected tbook suite can use the Python environment, Node packages, Chromium, publishing binaries and fonts. Its suite-specific runtime inputs are not yet bound.",
-      "The fresh installer still depends on the host Python runtime and native proof compiler inputs.",
+      "The fresh installer uses the selected host Python runtime and its standard library to install and execute the locked wheels.",
       "The template command starts through the selected tbook Python environment.",
-      "The native linker and host SDK inputs for the setup proof are not fully bound.",
-      "The native linker and host SDK inputs for the publishing proof are not fully bound.",
-      "The native linker and host SDK inputs for the inventory proof are not fully bound."
+      "The compiled projection runs site publication tests in the selected Python environment.",
+      "The inventory replay runs Node and Python to exercise the installed publication planner on the selected checkout."
     ],
     "bindings": [
       {
@@ -585,7 +1380,8 @@
           "environment:GITHUB_RUN_ID",
           "environment:GITHUB_RUN_ATTEMPT",
           "environment:GITHUB_JOB",
-          "environment:GH_TOKEN"
+          "environment:GH_TOKEN",
+          "environment:SDKROOT"
         ]
       },
       {
@@ -626,7 +1422,8 @@
           "environment:PLAYWRIGHT_BROWSERS_PATH",
           "environment:RUSTUP_TOOLCHAIN",
           "environment:DEVELOPER_DIR",
-          "environment:RUNNER_TEMP"
+          "environment:RUNNER_TEMP",
+          "environment:SDKROOT"
         ]
       },
       {
@@ -645,7 +1442,18 @@
           "input:verus-state-machine-macros",
           "tool:sh",
           "environment:RUSTUP_HOME",
-          "environment:RUSTUP_TOOLCHAIN"
+          "environment:RUSTUP_TOOLCHAIN",
+          "tool:mise",
+          "input:installed-mise",
+          "input:proof-sh",
+          "input:proof-dirname",
+          "input:proof-mktemp",
+          "input:proof-rm",
+          "input:proof-mkdir",
+          "environment:PATH",
+          "environment:TMPDIR",
+          "environment:RUNNER_TEMP",
+          "environment:DEVELOPER_DIR"
         ]
       },
       {
@@ -745,7 +1553,55 @@
           "input:rust-librustc_std_workspace_core-1d05f239abeb164b",
           "input:rust-libstd-5b7294fd1957169d",
           "input:rust-libstd_detect-09542c0c94860075",
-          "input:rust-libunwind-da52949f5823d29e"
+          "input:rust-libunwind-da52949f5823d29e",
+          "input:rust-rustc",
+          "input:rustc-driver",
+          "input:apple-clang",
+          "input:apple-ld",
+          "input:rust-llvm-dylib",
+          "input:sdk-usr-lib-libsystem-tbd",
+          "input:sdk-usr-lib-libc-tbd",
+          "input:sdk-usr-lib-libm-tbd",
+          "input:sdk-usr-lib-system-libcache-tbd",
+          "input:sdk-usr-lib-system-libcommoncrypto-tbd",
+          "input:sdk-usr-lib-system-libcompiler-rt-tbd",
+          "input:sdk-usr-lib-system-libcopyfile-tbd",
+          "input:sdk-usr-lib-system-libcorecrypto-tbd",
+          "input:sdk-usr-lib-system-libdispatch-tbd",
+          "input:sdk-usr-lib-system-libdyld-tbd",
+          "input:sdk-usr-lib-system-libkeymgr-tbd",
+          "input:sdk-usr-lib-system-libmacho-tbd",
+          "input:sdk-usr-lib-system-libquarantine-tbd",
+          "input:sdk-usr-lib-system-libremovefile-tbd",
+          "input:sdk-usr-lib-system-libsystem-asl-tbd",
+          "input:sdk-usr-lib-system-libsystem-blocks-tbd",
+          "input:sdk-usr-lib-system-libsystem-c-tbd",
+          "input:sdk-usr-lib-system-libsystem-collections-tbd",
+          "input:sdk-usr-lib-system-libsystem-configuration-tbd",
+          "input:sdk-usr-lib-system-libsystem-containermanager-tbd",
+          "input:sdk-usr-lib-system-libsystem-coreservices-tbd",
+          "input:sdk-usr-lib-system-libsystem-darwin-tbd",
+          "input:sdk-usr-lib-system-libsystem-darwindirectory-tbd",
+          "input:sdk-usr-lib-system-libsystem-dnssd-tbd",
+          "input:sdk-usr-lib-system-libsystem-eligibility-tbd",
+          "input:sdk-usr-lib-system-libsystem-featureflags-tbd",
+          "input:sdk-usr-lib-system-libsystem-info-tbd",
+          "input:sdk-usr-lib-system-libsystem-kernel-tbd",
+          "input:sdk-usr-lib-system-libsystem-m-tbd",
+          "input:sdk-usr-lib-system-libsystem-malloc-tbd",
+          "input:sdk-usr-lib-system-libsystem-networkextension-tbd",
+          "input:sdk-usr-lib-system-libsystem-notify-tbd",
+          "input:sdk-usr-lib-system-libsystem-platform-tbd",
+          "input:sdk-usr-lib-system-libsystem-pthread-tbd",
+          "input:sdk-usr-lib-system-libsystem-sandbox-tbd",
+          "input:sdk-usr-lib-system-libsystem-sanitizers-tbd",
+          "input:sdk-usr-lib-system-libsystem-secinit-tbd",
+          "input:sdk-usr-lib-system-libsystem-symptoms-tbd",
+          "input:sdk-usr-lib-system-libsystem-trace-tbd",
+          "input:sdk-usr-lib-system-libunwind-tbd",
+          "input:sdk-usr-lib-system-libxpc-tbd",
+          "environment:DEVELOPER_DIR",
+          "environment:SDKROOT"
         ]
       },
       {
@@ -771,7 +1627,55 @@
           "input:rust-librustc_std_workspace_core-1d05f239abeb164b",
           "input:rust-libstd-5b7294fd1957169d",
           "input:rust-libstd_detect-09542c0c94860075",
-          "input:rust-libunwind-da52949f5823d29e"
+          "input:rust-libunwind-da52949f5823d29e",
+          "input:rust-rustc",
+          "input:rustc-driver",
+          "input:apple-clang",
+          "input:apple-ld",
+          "input:rust-llvm-dylib",
+          "input:sdk-usr-lib-libsystem-tbd",
+          "input:sdk-usr-lib-libc-tbd",
+          "input:sdk-usr-lib-libm-tbd",
+          "input:sdk-usr-lib-system-libcache-tbd",
+          "input:sdk-usr-lib-system-libcommoncrypto-tbd",
+          "input:sdk-usr-lib-system-libcompiler-rt-tbd",
+          "input:sdk-usr-lib-system-libcopyfile-tbd",
+          "input:sdk-usr-lib-system-libcorecrypto-tbd",
+          "input:sdk-usr-lib-system-libdispatch-tbd",
+          "input:sdk-usr-lib-system-libdyld-tbd",
+          "input:sdk-usr-lib-system-libkeymgr-tbd",
+          "input:sdk-usr-lib-system-libmacho-tbd",
+          "input:sdk-usr-lib-system-libquarantine-tbd",
+          "input:sdk-usr-lib-system-libremovefile-tbd",
+          "input:sdk-usr-lib-system-libsystem-asl-tbd",
+          "input:sdk-usr-lib-system-libsystem-blocks-tbd",
+          "input:sdk-usr-lib-system-libsystem-c-tbd",
+          "input:sdk-usr-lib-system-libsystem-collections-tbd",
+          "input:sdk-usr-lib-system-libsystem-configuration-tbd",
+          "input:sdk-usr-lib-system-libsystem-containermanager-tbd",
+          "input:sdk-usr-lib-system-libsystem-coreservices-tbd",
+          "input:sdk-usr-lib-system-libsystem-darwin-tbd",
+          "input:sdk-usr-lib-system-libsystem-darwindirectory-tbd",
+          "input:sdk-usr-lib-system-libsystem-dnssd-tbd",
+          "input:sdk-usr-lib-system-libsystem-eligibility-tbd",
+          "input:sdk-usr-lib-system-libsystem-featureflags-tbd",
+          "input:sdk-usr-lib-system-libsystem-info-tbd",
+          "input:sdk-usr-lib-system-libsystem-kernel-tbd",
+          "input:sdk-usr-lib-system-libsystem-m-tbd",
+          "input:sdk-usr-lib-system-libsystem-malloc-tbd",
+          "input:sdk-usr-lib-system-libsystem-networkextension-tbd",
+          "input:sdk-usr-lib-system-libsystem-notify-tbd",
+          "input:sdk-usr-lib-system-libsystem-platform-tbd",
+          "input:sdk-usr-lib-system-libsystem-pthread-tbd",
+          "input:sdk-usr-lib-system-libsystem-sandbox-tbd",
+          "input:sdk-usr-lib-system-libsystem-sanitizers-tbd",
+          "input:sdk-usr-lib-system-libsystem-secinit-tbd",
+          "input:sdk-usr-lib-system-libsystem-symptoms-tbd",
+          "input:sdk-usr-lib-system-libsystem-trace-tbd",
+          "input:sdk-usr-lib-system-libunwind-tbd",
+          "input:sdk-usr-lib-system-libxpc-tbd",
+          "environment:DEVELOPER_DIR",
+          "environment:SDKROOT"
         ]
       },
       {
@@ -797,7 +1701,55 @@
           "input:rust-librustc_std_workspace_core-1d05f239abeb164b",
           "input:rust-libstd-5b7294fd1957169d",
           "input:rust-libstd_detect-09542c0c94860075",
-          "input:rust-libunwind-da52949f5823d29e"
+          "input:rust-libunwind-da52949f5823d29e",
+          "input:rust-rustc",
+          "input:rustc-driver",
+          "input:apple-clang",
+          "input:apple-ld",
+          "input:rust-llvm-dylib",
+          "input:sdk-usr-lib-libsystem-tbd",
+          "input:sdk-usr-lib-libc-tbd",
+          "input:sdk-usr-lib-libm-tbd",
+          "input:sdk-usr-lib-system-libcache-tbd",
+          "input:sdk-usr-lib-system-libcommoncrypto-tbd",
+          "input:sdk-usr-lib-system-libcompiler-rt-tbd",
+          "input:sdk-usr-lib-system-libcopyfile-tbd",
+          "input:sdk-usr-lib-system-libcorecrypto-tbd",
+          "input:sdk-usr-lib-system-libdispatch-tbd",
+          "input:sdk-usr-lib-system-libdyld-tbd",
+          "input:sdk-usr-lib-system-libkeymgr-tbd",
+          "input:sdk-usr-lib-system-libmacho-tbd",
+          "input:sdk-usr-lib-system-libquarantine-tbd",
+          "input:sdk-usr-lib-system-libremovefile-tbd",
+          "input:sdk-usr-lib-system-libsystem-asl-tbd",
+          "input:sdk-usr-lib-system-libsystem-blocks-tbd",
+          "input:sdk-usr-lib-system-libsystem-c-tbd",
+          "input:sdk-usr-lib-system-libsystem-collections-tbd",
+          "input:sdk-usr-lib-system-libsystem-configuration-tbd",
+          "input:sdk-usr-lib-system-libsystem-containermanager-tbd",
+          "input:sdk-usr-lib-system-libsystem-coreservices-tbd",
+          "input:sdk-usr-lib-system-libsystem-darwin-tbd",
+          "input:sdk-usr-lib-system-libsystem-darwindirectory-tbd",
+          "input:sdk-usr-lib-system-libsystem-dnssd-tbd",
+          "input:sdk-usr-lib-system-libsystem-eligibility-tbd",
+          "input:sdk-usr-lib-system-libsystem-featureflags-tbd",
+          "input:sdk-usr-lib-system-libsystem-info-tbd",
+          "input:sdk-usr-lib-system-libsystem-kernel-tbd",
+          "input:sdk-usr-lib-system-libsystem-m-tbd",
+          "input:sdk-usr-lib-system-libsystem-malloc-tbd",
+          "input:sdk-usr-lib-system-libsystem-networkextension-tbd",
+          "input:sdk-usr-lib-system-libsystem-notify-tbd",
+          "input:sdk-usr-lib-system-libsystem-platform-tbd",
+          "input:sdk-usr-lib-system-libsystem-pthread-tbd",
+          "input:sdk-usr-lib-system-libsystem-sandbox-tbd",
+          "input:sdk-usr-lib-system-libsystem-sanitizers-tbd",
+          "input:sdk-usr-lib-system-libsystem-secinit-tbd",
+          "input:sdk-usr-lib-system-libsystem-symptoms-tbd",
+          "input:sdk-usr-lib-system-libsystem-trace-tbd",
+          "input:sdk-usr-lib-system-libunwind-tbd",
+          "input:sdk-usr-lib-system-libxpc-tbd",
+          "environment:DEVELOPER_DIR",
+          "environment:SDKROOT"
         ]
       },
       {
@@ -817,7 +1769,74 @@
           "tool:python3",
           "tool:sh",
           "environment:TBOOK_PYTHON",
-          "environment:TMPDIR"
+          "environment:TMPDIR",
+          "input:rust-libaddr2line-e677dca3e2f8f084",
+          "input:rust-libadler2-8cf0f3f2f1ca45ef",
+          "input:rust-liballoc-c96559a71b457e0d",
+          "input:rust-libcfg_if-4edb5643e19b9d8c",
+          "input:rust-libcompiler_builtins-509456429c759ecd",
+          "input:rust-libcore-a6ee5e65cbfb3a82",
+          "input:rust-libgimli-d2a4493530cdeb33",
+          "input:rust-libhashbrown-c5394667b213f2c8",
+          "input:rust-liblibc-9f0ce7408ee0ef11",
+          "input:rust-libmemchr-a407e6519bcf1bbb",
+          "input:rust-libminiz_oxide-e3a27b24d948ffe9",
+          "input:rust-libobject-e3d0871761a622ea",
+          "input:rust-libpanic_unwind-446528f4dd58176f",
+          "input:rust-librustc_demangle-ce6a87af66ec6ebd",
+          "input:rust-librustc_std_workspace_alloc-a8c6c701828a2c18",
+          "input:rust-librustc_std_workspace_core-1d05f239abeb164b",
+          "input:rust-libstd-5b7294fd1957169d",
+          "input:rust-libstd_detect-09542c0c94860075",
+          "input:rust-libunwind-da52949f5823d29e",
+          "input:rust-rustc",
+          "input:rustc-driver",
+          "input:apple-clang",
+          "input:apple-ld",
+          "input:rust-llvm-dylib",
+          "input:sdk-usr-lib-libsystem-tbd",
+          "input:sdk-usr-lib-libc-tbd",
+          "input:sdk-usr-lib-libm-tbd",
+          "input:sdk-usr-lib-system-libcache-tbd",
+          "input:sdk-usr-lib-system-libcommoncrypto-tbd",
+          "input:sdk-usr-lib-system-libcompiler-rt-tbd",
+          "input:sdk-usr-lib-system-libcopyfile-tbd",
+          "input:sdk-usr-lib-system-libcorecrypto-tbd",
+          "input:sdk-usr-lib-system-libdispatch-tbd",
+          "input:sdk-usr-lib-system-libdyld-tbd",
+          "input:sdk-usr-lib-system-libkeymgr-tbd",
+          "input:sdk-usr-lib-system-libmacho-tbd",
+          "input:sdk-usr-lib-system-libquarantine-tbd",
+          "input:sdk-usr-lib-system-libremovefile-tbd",
+          "input:sdk-usr-lib-system-libsystem-asl-tbd",
+          "input:sdk-usr-lib-system-libsystem-blocks-tbd",
+          "input:sdk-usr-lib-system-libsystem-c-tbd",
+          "input:sdk-usr-lib-system-libsystem-collections-tbd",
+          "input:sdk-usr-lib-system-libsystem-configuration-tbd",
+          "input:sdk-usr-lib-system-libsystem-containermanager-tbd",
+          "input:sdk-usr-lib-system-libsystem-coreservices-tbd",
+          "input:sdk-usr-lib-system-libsystem-darwin-tbd",
+          "input:sdk-usr-lib-system-libsystem-darwindirectory-tbd",
+          "input:sdk-usr-lib-system-libsystem-dnssd-tbd",
+          "input:sdk-usr-lib-system-libsystem-eligibility-tbd",
+          "input:sdk-usr-lib-system-libsystem-featureflags-tbd",
+          "input:sdk-usr-lib-system-libsystem-info-tbd",
+          "input:sdk-usr-lib-system-libsystem-kernel-tbd",
+          "input:sdk-usr-lib-system-libsystem-m-tbd",
+          "input:sdk-usr-lib-system-libsystem-malloc-tbd",
+          "input:sdk-usr-lib-system-libsystem-networkextension-tbd",
+          "input:sdk-usr-lib-system-libsystem-notify-tbd",
+          "input:sdk-usr-lib-system-libsystem-platform-tbd",
+          "input:sdk-usr-lib-system-libsystem-pthread-tbd",
+          "input:sdk-usr-lib-system-libsystem-sandbox-tbd",
+          "input:sdk-usr-lib-system-libsystem-sanitizers-tbd",
+          "input:sdk-usr-lib-system-libsystem-secinit-tbd",
+          "input:sdk-usr-lib-system-libsystem-symptoms-tbd",
+          "input:sdk-usr-lib-system-libsystem-trace-tbd",
+          "input:sdk-usr-lib-system-libunwind-tbd",
+          "input:sdk-usr-lib-system-libxpc-tbd",
+          "environment:DEVELOPER_DIR",
+          "environment:SDKROOT"
         ]
       },
       {
@@ -1124,7 +2143,7 @@
           "domain": "execution-environment",
           "state": "unresolved",
           "bindings": [],
-          "reason": "The fresh installer still depends on the host Python runtime and native proof compiler inputs."
+          "reason": "The fresh installer uses the selected host Python runtime and its standard library to install and execute the locked wheels."
         },
         {
           "consumer": "test:template-manifest",
@@ -1136,23 +2155,26 @@
         {
           "consumer": "test:setup-proof",
           "domain": "execution-environment",
-          "state": "unresolved",
-          "bindings": [],
-          "reason": "The native linker and host SDK inputs for the setup proof are not fully bound."
+          "state": "bound",
+          "bindings": [
+            "setup-proof-toolchain",
+            "setup-proof-mac-link"
+          ],
+          "reason": "The setup projection compares the registered source against its generated files using the selected Verus compiler, Apple linker, SDK and shell tools."
         },
         {
           "consumer": "test:harness-projections",
           "domain": "execution-environment",
           "state": "unresolved",
           "bindings": [],
-          "reason": "The native linker and host SDK inputs for the publishing proof are not fully bound."
+          "reason": "The compiled projection runs site publication tests in the selected Python environment."
         },
         {
           "consumer": "test:filemap-inventory",
           "domain": "execution-environment",
           "state": "unresolved",
           "bindings": [],
-          "reason": "The native linker and host SDK inputs for the inventory proof are not fully bound."
+          "reason": "The inventory replay runs Node and Python to exercise the installed publication planner on the selected checkout."
         },
         {
           "consumer": "test:copier-install",
