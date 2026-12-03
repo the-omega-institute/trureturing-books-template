@@ -272,7 +272,7 @@
       "mode": "100644"
     },
     ".github/actions/setup/action.yml": {
-      "sha256": "a2017e38ac5712b45f6809f4971ca0ceb5228e3e79b4083a4858b64059540944",
+      "sha256": "92f0cb6db850359f883aa6cb270af32f3c123549dc82a6b51fc4a68acae9b446",
       "mode": "100644"
     },
     ".github/dependabot.yml": {

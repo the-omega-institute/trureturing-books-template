@@ -93,6 +93,13 @@ runs:
         if [ -n "${TBOOK_TOOLCHAIN:-}" ]; then
           python -c 'import os, sys; actual = sys.version.split()[0]; wanted = os.environ["REQUESTED_PYTHON"]; assert actual == wanted or actual.startswith(wanted + "."), "Container Python does not match python-version"'
           python "$TBOOK_TOOLCHAIN/container/prepare.py"
+          # checkout trusts the bind mount only during its own action.
+          config_index=${GIT_CONFIG_COUNT:-0}
+          {
+            echo "GIT_CONFIG_KEY_${config_index}=safe.directory"
+            echo "GIT_CONFIG_VALUE_${config_index}=$(pwd -P)"
+            echo "GIT_CONFIG_COUNT=$((config_index + 1))"
+          } >> "$GITHUB_ENV"
           echo "preinstalled=true" >> "$GITHUB_OUTPUT"
         else
           echo "preinstalled=false" >> "$GITHUB_OUTPUT"
