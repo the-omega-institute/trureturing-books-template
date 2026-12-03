@@ -1753,6 +1753,21 @@
             "from": "input:proof-link-crtn-o",
             "kind": "test-execution",
             "to": "test:filemap-inventory"
+          },
+          {
+            "from": "tool:docker",
+            "kind": "test-execution",
+            "to": "test:tbook"
+          },
+          {
+            "from": "input:book-docker-client",
+            "kind": "test-execution",
+            "to": "test:tbook"
+          },
+          {
+            "from": "input:book-runtime-pin",
+            "kind": "test-execution",
+            "to": "test:tbook"
           }
         ]
       },
