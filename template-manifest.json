@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "a00c5f9b5bcef71639abc38b1ccf58164cf435ebdf072561d2659bbc592aca96",
+      "sha256": "70e03867933fea53b07f457822b2d4046949e358016bc48151b6823195c1a6e0",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -88,7 +88,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
-      "sha256": "4ff3954acb5fa440171756af32a4a3ecb832108f6fa17f5cd8a9ad65b5826575",
+      "sha256": "57032b5ff67dec7bb0b68f4dbcc3a7eb4d792c62773b2376e318fd0a3fa480a8",
       "mode": "100644"
     },
     ".chrono-harness/verification/publication_boundary.rs": {
@@ -1020,7 +1020,7 @@
       "mode": "100644"
     },
     "tools/tbook/github.py": {
-      "sha256": "492dd1980bc307072d30d61264e27083602e040ff47b88d0eed74c21bcd12f77",
+      "sha256": "30fff14956bacc7d2fd4463bb1841eb85cd670ec7af85105d883c42325b241d6",
       "mode": "100644"
     },
     "tools/tbook/html.py": {
@@ -1028,7 +1028,7 @@
       "mode": "100644"
     },
     "tools/tbook/lean.py": {
-      "sha256": "fddfe172026d0ab8f98bacbd122beec71310ddee0412cd056223ccd30c377848",
+      "sha256": "cb1507aa6d888abfe6f75c30e04dda1c95b4ac6e95f596f51be0c21a649dccbf",
       "mode": "100644"
     },
     "tools/tbook/leanverify.py": {
@@ -1084,7 +1084,7 @@
       "mode": "100644"
     },
     "tools/tbook/requests.py": {
-      "sha256": "976f1742ccbf4bfa79ac63d486ac661d01c2cd193c4b5b7d8affcdd8a9cb6c28",
+      "sha256": "ef45ec2b6ad43966f7dfaaf82922834a9ab0de96a9a0032e0feec4cb74f4d9a4",
       "mode": "100644"
     },
     "tools/tbook/serve.py": {
@@ -1244,7 +1244,7 @@
       "mode": "100644"
     },
     "tools/tests/test_github.py": {
-      "sha256": "dc21f3afff1ae0c3961a9b33e3032ab4e42c89c44073d72e4105929fe7c84c38",
+      "sha256": "c9baaa266f6e00e388333b1f87510e4f2a200e0eb525dac7fe690439a56782e9",
       "mode": "100644"
     },
     "tools/tests/test_harness.py": {
@@ -1360,7 +1360,7 @@
       "mode": "100644"
     },
     "tools/tests/test_verification.py": {
-      "sha256": "22cfb9b85f78cc65a50ef8be9cd4e97fdf2f2cf7a432bd0446e5834dfe0a0467",
+      "sha256": "a39c3969acec97c7849f0f17892fe3bf526757397383923e72deedbf35734bf2",
       "mode": "100644"
     },
     "tools/tests/test_viz.py": {
