@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: books
-          ref: 5a4e40f6fb85c80a83c4fa56c03bd7d6ed331a1d
+          ref: 25f95bdf4e063fb125494d536612e15e507171dc
           fetch-depth: 0
           persist-credentials: false
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
@@ -24,12 +24,19 @@ jobs:
           version: 2026.11.12
           cache: false
           install: false
-      - name: Read the native installation identities and real dyld images
+      - name: Install the selected compiler and local book environment
         working-directory: books
-        run: python3 ../experiment/.github/observe-macos-runtime-inventory.py
+        run: |
+          sh .chrono-harness/ci/bootstrap.sh
+          python3 -m venv .venv
+      - name: Exercise the registered macOS operations and damaged Git runtime input
+        working-directory: books
+        env:
+          RUSTUP_TOOLCHAIN: 1.100.0-aarch64-apple-darwin
+        run: python3 ../experiment/.github/accept-macos-runtime.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: macos-publication-runtime-inventory
+          name: macos-selected-publication-acceptance
           path: ${{ runner.temp }}/macos-selected-inputs
           retention-days: 3
