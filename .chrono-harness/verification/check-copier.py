@@ -31,10 +31,10 @@ PROJECTIONS = {
     ("--self-install-target",): ".chrono-harness/install-target.sh",
     ("--delivery",): ".github/delivery_decisions.py",
 }
-# chrono-harness/chrono-harness-copier at 5c21cb4299ace780304f898ef900d3824b7723ed.
-REFERENCE_TAG = "v0.1.68"
+# chrono-harness/chrono-harness-copier at 9ddce56f99b8fad7182ea9de779f69a10433c957.
+REFERENCE_TAG = "v0.1.71"
 COPIER_SOURCE = "gh:chrono-harness/chrono-harness-copier"
-RELEASE_SUMS = "b1c93e927a77011d39246f7ff92e1b4a8b1a855a584cab976663236f9e74468e"
+RELEASE_SUMS = "856660758dcadd170de1df5221beefd2a91c1ebcb8cc4aa235dd57e361624d3f"
 
 
 def require_digest(path, expected):
