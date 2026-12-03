@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import html.parser
 from dataclasses import replace
+import hashlib
 import json
 import os
 import re
@@ -29,7 +30,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 import tbook
-from tbook import config, doctor, lean, leanverify, paths, releases, serve, site, slides
+from tbook import config, doctor, lean, leanverify, paths, releases, serve, site, slides, theme
 
 GID_3V = "D5/S1/Deficit/DeficitThreeValued.deficit_three_valued"
 GID_INT = "D5/S1/Deficit/DeficitInteger.deficit_integer"
@@ -175,7 +176,7 @@ class SiteCase(unittest.TestCase):
         # These tests build their own library, with a stable project Pages prefix.
         self.site = config.Site(root=self.tmp, repo="the-omega-institute/trureturing-books-template",
                                 base_url="https://the-omega-institute.github.io/trureturing-books-template/",
-                                languages=["zh", "en"], title={"zh": "书库", "en": "Library"}, tagline={},
+                                languages=["zh", "en"], default_language="en", title={"zh": "书库", "en": "Library"}, tagline={},
                                 trureturing_repo="the-omega-institute/trureturing", trureturing_branch="dev",
                                 book_order=[])
         self.build_root = self.tmp / "build"
@@ -438,6 +439,13 @@ class StaticSiteTest(SiteCase):
 
 
 class SiteBuildTest(SiteCase):
+    def setUp(self):
+        super().setUp()
+        generated = self.tmp / "generated"
+        generated.mkdir()
+        (generated / "tokens.css").write_text(theme.css(theme.load_tokens()), encoding="utf-8")
+        self.enterContext(mock.patch.object(paths, "GENERATED", generated))
+
     def test_empty_release_only_site_needs_no_github_access(self):
         self.site = replace(self.site, pdf_release_only=True, epub_release_only=True, film_release_only=True)
         with (mock.patch.object(releases, "pdf_assets") as fetch_assets,
@@ -519,7 +527,7 @@ class SiteBuildTest(SiteCase):
         self.assertNotIn("@@", (out / "assets" / "favicon.svg").read_text())
 
         index = (out / "index.html").read_text()
-        self.assertIn('data-lang="zh"', index)
+        self.assertIn('data-lang="en"', index)
         self.assertIn('data-langs="zh en"', index)
         self.assertIn("测试之书", index)
         self.assertIn("A Test Book", index)
@@ -546,6 +554,10 @@ class SiteBuildTest(SiteCase):
 
         manifest = json.loads((out / "manifest.json").read_text())
         self.assertEqual(manifest["schema"], "trureturing-books.site.v1")
+        self.assertEqual(manifest["localized_catalogue_sha256"], {
+            lang: hashlib.sha256((out / lang / "index.html").read_bytes()).hexdigest()
+            for lang in ("zh", "en")
+        })
         b = manifest["books"][0]
         self.assertEqual(b["slug"], "test-book")
         self.assertEqual(b["version"], "1.2.3")
@@ -557,7 +569,6 @@ class SiteBuildTest(SiteCase):
         pdf = files[f"test-book/downloads/{book.artifact('en', 'pdf', 'print')}"]
         self.assertEqual((pdf["kind"], pdf["lang"], pdf["variant"]), ("pdf", "en", "print"))
         self.assertEqual(pdf["size"], (out / pdf["path"]).stat().st_size)
-        import hashlib
         self.assertEqual(pdf["sha256"], hashlib.sha256((out / pdf["path"]).read_bytes()).hexdigest())
         self.assertIn("test-book/slides/overview/test-book-overview-zh.pdf", files)
         self.assertIn("test-book/cover-zh.png", files)
@@ -617,9 +628,60 @@ class SiteBuildTest(SiteCase):
         book = make_book(self.tmp, "en")
         fake_build(self.build_root, book)
         out = self.run_build([book])
+        self.assertEqual(json.loads((out / "manifest.json").read_bytes())["localized_catalogue_sha256"],
+                         {"zh": hashlib.sha256((out / "zh/index.html").read_bytes()).hexdigest()})
         self.assertIn('href="./?lang=en" data-lang-set="en"', (out / "index.html").read_text())
         self.assertIn('id="book-title"', (out / "en" / "index.html").read_text())
         self.assertIn('data-page-lang="zh"', (out / "zh" / "en" / "index.html").read_text())
+
+    def test_casefolded_configured_slug_reserves_the_language_route(self):
+        self.site = replace(self.site, languages=["zh", "en-GB", "en"])
+        make_book(self.tmp, "en-gb")
+        out = self.run_build([])
+        manifest = json.loads((out / "manifest.json").read_bytes())
+        self.assertEqual(manifest["localized_catalogue_sha256"], {
+            lang: hashlib.sha256((out / lang / "index.html").read_bytes()).hexdigest()
+            for lang in ("zh", "en")
+        })
+        self.assertFalse((out / "en-GB/index.html").exists())
+
+    def test_default_language_applies_to_neutral_pages(self):
+        book = make_book(self.tmp)
+        for default in ("en", "zh"):
+            with self.subTest(default=default):
+                self.site = replace(self.site, default_language=default)
+                out = self.run_build([book])
+                self.assertEqual(json.loads((out / "manifest.json").read_bytes())["site"]["default_language"], default)
+                for prefix, lang in (("", default), ("en/", "en"), ("zh/", "zh")):
+                    for page in ("index.html", "test-book/index.html"):
+                        html = (out / prefix / page).read_text()
+                        self.assertIn(f'<html lang="{config.bcp47(lang)}" data-lang="{lang}"', html)
+                        self.assertIn(f'data-lang-set="{lang}" aria-current="page"', html)
+                        self.assertIn(f'aria-label="{site.t(lang, "nav_site")}"', html)
+                self.assertIn(f'<html lang="{config.bcp47(default)}">', (out / "404.html").read_text())
+
+    def test_single_language_site_has_no_localized_catalogues(self):
+        self.site = replace(self.site, languages=["zh"], default_language="zh")
+        out = self.run_build([])
+        manifest = json.loads((out / "manifest.json").read_bytes())
+        self.assertEqual(manifest["localized_catalogue_sha256"], {})
+        self.assertTrue((out / "index.html").is_file())
+        self.assertFalse((out / "zh/index.html").exists())
+
+    def test_post_build_receives_catalogue_digests_before_changes(self):
+        def edit_catalogue(_site, out):
+            page = out / "zh" / "index.html"
+            original = page.read_bytes()
+            recorded = json.loads((out / "manifest.json").read_bytes())["localized_catalogue_sha256"]
+            self.assertEqual(recorded["zh"], hashlib.sha256(original).hexdigest())
+            page.write_bytes(original + b"<!-- hand edit -->\n")
+
+        with mock.patch.object(site, "post_build", side_effect=edit_catalogue) as hook:
+            out = self.run_build([])
+        hook.assert_called_once_with(self.site, out)
+        manifest = json.loads((out / "manifest.json").read_bytes())
+        page = (out / "zh" / "index.html").read_bytes()
+        self.assertNotEqual(manifest["localized_catalogue_sha256"]["zh"], hashlib.sha256(page).hexdigest())
 
     def test_escaping(self):
         book = make_book(self.tmp, title_zh='<script>alert("x")</script>', title_en="A & B")
@@ -699,10 +761,18 @@ class SiteBuildTest(SiteCase):
         fake_build(self.build_root, book)
         self.run_build([book])
         self.assertNotIn('id="viz"', (self.out / "test-book" / "index.html").read_text())
+        before = json.loads((self.out / "manifest.json").read_bytes())["localized_catalogue_sha256"]
         shutil.rmtree(self.build_root / "html")  # must not be needed for a media-only rebuild
         self.run_build([book], media=fake_media(viz_items=[VIZ_ITEM]), only={"viz"})
         self.assertTrue((self.out / "test-book" / "zh" / "ch01.html").exists())
         self.assertIn('id="viz"', (self.out / "test-book" / "index.html").read_text())
+        after = json.loads((self.out / "manifest.json").read_bytes())["localized_catalogue_sha256"]
+        self.assertEqual(after, {
+            lang: hashlib.sha256((self.out / lang / "index.html").read_bytes()).hexdigest()
+            for lang in ("zh", "en")
+        })
+        for lang in ("zh", "en"):
+            self.assertNotEqual(before[lang], after[lang])
         with self.assertRaises(site.SiteError):
             self.run_build([book], only={"html"})
 
@@ -1234,13 +1304,13 @@ class SharedLanguageTest(unittest.TestCase):
             for other in self.SCRIPTS:
                 self.assertEqual(self.run_script(other, stored=stored, nav="zh-CN")["lang"], "en", f"{picked_on} → {other}")
 
-    def test_query_beats_choice_and_browser_language_is_the_fallback(self):
+    def test_query_beats_choice_and_each_page_uses_its_own_default(self):
         for which in self.SCRIPTS:
             result = self.run_script(which, search="?lang=zh", stored={"tr-lang": "en"})
             self.assertEqual(result["lang"], "zh", which)
             self.assertEqual(result["stored"], {"tr-lang": "zh"}, which)
             self.assertEqual(self.run_script(which, search="?lang=invalid", stored={"tr-lang": "en"})["lang"], "en", which)
-            self.assertEqual(self.run_script(which, nav="en-US")["lang"], "zh" if which == "slides" else "en", which)
+            self.assertEqual(self.run_script(which, nav="en-US")["lang"], "zh" if which in ("slides", "site") else "en", which)
             self.assertEqual(self.run_script(which, nav="zh-TW")["lang"], "zh", which)
 
     def test_language_from_a_shared_link_carries_over_to_the_next_page(self):

@@ -6,8 +6,10 @@
 repo = ""
 # Pages 根地址（PDF/EPUB 中的外链用它拼绝对地址）。留空则由 repo 推断为 https://<owner>.github.io/<name>/。
 base_url = ""
-# 站点界面语言；第一个为默认语言。每本书可以只启用其中一部分。
+# 站点启用的界面语言。每本书可以只启用其中一部分。
 languages = ["zh", "en"]
+# 书目和书籍主页首次访问时使用英文。下游可指定已启用的语言，例如中文。
+# default_language = "zh"
 # 在首页、书籍主页和 HTML 章节中提供 Nyx 助手。读者用自己的 NyxID 连接后可打字或启用语音通话。
 nyx_assistant = true
 # 设为 true 后，书籍与演示文稿 PDF 随 Release 发布，Pages 只提供 Release 附件链接。

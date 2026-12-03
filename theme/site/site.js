@@ -4,7 +4,7 @@
    Every user-visible string is in the page once per interface language, on elements with data-l="<lang>";
    the page's inline <style> hides all but the language named by <html data-lang>. The language is chosen by
    the language path, the legacy ?lang=<code>, the remembered choice (localStorage "tr-lang"),
-   the browser's languages, then <html data-default-lang> (the first language of site.toml).
+   then the site default baked into the page.
    Loaded synchronously in <head>, so the right language is set before the first paint. Without JavaScript the
    language baked into the page shows. Other attributes read here:
      data-page-lang                 language of the localized path, if any
@@ -20,7 +20,7 @@
   var root = document.documentElement;
   var KEY = "tr-lang";
   var langs = (root.getAttribute("data-langs") || "").split(/\s+/).filter(Boolean);
-  var fallback = root.getAttribute("data-default-lang") || langs[0] || "zh";
+  var fallback = root.getAttribute("data-default-lang") || langs[0] || "en";
   var meta = {};
   try { meta = JSON.parse(root.getAttribute("data-lang-meta") || "{}"); } catch (e) { meta = {}; }
   var paths = {};
@@ -53,18 +53,6 @@
     return url;
   }
 
-  function fromNavigator() {
-    var prefs = [];
-    try { prefs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""]; } catch (e) { prefs = []; }
-    for (var i = 0; i < prefs.length; i++) {
-      var tag = String(prefs[i] || "").toLowerCase();
-      if (known(tag)) return tag;
-      var primary = tag.split("-")[0];
-      if (known(primary)) return primary;
-    }
-    return null;
-  }
-
   function detect() {
     if (known(pageLang)) {
       remember(pageLang);
@@ -78,7 +66,7 @@
     }
     try { stored = localStorage.getItem(KEY); } catch (e) { stored = null; }  // storage may be blocked
     if (known(stored)) return stored;
-    return fromNavigator() || fallback;
+    return fallback;
   }
 
   var lang = detect();

@@ -376,7 +376,7 @@ class ConfigTests(unittest.TestCase):
         with CoreRepo():
             site = config.load_site()
             self.assertEqual(site.languages, ["zh", "en"])
-            self.assertEqual(site.default_language, "zh")
+            self.assertEqual(site.default_language, "en")
             self.assertEqual(site.repo, "acme/books")
             self.assertEqual(site.base_url, "https://acme.github.io/books/")
             self.assertEqual(site.book_url("demo", "zh", ""), "https://acme.github.io/books/demo/zh")
@@ -396,6 +396,17 @@ class ConfigTests(unittest.TestCase):
             with self.assertRaisesRegex(config.ConfigError, "site.toml not found"):
                 config.load_site()
         self.assertEqual(config.pages_base_url(""), "")
+
+    def test_default_language_uses_an_enabled_language(self):
+        for table, expected in (("", "en"),
+                                ('languages = ["zh", "ja"]', "zh"),
+                                ('languages = ["en", "zh"]\ndefault_language = "zh"', "zh")):
+            with self.subTest(table=table), CoreRepo("[site]\n" + table):
+                self.assertEqual(config.load_site().default_language, expected)
+        for value in ('"ja"', '""', "false", '["en"]'):
+            with self.subTest(value=value), CoreRepo(f"[site]\ndefault_language = {value}"):
+                with self.assertRaisesRegex(config.ConfigError, "site.default_language"):
+                    config.load_site()
 
     def test_git_remote_repo(self):
         with tempfile.TemporaryDirectory() as tmp:

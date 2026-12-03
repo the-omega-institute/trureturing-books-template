@@ -442,7 +442,8 @@ jobs:
         uses: ./.github/actions/setup
         with:
           browsers: 'false'
-          fonts: 'true'
+          # The HTML build serves browser fonts. The export toolchain uses local fonts.
+          fonts: ${{ matrix.target != 'html' }}
           mdbook: ${{ matrix.target == 'html' }}
 
       - name: Restore reusable export inputs (and use the Pages URL)
