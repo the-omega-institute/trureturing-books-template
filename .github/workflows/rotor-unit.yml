@@ -51,6 +51,23 @@ jobs:
           .venv/bin/python -m pip install -r requirements.txt
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --no-audit --no-fund
           ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Exercise the book's fixed publishing entries and measure its native rotor proof
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/candidate"
+          export GITHUB_REPOSITORY=the-omega-institute/trureturing-books
+          export PATH="$PWD/.chrono-harness/bin:$PATH"
+          head=$(git rev-parse HEAD)
+          base=$(git rev-parse HEAD^)
+          export RUSTUP_TOOLCHAIN=1.100.0-x86_64-unknown-linux-gnu
+          evidence="$RUNNER_TEMP/receipt"
+          for action in inspect test; do
+            mise run harness-check --base "$base" --head "$head" --book-action "$action" > "$evidence/publishing-$action.log" 2>&1
+          done
+          mise run harness-check --base "$base" --head "$head" --book-action node-suite --suite books/quantum-geometry/viz/tests/arc-completeness-missing-gap-sandbox.test.mjs > "$evidence/rotor-browser.log" 2>&1
+          python3 "$GITHUB_WORKSPACE/.rotor-unit/observe-proof.py"
+          python3 "$GITHUB_WORKSPACE/.rotor-unit/proof-reads.py"
+          cp "$RUNNER_TEMP"/proof-environment/*.identities.json "$evidence/"
       - name: Read the registered book unit and any admission diagnostics
         run: |
           set -eu
