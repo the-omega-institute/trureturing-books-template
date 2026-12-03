@@ -64,18 +64,16 @@ jobs:
           .chrono-harness/bin/chrono-harness --version > "$evidence/runner-version.txt"
           sha256sum .chrono-harness/bin/chrono-harness > "$evidence/runner-sha256.txt"
           jq -r '.judges[]|[.id,.version,.sha256]|@tsv' .chrono-harness/judges-linux-x86_64.json > "$evidence/judges.tsv"
+          trace="$RUNNER_TEMP/scoped-trace"
+          mkdir "$trace"
+          command -v strace
           set +e
-          .chrono-harness/bin/chrono-harness check --unit book > "$evidence/book.stdout" 2> "$evidence/book.stderr"
+          strace -ff -qq --seccomp-bpf -xx --trace-fds=1 --trace=write --string-limit=33554432 -o "$trace/stdout" .chrono-harness/bin/chrono-harness check --unit book > "$evidence/book.stdout" 2> "$evidence/book.stderr"
           code=$?
           set -e
           echo "$code" > "$evidence/book.exit"
           tail -c 4000 "$evidence/book.stdout" "$evidence/book.stderr"
-          if test "$code" -ne 0 && ! test -s .chrono-harness/state/book/check.json; then
-            set +e
-            .chrono-harness/bin/chrono-harness check > "$evidence/global.stdout" 2> "$evidence/global.stderr"
-            echo "$?" > "$evidence/global.exit"
-            set -e
-          fi
+          python3 "$GITHUB_WORKSPACE/.rotor-unit/observe-scoped-stdout.py" "$trace" "$evidence"
           exit "$code"
       - name: Retain the original judge receipts and registered errors
         if: always()
@@ -110,4 +108,4 @@ jobs:
           name: rotor-book-unit
           path: ${{ runner.temp }}/receipt
           if-no-files-found: error
-          retention-days: 2
+          retention-days: 1
