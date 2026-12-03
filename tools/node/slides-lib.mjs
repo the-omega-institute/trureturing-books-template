@@ -18,6 +18,22 @@ import { parseGid, sourceUrl } from './lean-gid.mjs';
 
 export { GID_RE, parseGid } from './lean-gid.mjs';
 
+// DevTools resolves the exact element whose platform font was reported.
+export async function fontSample(cdp, nodeId) {
+  const { object } = await cdp.send('DOM.resolveNode', { nodeId });
+  try {
+    const { result, exceptionDetails } = await cdp.send('Runtime.callFunctionOn', {
+      objectId: object.objectId,
+      functionDeclaration: 'function () { return this.textContent.trim().slice(0, 40); }',
+      returnByValue: true,
+    });
+    if (exceptionDetails) throw new Error(exceptionDetails.text);
+    return result.value;
+  } finally {
+    await cdp.send('Runtime.releaseObject', { objectId: object.objectId });
+  }
+}
+
 // tools/node/slides-lib.mjs -> repository root (TBOOK_ROOT overrides, as in tools/tbook/paths.py)
 export const ROOT = resolve(process.env.TBOOK_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..', '..'));
 // Materialize palette derivatives for direct Node commands after a source-only checkout.
@@ -538,11 +554,11 @@ const OPEN_TAG = `<[A-Za-z][A-Za-z0-9\\-]*${ATTR}*\\s*\\/?>`;
 const CLOSE_TAG = '<\\/[A-Za-z][A-Za-z0-9\\-]*\\s*>';
 // HTML blocks: [start, end (null: a blank line), may interrupt a paragraph]. ``` inside one is HTML, not code.
 const HTML_BLOCKS = [
-  [/^<(?:script|pre|style)(?=\s|>|$)/i, /<\/(?:script|pre|style)>/i, true],
-  [/^<!--/, /-->/, true],
-  [/^<\?/, /\?>/, true],
-  [/^<![A-Z]/, />/, true],
-  [/^<!\[CDATA\[/, /\]\]>/, true],
+  [/^<(?:script|pre|style)(?=\s|>|$)/i, line => /<\/(?:script|pre|style)>/i.test(line), true],
+  [/^<!--/, line => line.includes('-->'), true],
+  [/^<\?/, line => line.includes('?>'), true],
+  [/^<![A-Z]/, line => line.includes('>'), true],
+  [/^<!\[CDATA\[/, line => line.includes(']]>'), true],
   [new RegExp(`^</?(?:${BLOCK_TAGS})(?=\\s|/?>|$)`, 'i'), null, true],
   [new RegExp(`^</?(?!(?:${INLINE_TAGS})(?![\\w-]))[A-Za-z][A-Za-z0-9\\-]*(?=\\s|/?>|$)`), null, true],
   [new RegExp(`^(?:${OPEN_TAG}|${CLOSE_TAG})\\s*$`), null, false],
@@ -1189,10 +1205,10 @@ function html(s, start, end, silent) {
     s.line = nxt;
     return true;
   }
-  if (!(close && close.test(text))) {
+  if (!(close && close(text))) {
     for (; nxt < end && s.sc[nxt] >= s.blk; nxt++) {
       const line = s.text(nxt);
-      if (close ? close.test(line) : !line) {
+      if (close ? close(line) : !line) {
         if (line) nxt++;
         break;
       }
