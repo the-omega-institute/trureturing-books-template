@@ -167,6 +167,18 @@
         "sha256": "e46c975f79c843bead30398f63630bcbbb4fd60fd698ee15243ee7ad55377794"
       },
       {
+        "id": "proof-shell",
+        "location": "/usr/bin/dash",
+        "presence": "present",
+        "sha256": "86d31f6fb799e91fa21bad341484564510ca287703a16e9e46c53338776f4f42"
+      },
+      {
+        "id": "installed-verus",
+        "location": ".chrono-harness/bin/verus",
+        "presence": "present",
+        "sha256": "ade4f919638b17b0e9c788166f05210de3282152fd0c6442a78481c19004dc97"
+      },
+      {
         "id": "verus",
         "location": "verus",
         "presence": "present",
@@ -810,6 +822,7 @@
         "kind": "verus-library-verification",
         "inputs": [
           "tool:verus",
+          "input:installed-verus",
           "input:verus",
           "input:verus-backend",
           "input:verus-solver",
@@ -819,6 +832,7 @@
           "input:verus-builtin-macros",
           "input:verus-state-machine-macros",
           "tool:sh",
+          "input:proof-shell",
           "environment:RUSTUP_HOME",
           "environment:RUSTUP_TOOLCHAIN"
         ]
@@ -829,6 +843,7 @@
         "kind": "verus-library-verification",
         "inputs": [
           "tool:verus",
+          "input:installed-verus",
           "input:verus",
           "input:verus-backend",
           "input:verus-solver",
@@ -838,6 +853,7 @@
           "input:verus-builtin-macros",
           "input:verus-state-machine-macros",
           "tool:sh",
+          "input:proof-shell",
           "environment:RUSTUP_HOME",
           "environment:RUSTUP_TOOLCHAIN"
         ]
@@ -848,6 +864,7 @@
         "kind": "verus-library-verification",
         "inputs": [
           "tool:verus",
+          "input:installed-verus",
           "input:verus",
           "input:verus-backend",
           "input:verus-solver",
@@ -857,6 +874,7 @@
           "input:verus-builtin-macros",
           "input:verus-state-machine-macros",
           "tool:sh",
+          "input:proof-shell",
           "environment:RUSTUP_HOME",
           "environment:RUSTUP_TOOLCHAIN"
         ]
@@ -1037,6 +1055,7 @@
         "kind": "copier-install-replay",
         "inputs": [
           "tool:verus",
+          "input:installed-verus",
           "input:verus",
           "input:verus-backend",
           "input:verus-solver",
@@ -1047,6 +1066,7 @@
           "input:verus-state-machine-macros",
           "tool:python3",
           "tool:sh",
+          "input:proof-shell",
           "environment:TBOOK_PYTHON",
           "environment:TMPDIR"
         ]
