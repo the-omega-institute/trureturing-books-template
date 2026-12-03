@@ -46,32 +46,39 @@ fi
 
 # Observe the actual linked proof inputs for issue #264.
 python3 - <<'BOOK_LINK_264_PY'
-import json
-import os
-import subprocess
-import tempfile
 from pathlib import Path
-import hashlib
-import shlex
-
-def describe(path):
-    with path.open("rb") as fp:
-        digest = hashlib.file_digest(fp, "sha256").hexdigest()
-    return {"location":str(path),"resolved":str(path.resolve()),"length":path.stat().st_size,"sha256":digest}
-
+import os,json,tempfile,subprocess
+candidate='1a64f10fe5e4886260dfa47946f6b0841c7eae28'
+def git(*args):return subprocess.check_output(['git',*args])
+# Use one exact tree for the registry, tool pins, and Verus proof declarations.
+git('fetch','--no-tags','origin',candidate)
+reg='.chrono-harness/'
+docs={}
+for key in git('ls-tree','-r','--name-only',candidate,reg).decode().splitlines():
+    if key.endswith('.json'):docs[key]=json.loads(git('show',candidate+':'+key))
+conf=docs[reg+'config-linux-x86_64.json']
 with tempfile.TemporaryDirectory() as directory:
-    for root in ("template_setup", "publication_boundary", "filemap_inventory"):
-        dep=Path(directory)/(root+".deps")
-        cmd=["mise","exec","--","verus","--no-cheating","--no-external-by-default","--compile","--edition=2021",
-             "-C","link-arg=-Wl,--dependency-file,"+str(dep),"-o",str(Path(directory)/root),".chrono-harness/verification/"+root+".rs"]
-        result=subprocess.run(cmd, capture_output=True, text=True)
-        report={"exit":result.returncode,"stdout":result.stdout[:350],"stderr":result.stderr[-1000:],"inputs":[]}
-        if dep.is_file():
-            text=dep.read_text().replace(chr(92)+"\n"," ")
-            first=text.splitlines()[0].partition(":")[2]
-            for entry in shlex.split(first):
-                p=Path(entry)
-                if not p.is_file() or not p.is_absolute() or p.is_relative_to(directory):continue
-                report["inputs"].append(describe(p))
-        print("BOOK_LINK_264 "+json.dumps({"root":root,**report},sort_keys=True))
+    root=Path(directory); bin_dir=root/reg/'bin';bin_dir.mkdir(parents=True)
+    import tomllib
+    pins=tomllib.loads(git('show',candidate+':.config/mise/conf.d/chrono-harness.toml').decode())['tools']
+    versions=[name+'@'+entry['version'] for name,entry in pins.items() if name.startswith('http:chrono-')]
+    subprocess.run(['mise','install',*versions],check=True,stdout=subprocess.DEVNULL)
+    for tool in conf['tools']:
+        path=tool['program']
+        if not path.startswith(reg+'bin/'):continue
+        name=tool['id'];key='http:'+name+'@'+pins['http:'+name]['version']
+        location=Path(subprocess.check_output(['mise','where',key],text=True).strip())/name
+        (bin_dir/name).symlink_to(location)
+    env={**os.environ,'PATH':str(bin_dir)+os.pathsep+os.environ['PATH']}
+    inherited={key:env.get(key) for key in conf['environment']['inherit']}
+    def check(unit,want):
+        p=subprocess.run([bin_dir/'chrono-judge-registration','capture-plan-v1'],cwd=root,env=env,capture_output=True,text=True,input=json.dumps({'config':reg+'config.json','documents':docs,'unit':unit,'inherited_environment':inherited}))
+        if p.returncode:
+            print('BOOK_CAPTURE_264',unit,p.returncode,p.stderr.strip())
+        else:
+            report=json.loads(p.stdout); print('BOOK_CAPTURE_264',unit,p.returncode,len(report['required']),','.join(report['required']))
+        if p.returncode!=want:raise SystemExit(2)
+    for name in ('setup','book','publication'):check(name,0)
+    next(i for i in conf['environment']['inputs'] if i['id']=='verus-solver')['sha256']='0'*64
+    check('publication',2)
 BOOK_LINK_264_PY
