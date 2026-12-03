@@ -179,6 +179,7 @@ runs:
         key: apt-${{ steps.apt.outputs.image }}-${{ runner.arch }}-b${{ inputs.browsers }}-f${{ inputs.fonts }}-m${{ steps.films.outputs.install }}-${{ hashFiles('.github/actions/setup/action.yml', 'package-lock.json') }}
 
     - name: Install Chromium for Playwright
+      id: chromium
       if: steps.toolchain.outputs.preinstalled != 'true' && (inputs.browsers == 'true')
       shell: bash
       env:
@@ -230,6 +231,7 @@ runs:
         APT_ARCHIVES: ${{ steps.apt.outputs.archives }}
         FONTS: ${{ inputs.fonts }}
         FILMS: ${{ steps.films.outputs.install }}
+        APT_INDEX_READY: ${{ runner.os == 'Linux' && steps.chromium.outcome == 'success' }}
       run: |
         packages=()
         if [ "$FONTS" = "true" ]; then
@@ -248,8 +250,10 @@ runs:
         if [[ -n "$APT_ARCHIVES" ]]; then
           apt_options+=(-o "Dir::Cache::archives=$APT_ARCHIVES" -o APT::Keep-Downloaded-Packages=true)
         fi
-        # Run the deadline with the same privileges as apt and its helpers.
-        sudo timeout --kill-after=15s 8m apt-get "${apt_options[@]}" update -qq
+        # On Linux, Playwright's --with-deps has already refreshed the package lists.
+        if [[ "$APT_INDEX_READY" != true ]]; then
+          sudo timeout --kill-after=15s 8m apt-get "${apt_options[@]}" update -qq
+        fi
         sudo timeout --kill-after=15s 8m apt-get "${apt_options[@]}" install -y -qq --no-install-recommends "${packages[@]}"
         fc-cache -f >/dev/null
 
