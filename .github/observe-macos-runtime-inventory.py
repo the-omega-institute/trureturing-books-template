@@ -40,7 +40,7 @@ def launch(argv):
         if m:paths.append(m[1])
     return list(dict.fromkeys(paths))
 profiles={}
-for name,argv in {'python3':['python3','-I','-S','-c','import ctypes,ssl,sqlite3,hashlib,lzma,bz2,readline,dbm.gnu,zlib,sys;print(sys.version)'], 'node':['node','-p','JSON.stringify(process.versions)'],'git':['git','--version']}.items():
+for name,argv in {'python3':['python3','-I','-S','-c','import ctypes,ssl,sqlite3,hashlib,lzma,bz2,readline,zlib,sys;print(sys.version)'], 'node':['node','-p','JSON.stringify(process.versions)'],'git':['git','--version']}.items():
     rows=launch(argv)
     profiles[name]={'program':str(Path(shutil.which(name)).resolve()),'dyld':rows,'standalone':{path:digest(Path(path)) for path in rows if Path(path).is_file()}}
 root=Path(sysconfig.get_path('stdlib'))
