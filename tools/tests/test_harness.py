@@ -141,6 +141,8 @@ class FilemapTests(unittest.TestCase):
                 self.assertTrue(argv[argv.index("--volume") + 1].endswith("/source.git:/source:ro"))
                 self.assertNotIn(str(root), " ".join(argv))
                 self.assertIn("--read-only", argv)
+                scratch = [argv[i + 1] for i, arg in enumerate(argv) if arg == "--tmpfs"]
+                self.assertIn("/opt/tbook/node_modules/.vite", scratch)
                 self.assertIn("none", argv)
                 self.assertTrue(all(entry.kwargs["check"] for entry in run.call_args_list))
                 pin.write_text("ghcr.io/example/book:latest")
