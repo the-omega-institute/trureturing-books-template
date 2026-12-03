@@ -1,6 +1,6 @@
 from pathlib import Path
 import json,os,subprocess,sys,time
-root=Path.cwd();out=Path(os.environ['RUNNER_TEMP'])/'macos-selected-inputs';out.mkdir(exist_ok=True);status={};head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip();base=subprocess.check_output(['git','rev-parse','HEAD^'],text=True).strip();env={**os.environ,'PATH':str(root/'.chrono-harness/bin')+':'+os.environ['PATH']};store=root/'.chrono-harness/state/mac-verification';store.mkdir(parents=True,exist_ok=True)
+root=Path.cwd();out=Path(os.environ['RUNNER_TEMP'])/'macos-selected-inputs';out.mkdir(exist_ok=True);status={};head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip();base='74db45a5a6f9b2127c25ffea595deb0a4c67d224';env={**os.environ,'PATH':str(root/'.chrono-harness/bin')+':'+os.environ['PATH']};store=Path('.chrono-harness/state/mac-verification');store.mkdir(parents=True,exist_ok=True)
 def run(name,argv):
     start=time.monotonic();p=subprocess.run(argv,capture_output=True,env=env);(out/(name+'.stdout')).write_bytes(p.stdout);(out/(name+'.stderr')).write_bytes(p.stderr);status[name]={'code':p.returncode,'seconds':round(time.monotonic()-start,3)};print(name,status[name],p.stderr[-380:].decode(errors='replace'),flush=True)
 for unit in ('setup','book','publication'):
