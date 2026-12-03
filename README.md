@@ -32,6 +32,8 @@ Zenodo 通常为书库提供一个跨版本的概念 DOI；优先填写这个 DO
 
 传统学术报告也可用 Beamer：`./tbook slides new <book> <deck> "<title>" --academic --editions en`。白底 4:3（可选 16:9）、定理与 Lean 链接由书和锁生成，输出听众 PDF 与演讲备注 PDF，可使用书库自有主题。见 [theme/beamer/README.md](theme/beamer/README.md)。Slidev 继续提供现有的在线演示。
 
+书稿 PR 会在 Linux 检查文件登记。安装相关改动的 macOS 验收见[维护工具说明](.chrono-harness/USAGE.md)。
+
 ## 承诺与检查
 
 书中的 `theorem / lemma / proposition / corollary` 默认引用匹配的冻结 Lean 声明：
