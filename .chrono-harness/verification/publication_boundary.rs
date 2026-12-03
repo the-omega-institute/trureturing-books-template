@@ -123,9 +123,13 @@ fn verify_boundary() {
     let expected = python_projection();
     assert_eq!(expected.as_bytes(), sources[0].1, "{PROJECTION} differs from its verified projection");
 
-    let interpreter = std::env::var_os("TBOOK_PROOF_PYTHON").unwrap_or_else(|| {
-        if std::path::Path::new(".venv/bin/python").is_file() { ".venv/bin/python".into() } else { "python3".into() }
-    });
+    let interpreter = if cfg!(target_os = "macos") {
+        "python3"
+    } else if std::path::Path::new(".venv/bin/python").is_file() {
+        ".venv/bin/python"
+    } else {
+        "python3"
+    };
     let executable = std::env::current_exe().expect("locate publication check");
     let cache = executable.parent().unwrap().join("pycache");
     let status = std::process::Command::new(interpreter)

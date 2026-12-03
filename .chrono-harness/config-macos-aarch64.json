@@ -1268,7 +1268,7 @@
   "input_closure": {
     "status": "incomplete",
     "unresolved": [
-      "The selected tbook suite can use the Python environment, Node packages, Chromium, publishing binaries and fonts. Its suite-specific runtime inputs are not yet bound."
+      "The test.tbook operation shared by test:tbook and test:template-manifest can use Python packages, Node packages, Chromium, publishing binaries and fonts. Its suite-specific runtime inputs are not yet bound."
     ],
     "bindings": [
       {
@@ -1981,6 +1981,7 @@
           "consumer": "test:template-manifest",
           "domains": [
             "template-manifest-runtime",
+            "template-manifest-inspection-runtime",
             "execution-environment"
           ]
         },
@@ -2170,7 +2171,7 @@
           "domain": "execution-environment",
           "state": "unresolved",
           "bindings": [],
-          "reason": "The selected tbook suite can use the Python environment, Node packages, Chromium, publishing binaries and fonts. Its suite-specific runtime inputs are not yet bound."
+          "reason": "The test.tbook operation shared by test:tbook and test:template-manifest can use Python packages, Node packages, Chromium, publishing binaries and fonts. Its suite-specific runtime inputs are not yet bound."
         },
         {
           "consumer": "test:copier-install",
@@ -2183,12 +2184,19 @@
         },
         {
           "consumer": "test:template-manifest",
-          "domain": "execution-environment",
+          "domain": "template-manifest-inspection-runtime",
           "state": "bound",
           "bindings": [
             "template-manifest-macos-runtime"
           ],
-          "reason": "The selected native operation verifies Apple, Python and its process dependencies before execution."
+          "reason": "inspect.installed-templates verifies Apple, the selected tools and its private Python environment before reading the template."
+        },
+        {
+          "consumer": "test:template-manifest",
+          "domain": "execution-environment",
+          "state": "unresolved",
+          "bindings": [],
+          "reason": "The test.tbook operation shared by test:tbook and test:template-manifest can use Python packages, Node packages, Chromium, publishing binaries and fonts. Its suite-specific runtime inputs are not yet bound."
         },
         {
           "consumer": "test:setup-proof",

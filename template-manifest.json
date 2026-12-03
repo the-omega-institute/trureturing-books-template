@@ -40,7 +40,7 @@
       "mode": "100644"
     },
     ".chrono-harness/config-macos-aarch64.json": {
-      "sha256": "f4709fad4990f56c4ff13237324e11afc01182cbd9054bb6928365db87cc1098",
+      "sha256": "14926af4f02433faa515c938e5cb5c0911a5096a7cb7c4fb3b88b76bd5e6d0dc",
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
@@ -272,7 +272,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/macos-runtime.py": {
-      "sha256": "ae1fdec417267afb41df8cd5396a9d724c03e1359b18276eb76d77f8d9dc39ea",
+      "sha256": "d27110a1325a9c392e02289b75b485efb5c8fdc186a5f40abbdd6387e0b9f865",
       "mode": "100644"
     },
     ".chrono-harness/verification/markup.rs": {
@@ -284,7 +284,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/publication_boundary.rs": {
-      "sha256": "6be5d91551735e9551ef7f76f0dd85591eb03bb99fc09f9e2175ba485340775b",
+      "sha256": "02aa31bb5eab26915f5e23e8171f296f52cd5dbb1dc243cd6fc76dcc1d5c7f01",
       "mode": "100644"
     },
     ".chrono-harness/verification/template_setup.rs": {
@@ -396,7 +396,7 @@
       "mode": "100644"
     },
     ".github/workflows/ci.yml": {
-      "sha256": "eac7b9522b7c15a6f0f65515f8c3ca229ec9df59aa344309338be3e8145284d5",
+      "sha256": "f837d83cc2da5059b141af3c7e3bd000e0f8e479a336bfa7bc02c89596bfb150",
       "mode": "100644"
     },
     ".github/workflows/dependabot-auto-merge.yml": {
@@ -424,7 +424,7 @@
       "mode": "100644"
     },
     ".github/workflows/release.yml": {
-      "sha256": "2d6261f491965602252623d6fc6b326c9cbdbc6d604f1512fd1b5985903eb0ad",
+      "sha256": "cee8febab384eb03b2ad1484d0135008437968f0c5e51fe4c6777b6171bdb0bc",
       "mode": "100644"
     },
     ".github/workflows/stable-dependencies.yml": {
@@ -432,7 +432,7 @@
       "mode": "100644"
     },
     ".github/workflows/template-release.yml": {
-      "sha256": "b682495b1870eb353b05886267c85dcf921726fce508b95a7dc1d406c111a15d",
+      "sha256": "56d808ecc34f8f78ee1613eb682ebd85d2392f4c89bd55cd35fbd5ed7eeb5894",
       "mode": "100644"
     },
     ".github/workflows/template-sync.yml": {
@@ -1456,7 +1456,7 @@
       "mode": "100644"
     },
     "tools/tests/test_harness.py": {
-      "sha256": "5edf48571e917b6e295200ee7190729c740ced6eb977587d45f72cd19a0f8552",
+      "sha256": "5c1c43238fe899a0ba006c6607063d3166bd6f259a73058200796abf5949ab07",
       "mode": "100644"
     },
     "tools/tests/test_heading_checks.py": {

@@ -71,7 +71,7 @@ def run(role: str, command: list[str]) -> int:
         venv.EnvBuilder(with_pip=False, symlinks=True).create(tmp)
         bin_dir = Path(tmp) / 'bin'
         env = dict(os.environ, PATH=str(bin_dir) + os.pathsep + os.environ['PATH'],
-                   TBOOK_PYTHON=str(bin_dir / 'python'), TBOOK_PROOF_PYTHON=str(bin_dir / 'python'),
+                   TBOOK_PYTHON=str(bin_dir / 'python'),
                    PYTHONNOUSERSITE='1', PYTHONDONTWRITEBYTECODE='1', PYTHONPYCACHEPREFIX='/dev/null',
                    PIP_CONFIG_FILE='/dev/null')
         for name in ('PYTHONHOME', 'PYTHONPATH', 'NODE_OPTIONS', 'NODE_PATH'):

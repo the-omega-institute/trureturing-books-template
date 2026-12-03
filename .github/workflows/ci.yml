@@ -505,7 +505,10 @@ jobs:
           VARIANT: ${{ matrix.variant }}
         run: |
           python3 -c 'import json, os; books = json.loads(os.environ["BOOKS_JSON"]); assert books; print("\n".join(books))' > "$RUNNER_TEMP/selected-books"
-          mapfile -t books < "$RUNNER_TEMP/selected-books"
+          books=()
+          while IFS= read -r book; do
+            books+=("$book")
+          done < "$RUNNER_TEMP/selected-books"
           if [[ "$TARGET" == pdf || "$TARGET" == epub ]]; then
             python3 tools/ci/stills.py --ensure-books "${books[@]}"
             export TBOOK_STILLS_REQUIRE_CACHE=1
