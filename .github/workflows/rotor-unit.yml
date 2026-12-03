@@ -28,6 +28,38 @@ jobs:
           git clone "$RUNNER_TEMP/book.git" "$RUNNER_TEMP/owner"
           git -C "$RUNNER_TEMP/owner" fetch origin 'refs/rotor-unit/*:refs/rotor-unit/*'
           test "$(git -C "$RUNNER_TEMP/owner" rev-parse HEAD)" = "$base"
+      - name: Build the upstream runner candidate and bind its actual bytes
+        run: |
+          set -eu
+          upstream=141d71bf7da79540444bd3b447d416e890ef11fc
+          git init "$RUNNER_TEMP/runner-source"
+          git -C "$RUNNER_TEMP/runner-source" fetch --depth=1 https://github.com/chrono-harness/chrono-harness-runner.git "$upstream"
+          git -C "$RUNNER_TEMP/runner-source" checkout --detach FETCH_HEAD
+          cd "$RUNNER_TEMP/runner-source"
+          test "$(git rev-parse HEAD)" = "$upstream"
+          cargo build --release --locked --package chrono-harness
+          runner="$PWD/target/release/chrono-harness"
+          test "$("$runner" --version)" = 'chrono-harness 0.1.36'
+          digest=$(sha256sum "$runner" | cut -d' ' -f1)
+          echo "$upstream $digest" > "$RUNNER_TEMP/receipt/runner-source-and-binary.txt"
+          cd "$RUNNER_TEMP/owner"
+          test "$(git remote get-url origin)" = "$RUNNER_TEMP/book.git"
+          git config user.name 'Rotor unit diagnostic'
+          git config user.email 'rotor-unit@users.noreply.github.com'
+          profile=.chrono-harness/config-linux-x86_64.json
+          jq --arg hash "$digest" '.runner.version = "0.1.36" | .runner.sha256 = $hash | (.tools[] | select(.id=="chrono-harness")).expected_version = "chrono-harness 0.1.36" | (.environment.inputs[] | select(.id=="installed-harness")).sha256 = $hash' "$profile" > "$profile.new"
+          mv "$profile.new" "$profile"
+          git add "$profile"
+          git commit -m 'Bind the fixed native runner candidate for this diagnostic'
+          baseline=$(git rev-parse HEAD)
+          git switch -c diagnostic-candidate
+          git cherry-pick "$(jq -r .candidate "$RUNNER_TEMP/receipt/identities.json")"
+          candidate=$(git rev-parse HEAD)
+          git diff --binary "$baseline" "$candidate" | sha256sum > "$RUNNER_TEMP/receipt/rotor-delta.sha256"
+          git switch main
+          git push origin main "$candidate:refs/rotor-unit/compiled-candidate"
+          jq --arg baseline "$baseline" --arg candidate "$candidate" '.baseline=$baseline | .candidate=$candidate' "$RUNNER_TEMP/receipt/identities.json" > "$RUNNER_TEMP/receipt/identities.new"
+          mv "$RUNNER_TEMP/receipt/identities.new" "$RUNNER_TEMP/receipt/identities.json"
       - name: Install the publisher's tools
         working-directory: ${{ runner.temp }}/owner
         env:
@@ -47,11 +79,12 @@ jobs:
           test "$(git rev-parse HEAD)" = "$target"
           mise trust
           sh .chrono-harness/ci/bootstrap.sh
+          ln -sfn "$RUNNER_TEMP/runner-source/target/release/chrono-harness" .chrono-harness/bin/chrono-harness
           python3 -m venv .venv
           .venv/bin/python -m pip install -r requirements.txt
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --no-audit --no-fund
           ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Read the unscoped diagnostic for the same book and DELTA
+      - name: Read the registered book unit and any admission diagnostics
         run: |
           set -eu
           cd "$RUNNER_TEMP/candidate"
@@ -62,11 +95,17 @@ jobs:
           git diff --stat HEAD^ HEAD > "$evidence/delta.txt"
           jq -r '.judges[]|[.id,.version,.sha256]|@tsv' .chrono-harness/judges-linux-x86_64.json > "$evidence/judges.tsv"
           set +e
-          .chrono-harness/bin/chrono-harness check > "$evidence/book.stdout" 2> "$evidence/book.stderr"
+          .chrono-harness/bin/chrono-harness check --unit book > "$evidence/book.stdout" 2> "$evidence/book.stderr"
           code=$?
           set -e
           echo "$code" > "$evidence/book.exit"
           tail -c 4000 "$evidence/book.stdout" "$evidence/book.stderr"
+          if test "$code" -ne 0 && ! test -s .chrono-harness/state/book/check.json; then
+            set +e
+            .chrono-harness/bin/chrono-harness check > "$evidence/global.stdout" 2> "$evidence/global.stderr"
+            echo "$?" > "$evidence/global.exit"
+            set -e
+          fi
           exit "$code"
       - name: Retain the original judge receipts and registered errors
         if: always()
