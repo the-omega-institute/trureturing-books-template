@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 HOST = HERE.parent.parent
 FIXTURE = HERE / "copier"
 INSTALLER = Path(".chrono-harness/install-tools.sh")
+ROADMAP = Path(".github/roadmap.cjs")
 DEPENDABOT = Path(".github/workflows/dependabot-auto-merge.yml")
 PROJECTIONS = {
     (): "install-target.jinja",
@@ -126,8 +127,11 @@ def main():
         ):
             raise SystemExit("The host answers must select a stable release of the official Copier source")
         compare_host(source, stage / "verified-host", answers)
-        if installed_tag != REFERENCE_TAG:
-            compare_host(COPIER_SOURCE, stage / "installed-host", answers, vcs_ref=installed_tag)
+        if installed_tag != REFERENCE_TAG or answers.get("manage_roadmap"):
+            installed = stage / "installed-host"
+            compare_host(COPIER_SOURCE, installed, answers, vcs_ref=installed_tag)
+            if answers.get("manage_roadmap") and (installed / ROADMAP).read_bytes() != (HOST / ROADMAP).read_bytes():
+                raise SystemExit(f"Installed file differs from the selected Copier render: {ROADMAP}")
     verify_scheduled_update()
     print("Released Copier installer: five projections match, installer bytes and Dependabot admission match")
 
