@@ -21,7 +21,7 @@ body:
     id: acceptance
     attributes:
       label: 验收条件
-      description: 每行填写一个可验证的结果，包括迁移或兼容要求。
+      description: 在方框后填写可验证的结果，每项单独一行，包括适用的迁移或兼容要求。
       value: '- [ ] '
     validations:
       required: true
