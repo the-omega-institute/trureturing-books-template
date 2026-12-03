@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         case: [template, rotor]
-    timeout-minutes: 18
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -27,7 +27,7 @@ jobs:
         if: matrix.case == 'template'
         with:
           path: books
-          ref: b84b97dae05fe6f655b1b1e74ee1e39194f2849e
+          ref: cd257c3a942c4cad97bbf88d6b7b15e8e8542e39
           fetch-depth: 0
           persist-credentials: false
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
@@ -55,6 +55,33 @@ jobs:
           git clone --local --branch book "$RUNNER_TEMP/book.git" books
           git -C books remote set-url origin https://github.com/the-omega-institute/trureturing-books.git
           git -C books diff --stat "$(jq -r .baseline "$ids")" "$(jq -r .candidate "$ids")" | tee "$RUNNER_TEMP/macos-selected-inputs/delta.txt"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: matrix.case == 'rotor'
+        with:
+          path: source
+          ref: cd257c3a942c4cad97bbf88d6b7b15e8e8542e39
+          persist-credentials: false
+      - name: Apply the same upstream browser delivery to both rotor endpoints
+        if: matrix.case == 'rotor'
+        working-directory: books
+        run: |
+          evidence="$RUNNER_TEMP/macos-selected-inputs"
+          base=$(jq -r .baseline "$evidence/identities.json")
+          head=$(jq -r .candidate "$evidence/identities.json")
+          git diff --binary "$base" "$head" > "$RUNNER_TEMP/rotor.patch"
+          git switch --detach "$base"
+          git config user.name Fixture
+          git config user.email fixture@localhost
+          for file in tools/node/viz-common.mjs tools/ci/harness_check.py .chrono-harness/verification/macos-runtime.py .chrono-harness/verification/macos-runtime.json; do
+            cp "../source/$file" "$file"
+            git add "$file"
+          done
+          git commit -m "Use the fixed upstream native browser delivery"
+          base=$(git rev-parse HEAD)
+          git apply --index "$RUNNER_TEMP/rotor.patch"
+          git commit -m "Replay the retained two-file quantum geometry revision"
+          head=$(git rev-parse HEAD)
+          jq -n --arg b "$base" --arg c "$head" '{baseline:$b,candidate:$c}' > "$evidence/identities.json"
       - name: Install the native publication dependencies
         working-directory: books
         run: |
@@ -73,7 +100,12 @@ jobs:
           candidate=$(jq -r .candidate "$evidence/identities.json")
           test "$(git rev-parse HEAD)" = "$candidate"
           if test "${{ matrix.case }}" = rotor; then export GITHUB_REPOSITORY=the-omega-institute/trureturing-books; fi
-          python3 ../experiment/.github/measure-native-book.py "$base" "$candidate"
+          ./tbook test --list --base "$base" > "$evidence/selection.json"
+          mise run harness-check --base "$base" --head "$candidate" --book-action test > "$evidence/book.stdout" 2> "$evidence/book.stderr"
+      - name: Reject changes to the selected browser resource and fallback font
+        if: matrix.case == 'rotor' && !cancelled()
+        working-directory: books
+        run: python3 ../experiment/.github/check-visualization-browser.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
