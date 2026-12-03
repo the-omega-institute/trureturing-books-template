@@ -1,0 +1,85 @@
+name: Verify the published book's rotor unit
+on:
+  push:
+    branches: [ci/272-rotor-book-unit]
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Restore the fixed book repository
+        run: |
+          set -eu
+          evidence="$RUNNER_TEMP/receipt"
+          mkdir -p "$evidence"
+          cp .rotor-unit/identities.json "$evidence/"
+          public=$(jq -r .upstream "$evidence/identities.json")
+          base=$(jq -r .baseline "$evidence/identities.json")
+          git init --bare --initial-branch=main "$RUNNER_TEMP/book.git"
+          git -C "$RUNNER_TEMP/book.git" fetch --depth=1 https://github.com/the-omega-institute/trureturing-books.git "$public"
+          git -C "$RUNNER_TEMP/book.git" fetch "$PWD/.rotor-unit/check.bundle" 'refs/rotor-unit/*:refs/rotor-unit/*'
+          git -C "$RUNNER_TEMP/book.git" merge-base --is-ancestor "$public" "$base"
+          git -C "$RUNNER_TEMP/book.git" update-ref refs/heads/main "$base"
+          git clone "$RUNNER_TEMP/book.git" "$RUNNER_TEMP/owner"
+          git -C "$RUNNER_TEMP/owner" fetch origin 'refs/rotor-unit/*:refs/rotor-unit/*'
+          test "$(git -C "$RUNNER_TEMP/owner" rev-parse HEAD)" = "$base"
+      - name: Install the publisher's tools
+        working-directory: ${{ runner.temp }}/owner
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: sh .chrono-harness/ci/bootstrap.sh
+      - name: Start the registered worktree and install the fixed candidate
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/owner"
+          export PATH="$PWD/.chrono-harness/bin:$PATH"
+          chrono-worktree start --host-root "$PWD" --config .chrono-harness/worktree.json --kind integration --name 272-rotor --path "$RUNNER_TEMP/candidate"
+          cd "$RUNNER_TEMP/candidate"
+          target=$(jq -r .candidate "$RUNNER_TEMP/receipt/identities.json")
+          git merge --ff-only "$target"
+          test "$(git rev-parse HEAD)" = "$target"
+          mise trust
+          sh .chrono-harness/ci/bootstrap.sh
+          python3 -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Run the complete book unit
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/candidate"
+          export PATH="$PWD/.chrono-harness/bin:$PATH"
+          export CHRONO_CHECK_SOURCE=local
+          export GITHUB_REPOSITORY=the-omega-institute/trureturing-books
+          evidence="$RUNNER_TEMP/receipt"
+          git diff --stat HEAD^ HEAD > "$evidence/delta.txt"
+          jq -r '.judges[]|[.id,.version,.sha256]|@tsv' .chrono-harness/judges-linux-x86_64.json > "$evidence/judges.tsv"
+          set +e
+          .chrono-harness/bin/chrono-harness check --unit book > "$evidence/book.stdout" 2> "$evidence/book.stderr"
+          code=$?
+          set -e
+          echo "$code" > "$evidence/book.exit"
+          tail -c 4000 "$evidence/book.stdout" "$evidence/book.stderr"
+          exit "$code"
+      - name: Retain the book unit's original report
+        if: always()
+        run: |
+          set -eu
+          state="$RUNNER_TEMP/candidate/.chrono-harness/state"
+          mkdir -p "$RUNNER_TEMP/receipt"
+          if test -f "$state/book/check.json"; then cp "$state/book/check.json" "$RUNNER_TEMP/receipt/book.json"; fi
+          if test -d "$state/rotor"; then cp -a "$state/rotor" "$RUNNER_TEMP/receipt/rotor"; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: rotor-book-unit
+          path: ${{ runner.temp }}/receipt
+          if-no-files-found: error
+          retention-days: 2
