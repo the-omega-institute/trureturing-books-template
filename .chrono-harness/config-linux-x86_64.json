@@ -630,7 +630,6 @@
     "status": "incomplete",
     "unresolved": [
       "The fresh Copier environment resolves transitive wheels from PyPI at execution time.",
-      "The template command starts through the selected tbook Python environment.",
       "The native linker and host SDK inputs for the setup proof are not fully bound.",
       "The native linker and host SDK inputs for the publishing proof are not fully bound.",
       "The native linker and host SDK inputs for the inventory proof are not fully bound."
@@ -853,25 +852,27 @@
       {
         "id": "tbook-runtime",
         "consumer": "test:tbook",
-        "kind": "publication-test-tools",
+        "kind": "fixed-book-command-launcher",
         "inputs": [
-          "tool:python3",
-          "tool:node",
+          "tool:git",
           "tool:mise",
-          "tool:bash",
-          "environment:TBOOK_PYTHON",
-          "environment:PANDOC",
-          "environment:PLAYWRIGHT_BROWSERS_PATH"
+          "tool:python3",
+          "environment:GITHUB_REPOSITORY",
+          "environment:PATH",
+          "environment:TMPDIR"
         ]
       },
       {
         "id": "template-manifest-runtime",
         "consumer": "test:template-manifest",
-        "kind": "publication-test-tools",
+        "kind": "fixed-book-command-launcher",
         "inputs": [
+          "tool:git",
+          "tool:mise",
           "tool:python3",
-          "tool:bash",
-          "environment:TBOOK_PYTHON"
+          "environment:GITHUB_REPOSITORY",
+          "environment:PATH",
+          "environment:TMPDIR"
         ]
       },
       {
@@ -1032,6 +1033,16 @@
       {
         "id": "book-image-runtime",
         "consumer": "test:tbook",
+        "kind": "immutable-publishing-image",
+        "inputs": [
+          "tool:docker",
+          "input:book-docker-client",
+          "input:book-runtime-pin"
+        ]
+      },
+      {
+        "id": "manifest-image-runtime",
+        "consumer": "test:template-manifest",
         "kind": "immutable-publishing-image",
         "inputs": [
           "tool:docker",
@@ -1341,9 +1352,11 @@
         {
           "consumer": "test:template-manifest",
           "domain": "execution-environment",
-          "state": "unresolved",
-          "bindings": [],
-          "reason": "The template command starts through the selected tbook Python environment."
+          "state": "bound",
+          "bindings": [
+            "manifest-image-runtime"
+          ],
+          "reason": "Fixed Docker executable and content-addressed read-only Linux image"
         },
         {
           "consumer": "test:setup-proof",
