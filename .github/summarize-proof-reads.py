@@ -12,11 +12,19 @@ software_dirs = [Path('/usr'), Path('/lib'), Path('/lib64'), Path('/bin'), Path(
                  home / '.rustup', home / '.cargo/bin', home / '.local/share/mise/installs']
 configuration = {Path(p) for p in ['/etc/ld.so.cache', '/etc/locale.alias', '/etc/mime.types',
                                    '/etc/debian_version', '/etc/gitconfig', '/etc/ssl/openssl.cnf',
-                                   '/etc/ssl/certs/ca-certificates.crt', '/etc/gai.conf', '/etc/nsswitch.conf']}
+                                   '/etc/python3.12/sitecustomize.py', '/etc/ssl/certs/ca-certificates.crt', '/etc/gai.conf', '/etc/nsswitch.conf']}
 cache = {}
 for file in sorted(base.glob('*.strace')):
     paths = set()
+    pending = {}
     for line in file.read_text(errors='replace').splitlines():
+        pid, _, call = line.partition(' ')
+        if '<unfinished ...>' in call:
+            pending[pid] = call.split('<unfinished ...>')[0]
+            continue
+        resumed = re.search(r'<\.\.\. \w+ resumed>', call)
+        if resumed and pid in pending:
+            line = pending.pop(pid) + call[resumed.end():]
         match = re.search(r'= [0-9]+<(/[^>]+)>', line)
         if match and not any(flag in line for flag in ('O_WRONLY', 'O_RDWR', 'O_DIRECTORY')):
             paths.add(Path(match[1]))
