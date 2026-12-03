@@ -36,14 +36,14 @@ The file inventory proof checks the publication planner’s classification of th
 Both source templates run `test:copier-install` through the registered native check.
 The book layer distributes the registration and `.chrono-harness/verification/copier/`.
 That directory holds the compiler and render inputs from Copier commit
-`5c21cb4299ace780304f898ef900d3824b7723ed`. The strict Verus operation verifies the complete
+`9ddce56f99b8fad7182ea9de779f69a10433c957`. The strict Verus operation verifies the complete
 installation crate. The replay verifies each pinned source digest, runs all five
 projections and compares their output with the published files. Explicit channel
 overrides bypass fixed CI recipes.
 
 The replay uses the installed Copier 9.19.1 and the checkout's
 `.chrono-harness/template-answers.yml` to render and compare the actual installer
-byte for byte. When the host selects a later stable Copier tag, the replay also
+byte for byte. The selected release supplies the roadmap script as well. For v0.1.71 the proof and render both use the checked-in files. When the host selects a later stable Copier tag, the replay also
 renders that exact official release and checks the installed bytes and workflow
 against both renders. The newer tag requires access to the official Copier
 repository. The five verified projections refer to the pinned source above.

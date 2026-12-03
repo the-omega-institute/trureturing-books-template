@@ -32,10 +32,10 @@ PROJECTIONS = {
     ("--self-install-target",): ".chrono-harness/install-target.sh",
     ("--delivery",): ".github/delivery_decisions.py",
 }
-# chrono-harness/chrono-harness-copier at 5c21cb4299ace780304f898ef900d3824b7723ed.
-REFERENCE_TAG = "v0.1.68"
+# chrono-harness/chrono-harness-copier at 9ddce56f99b8fad7182ea9de779f69a10433c957.
+REFERENCE_TAG = "v0.1.71"
 COPIER_SOURCE = "gh:chrono-harness/chrono-harness-copier"
-RELEASE_SUMS = "b1c93e927a77011d39246f7ff92e1b4a8b1a855a584cab976663236f9e74468e"
+RELEASE_SUMS = "856660758dcadd170de1df5221beefd2a91c1ebcb8cc4aa235dd57e361624d3f"
 
 
 def require_digest(path, expected):
@@ -135,12 +135,13 @@ def main():
             r"v(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", installed_tag
         ):
             raise SystemExit("The host answers must select a stable release of the official Copier source")
-        compare_host(source, stage / "verified-host", answers)
-        if installed_tag != REFERENCE_TAG or answers.get("manage_roadmap"):
+        installed = stage / "verified-host"
+        compare_host(source, installed, answers)
+        if installed_tag != REFERENCE_TAG:
             installed = stage / "installed-host"
             compare_host(COPIER_SOURCE, installed, answers, vcs_ref=installed_tag)
-            if answers.get("manage_roadmap") and (installed / ROADMAP).read_bytes() != (HOST / ROADMAP).read_bytes():
-                raise SystemExit(f"Installed file differs from the selected Copier render: {ROADMAP}")
+        if answers.get("manage_roadmap") and (installed / ROADMAP).read_bytes() != (HOST / ROADMAP).read_bytes():
+            raise SystemExit(f"Installed file differs from the selected Copier render: {ROADMAP}")
     verify_scheduled_update()
     print("Released Copier installer: five projections match, installer, selected mise tools and Dependabot admission match")
 
