@@ -47,7 +47,7 @@ from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 
-from . import paths
+from . import github, paths
 
 # The name part is validated component by component (``name_components``): Lean identifiers
 # allow Greek and letter-like symbols, subscripts, ``'``, ``!`` and ``?``, and ``«…»`` escapes.
@@ -650,7 +650,7 @@ def github_api(path: str, timeout: float = 30.0) -> tuple[int, object, str]:
     code, err = 0, "no answer"
     for _ in range(3):
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with github.open_evidence(req, timeout=timeout) as resp:
                 return resp.status, json.loads(resp.read() or b"null"), ""
         except urllib.error.HTTPError as exc:
             code = exc.code
@@ -727,6 +727,8 @@ def github_branch_contains(repo: str, branch: str, commit: str) -> Ancestry:
     if data["name"] != branch:
         return Ancestry(False, f"{missing} (GitHub answered with branch {data['name']!r}: renamed?){fix}",
                         no_branch=True)
+    if head == commit:
+        return Ancestry(True, f"head of {repo}@{branch}")
     what = f"GitHub compare {head[:12]} (head of {branch})...{commit[:12]}"
     code, data, err = github_api(f"repos/{repo}/compare/{head}...{commit}")
     if code == 429 or (code == 403 and "rate limit" in err.lower()):
