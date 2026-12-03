@@ -742,7 +742,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": null
+      "expected_version": "git version 2.56.1"
     },
     {
       "id": "mise",
@@ -751,7 +751,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": null
+      "expected_version": "2026.11.12 macos-arm64 (2026-11-21)"
     },
     {
       "id": "chrono-judge-filemap",
@@ -820,8 +820,10 @@
       "id": "sh",
       "program": "/bin/sh",
       "resolution": "PATH-once",
-      "version_argv": [],
-      "expected_version": null
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "GNU bash, version 3.2.57(1)-release (arm64-apple-darwin24)\nCopyright (C) 2007 Free Software Foundation, Inc."
     },
     {
       "id": "chrono-worktree",
@@ -857,7 +859,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": null
+      "expected_version": "GNU bash, version 3.2.57(1)-release (arm64-apple-darwin24)\nCopyright (C) 2007 Free Software Foundation, Inc."
     },
     {
       "id": "chrono-judge-cost",
@@ -893,7 +895,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": null
+      "expected_version": "Python 3.15.2"
     },
     {
       "id": "node",
@@ -902,7 +904,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": null
+      "expected_version": "v22.23.5"
     }
   ],
   "semantic_fields": [],

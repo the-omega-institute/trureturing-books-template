@@ -32,11 +32,11 @@
       "mode": "100644"
     },
     ".chrono-harness/config-linux-x86_64.json": {
-      "sha256": "dd7800e89934335102e29e868a6672748971a3edb5648130bb3f845ca1a0fe60",
+      "sha256": "35cc1e8cb8e5f12189414b7c38b20cc93aacdecaff91f5381b36e6daf5f64f6f",
       "mode": "100644"
     },
     ".chrono-harness/config-macos-aarch64.json": {
-      "sha256": "58cf85439ecd8128965922bc2a2ed44810b65f1356a85fdf38a382101a71cb47",
+      "sha256": "73e2e2d9f5fd8ddac33b8367dbbae8feba02311c92008ba451ccd19953de8ac1",
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
@@ -216,7 +216,7 @@
       "mode": "100644"
     },
     ".chrono-harness/worktree.json": {
-      "sha256": "31eb3f4ba4257ebc1d7ced5e5dc343ab37bb256574f30695261b525369057bc4",
+      "sha256": "28676037d6713e9a5ce0bd2195d356bb6bb42f05f7fa95b4a0cc28c17d295561",
       "mode": "100644"
     },
     ".claude/skills": {

@@ -962,7 +962,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": null
+      "expected_version": "git version 2.56.1"
     },
     {
       "id": "mise",
@@ -971,7 +971,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": null
+      "expected_version": "2026.11.12 linux-x64 (2026-11-21)"
     },
     {
       "id": "chrono-judge-filemap",
@@ -1038,10 +1038,13 @@
     },
     {
       "id": "sh",
-      "program": "/bin/sh",
+      "program": "/usr/bin/dash",
       "resolution": "PATH-once",
-      "version_argv": [],
-      "expected_version": null
+      "version_argv": [
+        "-c",
+        "test \"$(readlink -f /bin/sh)\" = /usr/bin/dash && exec dpkg-query -W dash"
+      ],
+      "expected_version": "dash\t0.5.12-6ubuntu5"
     },
     {
       "id": "chrono-worktree",
@@ -1077,7 +1080,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": null
+      "expected_version": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)\nCopyright (C) 2022 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\n\nThis is free software; you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law."
     },
     {
       "id": "chrono-judge-cost",
@@ -1113,7 +1116,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": null
+      "expected_version": "Python 3.12.3"
     },
     {
       "id": "node",
@@ -1122,7 +1125,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": null
+      "expected_version": "v22.23.5"
     }
   ],
   "semantic_fields": [],
