@@ -5,14 +5,39 @@ on:
 permissions:
   contents: read
 jobs:
+  build-registration:
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build the candidate from the fixed upstream source
+        run: |
+          set -euo pipefail
+          git clone --quiet https://github.com/chrono-harness/chrono-harness-judge-registration.git "$RUNNER_TEMP/source"
+          git -C "$RUNNER_TEMP/source" checkout --quiet 95687fd753916b7492817b9c9551836ef17b24c4
+          git -C "$RUNNER_TEMP/source" apply "$PWD/.accept264/registration204.patch"
+          cd "$RUNNER_TEMP/source"
+          cargo build --release --locked --manifest-path crates/judge-registration/Cargo.toml --target-dir "$RUNNER_TEMP/built"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: registration-candidate-${{ matrix.platform }}
+          path: ${{ runner.temp }}/built/release/chrono-judge-registration
+          if-no-files-found: error
+          retention-days: 2
   verify:
+    needs: build-registration
     runs-on: ${{ matrix.platform }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         platform: [ubuntu-24.04, macos-15]
-        example: [positive, missing]
+        example: [positive, missing, opaque]
     env:
       CASE: ${{ matrix.example }}
     steps:
@@ -25,6 +50,10 @@ jobs:
           version: 2026.11.12
           cache: false
           install: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: registration-candidate-${{ matrix.platform }}
+          path: ${{ runner.temp }}/judge-candidate
       - name: Restore the actual downstream commit and the isolated candidate
         run: |
           set -euo pipefail
@@ -41,6 +70,9 @@ jobs:
           git clone "$RUNNER_TEMP/book.git" "$RUNNER_TEMP/owner"
           git -C "$RUNNER_TEMP/owner" fetch origin 'refs/checks264/*:refs/checks264/*'
           test "$(git -C "$RUNNER_TEMP/owner" rev-parse HEAD)" = "$base"
+          profile=$([ "$RUNNER_OS" = macOS ] && echo macos-aarch64 || echo linux-x86_64)
+          chmod 755 "$RUNNER_TEMP/judge-candidate/chrono-judge-registration"
+          python3 .accept264/scope204.py "$RUNNER_TEMP/owner" "$profile" "$RUNNER_TEMP/judge-candidate/chrono-judge-registration" "$evidence/identities.json" "$CASE"
       - name: Install the derived host's pinned tools
         working-directory: ${{ runner.temp }}/owner
         env:
@@ -52,6 +84,9 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP/owner"
           export PATH="$PWD/.chrono-harness/bin:$PATH"
+          mise trust
+          mise link --force http:chrono-judge-registration@0.1.26 "$RUNNER_TEMP/judge-candidate"
+          sh .chrono-harness/ci/bootstrap.sh
           chrono-worktree start --host-root "$PWD" --config .chrono-harness/worktree.json --kind integration --name "264-$CASE" --path "$RUNNER_TEMP/candidate"
           cd "$RUNNER_TEMP/candidate"
           target=$(jq -r --arg c "$CASE" '.[$c]' "$RUNNER_TEMP/receipt/identities.json")
@@ -94,7 +129,7 @@ jobs:
             jq -e '[.judges[] | select(.state == "executed" and (.response.status | ascii_downcase) == "pass") | .id] | sort == ["cost","filemap","mixed","projects","registration","routes","workflow"]' .chrono-harness/state/run-*.json
           else
             test "$code" -ne 0
-            expected=$(jq -r .missing_path "$evidence/identities.json")
+            if test "$CASE" = opaque; then expected="unresolved selected input test:tbook"; else expected=$(jq -r .missing_path "$evidence/identities.json"); fi
             jq -e --arg path "$expected" '[.findings[] | tojson | contains($path)] | any' .chrono-harness/state/run-*.json
           fi
       - name: Preserve the program's inputs and results
