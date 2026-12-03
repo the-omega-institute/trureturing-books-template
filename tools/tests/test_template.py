@@ -1375,8 +1375,17 @@ class NoBooksTests(unittest.TestCase):
         root.mkdir()
         copy_real_managed(root, example=False)
         # This empty library has its own site configuration and no mounted assets.
+        (root / "trureturing.lock.json").unlink(missing_ok=True)
         write(root / "site.toml", '[site]\nlanguages = ["zh", "en"]\n[books]\norder = []\n')
         return root
+
+    def test_empty_library_discards_the_host_lock(self):
+        def copy_source_lock(root, *, example):
+            write(root / "trureturing.lock.json", '{"mode":"lean-source","source_root":"src"}')
+
+        with mock.patch(f"{__name__}.copy_real_managed", side_effect=copy_source_lock):
+            root = self.repository("source-lock")
+        self.assertFalse((root / "trureturing.lock.json").exists())
 
     def run_ok(self, root: Path, *cmd: str) -> str:
         r = subprocess.run(list(cmd), cwd=root, env=self.env, capture_output=True, text=True)

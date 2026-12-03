@@ -548,12 +548,28 @@ def browser_regressions(tree, books, *, source):
     return testing.browser_regressions(books, consumers, source=source)
 
 
+def post_build_script(tree, command):
+    """Only a direct repository script is a known assembler input. Other argv may be code or data."""
+    if not (tree and isinstance(command, list) and len(command) == 2
+            and command[0] in ("node", "python3") and isinstance(command[1], str)):
+        return None
+    name = command[1].removeprefix("./")
+    path = PurePosixPath(name)
+    if (not name or name.startswith("-") or path.is_absolute() or ".." in path.parts
+            or name != path.as_posix() or name not in tree.files):
+        return None
+    return command[0], name
+
+
 def site_page_inputs(tree):
     """Return declared assembler-only settings, their inputs, and the remaining site settings."""
     raw = tree.toml("site.toml") if tree else {}
     options = raw.get("site", {})
     pages = site_pages.parse(options)
     other = {key: value for key, value in options.items() if key not in ("homepage", "stylesheet", "mounts")}
+    script = post_build_script(tree, options.get("post_build"))
+    if script:
+        other.pop("post_build")
     books = raw.get("books", {})
     # Keep unrecognized options in the comparison, so only known settings get narrow impact.
     rest = {key: value for key, value in raw.items() if key not in ("site", "books", "ci")}
@@ -562,7 +578,7 @@ def site_page_inputs(tree):
                   if isinstance(ci, dict) else ci)
     rest["books"] = {key: value for key, value in books.items() if key != "hide"}
     remaining = json.dumps((other, rest), sort_keys=True, default=str)
-    return pages, pages.sources(), remaining, books.get("hide", [])
+    return pages, script, remaining, books.get("hide", [])
 
 
 def source_layer_manifests(current, previous, paths, repo, *, full):
@@ -590,9 +606,14 @@ def impact(current, previous, paths, *, full=False, template=False, repo=None):
     tool_browser_shards(current.toml("site.toml"))
     template = template or (repo or "").lower() == template_metadata.DEFAULT_REPO
     now, old = inventory(current), inventory(previous) if previous else {}
-    pages, page_sources, other_site, hide = site_page_inputs(current)
-    old_pages, old_page_sources, old_other_site, old_hide = site_page_inputs(previous)
-    page_sources |= old_page_sources
+    pages, hook, other_site, hide = site_page_inputs(current)
+    old_pages, old_hook, old_other_site, old_hide = site_page_inputs(previous)
+    page_sources = pages.sources() | old_pages.sources()
+    # A retained file that loses its declared role can acquire other consumers.
+    hook_paths = {command[1] for command in (hook, old_hook) if command}
+    for tree, command in ((current, hook), (previous, old_hook)):
+        if tree:
+            hook_paths -= (hook_paths & tree.files) - ({command[1]} if command else set())
     layer_metadata = {p: name for p in paths if (name := template_metadata.layer_metadata_name(p))}
     adopt_unchanged_summaries(current, previous, now, old, layer_metadata)
     all_suites = {s for b in now.values() for s in b["suites"]}
@@ -680,7 +701,7 @@ def impact(current, previous, paths, *, full=False, template=False, repo=None):
             uncertain_films.add(film)
     for p in sorted(set(paths)):
         if (p == "site.toml" and previous and other_site == old_other_site
-                and pages == old_pages and hide == old_hide):
+                and pages == old_pages and hook == old_hook and hide == old_hide):
             # Neither the site nor its declared readers need a planner-only edit.
             test_paths.discard(p)
             continue
@@ -731,12 +752,20 @@ def impact(current, previous, paths, *, full=False, template=False, repo=None):
         if declared_page:
             site = True
             path_reason("configured site input: ", p)
+        if p in hook_paths:
+            site = True
+            test_paths.add("tools/tests/test_site_post_build.py")
+            path_reason("configured site post-build script: ", p)
         if p in layer_metadata:
             path_reason("template layer metadata: ", p)
             continue
         if p == "site.toml" and previous and other_site == old_other_site:
             # Planner-only and visibility edits do not invalidate unchanged books.
             test_paths.discard(p)
+            if hook != old_hook:
+                site = True
+                test_paths.add("tools/tests/test_site_post_build.py")
+                path_reason("site post-build configuration: ", p)
             if pages != old_pages:
                 site = True
                 path_reason("site page configuration: ", p)
@@ -915,7 +944,7 @@ def impact(current, previous, paths, *, full=False, template=False, repo=None):
         if p.startswith(("tools/", "theme/", "templates/", ".github/", "i18n/")) or p in (
                 "site.toml", "trureturing.lock.json", "package.json", "package-lock.json", "requirements.txt", "template.toml", "tbook"):
             everything("shared input: ", p)
-        elif not declared_page:
+        elif not declared_page and p not in hook_paths:
             configs = empty_downstream_templates()
             if not configs or any(config.manages(p) for config in configs):
                 everything("unknown impact: ", p)

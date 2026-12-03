@@ -181,7 +181,8 @@ fn main() {
     assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
     assert_eq!(String::from_utf8(result.stdout).unwrap().lines().collect::<Vec<_>>(), expected);
     let impact = std::process::Command::new("python3")
-        .args(["-B", "-m", "unittest", "test_ci_performance.AffectedPlanTest.test_collaboration_ownership_additions_do_not_select_publication_outputs"])
+        .args(["-B", "-m", "unittest", "test_ci_performance.AffectedPlanTest.test_collaboration_ownership_additions_do_not_select_publication_outputs",
+            "test_ci_performance.PostBuildSelectionTest"])
         .env("PYTHONPATH", "tools:tools/tests")
         .output().expect("run workflow impact regression");
     assert!(impact.status.success(), "{}", String::from_utf8_lossy(&impact.stderr));
