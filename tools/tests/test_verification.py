@@ -1508,6 +1508,45 @@ class BuildCacheWorkflowTests(unittest.TestCase):
         self.assertTrue(playwright)
         self.assertLessEqual(playwright, listed, "fonts 'true' installs every font Playwright's --with-deps adds")
 
+    def test_chromium_install_is_bounded_and_cleans_up_on_linux(self):
+        install = next(step["run"] for step in action_steps("setup")
+                       if step.get("name") == "Install Chromium for Playwright")
+        # Keep every write inside the test directory, even if the step requests /etc.
+        stand_ins = r"""
+sudo() {
+    case "$1" in
+        mktemp) mktemp ./apt-XXXXXXXX ;;
+        tee) [[ "$2" == ./apt-* ]] && tee "$2" ;;
+        rm) [[ "$4" == ./apt-* ]] && rm -- "$4" ;;
+        *) return 1 ;;
+    esac
+}
+timeout() {
+    [[ "$1" == "--kill-after=15s" && "$2" == "8m" ]]
+    touch used-timeout
+    shift 2
+    "$@"
+}
+npx() {
+    [[ "$*" == "playwright install --with-deps chromium" ]]
+    touch ran-playwright
+    if [[ "$RUNNER_OS" == Linux ]]; then
+        grep -Fxq 'Acquire::Retries "2";' apt-*
+        grep -Fxq 'Acquire::http::Timeout "30";' apt-*
+        grep -Fxq 'Acquire::https::Timeout "30";' apt-*
+    fi
+    return "$INSTALL_RESULT"
+}
+"""
+        for runner_os, code in (("Linux", 0), ("Linux", 1), ("Linux", 124), ("macOS", 0), ("macOS", 1)):
+            with self.subTest(runner_os=runner_os, code=code), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                result = run_bash(stand_ins + install, root, {"RUNNER_OS": runner_os, "INSTALL_RESULT": str(code)})
+                self.assertEqual(result.returncode, code, result.stderr)
+                self.assertTrue((root / "ran-playwright").exists())
+                self.assertEqual((root / "used-timeout").exists(), runner_os == "Linux")
+                self.assertEqual(list(root.glob("apt-*")), [])
+
     def test_films_render_once_per_change(self):
         """ci.yml leaves the films to pages.yml on the default branch and to the release workflows on tags,
         which build them (pages.yml also stores them); a film is not rendered by two runs of one push."""
