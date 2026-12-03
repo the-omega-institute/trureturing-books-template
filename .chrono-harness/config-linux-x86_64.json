@@ -140,7 +140,7 @@
         "id": "installed-inputs",
         "location": ".chrono-harness/bin/chrono-inputs",
         "presence": "present",
-        "sha256": "0bf060c7fffcfc875110a2f86154c40e2101849f6fcbfbab8e449344abdb8c47"
+        "sha256": "1b8c7688606a6543fbfb31dfebbe6c0e2d3975869d804618ae3335736dfd833f"
       },
       {
         "id": "installed-harness",
@@ -1635,7 +1635,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-inputs 0.1.11"
+      "expected_version": "chrono-inputs 0.1.13"
     },
     {
       "id": "python3",
