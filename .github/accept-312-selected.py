@@ -5,7 +5,7 @@ out=Path(os.environ['RUNNER_TEMP'])/'mac-python-runtime'
 out.mkdir()
 environment={**os.environ,'PATH':str(host/'.chrono-harness/bin')+':'+os.environ['PATH'],'SDKROOT':subprocess.check_output(['/usr/bin/xcrun','--no-cache','--sdk','macosx','--show-sdk-path'],text=True).strip()}
 candidate=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
-base=subprocess.check_output(['git','rev-parse','HEAD^'],text=True).strip()
+base='9538d95728542df57da26f844e636c8057d74f86'
 projects=json.loads(Path('.chrono-harness/projects.json').read_text())
 actions={a['operation']:a for item in projects['projects']+projects['scripts'] for a in item.get('actions',{}).values()}
 plans=json.loads(Path('.chrono-harness/FILEMAP.json').read_text())['execution_plans']

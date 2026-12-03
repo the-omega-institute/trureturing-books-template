@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: books
-          ref: 656f6586abdacc9b0d4b09a4aa52a08bca957b41
+          ref: 0a7b64cb9520bf15de0dfab350e29f8f70141f28
           fetch-depth: 0
           persist-credentials: false
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
@@ -30,6 +30,8 @@ jobs:
           sh .chrono-harness/ci/bootstrap.sh
           python3 -m venv .venv
           .venv/bin/python -m pip install -r requirements.txt
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --no-audit --no-fund
+          ./node_modules/.bin/playwright install chromium
       - name: Run four registered native plans and reject changed Python inputs
         working-directory: books
         env:
