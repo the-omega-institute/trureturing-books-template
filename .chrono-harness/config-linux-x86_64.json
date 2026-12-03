@@ -934,6 +934,23 @@
           "input:proof-link-crtends-o",
           "input:proof-link-crtn-o"
         ]
+      },
+      {
+        "id": "copier-install-toolchain",
+        "consumer": "test:copier-install",
+        "kind": "copier-install-replay",
+        "inputs": [
+          "tool:verus",
+          "input:verus",
+          "input:verus-backend",
+          "input:verus-solver",
+          "input:verus-vstd-proof",
+          "input:verus-vstd-rlib",
+          "input:verus-builtin-rlib",
+          "input:verus-builtin-macros",
+          "input:verus-state-machine-macros",
+          "tool:python3"
+        ]
       }
     ]
   },
@@ -1403,7 +1420,8 @@
     "units": {
       "setup": {
         "tests": [
-          "test:setup-proof"
+          "test:setup-proof",
+          "test:copier-install"
         ],
         "report_path": ".chrono-harness/state/setup/check.json"
       },

@@ -30,3 +30,26 @@ The emitter projects the four ownership decisions and the two byte operands into
 The native `test:harness-projections` plan runs strict Verus with checksum dep-info for the root, generated module, assembler, and live test module. It then compiles a temporary emitter, compares its output byte for byte, and runs the selected Python tests with a fresh bytecode cache path. The executable stays in the temporary check directory. To regenerate the Python module, compile the root with `mise exec -- verus --no-cheating --no-external-by-default --compile --edition=2021 -o <temporary-executable> .chrono-harness/verification/publication_boundary.rs` and run the executable with `--write` from the checkout root. Refresh the template manifest with `./tbook template manifest`.
 
 The file inventory proof checks the publication planner’s classification of the native and setup workflows, the Pages workflow and an unknown workflow. Its executable compares the Python decisions and exercises the planner on both directions of a template upgrade.
+
+## Copier installer and Dependabot
+
+Both source templates run `test:copier-install` through the registered native check.
+The book layer distributes the registration and `.chrono-harness/verification/copier/`.
+That directory holds the compiler and render inputs from Copier commit
+`5c21cb4299ace780304f898ef900d3824b7723ed`. The strict Verus operation verifies the complete
+installation crate. The replay verifies each pinned source digest, runs all five
+projections and compares their output with the published files. Explicit channel
+overrides bypass fixed CI recipes.
+
+The replay uses the installed Copier 9.19.1 and the checkout's
+`.chrono-harness/template-answers.yml` to render and compare the actual installer
+byte for byte. When the host selects a later stable Copier tag, the replay also
+renders that exact official release and checks the installed bytes and workflow
+against both renders. The newer tag requires access to the official Copier
+repository. The five verified projections refer to the pinned source above.
+It compares the real Dependabot admission expression with the
+render, then checks the book-only manifest refresh and the head passed to
+`gh pr merge`. The scheduled stable update has its own workflow and Python
+boundary checks. The registered verification operation installs Copier 9.19.1 in a temporary Python directory for this replay.
+The replay creates its render and executables in one temporary directory and
+removes it on exit.

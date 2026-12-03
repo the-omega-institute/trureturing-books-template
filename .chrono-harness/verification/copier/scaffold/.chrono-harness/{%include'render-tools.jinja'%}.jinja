@@ -1,0 +1,145 @@
+#!/bin/sh
+{%- import 'render-tools.jinja' as render with context -%}
+{%- import 'tool-catalog.jinja' as tools with context %}
+# Run from the checkout root. Publish a complete, verified mise selection by rename.
+set -eu
+{% set commands = tools.selected_tools | select('in', tools.catalog) | sort | list -%}
+{% if not commands -%}
+exec mise install
+{% else -%}
+fail() { echo "$*" >&2; exit 1; }
+{% include ".chrono-harness/install-policy.sh" %}
+if [ "${CHRONO_TOOL_CHANNEL+x}" = x ]; then validate_override "$CHRONO_TOOL_CHANNEL"; fi
+select_platform "$(uname -s)-$(uname -m)" {{ install_resolver_artifact.linux_sha256 }} {{ install_resolver_artifact.macos_sha256 }}
+verify() {
+    if command -v sha256sum >/dev/null 2>&1; then digest=$(sha256sum < "$1")
+    else digest=$(shasum -a 256 < "$1"); fi
+    accept_checksum "${digest%% *}" "$2" "$1"
+}
+config_dir=$PWD/.config/mise/conf.d
+work=$(mktemp -d "$config_dir/.chrono-install.XXXXXXXX")
+downloads=
+cleanup() {
+    rm -rf -- "$work"
+    if [ -n "$downloads" ]; then rm -rf -- "$downloads"; fi
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+manifest=$work/mise.toml
+fixed_pins=${CHRONO_CI_FIXED_PINS:-}
+if [ -n "${CHRONO_TOOL_CHANNEL+x}" ]; then fixed_pins=; fi
+if [ -n "$fixed_pins" ]; then cat "$fixed_pins" > "$manifest"; else : > "$manifest"; fi
+disabled=$(mise settings get disable_tools)
+legacy=$config_dir/zz-chrono-harness-resolved.toml
+projection=$config_dir/selected-chrono-harness.toml
+state=$PWD/.chrono-harness/state
+selection=$state/tool-selection
+resolved=$selection/versions.toml
+data=$work/versions.toml
+: > "$data"
+{% include "install-target.jinja" %}
+validate_target
+export MISE_IGNORED_CONFIG_PATHS="${MISE_IGNORED_CONFIG_PATHS:+$MISE_IGNORED_CONFIG_PATHS:}$legacy:$projection"
+export MISE_TRUSTED_CONFIG_PATHS="$work${MISE_TRUSTED_CONFIG_PATHS:+:$MISE_TRUSTED_CONFIG_PATHS}"
+resolve_dynamic() {
+    if [ -z "$downloads" ]; then
+        temp_parent=$(cd "${TMPDIR:-/tmp}" && pwd -P)
+        case "$temp_parent/" in "$(pwd -P)/"*) temp_parent=/tmp ;; esac
+        downloads=$(mktemp -d "$temp_parent/chrono-install.XXXXXXXX")
+        seed=$downloads/chrono-host-release
+        curl --disable --proto '=https' --proto-redir '=https' --fail --silent --show-error --location \
+            "https://github.com/chrono-harness/chrono-harness-host-release/releases/download/v{{ install_resolver_artifact.version }}/chrono-host-release-$asset?request=${downloads##*/}" -o "$seed"
+        verify "$seed" "$seed_sha"
+        chmod 700 "$seed"
+    fi
+    pages=$downloads/${repository#*/}
+    if [ ! -d "$pages" ]; then
+        mkdir "$pages"
+        page=1
+        while :; do
+            set -- --disable --proto '=https' --fail --silent --show-error
+            auth=
+            if [ -n "${GITHUB_TOKEN:-}" ]; then
+                auth="Authorization: Bearer $GITHUB_TOKEN"
+                set -- "$@" -H @-
+            fi
+            # Fixed-width names preserve GitHub's order when the resolver receives the glob.
+            file=$(printf '%020d' "$page")
+            if curl "$@" -D "$pages/$file.headers" -o "$pages/$file.json" \
+                "https://api.github.com/repos/$repository/releases?per_page=100&page=$page" <<AUTH
+$auth
+AUTH
+            then :
+            else
+                fetch_status=$?
+                echo "Failed to read releases for $repository (page $page)." >&2
+                exit "$fetch_status"
+            fi
+            state=$("$seed" resolve-install-v1 --page-state "$pages/$file.headers")
+            if more_release_pages "$state"; then page=$((page + 1)); else break; fi
+        done
+    fi
+    "$seed" resolve-install-v1 --fresh-mise-tool "$command" "$repository" "$selector" \
+        "$command-linux-x86_64" "$command-macos-aarch64" "$pages"/*.json >> "$manifest"
+}
+# Resolve each enabled command once, then install and verify that exact selection.
+set --
+: > "$work/checksums"
+while read -r command repository default_selector; do
+    select_tool "$command" "$default_selector" || continue
+    select_recipe
+    version=$(mise config get --file "$source" "tools.\"http:$command\".version")
+    expected=$(mise config get --file "$source" "tools.\"http:$command\".platforms.$platform.checksum")
+    if [ "$dynamic" = 1 ]; then
+        other=$(mise config get --file "$source" "tools.\"http:$command\".platforms.$other_platform.checksum")
+        order_checksums "$platform" "$expected" "$other"
+        printf '%s = ["%s", "%s", "%s"]\n' "$command" "$version" "$linux" "$macos" >> "$data"
+    fi
+    set -- "$@" "http:$command@$version"
+    printf '%s %s\n' "$command" "$expected" >> "$work/checksums"
+done <<'TOOLS'
+{% for command in commands -%}
+{{ command }} {{ tools.catalog[command][0] }} {{ render.channel_for(command, tool_versions, tool_install_channels) }}
+{% endfor -%}
+TOOLS
+# An explicit mise argument installs the requested release even when a matching prerelease is cached.
+if [ "$#" -gt 0 ]; then mise -C "$work" install "$@"; fi
+# Install remaining host tools, including Rust and Verus where selected.
+mise -C "$work" install
+while read -r command expected; do
+    executable=$(mise -C "$work" which "$command")
+    verify "$executable" "${expected#sha256:}"
+{% if render.registered_check -%}
+    record_verified_executable "$command" "$executable"
+{% endif -%}
+done < "$work/checksums"
+validate_target
+if [ -s "$data" ]; then
+    mkdir -p "$selection"
+    validate_target
+fi
+publish_selection "$data" "$selection/" "$resolved"
+rm -f "$legacy"
+{% endif -%}
+{% if render.registered_check %}
+# The check binds its executable identity and invokes sibling tools in a clean environment.
+bin=.chrono-harness/bin
+if [ -L "$bin" ]; then
+    echo "Cannot bind installed tools through symbolic link $bin" >&2
+    exit 1
+fi
+mkdir -p "$bin"
+programs=$(jq -er '.tools[].program | select(startswith(".chrono-harness/bin/"))' .chrono-harness/config.json)
+while IFS= read -r program; do
+    name=${program#"$bin"/}
+    case "$name" in */*|""|.|..) echo "Invalid registered executable: $program" >&2; exit 1 ;; esac
+    if [ -e "$program" ] && [ ! -L "$program" ]; then
+        echo "Cannot bind the installed tool over $program" >&2
+        exit 1
+    fi
+    select_executable "$name"
+    ln -sfn "$selected" "$program"
+done <<EOF
+$programs
+EOF
+{% endif -%}

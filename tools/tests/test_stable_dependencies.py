@@ -17,10 +17,20 @@ class ReleaseTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 harness_release.version(tag)
 
+    def test_installed_copier_preview_promotes_to_its_stable_tag(self):
+        preview = harness_release.version("v0.1.68-alpha.346", installed=True)
+        self.assertLess(harness_release.version("v0.1.67"), preview)
+        self.assertLess(preview, harness_release.version("v0.1.68"))
+        with self.assertRaises(ValueError):
+            harness_release.version("v0.1.68-alpha.346")
+        with patch.object(harness_release, "git") as git:
+            harness_release.apply(Path("."), "v0.1.68-alpha.346", "v0.1.67")
+            git.assert_not_called()
+
     def test_no_downgrade_or_changes_at_same_release(self):
         with patch.object(harness_release, "git") as git:
             for target in ("v1.0.0", "v1.2.0"):
-                harness_release.apply(Path("."), Path("."), "v1.2.0", target)
+                harness_release.apply(Path("."), "v1.2.0", target)
             git.assert_not_called()
 
     def test_manifest_hashes_blob_data_and_symlink_targets_without_checkout(self):

@@ -1,0 +1,944 @@
+{%- import 'render-tools.jinja' as render with context -%}
+{%- import 'tool-catalog.jinja' as tools with context -%}
+{%- set selected_commands = tools.selected_tools | select('in', tools.catalog) | sort | list -%}
+{%- set install_command = 'sh .chrono-harness/install-tools.sh' -%}
+{%- set locked_roadmap = manage_roadmap and roadmap_actions_lock | default(false) -%}
+{%- set verify_ci = strict_host_adapters.ci_tools is defined -%}
+{%- set basic_setup_length = 2 if local_check_retention else 1 -%}
+{%- set retention_setup_command = 'sh .chrono-harness/setup-check-retention.sh' -%}
+//! Deployment checks for the files selected by this host.
+#![allow(unexpected_cfgs)]
+#[cfg(not(verus_keep_ghost))]
+use {{ strict_host_adapters.verus_macro_crate | default('vstd') }}{% if strict_host_adapters.verus_macro_crate | default('vstd') == 'vstd' %}::prelude{% endif %}::verus;
+#[cfg(verus_keep_ghost)]
+use vstd::prelude::*;
+
+verus! {
+{% if verify_ci -%}
+pub enum Manager { Existing, Platform, Unavailable }
+pub fn manager(available: bool, hosted: bool) -> (action: Manager)
+    ensures available ==> action == Manager::Existing,
+        !available && hosted ==> action == Manager::Platform,
+        !available && !hosted ==> action == Manager::Unavailable,
+{
+    if available { Manager::Existing } else if hosted { Manager::Platform } else { Manager::Unavailable }
+}
+
+/// These are the consecutive commands rendered into source.steps[1].run.
+/// The shell is required to start with errexit; a failed command ends the job.
+#[derive(Clone, Copy)]
+pub enum Stage { Prepare, Download, VerifyAndChmod, CheckTag }
+pub fn source_steps() -> (steps: Vec<Stage>)
+    ensures steps@ == seq![Stage::Prepare, Stage::Download, Stage::VerifyAndChmod, Stage::CheckTag],
+{
+    let mut steps = Vec::new();
+    steps.push(Stage::Prepare);
+    steps.push(Stage::Download);
+    steps.push(Stage::VerifyAndChmod);
+    steps.push(Stage::CheckTag);
+    steps
+}
+
+/// GitHub applies its default success condition to a required predecessor.
+pub fn requires_success(needs_id: &String, predecessor: &String, explicit_if: bool, allow_failure: bool) -> (accepted: bool)
+    ensures accepted == (needs_id@ == predecessor@ && !explicit_if && !allow_failure),
+{ *needs_id == *predecessor && !explicit_if && !allow_failure }
+
+{% endif -%}
+{% if render.install %}/// A mise setup installs tools first and refreshes the rules only when selected.
+pub fn setup_sequence(commands: &[String], instructions: bool) -> (accepted: bool)
+    ensures accepted == (commands.len() == (if instructions { {{ basic_setup_length + 1 }}usize } else { {{ basic_setup_length }}usize })
+        && commands@[0]@ == "{{ install_command }}"@
+        && (!instructions || commands@[1]@ == "mise exec -- chrono-instructions sync-rules --host-root ."@){% if local_check_retention %}
+        && commands@[commands@.len() - 1]@ == "{{ retention_setup_command }}"@{% endif %}),
+{
+    if commands.len() != (if instructions { {{ basic_setup_length + 1 }}usize } else { {{ basic_setup_length }}usize }) { return false; }
+    commands[0] == "{{ install_command }}".to_string() && (!instructions
+        || commands[1] == "mise exec -- chrono-instructions sync-rules --host-root .".to_string()){% if local_check_retention %}
+        && commands[commands.len() - 1] == "{{ retention_setup_command }}".to_string(){% endif %}
+}
+
+pub fn mise_manifest() -> (s: &'static str) {
+    include_str!("../../.config/mise/conf.d/chrono-harness.toml")
+}
+
+{% endif %}{% if selected_commands %}/// The template renders these same rows into both mise platform tables.
+pub fn installed_asset(linux: bool) -> (fields: (&'static str, usize))
+    ensures linux ==> fields.0@ == "linux-x86_64"@ && fields.1 == 1,
+        !linux ==> fields.0@ == "macos-aarch64"@ && fields.1 == 2,
+{
+    if linux {
+{% for platform, suffix, index in tools.release_platforms if platform == 'linux-x64' %}        ("{{ suffix }}", {{ index }})
+{% endfor %}    } else {
+{% for platform, suffix, index in tools.release_platforms if platform == 'macos-arm64' %}        ("{{ suffix }}", {{ index }})
+{% endfor %}    }
+}
+
+/// mise reports file/key presence and applies the selected Rust-regex expression.
+#[derive(Clone, Copy)]
+pub enum InstalledValue { Pin, Use, Reject }
+
+pub fn installed_value(present: bool, matches: bool) -> (action: InstalledValue)
+    ensures !present ==> action == InstalledValue::Pin,
+        present && matches ==> action == InstalledValue::Use,
+        present && !matches ==> action == InstalledValue::Reject,
+{
+    if !present { InstalledValue::Pin } else if matches { InstalledValue::Use }
+    else { InstalledValue::Reject }
+}
+
+pub fn installed_pattern(is_version: bool) -> (pattern: &'static str)
+    ensures is_version ==> pattern@ == "^[0-9]+[.][0-9]+[.][0-9]+(-[A-Za-z0-9-]+([.][A-Za-z0-9-]+)*)?$"@,
+        !is_version ==> pattern@ == "^sha256:[a-f0-9]{64}$"@,
+{
+    if is_version { "{{ tools.version_pattern }}" } else { "{{ tools.checksum_pattern }}" }
+}
+
+pub fn installed_config() -> (s: &'static str) {
+    include_str!("../../.config/mise/conf.d/selected-chrono-harness.toml")
+}
+
+{% endif %}{% if render.install -%}
+{% set script %}{% include "scaffold/.chrono-harness/{%include'render-tools.jinja'%}.jinja" %}{% endset -%}
+{% set install_hash = script | hash('sha256') -%}
+{% if render.registered_check %}pub fn registered_ci_workflow() -> (source: &'static str) {
+    include_str!("../../.github/workflows/harness-check.yml")
+}
+{% if dependabot_updates and dependabot_auto_merge %}
+pub fn installed_auto_merge_workflow() -> (source: &'static str) {
+    include_str!("../../.github/workflows/dependabot-auto-merge.yml")
+}
+{% endif %}
+pub fn deployed_ci_bootstrap() -> (source: &'static str) {
+    include_str!("bootstrap.sh")
+}
+
+pub fn deployed_installation_check() -> (source: &'static str) {
+    include_str!("../check-installation.sh")
+}
+{% endif %}
+pub fn deployed_tool_installer() -> (source: &'static str) {
+    include_str!("../install-tools.sh")
+}
+
+pub fn installer_digest_matches(digest: &String) -> (accepted: bool)
+    ensures accepted == (digest@ == "{{ install_hash }}"@),
+{
+    *digest == "{{ install_hash }}".to_string()
+}
+
+{% endif %}{% if verify_ci %}pub fn installer() -> (s: &'static str) { include_str!("install.sh") }
+pub fn workflow() -> (s: &'static str) { include_str!("../../.github/workflows/release.yml") }
+{% endif %}{% if manage_roadmap -%}
+{% set script %}{% include 'scaffold/.github/{% if manage_roadmap %}roadmap.cjs{% endif %}' %}{% endset -%}
+{% set workflow %}{% include 'scaffold/.github/workflows/{% if manage_roadmap %}issue-roadmap.yml{% endif %}.jinja' %}{% endset -%}
+{% set script_hash = script | hash('sha256') -%}
+{% if locked_roadmap -%}
+{% set workflow = workflow | regex_replace('(?m)^(      - uses: actions/(?:checkout|github-script)@)[0-9a-f]{40}$', '\\g<1>LOCKED') -%}
+{% endif -%}
+{% set workflow = workflow | regex_replace('(?m)^(        uses: chrono-harness/chrono-harness-host-release@)[0-9a-f]{40}$', '\\g<1>PINNED') -%}
+{% set workflow_hash = workflow | hash('sha256') -%}
+/// Both deployed files are inputs to this proof compilation and its native test.
+pub fn deployed_roadmap() -> (&'static str, &'static str) {
+    (include_str!("../../.github/roadmap.cjs"), include_str!("../../.github/workflows/issue-roadmap.yml"))
+}
+
+{% if locked_roadmap %}pub fn deployed_roadmap_lock() -> &'static str {
+    include_str!("../../.github/workflows/actions.lock")
+}
+
+pub fn roadmap_repository(checkout: bool, owner_id: u64, repo_id: u64) -> (accepted: bool)
+    ensures accepted == (owner_id == 44036562 && ((checkout && repo_id == 197814629)
+        || (!checkout && repo_id == 205262760))),
+{
+    owner_id == 44036562 && repo_id == (if checkout { 197814629 } else { 205262760 })
+}
+{% endif -%}
+/// The native caller hashes the actual UTF-8 bytes embedded above.
+pub fn roadmap_matches(script: &String, workflow: &String) -> (accepted: bool)
+    ensures accepted == (script@ == "{{ script_hash }}"@ && workflow@ == "{{ workflow_hash }}"@),
+{
+    *script == "{{ script_hash }}".to_string() && *workflow == "{{ workflow_hash }}".to_string()
+}
+{% endif -%}
+
+}
+
+#[cfg(not(verus_keep_ghost))]
+mod native {
+    use super::*;
+{% if verify_ci or locked_roadmap %}    use serde_yaml::Value;
+{% endif %}{% if render.install %}
+    #[test]
+    fn deployed_tool_installer_matches_the_selected_template() {
+        use sha2::{Digest, Sha256};
+        let digest = Sha256::digest(deployed_tool_installer().as_bytes())
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect::<String>();
+        assert!(
+            installer_digest_matches(&digest),
+            "install-tools.sh differs from the selected template"
+        );
+    }
+{% endif %}{% if selected_commands %}
+    fn when_selected(condition: &str, installed: &str, pinned: &str) -> String {
+        format!("{% raw %}{{% if {condition} %}}{installed}{{% else %}}{pinned}{{% endif %}}{% endraw %}")
+    }
+
+    // Reconstruct the actions of the host's actual mise expressions for every
+    // outcome of its built-in file, TOML lookup and regex operations.
+    fn installed_field_expression(is_version: bool, command: &str, index: usize) -> String {
+        let (value, lookup, field) = if is_version {
+            ("version", format!(r#"data["{command}"][0]"#), "version")
+        } else {
+            (
+                "hash",
+                format!(r#"read_toml(path=vars.chrono_selection)["{command}"][{index}]"#),
+                "checksum",
+            )
+        };
+        let action = |present, matches| match installed_value(present, matches) {
+            InstalledValue::Pin if is_version => String::new(),
+            InstalledValue::Pin => r#"{% raw %}{{ PLATFORM["checksum"] }}{% endraw %}"#.to_owned(),
+            InstalledValue::Use => format!("{% raw %}{{{{ {value} }}}}{% endraw %}"),
+            InstalledValue::Reject => {
+                format!(r#"{% raw %}{{{{ throw(message="Invalid installed release {field}") }}}}{% endraw %}"#)
+            }
+        };
+        let assign = format!("{% raw %}{{% set {value} = {lookup} %}}{% endraw %}");
+        let pattern = installed_pattern(is_version);
+        let check = format!(r#"{% raw %}{{% if {value} is matching(pat="{pattern}") %}}{% endraw %}"#);
+        let yes = action(true, true);
+        let no = action(true, false);
+        let fallback = action(false, false);
+        let end = "{% raw %}{% endif %}{% endraw %}";
+        let otherwise = "{% raw %}{% else %}{% endraw %}";
+        let inner = format!("{assign}{check}{yes}{otherwise}{no}{end}");
+        if is_version {
+            let file = "{% raw %}{% if vars.chrono_selection is exists %}{% set data = read_toml(path=vars.chrono_selection) %}{% endif %}{% endraw %}";
+            let has = format!(r#"{% raw %}{{% if data is defined and "{command}" in data %}}{% endraw %}"#);
+            format!("{file}{has}{inner}{end}{fallback}")
+        } else {
+            when_selected("SELECTED", &inner, &fallback)
+        }
+    }
+
+    #[test]
+    fn installed_assets_use_the_verified_platforms() {
+        let document: toml::Value = toml::from_str(installed_config()).unwrap();
+        assert_eq!(
+            document["vars"]["chrono_selection"].as_str(),
+            Some("{% raw %}{{ config_root }}{% endraw %}/.chrono-harness/state/tool-selection/versions.toml")
+        );
+        assert_eq!(
+            document["vars"]["chrono_pins"].as_str(),
+            Some("{% raw %}{{ config_root }}{% endraw %}/.config/mise/conf.d/chrono-harness.toml")
+        );
+        let entries = document["tools"].as_table().unwrap();
+        assert_eq!(entries.len(), {{ selected_commands | length }});
+        for (key, tool) in entries {
+            let command = key.strip_prefix("http:").unwrap();
+            let repository = match command {
+{% for command in selected_commands %}                "{{ command }}" => "{{ tools.catalog[command][0] }}",
+{% endfor %}                _ => panic!("unexpected selected tool {command}"),
+            };
+            let variable = format!("selected_{}", command.replace('-', "_"));
+            assert_eq!(
+                document["vars"][&variable].as_str(),
+                Some(installed_field_expression(true, command, 0).as_str())
+            );
+            let selected = format!("vars.{variable}");
+            let value = format!("{% raw %}{{{{ {selected} }}}}{% endraw %}");
+            let pin_tool =
+                format!(r#"read_toml(path=vars.chrono_pins)["tools"]["http:{command}"]"#);
+            let pinned_version = format!(r#"{% raw %}{{{{ {pin_tool}["version"] }}}}{% endraw %}"#);
+            let version = when_selected(&selected, &value, &pinned_version);
+            assert_eq!(tool["version"].as_str(), Some(version.as_str()));
+            let platforms = tool["platforms"].as_table().unwrap();
+            assert_eq!(platforms.len(), 2);
+            for (name, linux) in [("linux-x64", true), ("macos-arm64", false)] {
+                let (suffix, index) = installed_asset(linux);
+                let pin = format!(r#"{pin_tool}["platforms"]["{name}"]"#);
+                let asset = format!(
+                    "https://github.com/{repository}/releases/download/v{value}/{command}-{suffix}"
+                );
+                let pinned_url = format!(r#"{% raw %}{{{{ {pin}["url"] }}}}{% endraw %}"#);
+                let url = when_selected(&selected, &asset, &pinned_url);
+                let checksum = installed_field_expression(false, command, index)
+                    .replace("SELECTED", &selected)
+                    .replace("PLATFORM", &pin);
+                assert_eq!(platforms[name]["url"].as_str(), Some(url.as_str()));
+                assert_eq!(
+                    platforms[name]["checksum"].as_str(),
+                    Some(checksum.as_str())
+                );
+            }
+        }
+    }
+{% endif %}{% if manage_roadmap %}
+    fn roadmap_digest(source: &str) -> String {
+        use sha2::{Digest, Sha256};
+        Sha256::digest(source.as_bytes())
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect()
+    }
+
+    fn pinned_release_verifier(workflow: &str) -> Option<String> {
+        let prefix = "        uses: chrono-harness/chrono-harness-host-release@";
+        let mut used = None;
+        let mut projected = String::with_capacity(workflow.len());
+        for line in workflow.split_inclusive('\n') {
+            let Some(reference) = line.strip_prefix(prefix) else {
+                projected.push_str(line);
+                continue;
+            };
+            let sha = reference.strip_suffix('\n')?;
+            if sha.len() != 40
+                || !sha.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+                || sha.bytes().all(|b| b == b'0')
+                || used.is_some_and(|other| other != sha)
+            {
+                return None;
+            }
+            used = Some(sha);
+            projected.push_str(prefix);
+            projected.push_str("PINNED\n");
+        }
+        used.map(|_| projected)
+    }
+
+    #[test]
+    fn release_verifier_requires_one_pinned_revision() {
+        let (_, workflow) = deployed_roadmap();
+        let prefix = "        uses: chrono-harness/chrono-harness-host-release@";
+        let original = workflow.lines().find_map(|line| line.strip_prefix(prefix)).unwrap();
+        let alternative = if original.starts_with('a') { "b".repeat(40) } else { "a".repeat(40) };
+        let all = workflow.replace(original, &alternative);
+        assert_eq!(pinned_release_verifier(workflow), pinned_release_verifier(&all));
+        let one = workflow.replacen(original, &alternative, 1);
+        assert!(pinned_release_verifier(&one).is_none());
+        assert!(pinned_release_verifier(&workflow.replace(original, "stable")).is_none());
+    }
+
+{% if locked_roadmap %}    fn locked_roadmap_reference<'a>(
+        lock: &Value,
+        workflow: &'a [Value],
+        repo: &str,
+        checkout: bool,
+    ) -> Option<&'a str> {
+        let mut matched = None;
+        for item in workflow {
+            let name = item.as_str()?;
+            let (source, reference) = name.split_once('@')?;
+            if !source.eq_ignore_ascii_case(repo) {
+                continue;
+            }
+            if source != repo || matched.is_some() {
+                return None;
+            }
+            let entry = lock["dependencies"].get(name)?;
+            let sha = entry["commit"].as_str()?.strip_prefix("sha1-")?;
+            if reference.is_empty()
+                || !reference
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-' | b'/'))
+                || entry["ref"].as_str() != Some(reference)
+                || entry
+                    .get("hostname")
+                    .is_some_and(|v| v.as_str() != Some("github.com"))
+                || sha.len() != 40
+                || !sha
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+                || sha.bytes().all(|b| b == b'0')
+                || !roadmap_repository(
+                    checkout,
+                    entry["owner_id"].as_u64()?,
+                    entry["repo_id"].as_u64()?,
+                )
+            {
+                return None;
+            }
+            matched = Some(name);
+        }
+        matched
+    }
+
+    fn roadmap_structure(workflow: &str, lock: &str) -> Option<String> {
+        let lock: Value = serde_yaml::from_str(lock).ok()?;
+        if lock["version"].as_str()? != "v0.0.3" {
+            return None;
+        }
+        let mapping = lock["workflows"][".github/workflows/issue-roadmap.yml"].as_sequence()?;
+        let checkout = locked_roadmap_reference(&lock, mapping, "actions/checkout", true)?;
+        let script = locked_roadmap_reference(&lock, mapping, "actions/github-script", false)?;
+        let mut projected = String::with_capacity(workflow.len());
+        for line in workflow.split_inclusive('\n') {
+            if let Some(value) = line.strip_prefix("      - uses: ") {
+                let repository = match value.strip_suffix('\n')? {
+                    v if v == checkout => "actions/checkout",
+                    v if v == script => "actions/github-script",
+                    _ => return None,
+                };
+                projected.push_str("      - uses: ");
+                projected.push_str(repository);
+                projected.push_str("@LOCKED\n");
+            } else {
+                projected.push_str(line);
+            }
+        }
+        Some(projected)
+    }
+
+    #[test]
+    fn locked_roadmap_rejects_changes_to_its_deployment_contract() {
+        let (script, workflow) = deployed_roadmap();
+        let lock = deployed_roadmap_lock();
+        let script_hash = roadmap_digest(script);
+        let accepted = |candidate: &str, lock: &str| {
+            pinned_release_verifier(candidate)
+                .and_then(|pinned| roadmap_structure(&pinned, lock))
+                .is_some_and(|structure| roadmap_matches(&script_hash, &roadmap_digest(&structure)))
+        };
+        for (expected, changed) in [
+            ("actions/checkout@", "other/checkout@"),
+            ("contents: read", "contents: write"),
+            ("    steps:\n", "    steps:\n      - run: echo extra\n"),
+            (".releaseIssue(", ".different("),
+        ] {
+            let edit = workflow.replacen(expected, changed, 1);
+            assert_ne!(edit, workflow);
+            assert!(!accepted(&edit, lock));
+        }
+        for expected in [
+            ".github/workflows/issue-roadmap.yml",
+            "197814629",
+            "205262760",
+        ] {
+            let edit = lock.replace(expected, "absent");
+            assert_ne!(edit, lock);
+            assert!(!accepted(workflow, &edit));
+        }
+        assert!(!accepted(workflow, ""));
+    }
+
+{% endif %}    #[test]
+    fn deployed_roadmap_matches_the_selected_template() {
+        let (script, workflow) = deployed_roadmap();
+        let script_hash = roadmap_digest(script);
+        let pinned = pinned_release_verifier(workflow)
+            .expect("expected one fixed chrono-host-release revision throughout the roadmap");
+{% if locked_roadmap %}        let structure = roadmap_structure(&pinned, deployed_roadmap_lock())
+            .expect("the roadmap action references must belong to their GitHub workflow lock");
+        let workflow_hash = roadmap_digest(&structure);
+{% else %}        let workflow_hash = roadmap_digest(&pinned);
+{% endif %}        assert!(
+            roadmap_matches(&script_hash, &workflow_hash),
+            "roadmap.cjs or issue-roadmap.yml differs from the selected template"
+        );
+        assert!(!roadmap_matches(&workflow_hash, &workflow_hash));
+        assert!(!roadmap_matches(&script_hash, &script_hash));
+    }
+{% endif %}{% if verify_ci %}
+    fn text<'a>(node: tree_sitter::Node<'_>, source: &'a str) -> &'a str {
+        node.utf8_text(source.as_bytes()).unwrap()
+    }
+
+    #[derive(Default)]
+    struct InstallEvidence {
+        calls: Vec<(String, String)>,
+        decisions: Vec<(String, String)>,
+        guards: Vec<String>,
+        branches: Vec<(String, String)>,
+        assignments: Vec<String>,
+        redirects: Vec<String>,
+        logic: Vec<String>,
+        scopes: Vec<String>,
+    }
+
+    fn shell_tree(source: &str) -> Option<tree_sitter::Tree> {
+        let mut parser = tree_sitter::Parser::new();
+        parser
+            .set_language(&tree_sitter_bash::LANGUAGE.into())
+            .unwrap();
+        parser
+            .parse(source, None)
+            .filter(|tree| !tree.root_node().has_error())
+    }
+
+    fn observe(node: tree_sitter::Node<'_>, src: &str, arm: &str, e: &mut InstallEvidence) {
+        if matches!(
+            node.kind(),
+            "if_statement" | "else_clause" | "for_statement" | "do_group"
+        ) {
+            let mut cursor = node.walk();
+            e.scopes.push(
+                node.named_children(&mut cursor)
+                    .filter(|child| child.kind() != "comment")
+                    .map(|child| child.kind())
+                    .collect::<Vec<_>>()
+                    .join(" "),
+            );
+        }
+        let mut context = arm;
+        let child = |i| text(node.named_child(i).unwrap(), src);
+        match node.kind() {
+            "case_item" => {
+                context = child(0);
+                if context.starts_with("manager-")
+                    || context.starts_with("platform-")
+                    || context == "*"
+                {
+                    let mut cursor = node.walk();
+                    let values: Vec<_> = node
+                        .named_children(&mut cursor)
+                        .filter(|c| c.kind() == "variable_assignment")
+                        .map(|c| text(c, src))
+                        .collect();
+                    e.decisions.push((context.to_owned(), values.join(" ")));
+                }
+            }
+            "command" => e.calls.push((arm.to_owned(), text(node, src).to_owned())),
+            "test_command" => e.guards.push(text(node, src).to_owned()),
+            "variable_assignment"
+                if !arm.starts_with("manager-") && !arm.starts_with("platform-") && arm != "*" =>
+            {
+                e.assignments.push(text(node, src).to_owned())
+            }
+            "file_redirect" => e.redirects.push(text(node, src).to_owned()),
+            "if_statement" | "case_statement" | "for_statement" | "function_definition" => e
+                .branches
+                .push((node.kind().to_owned(), child(0).to_owned())),
+            "list" | "pipeline" | "negated_command" | "subshell" | "declaration_command" => {
+                e.logic.push(text(node, src).to_owned())
+            }
+            // Backgrounding or falling through to another case arm changes dispatch.
+            "&" | ";&" | ";;&" | "while_statement" | "elif_clause" => {
+                e.logic.push(node.kind().to_owned())
+            }
+            _ => {}
+        }
+        let mut cursor = node.walk();
+        for child in node.children(&mut cursor) {
+            observe(child, src, context, e);
+        }
+    }
+
+{% endif %}{% if render.install %}    fn setup_matches(source: &str, instructions: bool) -> bool {
+        let Ok(doc) = source.parse::<toml::Table>() else {
+            return false;
+        };
+        let instruction_tool = doc
+            .get("tools")
+            .and_then(toml::Value::as_table)
+            .is_some_and(|tools| tools.contains_key("http:chrono-instructions"));
+        let Some(setup) = doc
+            .get("tasks")
+            .and_then(|tasks| tasks.get("harness-setup"))
+            .and_then(toml::Value::as_table)
+        else {
+            return false;
+        };
+        if instruction_tool != instructions
+            || setup.keys().any(|key| key != "run" && key != "description")
+        {
+            return false;
+        }
+        let commands: Vec<String> = match setup.get("run") {
+            Some(toml::Value::String(one)) => vec![one.clone()],
+            Some(toml::Value::Array(steps)) => {
+                let Some(all) = steps
+                    .iter()
+                    .map(|value| value.as_str().map(str::to_owned))
+                    .collect::<Option<Vec<_>>>()
+                else {
+                    return false;
+                };
+                all
+            }
+            _ => return false,
+        };
+        setup_sequence(&commands, instructions)
+    }
+
+    #[test]
+    fn mise_installs_the_selected_tools_before_refreshing_instructions() {
+        let original = mise_manifest();
+        let selected = {{ "true" if "instructions" in features else "false" }};
+        assert!(setup_matches(original, selected));
+        assert!(!setup_matches(
+            &original.replace(
+                "{{ install_command }}",
+                "{{ install_command }} --dry-run"
+            ),
+            selected
+        ));
+        assert!(!setup_matches(
+            &original.replace(
+                "[tasks.harness-setup]",
+                "[tasks.harness-setup]\ndepends = ['other']"
+            ),
+            selected
+        ));
+{% if local_check_retention %}        assert!(!setup_matches(
+            &original.replace("{{ retention_setup_command }}", "true"),
+            selected
+        ));
+        let install_only = "[tools]\n[tasks.harness-setup]\nrun = ['{{ install_command }}', '{{ retention_setup_command }}']";
+{% else %}        let install_only =
+            "[tools]\n[tasks.harness-setup]\nrun = '{{ install_command }}'";
+{% endif %}        assert!(setup_matches(install_only, false));
+        assert!(!setup_matches(install_only, true));
+        let reverse = "[tools.'http:chrono-instructions']\n[tasks.harness-setup]\nrun=['mise exec -- chrono-instructions sync-rules --host-root .','{{ install_command }}']";
+        assert!(!setup_matches(reverse, true));
+        let extra = "[tools]\n[tasks.harness-setup]\nrun = ['{{ install_command }}', 'another-command']";
+        assert!(!setup_matches(extra, false));
+    }
+{% endif %}{% if verify_ci %}
+    fn bootstrap_matches(src: &str) -> bool {
+        let Some(tree) = shell_tree(src) else {
+            return false;
+        };
+        let mut e = InstallEvidence::default();
+        observe(tree.root_node(), src, "main", &mut e);
+        let mut expected = Vec::new();
+        for available in [false, true] {
+            for hosted in [false, true] {
+                let action = match manager(available, hosted) {
+                    Manager::Existing => "existing",
+                    Manager::Platform => "platform",
+                    Manager::Unavailable => "unavailable",
+                };
+                expected.push((
+                    format!("manager-{}{}", u8::from(available), u8::from(hosted)),
+                    format!("choice={action}"),
+                ));
+            }
+        }
+        expected.extend([
+            ("platform-Darwin/arm64".into(),"choice=macos-arm64 digest=87b2bd5a1b88a612ee8856df23499404b115870b5a8a8e008763c7cd51c8d412".into()),
+            ("platform-Linux/x86_64".into(),"choice=linux-x64 digest=9c12c24f5eac6b6357e5265e2629166cc3005459037f5d747680a99e375ff2ab".into()),
+            ("*".into(),"choice=unsupported".into()),
+        ]);
+        let required: &[(&str, &str)] = &[
+            ("main", "set -eu"),
+            ("main", "command -v mise"),
+            (
+                "main",
+                r#"ci_install_choice "manager-$manager_available$hosted""#,
+            ),
+            (
+                "platform",
+                r#"ci_install_choice "platform-$(uname -s)/$(uname -m)""#,
+            ),
+            ("platform", "uname -s"),
+            ("platform", "uname -m"),
+            ("unsupported", "echo 'Unsupported runner platform'"),
+            ("unsupported", "exit 1"),
+            (
+                "platform",
+                r#"mktemp -d "$RUNNER_TEMP/{{ strict_host_adapters.binary | replace("chrono-", "", 1) }}-mise.XXXXXXXX""#,
+            ),
+            ("platform", r#"trap 'rm -rf -- "$stage"' EXIT"#),
+            (
+                "platform",
+                r#"curl --fail --silent --show-error --location "https://github.com/jdx/mise/releases/download/v2026.11.12/mise-v2026.11.12-$asset" --output "$manager""#,
+            ),
+            ("platform", r#"cd "$stage""#),
+            ("platform", r#"echo "$digest  mise""#),
+            ("platform", "shasum -a 256 -c -"),
+            ("platform", r#"chmod 700 "$manager""#),
+            (
+                "unavailable",
+                "echo 'Install mise and run mise trust in the checkout'",
+            ),
+            ("unavailable", "exit 1"),
+            (
+                "main",
+                "set -- {{ strict_host_adapters.ci_tools | join(" ") }}",
+            ),
+            ("main", "mkdir -p .chrono-harness/bin"),
+            ("main", r#""$manager" which "$tool""#),
+            ("main", r#""$manager" install "http:$tool""#),
+            ("main", r#""$manager" which "$tool""#),
+            (
+                "main",
+                r#"ln -sfn "$executable" ".chrono-harness/bin/$tool""#,
+            ),
+            ("main", r#"dirname "$executable""#),
+        ];
+        let calls: Vec<_> = e
+            .calls
+            .iter()
+            .map(|(arm, cmd)| (arm.as_str(), cmd.as_str()))
+            .collect();
+        let hosted_guard = r#"[ "${GITHUB_ACTIONS:-}" = true ]"#;
+        let path_guard = r#"[ -n "${GITHUB_PATH:-}" ]"#;
+        let lookup = r#"executable=$("$manager" which "$tool" 2>/dev/null)"#;
+        let checksum = r#"(cd "$stage" && echo "$digest  mise" | shasum -a 256 -c -)"#;
+        let branches: Vec<_> = e
+            .branches
+            .iter()
+            .map(|(k, v)| (k.as_str(), v.as_str()))
+            .collect();
+        let scopes = [
+            "redirected_statement variable_assignment else_clause",
+            "variable_assignment",
+            "test_command variable_assignment else_clause",
+            "variable_assignment",
+            "test_command declaration_command",
+            "variable_name do_group",
+            "if_statement command if_statement",
+            "negated_command command variable_assignment",
+            "test_command redirected_statement",
+        ];
+        src.starts_with("#!/bin/sh\n")
+            && e.scopes == scopes
+            && e.decisions == expected
+            && calls == required
+            && e.guards == [hosted_guard, hosted_guard, path_guard]
+            && branches
+                == [
+                    ("function_definition", "ci_install_choice"),
+                    ("case_statement", "$1"),
+                    ("if_statement", "command -v mise >/dev/null 2>&1"),
+                    ("if_statement", hosted_guard),
+                    ("case_statement", "$choice"),
+                    ("case_statement", "$choice"),
+                    ("if_statement", hosted_guard),
+                    ("for_statement", "tool"),
+                    (
+                        "if_statement",
+                        r#"! executable=$("$manager" which "$tool" 2>/dev/null)"#,
+                    ),
+                    ("if_statement", path_guard),
+                ]
+            && e.assignments
+                == [
+                    "manager_available=1",
+                    "manager_available=0",
+                    "hosted=1",
+                    "hosted=0",
+                    "manager=mise",
+                    "asset=$choice",
+                    r#"stage=$(mktemp -d "$RUNNER_TEMP/{{ strict_host_adapters.binary | replace("chrono-", "", 1) }}-mise.XXXXXXXX")"#,
+                    "manager=$stage/mise",
+                    r#"MISE_TRUSTED_CONFIG_PATHS="$PWD""#,
+                    lookup,
+                    r#"executable=$("$manager" which "$tool")"#,
+                ]
+            && e.redirects
+                == [
+                    ">/dev/null",
+                    "2>&1",
+                    ">&2",
+                    ">&2",
+                    "2>/dev/null",
+                    r#">> "$GITHUB_PATH""#,
+                ]
+            && e.logic
+                == [
+                    checksum,
+                    r#"cd "$stage" && echo "$digest  mise" | shasum -a 256 -c -"#,
+                    r#"echo "$digest  mise" | shasum -a 256 -c -"#,
+                    r#"export MISE_TRUSTED_CONFIG_PATHS="$PWD""#,
+                    r#"! executable=$("$manager" which "$tool" 2>/dev/null)"#,
+                ]
+    }
+
+    #[test]
+    fn bootstrap_routes_and_arguments_bind_to_the_checked_script() {
+        let src = installer();
+        assert!(bootstrap_matches(src));
+        assert!(bootstrap_matches(&src.replace(
+            "mkdir -p .chrono-harness/bin",
+            "# prepare local links\nmkdir -p .chrono-harness/bin"
+        )));
+        for (before, after) in [
+            ("which \"$tool\"", "which broken"),
+            ("shasum -a 256 -c -", "true"),
+            ("&& echo", "|| echo"),
+            ("choice=unavailable", "choice=existing"),
+            ("exit 1", "exit 0"),
+            ("case $1 in", "case $2 in"),
+            ("for tool;", "for tool in one;"),
+            ("hosted=1; else hosted=0", "hosted=0; else hosted=1"),
+            ("manager=$stage/mise", "manager=mise"),
+            (r#">> "$GITHUB_PATH""#, r#"> "$GITHUB_PATH""#),
+        ] {
+            assert!(src.contains(before));
+            assert!(!bootstrap_matches(&src.replace(before, after)));
+        }
+    }
+
+    fn needs(job: &Value, predecessor: &str) -> bool {
+        job.get("needs").and_then(Value::as_str).is_some_and(|id| {
+            requires_success(
+                &id.to_owned(),
+                &predecessor.to_owned(),
+                job.get("if").is_some(),
+                job.get("continue-on-error").is_some(),
+            )
+        })
+    }
+
+    fn tag_gate(doc: &Value) -> bool {
+        // These are the effective provider inputs. A job-level override, a
+        // different trigger, or a second publish job changes the graph.
+        let Some(top) = doc.as_mapping() else {
+            return false;
+        };
+        if top.len() != 4
+            || doc["name"].as_str().is_none()
+            || doc["permissions"].as_mapping().map(|v| v.len()) != Some(1)
+            || doc["permissions"]["contents"].as_str() != Some("read")
+            || doc["on"].as_mapping().map(|v| v.len()) != Some(1)
+            || doc["on"]["push"].as_mapping().map(|v| v.len()) != Some(1)
+            || doc["on"]["push"]["tags"].as_sequence().map(|v| v.len()) != Some(1)
+            || doc["on"]["push"]["tags"][0].as_str() != Some("v*")
+        {
+            return false;
+        }
+        let jobs = &doc["jobs"];
+        if jobs.as_mapping().map(|v| v.len()) != Some(3) {
+            return false;
+        }
+        let source = &jobs["source"];
+        let build = &jobs["build"];
+        let publish = &jobs["publish"];
+        let Some(source_map) = source.as_mapping() else {
+            return false;
+        };
+        if source_map.len() != 2 || source["runs-on"].as_str() != Some("ubuntu-24.04") {
+            return false;
+        }
+        let Some(steps) = source["steps"].as_sequence() else {
+            return false;
+        };
+        if steps.len() != 2 {
+            return false;
+        }
+        let checkout = &steps[0];
+        let decision = &steps[1];
+        if checkout.as_mapping().map(|x| x.len()) != Some(2)
+            || checkout["uses"].as_str()
+                != Some("actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1")
+            || checkout["with"].as_mapping().map(|x| x.len()) != Some(2)
+            || checkout["with"]["fetch-depth"].as_i64() != Some(0)
+            || checkout["with"]["persist-credentials"].as_bool() != Some(false)
+            || decision.as_mapping().map(|x| x.len()) != Some(3)
+            || decision["name"].as_str().is_none()
+            || decision["shell"].as_str() != Some("bash")
+        {
+            return false;
+        }
+        let Some(shell) = decision["run"].as_str() else {
+            return false;
+        };
+        source_command_plan(shell) && needs(build, "source") && needs(publish, "build")
+    }
+
+    // Read each top-level command from the real source step. Formatting and
+    // comments between statements do not affect which dependent job can run.
+    fn source_command_plan(shell: &str) -> bool {
+        let Some(tree) = shell_tree(shell) else {
+            return false;
+        };
+        let root = tree.root_node();
+        let mut cursor = root.walk();
+        let mut statements = root
+            .named_children(&mut cursor)
+            .filter(|node| node.kind() != "comment");
+        let mut take = |kind: &str, args: &[&str]| {
+            let Some(node) = statements.next() else {
+                return false;
+            };
+            if node.kind() != kind {
+                return false;
+            }
+            let mut cursor = node.walk();
+            let actual: Vec<_> = node
+                .named_children(&mut cursor)
+                .map(|child| text(child, shell))
+                .collect();
+            actual == args
+        };
+        for stage in source_steps() {
+            let valid = match stage {
+                Stage::Prepare => {
+                    take("command", &["set", "-euo", "pipefail"])
+                        && take(
+                            "variable_assignment",
+                            &[
+                                "directory",
+                                r#"$(mktemp -d "$RUNNER_TEMP/tag-check.XXXXXXXX")"#,
+                            ],
+                        )
+                        && take("command", &["trap", r#"'rm -rf -- "$directory"'"#, "EXIT"])
+                }
+                Stage::Download => take(
+                    "command",
+                    &[
+                        "curl",
+                        "--fail",
+                        "--silent",
+                        "--show-error",
+                        "--location",
+                        "'https://github.com/chrono-harness/chrono-harness-host-release/releases/download/v0.1.0-alpha.21/chrono-host-release-linux-x86_64'",
+                        "--output",
+                        r#""$directory/chrono-host-release""#,
+                    ],
+                ),
+                Stage::VerifyAndChmod => {
+                    take(
+                        "subshell",
+                        &[
+                            r#"cd "$directory" && echo '53f966841373df821abf14eb726907ed2c6192bf948e8743fa4952e0818fd5e3  chrono-host-release' | sha256sum --check --status"#,
+                        ],
+                    ) && take(
+                        "command",
+                        &["chmod", "700", r#""$directory/chrono-host-release""#],
+                    )
+                }
+                Stage::CheckTag => take(
+                    "command",
+                    &[
+                        r#""$directory/chrono-host-release""#,
+                        "check-pushed-tag",
+                        r#""$GITHUB_REF_NAME""#,
+                    ],
+                ),
+            };
+            if !valid {
+                return false;
+            }
+        }
+        !root.children(&mut root.walk()).any(|n| n.kind() == "&") && statements.next().is_none()
+    }
+
+    #[test]
+    fn release_gate_binds_artifact_identity_tag_forwarding_and_dependencies() {
+        let source = workflow();
+        let doc: Value = serde_yaml::from_str(source).unwrap();
+        assert!(tag_gate(&doc));
+        for (original, replacement) in [
+            ("--check --status", "--status"),
+            (
+                "check-pushed-tag \"$GITHUB_REF_NAME\"",
+                "check-pushed-tag main",
+            ),
+            ("needs: source", "needs: source\n    if: always()"),
+            ("needs: build", "needs: source"),
+            ("  source:\n", "  source:\n    continue-on-error: true\n"),
+            ("tags: ['v*']", "tags: ['*']"),
+            ("echo '53f96684", "echo '03f96684"),
+        ] {
+            assert!(source.contains(original));
+            let drift: Value =
+                serde_yaml::from_str(&source.replace(original, replacement)).unwrap();
+            assert!(!tag_gate(&drift));
+        }
+    }
+{% endif %}}
