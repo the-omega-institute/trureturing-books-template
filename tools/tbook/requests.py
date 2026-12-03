@@ -9,9 +9,9 @@ from __future__ import annotations
 import json
 import os
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
-from . import config, evidence, model
+from . import config, evidence, github, model
 
 
 def marker(repo: str, book: str, ident: str) -> str:
@@ -64,7 +64,10 @@ def _read_public_registry(path: str, token: str | None = None):
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "tbook"}
     if token:
         headers["Authorization"] = "Bearer " + token
-    with urlopen(Request("https://api.github.com/repos/" + evidence.REQUEST_REPO + path, headers=headers), timeout=20) as response:
+    request = Request("https://api.github.com/repos/" + evidence.REQUEST_REPO + path, headers=headers)
+    # _api can immediately switch the first public read to the installation token.
+    retry = bool(token) or not (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"))
+    with github.open_evidence(request, timeout=20, retry=retry) as response:
         return json.load(response)
 
 

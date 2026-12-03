@@ -324,10 +324,10 @@ class LedgerAncestryTests(unittest.TestCase):
     def test_github_overrides_a_stale_checkout_and_a_checkout_no_stands_alone(self):
         h = self.h
         git(h.dir, "update-ref", "refs/remotes/origin/dev", h.a)  # stale: dev has moved to B since the last fetch
-        gh = self.github({**branch_answers("dev", h.b), compare_path(h.b, h.b): {"status": "identical"}})
+        gh = self.github(branch_answers("dev", h.b))
         led = lean.Ledger(TRU, checkout=h.dir)
         self.assertTrue(led.branch_contains(h.b, "dev").on_branch)
-        self.assertEqual(len(gh.requests), 2, "the head of dev, then compare")
+        self.assertEqual([r.full_url for r in gh.requests], [api(branch_path("dev"))])
         no = led.branch_contains(h.c, "dev")  # GitHub does not know C (404): the checkout's answer stands
         self.assertIs(no.on_branch, False)
         self.assertIn("not an ancestor of origin/dev", no.detail)
