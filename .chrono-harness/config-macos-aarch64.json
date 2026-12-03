@@ -75,6 +75,7 @@
       "TBOOK_PYTHON",
       "JAVA_HOME",
       "PLAYWRIGHT_BROWSERS_PATH",
+      "PW_CHROMIUM_PATH",
       "RUSTUP_TOOLCHAIN",
       "DEVELOPER_DIR",
       "SDKROOT",
@@ -1891,7 +1892,8 @@
         "kind": "verified-selected-book-runtime",
         "inputs": [
           "input:macos-publication-runtime",
-          "input:macos-book-runtime"
+          "input:macos-book-runtime",
+          "environment:PW_CHROMIUM_PATH"
         ]
       },
       {
@@ -1900,7 +1902,8 @@
         "kind": "verified-selected-book-runtime",
         "inputs": [
           "input:macos-publication-runtime",
-          "input:macos-book-runtime"
+          "input:macos-book-runtime",
+          "environment:PW_CHROMIUM_PATH"
         ]
       }
     ],

@@ -1963,6 +1963,8 @@
       {
         "config": ".chrono-harness/config-macos-aarch64.json",
         "edges": [
+          {"from": "environment:PW_CHROMIUM_PATH", "kind": "test-execution", "to": "test:tbook"},
+          {"from": "environment:PW_CHROMIUM_PATH", "kind": "test-execution", "to": "test:template-manifest"},
           {"from": "input:macos-book-runtime", "kind": "test-execution", "to": "test:tbook"},
           {"from": "input:macos-book-runtime", "kind": "test-execution", "to": "test:template-manifest"},
           {"from": "input:macos-publication-runtime", "kind": "test-execution", "to": "test:tbook"},
