@@ -382,11 +382,11 @@ _HTML_BLOCK_TAGS = ("address|article|aside|base|basefont|blockquote|body|caption
                     "param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul")
 _HTML_BLOCKS = [
     (re.compile(r"<(?:script|pre|style|textarea)(?=[\s>]|$)", re.I),
-     re.compile(r"</(?:script|pre|style|textarea)>", re.I)),
-    (re.compile(r"<!--"), re.compile(r"-->")),
-    (re.compile(r"<\?"), re.compile(r"\?>")),
-    (re.compile(r"<![A-Za-z]"), re.compile(r">")),
-    (re.compile(r"<!\[CDATA\["), re.compile(r"\]\]>")),
+     re.compile(r"</(?:script|pre|style|textarea)>", re.I).search),
+    (re.compile(r"<!--"), lambda line: "-->" in line),
+    (re.compile(r"<\?"), lambda line: "?>" in line),
+    (re.compile(r"<![A-Za-z]"), lambda line: ">" in line),
+    (re.compile(r"<!\[CDATA\["), lambda line: "]]>" in line),
     (re.compile(r"</?(?:" + _HTML_BLOCK_TAGS + r")(?=[\s/>]|$)", re.I), None),
 ]
 # Block-quote and list-item markers before a line's own text (an HTML block may sit in either).
@@ -656,7 +656,7 @@ def _raw_html_lines(lines: list[str], scan: mdscan.BlockScan) -> list[bool]:
     other indentation of the first line is no container."""
     hidden = scan.hidden
     raw = [False] * len(lines)
-    end: re.Pattern | None = None  # what ends the open HTML block (None: a blank line)
+    end = None  # what ends the open HTML block (None: a blank line)
     inside: list[int] = []  # the containers of the open HTML block (_containers)
     open_ = para = False  # an HTML block goes on; the line before goes on with a paragraph
     para_quotes = 0  # the block quotes of the paragraph's first line
@@ -673,7 +673,7 @@ def _raw_html_lines(lines: list[str], scan: mdscan.BlockScan) -> list[bool]:
                 open_ = False  # its container ended, or a blank line ended it
             else:
                 raw[i] = True
-                open_ = end is None or not end.search(line, pos)
+                open_ = end is None or not end(line[pos:])
                 continue
         stack, pos = _containers(line)
         body = line[pos:]
@@ -705,7 +705,7 @@ def _raw_html_lines(lines: list[str], scan: mdscan.BlockScan) -> list[bool]:
                 m = start.match(text)
                 if m:
                     raw[i], end = True, stop
-                    open_ = stop is None or not stop.search(text, m.end())
+                    open_ = stop is None or not stop(text[m.end():])
                     break
             else:
                 if not para and _TAG_RE.fullmatch(text.rstrip()):  # type 7
