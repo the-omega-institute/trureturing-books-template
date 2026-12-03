@@ -29,14 +29,14 @@ jobs:
         run: |
           sh .chrono-harness/ci/bootstrap.sh
           python3 -m venv .venv
-      - name: Run registered operations and capture actual linker and interpreter inputs
+      - name: Observe the selected compilers and runtime imports
         working-directory: books
         env:
           RUSTUP_TOOLCHAIN: 1.100.0-aarch64-apple-darwin
-        run: python3 ../experiment/.github/observe-macos-selected-inputs.py
+        run: python3 ../experiment/.github/observe-macos-interpreters.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: macos-selected-inputs
+          name: macos-interpreter-inputs
           path: ${{ runner.temp }}/macos-selected-inputs
           retention-days: 3
