@@ -13,7 +13,7 @@ jobs:
       BASE: edb1067fa609fab4d778ec632e1d30906e9a4173
       CANDIDATE: 91dfe0c93ad27b2fb9be02dae01c826ca20ef1ca
       ARTIFACT: chrono-collection-47215737374-1
-      RELEASE: v0.1.14-alpha.1
+      RELEASE: v0.1.14
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
