@@ -160,7 +160,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": null
+      "expected_version": "chrono-judge-ci 0.1.22"
     },
     {
       "id": "chrono-harness",
