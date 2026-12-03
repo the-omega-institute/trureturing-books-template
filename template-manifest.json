@@ -180,7 +180,7 @@
       "mode": "100644"
     },
     ".github/workflows/check.yml": {
-      "sha256": "b01fc18f2b182f26571b025407d3911606a7ffad79727cf6933e8359a617d4c7",
+      "sha256": "a3452cf5c8a7d33357b1550e7cb69c0dc8ca16ce2cd43da615550b02cdd773b5",
       "mode": "100644"
     },
     ".github/workflows/ci.yml": {
@@ -220,7 +220,7 @@
       "mode": "100644"
     },
     ".github/workflows/template-release.yml": {
-      "sha256": "efbc4b89412b5331c25279e9b0571b8500c411b6a695a323baec953fa2a143fb",
+      "sha256": "b682495b1870eb353b05886267c85dcf921726fce508b95a7dc1d406c111a15d",
       "mode": "100644"
     },
     ".github/workflows/template-sync.yml": {
