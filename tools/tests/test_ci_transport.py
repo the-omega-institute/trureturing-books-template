@@ -20,19 +20,32 @@ runner = fixtures.ci_module("run")
 TOOLS = Path(__file__).resolve().parents[1]
 
 
+class BrowserShardTests(unittest.TestCase):
+    def test_runs_the_complete_named_shard(self):
+        selected = ["test_layout.Epub", "test_viz.Keys", "test_viz.Rail"]
+        shards = planner.shards(selected, 2)
+        self.assertEqual(runner.browser_selection(selected, shards, "1/2"), [selected[0], selected[2]])
+        self.assertEqual(runner.browser_selection(selected, shards, "2/2"), [selected[1]])
+        with self.assertRaises(ValueError):
+            runner.browser_selection(selected, shards, "3/3")
+
+    def test_rejects_incomplete_duplicate_and_unplanned_assignments(self):
+        selected = ["test_viz.Keys", "test_viz.Rail"]
+        shards = planner.shards(selected, 2)
+        for items in ([], [selected[0]], ["test_other.Unknown"]):
+            damaged = [shards[0], dict(shards[1], items=items)]
+            with self.subTest(items=items), self.assertRaises(ValueError):
+                runner.browser_selection(selected, damaged, "1/2")
+        with self.assertRaises(ValueError):
+            runner.browser_selection(selected, [shards[0], dict(shards[1], shard="1/2")], "1/2")
+
+
 class PlanOutputBudgetTest(unittest.TestCase):
     setUp = fixtures.AffectedPlanTest.setUp
     git = fixtures.AffectedPlanTest.git
     write = fixtures.AffectedPlanTest.write
     commit = fixtures.AffectedPlanTest.commit
     make_plan = fixtures.AffectedPlanTest.make_plan
-
-    def test_browser_shard_cannot_run_duplicate_empty_or_unplanned_classes(self):
-        selected = ['test_viz.KeysGate', 'test_viz.RailGate']
-        self.assertEqual(runner.browser_selection(selected, selected[:1]), selected[:1])
-        for items in ([], [selected[0], selected[0]], ['test_other.Unknown'], {}, [3]):
-            with self.subTest(items=items), self.assertRaises(ValueError):
-                runner.browser_selection(selected, items)
 
     def test_plain_film_name_is_selected_without_metadata_identifiers(self):
         self.write("books/one/films/explanation/film.json", json.dumps({"title": "Explanation"}))
@@ -51,8 +64,9 @@ class PlanOutputBudgetTest(unittest.TestCase):
         fields = {k: json.loads(v) for k, v in (line.split("=", 1) for line in text.splitlines())}
         self.assertEqual(fields["plan"], original)
         self.assertEqual(plan, original)
-        for field, key in (("build", "exports"), ("viz", "viz"), ("slow", "slow"), ("film", "films"), ('browser', 'browser')):
+        for field, key in (("build", "exports"), ("viz", "viz"), ("slow", "slow"), ("film", "films")):
             self.assertEqual(fields[field + "_matrix"], {"include": plan[key]})
+        self.assertEqual(fields["browser_matrix"], {"shard": [row["shard"] for row in plan["browser"]]})
         for key in ("site", "publish"):
             self.assertEqual(fields[key], plan[key])
         for key, value in plan["tasks"].items():

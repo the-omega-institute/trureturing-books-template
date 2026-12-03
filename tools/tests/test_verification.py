@@ -1289,7 +1289,8 @@ class ExportRegressionWorkflowTests(unittest.TestCase):
         self.assertEqual(browser['with']['browsers'], 'true')
         self.assertEqual(browser['with']['mdbook'], 'true')
         required, = [s for s in browser_steps if 'run.py browser ' in s.get('run', '')]
-        self.assertIn('--items-file "$RUNNER_TEMP/browser.json"', required['run'])
+        self.assertEqual(required['env']['BROWSER_SHARD'], '${{ matrix.shard }}')
+        self.assertIn('--shard "$BROWSER_SHARD"', required['run'])
         self.assertNotIn('continue-on-error', required)
         text = workflow.read_text()
         section = text.split('\n  browser:\n', 1)[1].split('\n  stills:\n', 1)[0]
