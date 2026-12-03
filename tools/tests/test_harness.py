@@ -1,6 +1,7 @@
 """Behaviour at the native FILEMAP and release evidence boundaries."""
 import json
 import os
+import shlex
 from pathlib import Path
 import subprocess
 import tempfile
@@ -31,6 +32,49 @@ def row(path, target="test:tbook"):
 
 
 class FilemapTests(unittest.TestCase):
+    def test_native_file_check_bootstrap_preserves_candidate_instructions(self):
+        profile = json.loads((check.ROOT / ".chrono-harness/ci/github.json").read_text())
+        workflow = (check.ROOT / profile["workflow_path"]).read_text()
+        step = workflow.split("      - name: Bootstrap registered tools\n", 1)[1]
+        command = dedent(step.split("        run: |\n", 1)[1].split("\n      - ", 1)[0])
+        self.assertEqual(shlex.split(command), profile["bootstrap"])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tools = root / "tools"
+            tools.mkdir()
+            policy = root / ".chrono-harness"
+            (policy / "ci").mkdir(parents=True)
+            (root / "CLAUDE.md").write_text("candidate's generated instructions\n")
+            (policy / "template-answers.yml").write_text("repository: fixture/consumer\n")
+            (root / "requirements.txt").touch()
+            (policy / "ci/bootstrap.sh").write_text("printf 'installed\\n' > bootstrap-receipt\n")
+            mutate_rules = ("#!/bin/sh\ncase \" $* \" in\n"
+                            "  *' prepare-template '*|*' sync-rules '*) "
+                            "printf 'regenerated rules\\n' > CLAUDE.md ;;\n"
+                            "esac\n")
+            for name, content in {
+                "python3": "#!/bin/sh\nmkdir -p .venv/bin\ncp \"$0\" .venv/bin/python\n",
+                "mise": mutate_rules,
+                "chrono-instructions": mutate_rules,
+                "chrono-host-bootstrap": mutate_rules,
+            }.items():
+                tool = tools / name
+                # The dependency installer is a no-op after creating the virtualenv.
+                if name == "python3":
+                    content = content.replace("mkdir -p", "[ \"$2\" = venv ] || exit 0\nmkdir -p")
+                tool.write_text(content)
+                tool.chmod(0o755)
+            env = dict(os.environ, PATH=f"{tools}:{os.environ['PATH']}",
+                       GIT_AUTHOR_NAME="fixture", GIT_AUTHOR_EMAIL="fixture@example.com",
+                       GIT_COMMITTER_NAME="fixture", GIT_COMMITTER_EMAIL="fixture@example.com")
+            subprocess.run(["git", "init", "-q"], cwd=root, env=env, check=True)
+            subprocess.run(["git", "add", "CLAUDE.md", ".chrono-harness", "requirements.txt"],
+                           cwd=root, env=env, check=True)
+            subprocess.run(["git", "commit", "-qm", "candidate"], cwd=root, env=env, check=True)
+            subprocess.run(profile["bootstrap"], cwd=root, env=env, check=True)
+            self.assertEqual((root / "bootstrap-receipt").read_text(), "installed\n")
+            self.assertEqual(subprocess.check_output(["git", "diff", "HEAD", "--"], cwd=root, env=env), b"")
+
     def test_harness_reuses_landed_setup_only_for_template_release_tags(self):
         workflow = (check.ROOT / ".github/workflows/check.yml").read_text()
         resolve = workflow.split("  resolve:\n", 1)[1].split("    runs-on:", 1)[0]

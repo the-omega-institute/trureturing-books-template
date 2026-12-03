@@ -1248,7 +1248,7 @@
       "mode": "100644"
     },
     "tools/tests/test_harness.py": {
-      "sha256": "f574b39388e5a0eb73be86b1bfcf0f520da09ee7df8c8fe0ec61b84a74451433",
+      "sha256": "3487f7b4b24804c0d7bfda878847a7ed8b7b55c1d94b2fca890835ae1b88fddc",
       "mode": "100644"
     },
     "tools/tests/test_heading_checks.py": {
