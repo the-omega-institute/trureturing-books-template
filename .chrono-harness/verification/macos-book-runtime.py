@@ -77,10 +77,13 @@ def font_paths() -> set[Path]:
     return paths
 
 
-def verify_selected(*, python_tests: bool, browser_tests: bool, node_tests: bool) -> None:
+def verify_selected(*, python_tests, browser_tests: bool, node_tests: bool) -> None:
     if not any((python_tests, browser_tests, node_tests)):
         return
     manifest = json.loads((HERE / 'macos-book-runtime.json').read_text())
+    full_python = bool(set(python_tests) - set(manifest['stdlib_only']))
+    if not (full_python or browser_tests or node_tests):
+        return
     node_modules = Path('node_modules')
     expected(node_modules, tree_digest(node_modules, local_links=True), manifest['npm'])
     if browser_tests or node_tests:
@@ -97,7 +100,7 @@ def verify_selected(*, python_tests: bool, browser_tests: bool, node_tests: bool
         for name, value in manifest['fonts'].items():
             path = Path(name)
             expected(path, file_digest(path).hex(), value)
-    if python_tests or browser_tests:
+    if full_python or browser_tests:
         if not os.environ.get('TBOOK_MACOS_VERIFIED_WHEELS'):
             raise ValueError('selected Python tests require the registered book wheels in the active virtual environment')
         pandoc = os.environ.get('PANDOC')

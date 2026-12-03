@@ -83,7 +83,7 @@ def run(role: str, command: list[str]) -> int:
             env['TBOOK_MACOS_REGISTERED'] = '1'
             env.pop('TBOOK_MACOS_VERIFIED_WHEELS', None)
             if role == 'node-suite':
-                book_runtime['verify_selected'](python_tests=False, browser_tests=False, node_tests=True)
+                book_runtime['verify_selected'](python_tests=(), browser_tests=False, node_tests=True)
             else:
                 python = book_runtime['selected_python'](Path('.venv/bin/python'), manifest['programs']['python3'])
                 if python:

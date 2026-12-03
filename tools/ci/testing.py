@@ -291,7 +291,7 @@ def local(args):
     if os.environ.get("TBOOK_MACOS_REGISTERED") == "1" and sys.platform == "darwin":
         import runpy
         runtime = runpy.run_path(str(root / ".chrono-harness/verification/macos-book-runtime.py"))
-        runtime["verify_selected"](python_tests=bool(selected["unit_tests"]), browser_tests=bool(browser_tests),
+        runtime["verify_selected"](python_tests=selected["unit_tests"], browser_tests=bool(browser_tests),
                                    node_tests=bool(suites))
     check_layer_manifests(root, selected["layer_manifests"])
     run_tests(selected["unit_tests"])
