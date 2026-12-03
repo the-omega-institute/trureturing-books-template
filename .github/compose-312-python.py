@@ -10,7 +10,7 @@ def git(*args):
     return subprocess.check_output(['git','-c','user.name=Fixture','-c','user.email=fixture@localhost',*args],text=True).strip()
 def call(label,args):
     result=subprocess.run(['chrono-inputs',*map(str,args)],env=env,capture_output=True)
-    (out/(label+'.stdout')).write_bytes(result.stdout[-1800:])
+    (out/(label+'.stdout')).write_bytes(result.stdout)
     (out/(label+'.stderr')).write_bytes(result.stderr)
     print('::notice::'+label+' exit='+str(result.returncode)+' '+result.stderr.decode(errors='replace').strip()[-300:],flush=True)
     return result
@@ -25,9 +25,12 @@ def take(prefix,sha):
 head=git('rev-parse','HEAD')
 cfg=Path('.chrono-harness/config-macos-aarch64.json')
 original=cfg.read_bytes()
+first_parent=git('rev-parse','HEAD^')
+delta=call('selected-range-needs-unit-originals',['capture-delta','--host-root',root,'--config','.chrono-harness/config.json','--base',first_parent,'--candidate',head,'--commit',head,'--output',state/'delta.json'])
+(out/'delta-result.json').write_text(json.dumps({'base':first_parent,'candidate':head,'exit':delta.returncode}))
 base=take('base',head)
-success=True
-for mode,member in [('positive',''),('installer','mac-python-venv-__init__-py'),('manifest','mac-python-pathlib-__init__-py')]:
+success=(delta.returncode==2 and b'selected tests require unit originals' in delta.stderr)
+for mode,member in [('positive',''),('manifest','macos-publication-runtime')]:
     git('switch','--detach',head)
     if member:
         data=json.loads(original)

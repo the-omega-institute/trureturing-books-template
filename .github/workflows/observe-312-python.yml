@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: books
-          ref: 9bd9afd9d74d1047c0f3b3660d58a83c39cf2711
+          ref: b84b97dae05fe6f655b1b1e74ee1e39194f2849e
           fetch-depth: 0
           persist-credentials: false
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
@@ -37,6 +37,12 @@ jobs:
         env:
           RUSTUP_TOOLCHAIN: 1.100.0-aarch64-apple-darwin
         run: python3 ../observation/.github/accept-312-selected.py
+      - name: Check native capture, pair and compose against changed required bytes
+        if: ${{ !cancelled() }}
+        working-directory: books
+        env:
+          RUSTUP_TOOLCHAIN: 1.100.0-aarch64-apple-darwin
+        run: python3 ../observation/.github/compose-312-python.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
