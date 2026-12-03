@@ -76,7 +76,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
-      "sha256": "c75d94387872d98347b6aaad82feb1ae7bc02e2bcc95d8a0c4c89c715c55f266",
+      "sha256": "6a8e7220f8c84df2f69fa2e3d0e57bb4c381cd9b04512e37514a9c15688c150d",
       "mode": "100644"
     },
     ".chrono-harness/verification/publication_boundary.rs": {
@@ -244,7 +244,7 @@
       "mode": "120000"
     },
     "CLAUDE.md": {
-      "sha256": "a3f192f6a52a56b34935c5b5f62a5c31143f9b5d09b35adc42f61f6a5eaf5c95",
+      "sha256": "45548c46b417baa1beb342481dd9f85d11d840b80c952428da5847177ff38ac7",
       "mode": "100644"
     },
     "CONTRIBUTING.md": {

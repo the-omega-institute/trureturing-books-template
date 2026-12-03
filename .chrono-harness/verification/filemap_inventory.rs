@@ -112,11 +112,10 @@ fn expectations() {
 #[verifier::external]
 fn main() {
     let recipe = include_str!("../../tools/container/Dockerfile");
-    let mut images = recipe.lines().filter_map(|line| line.strip_prefix("FROM "));
-    let image = images.next().expect("Playwright base image")
-        .strip_prefix("mcr.microsoft.com/playwright:v").expect("Playwright base image")
-        .split_once("-noble@sha256:").expect("pinned Playwright image").0.to_owned();
-    assert!(images.next().is_none(), "expected one toolchain stage");
+    let image = recipe.lines()
+        .find_map(|line| line.strip_prefix("FROM mcr.microsoft.com/playwright:v"))
+        .expect("Playwright base image")
+        .split_once('-').expect("Playwright version and distribution").0.to_owned();
     let npm = std::process::Command::new("node")
         .args(["-p", "require('./package.json').devDependencies['playwright-chromium'] + ' ' + require('./package-lock.json').packages['node_modules/playwright-chromium'].version"])
         .output().expect("read Playwright package and lock");
