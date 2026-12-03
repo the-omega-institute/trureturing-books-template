@@ -52,6 +52,45 @@ class FilemapTests(unittest.TestCase):
                     self.assertEqual(output.read_text(), "template-release=true\n"
                                      if tag in ("v1.33.2", "v2.0.0-rc.1") else "")
 
+    def test_macos_installation_uses_the_actual_setup_inputs_and_git_range(self):
+        workflow = (check.ROOT / ".github/workflows/check.yml").read_text()
+        step = workflow.split("      - name: Select macOS installation\n", 1)[1]
+        script = dedent(step.split("        run: |\n", 1)[1].split("\n  macos:", 1)[0])
+        stub = r"""
+git() {
+    [[ "$1 $2 $3" == "diff --quiet --no-renames" && "$4" == "$EXPECT_BASE" && "$5" == "$GITHUB_SHA" && "$6" == "--" ]] || return 98
+    shift 6
+    if [[ "$DIFF_ERROR" == true ]]; then return 128; fi
+    local input
+    for input in "$@"; do
+        if [[ "$CHANGED" == "$input" || "$CHANGED" == "$input/"* ]]; then return 1; fi
+    done
+    return 0
+}
+"""
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "output"
+            def run(event="pull_request", path="README.md", before="push-base", ref_type="branch", error=False):
+                output.write_text("")
+                result = subprocess.run(
+                    ["bash", "-eu", "-c", stub + script], capture_output=True, text=True,
+                    env=dict(os.environ, GITHUB_EVENT_NAME=event, GITHUB_REF_TYPE=ref_type,
+                             GITHUB_OUTPUT=str(output), GITHUB_SHA="candidate", BEFORE=before,
+                             EXPECT_BASE="candidate^1" if event == "pull_request" else before,
+                             CHANGED=path, DIFF_ERROR=str(error).lower()))
+                return result.returncode, output.read_text().strip()
+            self.assertEqual(run(), (0, "required=false"))
+            for path in (".github/actions/harness-tools/action.yml", ".chrono-harness/install-tools.sh",
+                         ".chrono-harness/check-template-host.sh", ".github/workflows/check.yml",
+                         ".config/mise/conf.d/chrono-harness.toml"):
+                with self.subTest(path=path):
+                    self.assertEqual(run(path=path), (0, "required=true"))
+            self.assertEqual(run("push"), (0, "required=false"))
+            self.assertEqual(run("push", before="0" * 40), (0, "required=true"))
+            self.assertEqual(run("push", ref_type="tag"), (0, "required=true"))
+            self.assertEqual(run("workflow_dispatch"), (0, "required=true"))
+            self.assertEqual(run(error=True), (128, ""))
+
     def test_native_file_check_installs_only_tools_for_selected_tests(self):
         args = SimpleNamespace(base="HEAD^", full=False, list=False, slow=False)
         npm = ["npm", "ci", "--no-audit", "--no-fund"]
