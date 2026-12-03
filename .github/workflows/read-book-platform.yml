@@ -43,8 +43,51 @@ jobs:
           out.write_text(json.dumps({'tools':payload,'venv':wheels},indent=2))
           print(out.read_text())
           PY
+      - name: Install the actual publishing action on the supported Linux runner
+        if: runner.os == 'Linux'
+        uses: ./.github/actions/setup
+        with:
+          browsers: 'true'
+          fonts: 'true'
+          mdbook: 'true'
+      - name: Install the book's pinned browser and fonts on macOS
+        if: runner.os == 'macOS'
+        run: |
+          npm ci --no-audit --no-fund
+          npx --no-install playwright install chromium
+          bash tools/fetch-fonts.sh
+      - name: Observe the actual package, browser, and font inputs
+        run: |
+          set -euo pipefail
+          .venv/bin/python -m pip install --ignore-installed --dry-run --report "$RUNNER_TEMP/wheels.json" -r requirements.txt
+          node --input-type=module -e 'import {chromium} from "playwright-chromium"; process.stdout.write(chromium.executablePath())' > "$RUNNER_TEMP/chromium-path"
+          (fc-list --format '%{file}\n' || true) > "$RUNNER_TEMP/fc-files"
+          .venv/bin/python - <<'PYDATA'
+          import hashlib, json, os, pathlib, subprocess, sys
+          from importlib import metadata
+          from urllib.parse import unquote, urlparse
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          def digest(path):
+              with path.open('rb') as stream:
+                  return hashlib.file_digest(stream, 'sha256').hexdigest()
+          def row(path):return {'path':str(path),'sha256':digest(path),'bytes':path.stat().st_size}
+          browser=pathlib.Path((root/'chromium-path').read_text())
+          packages={}
+          for package in metadata.distributions():
+              members=[f for f in (package.files or []) if f.hash and package.locate_file(f).is_file()]
+              packages[package.metadata['Name']]={'version':package.version,'recorded_members':len(members),'bytes':sum(package.locate_file(f).stat().st_size for f in members)}
+          wheels=[{'name':r['metadata']['name'],'version':r['metadata']['version'],'file':unquote(urlparse(r['download_info']['url']).path.rsplit('/',1)[-1]),'sha256':r['download_info']['archive_info']['hashes']['sha256']} for r in json.loads((root/'wheels.json').read_text())['install']]
+          font_paths={pathlib.Path(f) for f in (root/'fc-files').read_text().splitlines() if pathlib.Path(f).is_file()}
+          npm_files=[p for p in pathlib.Path('node_modules').rglob('*') if p.is_file() and not p.is_symlink()]
+          report={'python':sys.version,'packages':packages,'wheels':wheels,'npm':{'registered':len(json.loads(pathlib.Path('package-lock.json').read_text())['packages']),'files':len(npm_files),'bytes':sum(p.stat().st_size for p in npm_files)},'chromium':row(browser),'project_fonts':[row(p) for p in sorted(pathlib.Path('.cache/fonts').glob('*tf'))], 'system_fonts':{'count':len(font_paths),'bytes':sum(p.stat().st_size for p in font_paths)}}
+          (root/'publication-inputs.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          PYDATA
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
         with:
           name: tools-${{ matrix.platform }}
-          path: ${{ runner.temp }}/platform.json
+          path: |
+            ${{ runner.temp }}/platform.json
+            ${{ runner.temp }}/publication-inputs.json
           retention-days: 2
