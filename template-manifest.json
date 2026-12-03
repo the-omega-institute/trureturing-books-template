@@ -32,7 +32,7 @@
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
-      "sha256": "38fc3c45643445d7fd115436f2234646ecc8fa5ce9f2fa4dcf9334c9adcc55d2",
+      "sha256": "2e45ca7fbc7bf3f24ccd9fed7fd87c094ad7d2daaa4057c393cee87406188b36",
       "mode": "100644"
     },
     ".chrono-harness/install-tools.sh": {
@@ -40,7 +40,7 @@
       "mode": "100644"
     },
     ".chrono-harness/judges.json": {
-      "sha256": "6fa04443a281ad0b9a8c91c8f3908ff661eb8c6616a12bea81753a447f100901",
+      "sha256": "a5f8fb33501c7c91bababfa46b2b377ab99b15061099ea6ce37456356d53db21",
       "mode": "100644"
     },
     ".chrono-harness/pr-policy.json": {
@@ -216,7 +216,7 @@
       "mode": "100644"
     },
     ".config/mise/conf.d/chrono-harness.toml": {
-      "sha256": "7cfbfc784e2923e9f5f875c8f96de2014abbd826bb33ac1c2ccb8393a8523636",
+      "sha256": "8c7376a1389d039d0cfa2835fda7a76071358629f5384f1a816893c7c7d7881f",
       "mode": "100644"
     },
     ".config/mise/conf.d/selected-chrono-harness.toml": {
@@ -264,7 +264,7 @@
       "mode": "100644"
     },
     ".github/actions/harness-tools/action.yml": {
-      "sha256": "fd6d889079390aa2f6590bde018e6d02937ea06bc0054fd64996db350ddb1dfa",
+      "sha256": "f635f30919bd54f48e784e74eb876ab8f6e6edd769c96a106076e3a681dc554e",
       "mode": "100644"
     },
     ".github/actions/resolve-lock/action.yml": {
