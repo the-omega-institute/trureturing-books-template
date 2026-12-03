@@ -1557,8 +1557,16 @@ npx() {
                 self.assertEqual(list(root.glob("apt-*")), [])
 
     def test_system_package_installation_has_apt_deadlines(self):
-        install = next(step["run"] for step in action_steps("setup")
-                       if step.get("name") == "Install system fonts and ffmpeg")
+        steps = action_steps("setup")
+        chromium = next(s for s in steps if s.get("name") == "Install Chromium for Playwright")
+        packages = next(s for s in steps if s.get("name") == "Install system fonts and ffmpeg")
+        self.assertLess(steps.index(chromium), steps.index(packages))
+        condition = packages["env"]["APT_INDEX_READY"]
+        for system, outcome, ready in (("Linux", "success", True), ("Linux", "skipped", False),
+                                       ("Linux", "failure", False), ("macOS", "success", False)):
+            context = {"runner.os": system, f"steps.{chromium['id']}.outcome": outcome}
+            self.assertEqual(gha_if(condition, event="push", ref="refs/heads/main", context=context), ready)
+        install = packages["run"]
         stand_ins = r"""
 sudo() {
     [[ "$1 $2 $3 $4" == "timeout --kill-after=15s 8m apt-get" ]]
@@ -1574,18 +1582,20 @@ fc-cache() {
     [[ "$*" == "-f" ]] && touch refreshed-fonts
 }
 """
-        for phase in ("", "update", "install"):
-            with self.subTest(failing_phase=phase), tempfile.TemporaryDirectory() as directory:
+        for ready, phase in ((False, ""), (False, "update"), (False, "install"), (True, ""), (True, "install")):
+            with self.subTest(index_ready=ready, failing_phase=phase), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
-                result = run_bash(stand_ins + install, root, {"FONTS": "true", "FILMS": "true", "FAIL_PHASE": phase})
+                result = run_bash(stand_ins + install, root, {"FONTS": "true", "FILMS": "true", "FAIL_PHASE": phase,
+                                                              "APT_INDEX_READY": str(ready).lower()})
                 self.assertEqual(result.returncode, 124 if phase else 0, result.stderr)
                 calls = (root / "apt-calls").read_text().splitlines()
-                self.assertEqual(calls[0], "update -qq")
-                self.assertEqual(len(calls), 1 if phase == "update" else 2)
+                expected = [] if ready else ["update"]
                 if phase != "update":
-                    self.assertTrue(calls[1].startswith("install -y -qq --no-install-recommends "))
-                    self.assertIn("fonts-noto-cjk", calls[1].split())
-                    self.assertIn("ffmpeg", calls[1].split())
+                    expected.append("install")
+                    self.assertTrue(calls[-1].startswith("install -y -qq --no-install-recommends "))
+                    self.assertIn("fonts-noto-cjk", calls[-1].split())
+                    self.assertIn("ffmpeg", calls[-1].split())
+                self.assertEqual([call.split()[0] for call in calls], expected)
                 self.assertEqual((root / "refreshed-fonts").exists(), not phase)
 
     def test_films_render_once_per_change(self):
