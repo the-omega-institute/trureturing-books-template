@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: books
-          ref: 585f5d0c6c9cb7c5e2b1553f6f7dc330aae577d2
+          ref: c3d179308dfbcff220a479014968e02394ee60a0
           fetch-depth: 0
           persist-credentials: false
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
@@ -29,10 +29,6 @@ jobs:
         run: |
           sh .chrono-harness/ci/bootstrap.sh
           python3 -m venv .venv
-          .venv/bin/python -m pip install -r requirements.txt
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --no-audit --no-fund
-          bash tools/fetch-fonts.sh
-          ./node_modules/.bin/playwright install chromium
       - name: Exercise the registered macOS operations and damaged Git runtime input
         working-directory: books
         env:
@@ -41,6 +37,6 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: macos-current-template-and-inputs
+          name: macos-final-registration-inputs
           path: ${{ runner.temp }}/macos-selected-inputs
           retention-days: 3
