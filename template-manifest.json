@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "ce51da38ffb44758aaf521ad2b4575ca201a722b60b49aa1b65bfbbdd69856a5",
+      "sha256": "324af14827400cfdfd9a056cd812f566a83077d3f71660d0420342986fa38266",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -36,7 +36,7 @@
       "mode": "100644"
     },
     ".chrono-harness/config-linux-x86_64.json": {
-      "sha256": "37f8455e78249eee031be93f33a9e8a3a76b4d75d75c3c359c13de95cf9fd7c1",
+      "sha256": "0e2625f5aec9c1ea471003180610aa7cbb660d2e0ef20cfee26c391e2ebd8783",
       "mode": "100644"
     },
     ".chrono-harness/config-macos-aarch64.json": {
@@ -64,7 +64,7 @@
       "mode": "100644"
     },
     ".chrono-harness/projects.json": {
-      "sha256": "f90e67cfe0867fe7e72ffdca571a0dceba7583ccdb2dc05c21538ff880fd630d",
+      "sha256": "3d5ff134244d3207d459bf6bd75a97b2c9083549c5601b10fef177cf3df8cd5f",
       "mode": "100644"
     },
     ".chrono-harness/rules.json": {
@@ -88,7 +88,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/check.sh": {
-      "sha256": "1f12e541ddd33b5ae52340477088cb7359056b7b1e8ac8da55515214049be4f7",
+      "sha256": "0f79d8b3aea3a14fe47bb8b659e11142d8cab207a5edff7cd49c2f07462d9758",
       "mode": "100644"
     },
     ".chrono-harness/verification/copier-requirements.txt": {
@@ -271,12 +271,24 @@
       "sha256": "df589132adc2bffab1c36e8c88a7c4c733d40df245f7266e9ce3884502baedfd",
       "mode": "100644"
     },
+    ".chrono-harness/verification/proof-runtime.sh": {
+      "sha256": "8425ea3eabf9ceec74c229e4765acfa3a3844df72427f2f121956b7c00463c37",
+      "mode": "100644"
+    },
     ".chrono-harness/verification/publication_boundary.rs": {
       "sha256": "7f9ee92eec9cf684bfc842d9fd3b4dee3480862835879ec07bc4252792df7685",
       "mode": "100644"
     },
     ".chrono-harness/verification/template_setup.rs": {
       "sha256": "bc77f4eca2fb0453fefcc917fcce31003b2a4515113b38790c215015ccccb545",
+      "mode": "100644"
+    },
+    ".chrono-harness/verification/ubuntu-proof-runtime.json": {
+      "sha256": "74c77ec7bf766c1cc26a7584c5f0bce47a757123a4a49eebfa8f2f3779d63e87",
+      "mode": "100644"
+    },
+    ".chrono-harness/verification/ubuntu-proof-runtime.py": {
+      "sha256": "b9fcf2674b92b247e4ab581a8669e8839da340d69c97648f2846588c92bf679a",
       "mode": "100644"
     },
     ".chrono-harness/workflow.json": {
