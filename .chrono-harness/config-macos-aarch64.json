@@ -77,6 +77,7 @@
       "PLAYWRIGHT_BROWSERS_PATH",
       "RUSTUP_TOOLCHAIN",
       "DEVELOPER_DIR",
+      "SDKROOT",
       "RUNNER_TEMP",
       "CHRONO_CI_DETECTION",
       "CHRONO_CI_NEEDS",
@@ -1379,7 +1380,8 @@
           "environment:GITHUB_RUN_ID",
           "environment:GITHUB_RUN_ATTEMPT",
           "environment:GITHUB_JOB",
-          "environment:GH_TOKEN"
+          "environment:GH_TOKEN",
+          "environment:SDKROOT"
         ]
       },
       {
@@ -1420,7 +1422,8 @@
           "environment:PLAYWRIGHT_BROWSERS_PATH",
           "environment:RUSTUP_TOOLCHAIN",
           "environment:DEVELOPER_DIR",
-          "environment:RUNNER_TEMP"
+          "environment:RUNNER_TEMP",
+          "environment:SDKROOT"
         ]
       },
       {
@@ -1596,7 +1599,9 @@
           "input:sdk-usr-lib-system-libsystem-symptoms-tbd",
           "input:sdk-usr-lib-system-libsystem-trace-tbd",
           "input:sdk-usr-lib-system-libunwind-tbd",
-          "input:sdk-usr-lib-system-libxpc-tbd"
+          "input:sdk-usr-lib-system-libxpc-tbd",
+          "environment:DEVELOPER_DIR",
+          "environment:SDKROOT"
         ]
       },
       {
@@ -1668,7 +1673,9 @@
           "input:sdk-usr-lib-system-libsystem-symptoms-tbd",
           "input:sdk-usr-lib-system-libsystem-trace-tbd",
           "input:sdk-usr-lib-system-libunwind-tbd",
-          "input:sdk-usr-lib-system-libxpc-tbd"
+          "input:sdk-usr-lib-system-libxpc-tbd",
+          "environment:DEVELOPER_DIR",
+          "environment:SDKROOT"
         ]
       },
       {
@@ -1740,7 +1747,9 @@
           "input:sdk-usr-lib-system-libsystem-symptoms-tbd",
           "input:sdk-usr-lib-system-libsystem-trace-tbd",
           "input:sdk-usr-lib-system-libunwind-tbd",
-          "input:sdk-usr-lib-system-libxpc-tbd"
+          "input:sdk-usr-lib-system-libxpc-tbd",
+          "environment:DEVELOPER_DIR",
+          "environment:SDKROOT"
         ]
       },
       {
@@ -1825,7 +1834,9 @@
           "input:sdk-usr-lib-system-libsystem-symptoms-tbd",
           "input:sdk-usr-lib-system-libsystem-trace-tbd",
           "input:sdk-usr-lib-system-libunwind-tbd",
-          "input:sdk-usr-lib-system-libxpc-tbd"
+          "input:sdk-usr-lib-system-libxpc-tbd",
+          "environment:DEVELOPER_DIR",
+          "environment:SDKROOT"
         ]
       },
       {

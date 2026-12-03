@@ -3320,6 +3320,41 @@
             "from": "input:sdk-usr-lib-system-libxpc-tbd",
             "kind": "test-execution",
             "to": "test:copier-install"
+          },
+          {
+            "from": "environment:SDKROOT",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "environment:DEVELOPER_DIR",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "environment:SDKROOT",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "environment:DEVELOPER_DIR",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "environment:SDKROOT",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "environment:DEVELOPER_DIR",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "environment:SDKROOT",
+            "kind": "test-execution",
+            "to": "test:copier-install"
           }
         ]
       }
