@@ -1,5 +1,6 @@
 """Capture Python's imported files and the dynamic libraries of its native modules."""
 from pathlib import Path
+import ensurepip
 import hashlib
 import json
 import os
@@ -59,9 +60,31 @@ for name in ("inspect.installed-templates", "verify.copier-install"):
                 if "/site-packages/" in raw: private.add(raw.split("/site-packages/",1)[1])
         (evidence/(name+".members.json")).write_text(json.dumps(rows,indent=2,sort_keys=True))
         (evidence/(name+".wheel-members.json")).write_text(json.dumps(sorted(private)))
-        for exe in [Path(sys.executable).resolve(), *[Path(path) for path in rows if path.endswith((".so", ".dylib"))]]:
-            result_dylib=subprocess.run(["otool","-L",str(exe)],capture_output=True,text=True)
-            with (evidence/(name+".dylibs")).open("a") as f: f.write(result_dylib.stdout)
+        native = {str(Path(sys.executable).resolve()), *[p for p in rows if p.endswith((".so",".dylib"))]}
+        libraries = {}
+        checked = set()
+        while native:
+            raw = native.pop()
+            if raw in checked:
+                continue
+            checked.add(raw)
+            path = Path(raw)
+            if path.is_file():
+                listing = subprocess.check_output(["otool","-L",str(path)], text=True)
+                for dep in listing.splitlines()[1:]:
+                    dep = dep.strip().split(" (compatibility version")[0]
+                    if dep.startswith("/opt/homebrew/"):
+                        library = Path(dep).resolve()
+                        if dep not in libraries:
+                            with library.open("rb") as f:
+                                libraries[dep]={"resolved":str(library),"sha256":hashlib.file_digest(f,"sha256").hexdigest()}
+                        native.add(str(library))
+        if name == "verify.copier-install":
+            with ensurepip._get_pip_whl_path_ctx() as wheel:
+                wheel = Path(wheel).resolve()
+                with wheel.open("rb") as f:
+                    libraries[str(wheel)] = {"resolved":str(wheel), "sha256":hashlib.file_digest(f,"sha256").hexdigest()}
+        (evidence/(name+".libraries.json")).write_text(json.dumps(libraries,indent=2,sort_keys=True))
         status[name]={"exit":result.returncode,"processes":len(list(dest.glob("*.json"))),"files":len(rows),"wheel_files":len(private)}
         print(name,status[name],flush=True)
         failed |= bool(result.returncode)
