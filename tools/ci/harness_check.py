@@ -186,6 +186,8 @@ def main():
             subprocess.run(["/opt/homebrew/bin/python3", "-I", "-S", "-B", "-X", "pycache_prefix=/dev/null",
                             ".chrono-harness/verification/macos-runtime.py", "template-manifest", *command],
                            cwd=ROOT, check=True)
+        elif sys.platform == "darwin":
+            subprocess.run(command, cwd=ROOT, check=True, env={**os.environ, "TBOOK_VERIFY_MACOS_VIZ_BROWSER": "1"})
         else:
             subprocess.run(command, cwd=ROOT, check=True)
         return

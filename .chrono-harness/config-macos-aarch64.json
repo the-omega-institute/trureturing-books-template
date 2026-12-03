@@ -1255,7 +1255,7 @@
         "id": "macos-publication-runtime",
         "location": ".chrono-harness/verification/macos-runtime.json",
         "presence": "present",
-        "sha256": "04d0581fbc87a841a9d588757565738e0b370f602f2d5467f9507c96317612e0"
+        "sha256": "89ae705ef17b23ba73e3ea3053fd9dc4fb96371377400f3f08e1c17938c8ce5c"
       }
     ],
     "credential_environment": [
@@ -1880,6 +1880,22 @@
         "inputs": [
           "input:macos-publication-runtime"
         ]
+      },
+      {
+        "id": "tbook-visualization-browser",
+        "consumer": "test:tbook",
+        "kind": "verified-native-visualization-browser",
+        "inputs": [
+          "input:macos-publication-runtime"
+        ]
+      },
+      {
+        "id": "template-manifest-visualization-browser",
+        "consumer": "test:template-manifest",
+        "kind": "verified-native-visualization-browser",
+        "inputs": [
+          "input:macos-publication-runtime"
+        ]
       }
     ],
     "scope": "selected-tests",
@@ -1974,7 +1990,8 @@
           "consumer": "test:tbook",
           "domains": [
             "tbook-runtime",
-            "execution-environment"
+            "execution-environment",
+            "visualization-browser"
           ]
         },
         {
@@ -1982,7 +1999,8 @@
           "domains": [
             "template-manifest-runtime",
             "template-manifest-inspection-runtime",
-            "execution-environment"
+            "execution-environment",
+            "visualization-browser"
           ]
         },
         {
@@ -2234,6 +2252,24 @@
             "copier-installer-wheels"
           ],
           "reason": "Pip verifies each permitted binary distribution against the registered lock."
+        },
+        {
+          "consumer": "test:tbook",
+          "domain": "visualization-browser",
+          "state": "bound",
+          "bindings": [
+            "tbook-visualization-browser"
+          ],
+          "reason": "The visualization launcher checks its Chromium installation and measured system fallback fonts when the selected operation opens a browser."
+        },
+        {
+          "consumer": "test:template-manifest",
+          "domain": "visualization-browser",
+          "state": "bound",
+          "bindings": [
+            "template-manifest-visualization-browser"
+          ],
+          "reason": "The visualization launcher checks its Chromium installation and measured system fallback fonts when the selected operation opens a browser."
         }
       ]
     }

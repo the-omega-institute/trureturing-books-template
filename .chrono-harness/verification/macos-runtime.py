@@ -62,6 +62,28 @@ def verify(role: str, manifest: dict) -> None:
         raise ValueError(f'{stdlib["path"]}: expected SHA-256 {stdlib["sha256"]}, got {actual}')
 
 
+def visualization_browser(manifest: dict) -> Path:
+    profile = manifest['visualization_chromium']
+    configured = os.environ.get('PW_CHROMIUM_PATH')
+    cache = os.environ.get('PLAYWRIGHT_BROWSERS_PATH')
+    if configured:
+        executable = Path(configured).resolve()
+    else:
+        if cache == '0':
+            root = HERE.parents[1] / 'node_modules/playwright-core/.local-browsers'
+        elif cache:
+            root = Path(os.environ.get('INIT_CWD', os.curdir)) / cache
+        else:
+            root = Path.home() / 'Library/Caches/ms-playwright'
+        executable = (root / profile['path']).resolve()
+    for name, expected in {**profile['files'], **profile['system_fonts']}.items():
+        path = executable if name == Path(profile['path']).name else executable.parent / name
+        actual = digest(path)
+        if actual != expected:
+            raise ValueError(f'{path}: expected SHA-256 {expected}, got {actual}')
+    return executable
+
+
 def run(role: str, command: list[str]) -> int:
     manifest = json.loads((HERE / 'macos-runtime.json').read_text())
     verify(role, manifest)
@@ -80,9 +102,12 @@ def run(role: str, command: list[str]) -> int:
 
 
 if __name__ == '__main__':
-    if len(sys.argv) < 3:
-        raise SystemExit('usage: macos-runtime.py OPERATION COMMAND [ARG ...]')
     try:
+        if sys.argv[1:] == ['visualization-browser']:
+            print(visualization_browser(json.loads((HERE / 'macos-runtime.json').read_text())))
+            sys.exit(0)
+        if len(sys.argv) < 3:
+            raise SystemExit('usage: macos-runtime.py OPERATION COMMAND [ARG ...]')
         sys.exit(run(sys.argv[1], sys.argv[2:]))
     except (KeyError, OSError, ValueError) as exc:
         raise SystemExit(f'{sys.argv[1]}: {exc}') from exc

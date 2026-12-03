@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "e5a633fb92272d5af8bdc530b8891069fe24dbefe32ab6fb863681bf59c5cdd9",
+      "sha256": "bf29a7d953896ee068b0edfb1ab61cf20a82ddba2207ed83e2266ba4ed1c9ab4",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -40,7 +40,7 @@
       "mode": "100644"
     },
     ".chrono-harness/config-macos-aarch64.json": {
-      "sha256": "14926af4f02433faa515c938e5cb5c0911a5096a7cb7c4fb3b88b76bd5e6d0dc",
+      "sha256": "fb9c943c2ae99167f218db482e60859f0d836c2279ac36078b5597fa9c89cad8",
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
@@ -268,11 +268,11 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/macos-runtime.json": {
-      "sha256": "04d0581fbc87a841a9d588757565738e0b370f602f2d5467f9507c96317612e0",
+      "sha256": "89ae705ef17b23ba73e3ea3053fd9dc4fb96371377400f3f08e1c17938c8ce5c",
       "mode": "100644"
     },
     ".chrono-harness/verification/macos-runtime.py": {
-      "sha256": "d27110a1325a9c392e02289b75b485efb5c8fdc186a5f40abbdd6387e0b9f865",
+      "sha256": "b6653afd34264b7bd1ceb6ee1ae9f3fc78c14b650e26cca16fbd585e461b9c8c",
       "mode": "100644"
     },
     ".chrono-harness/verification/markup.rs": {
@@ -972,7 +972,7 @@
       "mode": "100644"
     },
     "tools/ci/harness_check.py": {
-      "sha256": "8db07c200d7fdc43220786e13acf79d70ef3840be457a0f13cebcacfde955b7e",
+      "sha256": "702e1430ed86c9acc8d0f678a748e76e5355af7ce970f312e8a4766efa7dc414",
       "mode": "100644"
     },
     "tools/ci/harness_release.py": {
@@ -1116,7 +1116,7 @@
       "mode": "100644"
     },
     "tools/node/viz-common.mjs": {
-      "sha256": "be8e9d2ca53686853772372c82b9d17c409b33e69ec86e1d54a6f28f0ffde7ef",
+      "sha256": "efab37bd69e2afa9f74b857e132df8ce755bc186821d34033d85205f4a27842f",
       "mode": "100644"
     },
     "tools/node/viz-new.mjs": {
@@ -1456,7 +1456,7 @@
       "mode": "100644"
     },
     "tools/tests/test_harness.py": {
-      "sha256": "5c1c43238fe899a0ba006c6607063d3166bd6f259a73058200796abf5949ab07",
+      "sha256": "3b2e0e2e1852b250a478f2c9ae4baa653138788043d3aea28c161cc228e0ae58",
       "mode": "100644"
     },
     "tools/tests/test_heading_checks.py": {

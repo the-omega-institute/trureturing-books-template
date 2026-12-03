@@ -10,7 +10,7 @@
 // Pages reference the runtime as ../assets/… and the hub as ../ (relative links only).
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { bookDirs, hiddenBy, hiddenError, hidePatterns } from './slides-lib.mjs';
 import { readTrureturingLock } from './trureturing-lock.mjs';
@@ -196,7 +196,13 @@ export function localFontsCss(prefix) {
 /** Launch options: PW_CHROMIUM_PATH overrides Playwright's own browser download. */
 export function chromiumOptions(extraArgs = []) {
   const opts = { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...extraArgs] };
-  if (process.env.PW_CHROMIUM_PATH) opts.executablePath = process.env.PW_CHROMIUM_PATH;
+  if (process.platform === 'darwin' && process.env.TBOOK_VERIFY_MACOS_VIZ_BROWSER === '1') {
+    const verifier = path.join(CODE_ROOT, '.chrono-harness', 'verification', 'macos-runtime.py');
+    opts.executablePath = execFileSync('/opt/homebrew/bin/python3',
+      ['-I', '-S', '-B', '-X', 'pycache_prefix=/dev/null', verifier, 'visualization-browser'], { encoding: 'utf8' }).trim();
+  } else if (process.env.PW_CHROMIUM_PATH) {
+    opts.executablePath = process.env.PW_CHROMIUM_PATH;
+  }
   return opts;
 }
 export async function loadChromium() {

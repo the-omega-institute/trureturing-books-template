@@ -34,6 +34,21 @@ def row(path, target="test:tbook"):
 
 
 class ProofRuntimeTests(unittest.TestCase):
+    def test_visualization_uses_the_selected_browser_and_checks_its_font(self):
+        runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/macos-runtime.py"))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            browser, font = root / "browser", root / "font"
+            browser.write_bytes(b"browser")
+            font.write_bytes(b"font")
+            profile = {"path": "default/browser", "files": {"browser": hashlib.sha256(b"browser").hexdigest()},
+                       "system_fonts": {str(font): hashlib.sha256(b"font").hexdigest()}}
+            with patch.dict(os.environ, PW_CHROMIUM_PATH=str(browser)):
+                self.assertEqual(runtime["visualization_browser"]({"visualization_chromium": profile}), browser.resolve())
+                font.write_bytes(b"Font")
+                with self.assertRaisesRegex(ValueError, "font: expected SHA-256"):
+                    runtime["visualization_browser"]({"visualization_chromium": profile})
+
     def test_macos_standard_library_requires_the_registered_source_bytes(self):
         runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/macos-runtime.py"))
         with tempfile.TemporaryDirectory() as directory:
