@@ -543,7 +543,32 @@
           "input:installed-inputs",
           "tool:git",
           "environment:PATH",
-          "environment:HOME"
+          "environment:HOME",
+          "environment:TMPDIR",
+          "environment:MISE_DATA_DIR",
+          "environment:MISE_CACHE_DIR",
+          "environment:MISE_STATE_DIR",
+          "environment:MISE_TRUSTED_CONFIG_PATHS",
+          "environment:RUSTUP_HOME",
+          "environment:CARGO_HOME",
+          "environment:CHRONO_CHECK_SOURCE",
+          "environment:GITHUB_EVENT_NAME",
+          "environment:GITHUB_EVENT_PATH",
+          "environment:CHRONO_WORKFLOW_REVISION",
+          "environment:GITHUB_REPOSITORY",
+          "environment:PANDOC",
+          "environment:TBOOK_PYTHON",
+          "environment:JAVA_HOME",
+          "environment:PLAYWRIGHT_BROWSERS_PATH",
+          "environment:RUSTUP_TOOLCHAIN",
+          "environment:DEVELOPER_DIR",
+          "environment:RUNNER_TEMP",
+          "environment:CHRONO_CI_DETECTION",
+          "environment:CHRONO_CI_NEEDS",
+          "environment:GITHUB_RUN_ID",
+          "environment:GITHUB_RUN_ATTEMPT",
+          "environment:GITHUB_JOB",
+          "environment:GH_TOKEN"
         ]
       },
       {
@@ -569,7 +594,22 @@
           "environment:GITHUB_RUN_ID",
           "environment:GITHUB_RUN_ATTEMPT",
           "environment:GITHUB_JOB",
-          "environment:GH_TOKEN"
+          "environment:GH_TOKEN",
+          "environment:TMPDIR",
+          "environment:MISE_DATA_DIR",
+          "environment:MISE_CACHE_DIR",
+          "environment:MISE_STATE_DIR",
+          "environment:MISE_TRUSTED_CONFIG_PATHS",
+          "environment:RUSTUP_HOME",
+          "environment:CARGO_HOME",
+          "environment:CHRONO_CHECK_SOURCE",
+          "environment:PANDOC",
+          "environment:TBOOK_PYTHON",
+          "environment:JAVA_HOME",
+          "environment:PLAYWRIGHT_BROWSERS_PATH",
+          "environment:RUSTUP_TOOLCHAIN",
+          "environment:DEVELOPER_DIR",
+          "environment:RUNNER_TEMP"
         ]
       },
       {
@@ -585,7 +625,10 @@
           "input:verus-vstd-rlib",
           "input:verus-builtin-rlib",
           "input:verus-builtin-macros",
-          "input:verus-state-machine-macros"
+          "input:verus-state-machine-macros",
+          "tool:sh",
+          "environment:RUSTUP_HOME",
+          "environment:RUSTUP_TOOLCHAIN"
         ]
       },
       {
@@ -601,7 +644,10 @@
           "input:verus-vstd-rlib",
           "input:verus-builtin-rlib",
           "input:verus-builtin-macros",
-          "input:verus-state-machine-macros"
+          "input:verus-state-machine-macros",
+          "tool:sh",
+          "environment:RUSTUP_HOME",
+          "environment:RUSTUP_TOOLCHAIN"
         ]
       },
       {
@@ -617,7 +663,10 @@
           "input:verus-vstd-rlib",
           "input:verus-builtin-rlib",
           "input:verus-builtin-macros",
-          "input:verus-state-machine-macros"
+          "input:verus-state-machine-macros",
+          "tool:sh",
+          "environment:RUSTUP_HOME",
+          "environment:RUSTUP_TOOLCHAIN"
         ]
       },
       {
@@ -626,7 +675,12 @@
         "kind": "publication-test-tools",
         "inputs": [
           "tool:python3",
-          "tool:node"
+          "tool:node",
+          "tool:mise",
+          "tool:bash",
+          "environment:TBOOK_PYTHON",
+          "environment:PANDOC",
+          "environment:PLAYWRIGHT_BROWSERS_PATH"
         ]
       },
       {
@@ -634,7 +688,9 @@
         "consumer": "test:template-manifest",
         "kind": "publication-test-tools",
         "inputs": [
-          "tool:python3"
+          "tool:python3",
+          "tool:bash",
+          "environment:TBOOK_PYTHON"
         ]
       },
       {
@@ -729,7 +785,10 @@
           "input:verus-builtin-rlib",
           "input:verus-builtin-macros",
           "input:verus-state-machine-macros",
-          "tool:python3"
+          "tool:python3",
+          "tool:sh",
+          "environment:TBOOK_PYTHON",
+          "environment:TMPDIR"
         ]
       }
     ]

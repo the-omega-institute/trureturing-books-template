@@ -443,6 +443,311 @@
   ],
   "project_edges": [
     {
+      "from": "environment:TMPDIR",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:MISE_DATA_DIR",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:MISE_CACHE_DIR",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:MISE_STATE_DIR",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:MISE_TRUSTED_CONFIG_PATHS",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:RUSTUP_HOME",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:CARGO_HOME",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:CHRONO_CHECK_SOURCE",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:GITHUB_EVENT_NAME",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:GITHUB_EVENT_PATH",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:CHRONO_WORKFLOW_REVISION",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:GITHUB_REPOSITORY",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:PANDOC",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:TBOOK_PYTHON",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:JAVA_HOME",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:PLAYWRIGHT_BROWSERS_PATH",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:RUSTUP_TOOLCHAIN",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:SDKROOT",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:DEVELOPER_DIR",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:RUNNER_TEMP",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:CHRONO_CI_DETECTION",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:CHRONO_CI_NEEDS",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:GITHUB_RUN_ID",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:GITHUB_RUN_ATTEMPT",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:GITHUB_JOB",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:GH_TOKEN",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "environment:TMPDIR",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:MISE_DATA_DIR",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:MISE_CACHE_DIR",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:MISE_STATE_DIR",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:MISE_TRUSTED_CONFIG_PATHS",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:RUSTUP_HOME",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:CARGO_HOME",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:CHRONO_CHECK_SOURCE",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:PANDOC",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:TBOOK_PYTHON",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:JAVA_HOME",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:PLAYWRIGHT_BROWSERS_PATH",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:RUSTUP_TOOLCHAIN",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:SDKROOT",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:DEVELOPER_DIR",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:RUNNER_TEMP",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "tool:mise",
+      "kind": "runtime-input",
+      "to": "test:tbook"
+    },
+    {
+      "from": "tool:bash",
+      "kind": "runtime-input",
+      "to": "test:tbook"
+    },
+    {
+      "from": "environment:TBOOK_PYTHON",
+      "kind": "runtime-input",
+      "to": "test:tbook"
+    },
+    {
+      "from": "environment:PANDOC",
+      "kind": "runtime-input",
+      "to": "test:tbook"
+    },
+    {
+      "from": "environment:PLAYWRIGHT_BROWSERS_PATH",
+      "kind": "runtime-input",
+      "to": "test:tbook"
+    },
+    {
+      "from": "tool:bash",
+      "kind": "runtime-input",
+      "to": "test:template-manifest"
+    },
+    {
+      "from": "environment:TBOOK_PYTHON",
+      "kind": "runtime-input",
+      "to": "test:template-manifest"
+    },
+    {
+      "from": "tool:sh",
+      "kind": "runtime-input",
+      "to": "test:copier-install"
+    },
+    {
+      "from": "environment:TBOOK_PYTHON",
+      "kind": "runtime-input",
+      "to": "test:copier-install"
+    },
+    {
+      "from": "environment:TMPDIR",
+      "kind": "runtime-input",
+      "to": "test:copier-install"
+    },
+    {
+      "from": "tool:sh",
+      "kind": "runtime-input",
+      "to": "test:setup-proof"
+    },
+    {
+      "from": "environment:RUSTUP_HOME",
+      "kind": "runtime-input",
+      "to": "test:setup-proof"
+    },
+    {
+      "from": "environment:RUSTUP_TOOLCHAIN",
+      "kind": "runtime-input",
+      "to": "test:setup-proof"
+    },
+    {
+      "from": "tool:sh",
+      "kind": "runtime-input",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "environment:RUSTUP_HOME",
+      "kind": "runtime-input",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "environment:RUSTUP_TOOLCHAIN",
+      "kind": "runtime-input",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "tool:sh",
+      "kind": "runtime-input",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "environment:RUSTUP_HOME",
+      "kind": "runtime-input",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "environment:RUSTUP_TOOLCHAIN",
+      "kind": "runtime-input",
+      "to": "test:filemap-inventory"
+    },
+    {
       "from": "tool:chrono-judge-registration",
       "kind": "runtime-input",
       "to": "judge:registration"
