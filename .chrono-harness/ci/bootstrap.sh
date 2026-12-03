@@ -47,7 +47,7 @@ fi
 # Observe the actual linked proof inputs for issue #264.
 python3 - <<'BOOK_LINK_264_PY'
 from pathlib import Path
-import os,json,tempfile,subprocess
+import os,json,tempfile,subprocess,hashlib
 candidate='1a64f10fe5e4886260dfa47946f6b0841c7eae28'
 def git(*args):return subprocess.check_output(['git',*args])
 # Use one exact tree for the registry, tool pins, and Verus proof declarations.
@@ -61,14 +61,21 @@ with tempfile.TemporaryDirectory() as directory:
     root=Path(directory); bin_dir=root/reg/'bin';bin_dir.mkdir(parents=True)
     import tomllib
     pins=tomllib.loads(git('show',candidate+':.config/mise/conf.d/chrono-harness.toml').decode())['tools']
-    versions=[name+'@'+entry['version'] for name,entry in pins.items() if name.startswith('http:chrono-')]
-    subprocess.run(['mise','install',*versions],check=True,stdout=subprocess.DEVNULL)
     for tool in conf['tools']:
         path=tool['program']
-        if not path.startswith(reg+'bin/'):continue
-        name=tool['id'];key='http:'+name+'@'+pins['http:'+name]['version']
-        location=Path(subprocess.check_output(['mise','where',key],text=True).strip())/name
-        (bin_dir/name).symlink_to(location)
+        if not path.startswith(reg+'bin/'): continue
+        name=tool['id'];entry=pins['http:'+name];key='http:'+name+'@'+entry['version']
+        target=bin_dir/name
+        if name=='verus':
+            location=Path(subprocess.check_output(['mise','where',key],text=True).strip())/name
+            target.symlink_to(location)
+        else:
+            selected=entry['platforms']['linux-x64']
+            installed=root/'selected'/name;installed.parent.mkdir(exist_ok=True)
+            subprocess.run(['curl','--fail','--silent','--show-error','--location',selected['url'],'--output',str(installed)],check=True)
+            with installed.open('rb') as f: observed='sha256:'+hashlib.file_digest(f,'sha256').hexdigest()
+            if observed!=selected['checksum']: raise SystemExit('Candidate download differs for '+name)
+            installed.chmod(0o700);target.symlink_to(installed)
     env={**os.environ,'PATH':str(bin_dir)+os.pathsep+os.environ['PATH']}
     inherited={key:env.get(key) for key in conf['environment']['inherit']}
     def check(unit,want):
