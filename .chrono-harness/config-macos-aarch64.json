@@ -4208,7 +4208,8 @@
   "input_closure": {
     "status": "incomplete",
     "unresolved": [
-      "The selected tbook suite can use the Python environment, Node packages, Chromium, publishing binaries and fonts. Its suite-specific runtime inputs are not yet bound."
+      "The selected tbook suite can use the Python environment, Node packages, Chromium, publishing binaries and fonts. Its suite-specific runtime inputs are not yet bound.",
+      "The template inspection Python is bound; this plan also runs the selected tbook suite and shares its runtime inputs."
     ],
     "bindings": [
       {
@@ -6437,11 +6438,9 @@
         {
           "consumer": "test:template-manifest",
           "domain": "execution-environment",
-          "state": "bound",
-          "bindings": [
-            "template-manifest-mac-python"
-          ],
-          "reason": "Registered operation verifies the selected native interpreter and its observed Python and linked library files"
+          "state": "unresolved",
+          "bindings": [],
+          "reason": "The template inspection Python is bound; this plan also runs the selected tbook suite and shares its runtime inputs."
         },
         {
           "consumer": "test:setup-proof",
