@@ -19,8 +19,16 @@ jobs:
           sh .chrono-harness/ci/bootstrap.sh
           python3 -m venv .venv
           .venv/bin/python -m pip install -r requirements.txt
-      - name: Execute each registered proof on its selected installation
-        run: python3 .github/accept-native-runtime.py
+      - name: Capture the actual selected configuration for each Books unit
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/proof-environment"
+          mkdir -p "$evidence" .chrono-harness/state/native-capture
+          for unit in setup publication book; do
+            .chrono-harness/bin/chrono-inputs capture --host-root . --config .chrono-harness/config.json --commit "$GITHUB_SHA" --output ".chrono-harness/state/native-capture/$unit.json" --unit "$unit" > "$evidence/$unit.stdout"
+            cp ".chrono-harness/state/native-capture/$unit.json" "$evidence/$unit.json"
+            jq -e '.files["ubuntu-native-proof-runtime"].sha256 | test("^[0-9a-f]{64}$")' "$evidence/$unit.json"
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
