@@ -17,12 +17,13 @@ def file_digest(path: Path) -> bytes:
         return hashlib.file_digest(stream, 'sha256').digest()
 
 
-def tree_digest(root: Path, *, python: bool = False, local_links: bool = False) -> str:
+def tree_digest(root: Path, *, python: bool = False, local_links: bool = False, browser_cache: Path | None = None) -> str:
     if not root.is_dir():
         raise ValueError(f'missing installed directory {root}')
     result = hashlib.sha256()
     for top, directories, files in os.walk(root):
-        directories[:] = sorted(d for d in directories if not (python and d == '__pycache__'))
+        directories[:] = sorted(d for d in directories if not (python and d == '__pycache__')
+                                and Path(top) / d != browser_cache)
         links = [d for d in directories if (Path(top) / d).is_symlink()]
         for name in sorted(files + links):
             # The registered interpreter disables bytecode caches. Pip rebuilds RECORD
@@ -100,15 +101,30 @@ def verify_selected(*, python_tests, browser_tests: bool, node_tests: bool) -> N
     if not (full_python or browser_tests or node_tests):
         return
     node_modules = Path('node_modules')
-    expected(node_modules, tree_digest(node_modules, local_links=True), manifest['npm'])
+    cache_setting = os.environ.get('PLAYWRIGHT_BROWSERS_PATH')
+    local_cache = node_modules / 'playwright-core/.local-browsers'
+    if cache_setting == '0':
+        browsers = local_cache
+    elif cache_setting:
+        browsers = Path(os.environ.get('INIT_CWD') or os.curdir) / cache_setting
+    else:
+        browsers = Path.home() / 'Library/Caches/ms-playwright'
+    expected(node_modules, tree_digest(node_modules, local_links=True, browser_cache=local_cache), manifest['npm'])
     if browser_tests or node_tests:
-        browsers = Path(os.environ.get('PLAYWRIGHT_BROWSERS_PATH') or Path.home() / 'Library/Caches/ms-playwright')
-        for name, value in manifest['browsers'].items():
-            path = browsers / name
-            expected(path, tree_digest(path, local_links=True), value)
+        programs = manifest['browser_programs']
         override = os.environ.get('PW_CHROMIUM_PATH')
-        if override and Path(override).resolve() not in {(browsers / name).resolve() for name in manifest['browser_programs']}:
-            raise ValueError(f'PW_CHROMIUM_PATH selects an unregistered Chromium at {override}')
+        if override:
+            selected = [name for name in programs.values() if (browsers / name).resolve() == Path(override).resolve()]
+            if not selected:
+                raise ValueError(f'PW_CHROMIUM_PATH selects an unregistered Chromium at {override}')
+        else:
+            # Python browser fixtures select the full application; visualization
+            # suites use Playwright's default headless shell.
+            selected = programs.values() if browser_tests else [programs['headless']]
+        for name in selected:
+            component = Path(name).parts[0]
+            path = browsers / component
+            expected(path, tree_digest(path, local_links=True), manifest['browsers'][component])
         difference = font_paths() ^ {Path(name) for name in manifest['fonts']}
         if difference:
             raise ValueError(f'Core Text font registration differs at {min(difference)}')
