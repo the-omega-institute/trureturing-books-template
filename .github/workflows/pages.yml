@@ -52,6 +52,7 @@ jobs:
       publish: ${{ steps.plan.outputs.publish }}
       films: ${{ steps.plan.outputs.films }}
       film_matrix: ${{ steps.plan.outputs.film_matrix }}
+      film_toolchain: ${{ steps.film-toolchain.outputs.container }}
       release_catalog: ${{ steps.share-catalog.outputs.artifact-id }}
     steps:
       - name: Check out the tested tree and complete history
@@ -98,6 +99,12 @@ jobs:
           TBOOK_PAGES_LIVE_SHA: ${{ steps.eligible.outputs.live_sha }}
           TBOOK_TRURETURING_SHA: ${{ steps.lock.outputs.sha }}
         run: python3 tools/ci/plan.py --workflow pages
+
+      - name: Resolve the verified toolchain for Pages films
+        id: film-toolchain
+        if: steps.plan.outputs.films == 'true'
+        shell: bash
+        run: bash tools/ci/resolve-toolchain.sh
 
       - name: Prepare one catalog for the site and its film shards
         if: steps.plan.outputs.site == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
@@ -175,6 +182,7 @@ jobs:
     needs: [plan, admit, probe]
     if: needs.plan.outputs.films == 'true'
     runs-on: ubuntu-24.04
+    container: ${{ fromJSON(needs.plan.outputs.film_toolchain || 'null') }}
     timeout-minutes: 90
     strategy:
       fail-fast: false

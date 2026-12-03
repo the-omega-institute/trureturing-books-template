@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "345d358cff3229059bda247994186f517f22849f09a24ae8c24bc200091338b7",
+      "sha256": "1f111810286cceeb0d55d6dbd62ef9d66bb56e094c1747892f7e71dd90ef0ad6",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -264,7 +264,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
-      "sha256": "8b07d91ba4c3fb4612e5f9718a443c64bee7b3d10235ba34f53aa725642041d2",
+      "sha256": "33fd289edc0d9d9dd263e4b1ff703ca07525104fd2c555b010ea1947cab15117",
       "mode": "100644"
     },
     ".chrono-harness/verification/macos-book-runtime.json": {
@@ -404,7 +404,7 @@
       "mode": "100644"
     },
     ".github/workflows/ci.yml": {
-      "sha256": "799ae513f12c8ce3f7cd53973397e77faea58893bf36ba5a6f881d13eae146a5",
+      "sha256": "0b4152ab461d14c746f2574c80893836dc5b112f5aab7e9691737289ee8aec72",
       "mode": "100644"
     },
     ".github/workflows/dependabot-auto-merge.yml": {
@@ -424,7 +424,7 @@
       "mode": "100644"
     },
     ".github/workflows/pages.yml": {
-      "sha256": "879274421505f8a427a38e1ef1693cdb702ae7a5765418187f95d21d5482c5e7",
+      "sha256": "58f22c4e8de4c8510491e32b8fb1c13f53901c045ae9e0af137bd82627ced3ae",
       "mode": "100644"
     },
     ".github/workflows/pr-conventions.yml": {
@@ -480,7 +480,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "8a039883aa1f00983dcad65b385893981960c8ea0d1c2cd7574acc36fdb8d482",
+      "sha256": "be08bb06e0df35f369caf7fd14e4999561c870c9af3d6a265466af96c9d7debc",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -1001,6 +1001,10 @@
     },
     "tools/ci/pr_conventions.py": {
       "sha256": "40f2f3615a49e5208c673127d95a4fc5aa29bc66fef2ed4240bccae7a14cabe2",
+      "mode": "100644"
+    },
+    "tools/ci/resolve-toolchain.sh": {
+      "sha256": "b6553288ee418acc59460c90b1381ef4f33cbec46a17d0c3a853a584a1f0e213",
       "mode": "100644"
     },
     "tools/ci/run.py": {
@@ -1576,7 +1580,7 @@
       "mode": "100644"
     },
     "tools/tests/test_verification.py": {
-      "sha256": "8d434b36e40603dbb714151ed9b5153ef77555113fee200abb6c579f3b4b1a97",
+      "sha256": "8e75051e4172e61ab1d4d941096293744e70f121c96e7213bc1b6f33e2827e68",
       "mode": "100644"
     },
     "tools/tests/test_viz.py": {
