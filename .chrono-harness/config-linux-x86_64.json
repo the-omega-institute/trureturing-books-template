@@ -657,7 +657,7 @@
     "tool": "git"
   },
   "input_closure": {
-    "status": "declared-complete",
+    "status": "incomplete",
     "unresolved": [],
     "bindings": [
       {
