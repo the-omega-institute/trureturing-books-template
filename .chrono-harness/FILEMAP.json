@@ -642,152 +642,152 @@
     },
     {
       "from": "tool:verus",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:setup-proof"
     },
     {
       "from": "input:verus",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:setup-proof"
     },
     {
       "from": "input:verus-backend",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:setup-proof"
     },
     {
       "from": "input:verus-solver",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:setup-proof"
     },
     {
       "from": "input:verus-vstd-proof",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:setup-proof"
     },
     {
       "from": "input:verus-vstd-rlib",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:setup-proof"
     },
     {
       "from": "input:verus-builtin-rlib",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:setup-proof"
     },
     {
       "from": "input:verus-builtin-macros",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:setup-proof"
     },
     {
       "from": "input:verus-state-machine-macros",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:setup-proof"
     },
     {
       "from": "tool:verus",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:harness-projections"
     },
     {
       "from": "input:verus",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:harness-projections"
     },
     {
       "from": "input:verus-backend",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:harness-projections"
     },
     {
       "from": "input:verus-solver",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:harness-projections"
     },
     {
       "from": "input:verus-vstd-proof",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:harness-projections"
     },
     {
       "from": "input:verus-vstd-rlib",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:harness-projections"
     },
     {
       "from": "input:verus-builtin-rlib",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:harness-projections"
     },
     {
       "from": "input:verus-builtin-macros",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:harness-projections"
     },
     {
       "from": "input:verus-state-machine-macros",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:harness-projections"
     },
     {
       "from": "tool:verus",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:filemap-inventory"
     },
     {
       "from": "input:verus",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:filemap-inventory"
     },
     {
       "from": "input:verus-backend",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:filemap-inventory"
     },
     {
       "from": "input:verus-solver",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:filemap-inventory"
     },
     {
       "from": "input:verus-vstd-proof",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:filemap-inventory"
     },
     {
       "from": "input:verus-vstd-rlib",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:filemap-inventory"
     },
     {
       "from": "input:verus-builtin-rlib",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:filemap-inventory"
     },
     {
       "from": "input:verus-builtin-macros",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:filemap-inventory"
     },
     {
       "from": "input:verus-state-machine-macros",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:filemap-inventory"
     },
     {
       "from": "tool:python3",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:tbook"
     },
     {
       "from": "tool:node",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:tbook"
     },
     {
       "from": "tool:python3",
-      "kind": "runtime-input",
+      "kind": "test-execution",
       "to": "test:template-manifest"
     }
   ],
@@ -814,287 +814,287 @@
           },
           {
             "from": "input:rust-libaddr2line-e677dca3e2f8f084",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:setup-proof"
           },
           {
             "from": "input:rust-libadler2-8cf0f3f2f1ca45ef",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:setup-proof"
           },
           {
             "from": "input:rust-liballoc-c96559a71b457e0d",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:setup-proof"
           },
           {
             "from": "input:rust-libcfg_if-4edb5643e19b9d8c",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:setup-proof"
           },
           {
             "from": "input:rust-libcompiler_builtins-509456429c759ecd",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:setup-proof"
           },
           {
             "from": "input:rust-libcore-a6ee5e65cbfb3a82",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:setup-proof"
           },
           {
             "from": "input:rust-libgimli-d2a4493530cdeb33",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:setup-proof"
           },
           {
             "from": "input:rust-libhashbrown-c5394667b213f2c8",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:setup-proof"
           },
           {
             "from": "input:rust-liblibc-9f0ce7408ee0ef11",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:setup-proof"
           },
           {
             "from": "input:rust-libmemchr-a407e6519bcf1bbb",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:setup-proof"
           },
           {
             "from": "input:rust-libminiz_oxide-e3a27b24d948ffe9",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:setup-proof"
           },
           {
             "from": "input:rust-libobject-e3d0871761a622ea",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:setup-proof"
           },
           {
             "from": "input:rust-libpanic_unwind-446528f4dd58176f",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:setup-proof"
           },
           {
             "from": "input:rust-librustc_demangle-ce6a87af66ec6ebd",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:setup-proof"
           },
           {
             "from": "input:rust-librustc_std_workspace_alloc-a8c6c701828a2c18",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:setup-proof"
           },
           {
             "from": "input:rust-librustc_std_workspace_core-1d05f239abeb164b",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:setup-proof"
           },
           {
             "from": "input:rust-libstd-5b7294fd1957169d",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:setup-proof"
           },
           {
             "from": "input:rust-libstd_detect-09542c0c94860075",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:setup-proof"
           },
           {
             "from": "input:rust-libunwind-da52949f5823d29e",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:setup-proof"
           },
           {
             "from": "input:rust-libaddr2line-e677dca3e2f8f084",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:harness-projections"
           },
           {
             "from": "input:rust-libadler2-8cf0f3f2f1ca45ef",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:harness-projections"
           },
           {
             "from": "input:rust-liballoc-c96559a71b457e0d",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:harness-projections"
           },
           {
             "from": "input:rust-libcfg_if-4edb5643e19b9d8c",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:harness-projections"
           },
           {
             "from": "input:rust-libcompiler_builtins-509456429c759ecd",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:harness-projections"
           },
           {
             "from": "input:rust-libcore-a6ee5e65cbfb3a82",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:harness-projections"
           },
           {
             "from": "input:rust-libgimli-d2a4493530cdeb33",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:harness-projections"
           },
           {
             "from": "input:rust-libhashbrown-c5394667b213f2c8",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:harness-projections"
           },
           {
             "from": "input:rust-liblibc-9f0ce7408ee0ef11",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:harness-projections"
           },
           {
             "from": "input:rust-libmemchr-a407e6519bcf1bbb",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:harness-projections"
           },
           {
             "from": "input:rust-libminiz_oxide-e3a27b24d948ffe9",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:harness-projections"
           },
           {
             "from": "input:rust-libobject-e3d0871761a622ea",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:harness-projections"
           },
           {
             "from": "input:rust-libpanic_unwind-446528f4dd58176f",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:harness-projections"
           },
           {
             "from": "input:rust-librustc_demangle-ce6a87af66ec6ebd",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:harness-projections"
           },
           {
             "from": "input:rust-librustc_std_workspace_alloc-a8c6c701828a2c18",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:harness-projections"
           },
           {
             "from": "input:rust-librustc_std_workspace_core-1d05f239abeb164b",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:harness-projections"
           },
           {
             "from": "input:rust-libstd-5b7294fd1957169d",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:harness-projections"
           },
           {
             "from": "input:rust-libstd_detect-09542c0c94860075",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:harness-projections"
           },
           {
             "from": "input:rust-libunwind-da52949f5823d29e",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:harness-projections"
           },
           {
             "from": "input:rust-libaddr2line-e677dca3e2f8f084",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:filemap-inventory"
           },
           {
             "from": "input:rust-libadler2-8cf0f3f2f1ca45ef",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:filemap-inventory"
           },
           {
             "from": "input:rust-liballoc-c96559a71b457e0d",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:filemap-inventory"
           },
           {
             "from": "input:rust-libcfg_if-4edb5643e19b9d8c",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:filemap-inventory"
           },
           {
             "from": "input:rust-libcompiler_builtins-509456429c759ecd",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:filemap-inventory"
           },
           {
             "from": "input:rust-libcore-a6ee5e65cbfb3a82",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:filemap-inventory"
           },
           {
             "from": "input:rust-libgimli-d2a4493530cdeb33",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:filemap-inventory"
           },
           {
             "from": "input:rust-libhashbrown-c5394667b213f2c8",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:filemap-inventory"
           },
           {
             "from": "input:rust-liblibc-9f0ce7408ee0ef11",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:filemap-inventory"
           },
           {
             "from": "input:rust-libmemchr-a407e6519bcf1bbb",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:filemap-inventory"
           },
           {
             "from": "input:rust-libminiz_oxide-e3a27b24d948ffe9",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:filemap-inventory"
           },
           {
             "from": "input:rust-libobject-e3d0871761a622ea",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:filemap-inventory"
           },
           {
             "from": "input:rust-libpanic_unwind-446528f4dd58176f",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:filemap-inventory"
           },
           {
             "from": "input:rust-librustc_demangle-ce6a87af66ec6ebd",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:filemap-inventory"
           },
           {
             "from": "input:rust-librustc_std_workspace_alloc-a8c6c701828a2c18",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:filemap-inventory"
           },
           {
             "from": "input:rust-librustc_std_workspace_core-1d05f239abeb164b",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:filemap-inventory"
           },
           {
             "from": "input:rust-libstd-5b7294fd1957169d",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:filemap-inventory"
           },
           {
             "from": "input:rust-libstd_detect-09542c0c94860075",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:filemap-inventory"
           },
           {
             "from": "input:rust-libunwind-da52949f5823d29e",
-            "kind": "runtime-input",
+            "kind": "test-execution",
             "to": "test:filemap-inventory"
           }
         ]
