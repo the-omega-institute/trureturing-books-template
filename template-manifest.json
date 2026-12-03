@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "f2bc4bb77f0ee1c7875d86cc0862d108ef84338c348dc3393b99833e9eac6dad",
+      "sha256": "b2eba63f68bb74d4426e5398ae025a05e7a015c4592a1415b7048c62db752687",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -76,7 +76,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
-      "sha256": "9b20f6da9bb8fdb998298ae089bc84e7415d21d9ceccf899c8f1c895b241bc6f",
+      "sha256": "42bdaf430fd9d541b07533cb0cb162d51a2c7a8978dd81511f9ba37613e1ff4c",
       "mode": "100644"
     },
     ".chrono-harness/verification/publication_boundary.rs": {
@@ -1008,7 +1008,7 @@
       "mode": "100644"
     },
     "tools/tbook/github.py": {
-      "sha256": "492dd1980bc307072d30d61264e27083602e040ff47b88d0eed74c21bcd12f77",
+      "sha256": "30fff14956bacc7d2fd4463bb1841eb85cd670ec7af85105d883c42325b241d6",
       "mode": "100644"
     },
     "tools/tbook/html.py": {
@@ -1016,7 +1016,7 @@
       "mode": "100644"
     },
     "tools/tbook/lean.py": {
-      "sha256": "fddfe172026d0ab8f98bacbd122beec71310ddee0412cd056223ccd30c377848",
+      "sha256": "cb1507aa6d888abfe6f75c30e04dda1c95b4ac6e95f596f51be0c21a649dccbf",
       "mode": "100644"
     },
     "tools/tbook/leanverify.py": {
@@ -1072,7 +1072,7 @@
       "mode": "100644"
     },
     "tools/tbook/requests.py": {
-      "sha256": "976f1742ccbf4bfa79ac63d486ac661d01c2cd193c4b5b7d8affcdd8a9cb6c28",
+      "sha256": "ef45ec2b6ad43966f7dfaaf82922834a9ab0de96a9a0032e0feec4cb74f4d9a4",
       "mode": "100644"
     },
     "tools/tbook/serve.py": {
@@ -1232,7 +1232,7 @@
       "mode": "100644"
     },
     "tools/tests/test_github.py": {
-      "sha256": "dc21f3afff1ae0c3961a9b33e3032ab4e42c89c44073d72e4105929fe7c84c38",
+      "sha256": "c9baaa266f6e00e388333b1f87510e4f2a200e0eb525dac7fe690439a56782e9",
       "mode": "100644"
     },
     "tools/tests/test_harness.py": {
