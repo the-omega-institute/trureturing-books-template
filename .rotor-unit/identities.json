@@ -2,8 +2,10 @@
   "upstream": "2b00c4bd92051c9a2c9230344b94c322e9f1eff0",
   "original_base": "18f2f519c33853d473fd305ee8be3f251a44a255",
   "original_candidate": "6a8cdd0b26095659c3283395b892e6729053b9c4",
-  "baseline": "591fd657313460f80329c56745af9b3e7127ad5d",
-  "candidate": "b73dab57d911110232fca18f0c842d21ca71df93",
+  "baseline": "dcede2be179c613e7db56c88739cb2e6752ca3f8",
+  "candidate": "03b3e4fad9d63e0f03266ed213ca96fada3dd9be",
   "proof_shell_template": "1d1316982ec44f45c86f6004d2bc1382ebf45741",
-  "shell_edges_template": "27a1ae4b67a2da814983444356f14271b1c99853"
+  "shell_edges_template": "27a1ae4b67a2da814983444356f14271b1c99853",
+  "release": "v0.1.37-alpha.1",
+  "template_judges": "27a1ae4b67a2da814983444356f14271b1c99853"
 }
