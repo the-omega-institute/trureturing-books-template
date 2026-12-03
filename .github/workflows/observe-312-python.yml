@@ -30,19 +30,14 @@ jobs:
           sh .chrono-harness/ci/bootstrap.sh
           python3 -m venv .venv
           .venv/bin/python -m pip install -r requirements.txt
-      - name: Exercise publication and inventory proof verifiers with their native interpreters
+      - name: Compose actual macOS unit originals and reject changed Python inputs
         working-directory: books
         env:
           RUSTUP_TOOLCHAIN: 1.100.0-aarch64-apple-darwin
-        run: python3 ../observation/.github/observe-312-proofs.py
-      - name: Verify the two captured units and their changed-input deltas
-        working-directory: books
-        env:
-          RUSTUP_TOOLCHAIN: 1.100.0-aarch64-apple-darwin
-        run: python3 ../observation/.github/capture-312-python.py
+        run: python3 ../observation/.github/compose-312-python.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: mac-python-publication-inventory
+          name: mac-python-composition
           path: ${{ runner.temp }}/mac-python-runtime
           retention-days: 3
