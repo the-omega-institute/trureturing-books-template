@@ -1,0 +1,69 @@
+"""Capture Python's imported files and the dynamic libraries of its native modules."""
+from pathlib import Path
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+host = Path.cwd()
+evidence = Path(os.environ["RUNNER_TEMP"]) / "mac-python-runtime"
+evidence.mkdir()
+hook = evidence.parent / "mac-import-observer"
+hook.mkdir()
+(hook / "sitecustomize.py").write_text("""
+import atexit,json,os,sys
+names = set()
+def record(event, args):
+    if event == "open" and isinstance(args[0], str):
+        names.add(args[0])
+sys.addaudithook(record)
+@atexit.register
+def save():
+    mods = [m.__file__ for m in tuple(sys.modules.values()) if getattr(m, '__file__', None)]
+    with open(os.path.join(os.environ["BOOK_PYTHON_LOG"], str(os.getpid()) + '.json'), 'w') as f:
+        json.dump({"exe":sys.executable, "base":sys.base_prefix, "prefix":sys.prefix, "paths":sorted(set(mods) | names)}, f)
+""")
+head = subprocess.check_output(["git","rev-parse","HEAD"], text=True).strip()
+base = subprocess.check_output(["git","rev-parse","HEAD^"], text=True).strip()
+projects = json.loads((host/".chrono-harness/projects.json").read_text())
+actions = {a["operation"]:a for item in projects["projects"] + projects["scripts"] for a in item.get("actions",{}).values()}
+failed = False
+status = {}
+for name in ("inspect.installed-templates", "verify.copier-install"):
+    action = actions[name]
+    command = [action["tool"], *[value.replace("{base}",base).replace("{candidate}",head) for value in action["argv"]]]
+    with tempfile.TemporaryDirectory() as temp:
+        dest = Path(temp)
+        env = {**os.environ, "BOOK_PYTHON_LOG": str(dest), "PYTHONPATH":str(hook), "PYTHONDONTWRITEBYTECODE":"1"}
+        result = subprocess.run(command, env=env, capture_output=True)
+        (evidence / (name+".stdout")).write_bytes(result.stdout)
+        (evidence / (name+".stderr")).write_bytes(result.stderr)
+        rows = {}
+        private = set()
+        for receipt in dest.glob("*.json"):
+            s = json.loads(receipt.read_text())
+            for raw in [s["exe"], *s["paths"]]:
+                p = Path(raw)
+                if not p.is_absolute(): continue
+                if raw.startswith(("/opt/homebrew/", "/Library/Developer/", "/Applications/", "/usr/bin/", "/bin/", "/usr/lib/")):
+                    if p.is_file():
+                        resolved = p.resolve()
+                        if str(resolved) not in rows:
+                            with resolved.open("rb") as f:
+                                rows[str(resolved)] = {"length":resolved.stat().st_size,"sha256":hashlib.file_digest(f,"sha256").hexdigest()}
+                    continue
+                if raw.startswith(str(dest)) or raw.startswith(str(hook)): continue
+                if "/site-packages/" in raw: private.add(raw.split("/site-packages/",1)[1])
+        (evidence/(name+".members.json")).write_text(json.dumps(rows,indent=2,sort_keys=True))
+        (evidence/(name+".wheel-members.json")).write_text(json.dumps(sorted(private)))
+        for exe in [Path(sys.executable).resolve(), *[Path(path) for path in rows if path.endswith((".so", ".dylib"))]]:
+            result_dylib=subprocess.run(["otool","-L",str(exe)],capture_output=True,text=True)
+            with (evidence/(name+".dylibs")).open("a") as f: f.write(result_dylib.stdout)
+        status[name]={"exit":result.returncode,"processes":len(list(dest.glob("*.json"))),"files":len(rows),"wheel_files":len(private)}
+        print(name,status[name],flush=True)
+        failed |= bool(result.returncode)
+(evidence/"results.json").write_text(json.dumps({"candidate":head,"base":base,"operations":status}))
+sys.exit(int(failed))
