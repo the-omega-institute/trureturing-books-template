@@ -9,7 +9,6 @@ mise exec -- verus --no-cheating --no-external-by-default --compile --edition=20
     -o "$stage/template-setup" .chrono-harness/verification/template_setup.rs
 "$stage/template-setup" > "$stage/setup.sh"
 "$stage/template-setup" --mise > "$stage/template-bootstrap.toml"
-"$stage/template-setup" --ci-bootstrap > "$stage/ci-bootstrap.sh"
 "$stage/template-setup" --host-check > "$stage/check-template-host.sh"
 
 case "${1:-}" in
@@ -17,7 +16,6 @@ case "${1:-}" in
         "$stage/template-setup" --compare "$stage"
         ;;
     --write)
-        cp "$stage/ci-bootstrap.sh" .chrono-harness/ci/bootstrap.sh
         cp "$stage/setup.sh" .chrono-harness/setup.sh
         cp "$stage/template-bootstrap.toml" .config/mise/conf.d/template-bootstrap.toml
         cp "$stage/check-template-host.sh" .chrono-harness/check-template-host.sh
