@@ -136,6 +136,8 @@ def fixed_book_command(root, base, candidate, repo, command):
         subprocess.run([
             "/usr/bin/docker", "run", "--rm", "--init", "--read-only", "--network", "none",
             "--tmpfs", "/tmp:exec", "--tmpfs", "/root:exec",
+            # Slidev writes optimized modules alongside its read-only package installation.
+            "--tmpfs", "/opt/tbook/node_modules/.vite",
             "--volume", f"{source}:/source:ro", image, "bash", "-eu", "-o", "pipefail", "-c",
             'git config --global --add safe.directory /source\n'
             'git clone --quiet --no-local --branch book file:///source /tmp/book\n'
