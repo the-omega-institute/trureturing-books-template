@@ -40,6 +40,10 @@ venv_site=Path(subprocess.check_output([".venv/bin/python","-c","import site; pr
 for site_dir in (user_site,venv_site):
     site_dir.mkdir(exist_ok=True,parents=True)
     (site_dir/"book_observer.pth").write_text(str(hook)+"\n")
+product_hook = host/'tools'/'sitecustomize.py'
+if product_hook.exists():
+    raise RuntimeError(f'Existing Python startup hook at {product_hook}')
+shutil.copyfile(hook/'sitecustomize.py', product_hook)
 for name in ("prepare.publication-proof", "verify.publication-projection", "prepare.filemap-proofs", "exercise.filemap-inventory"):
     action = actions[name]
     command = [action["tool"], *[value.replace("{base}",base).replace("{candidate}",head) for value in action["argv"]]]

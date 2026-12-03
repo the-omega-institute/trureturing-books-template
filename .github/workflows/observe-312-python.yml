@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: books
-          ref: 0668c3f74a64d9798297cd05532b52cd8d207671
+          ref: 6c016256a199f1e741f0ee78885f995b572edde9
           fetch-depth: 0
           persist-credentials: false
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
@@ -35,6 +35,11 @@ jobs:
         env:
           RUSTUP_TOOLCHAIN: 1.100.0-aarch64-apple-darwin
         run: python3 ../observation/.github/observe-312-proofs.py
+      - name: Verify the two captured units and their changed-input deltas
+        working-directory: books
+        env:
+          RUSTUP_TOOLCHAIN: 1.100.0-aarch64-apple-darwin
+        run: python3 ../observation/.github/capture-312-python.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
