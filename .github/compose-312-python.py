@@ -25,7 +25,7 @@ def take(prefix,sha):
 head=git('rev-parse','HEAD')
 cfg=Path('.chrono-harness/config-macos-aarch64.json')
 original=cfg.read_bytes()
-first_parent=git('rev-parse','HEAD^')
+first_parent='e5763c5da428138c8dfd83eba1500e35562ef2eb'
 delta=call('selected-range-needs-unit-originals',['capture-delta','--host-root',root,'--config','.chrono-harness/config.json','--base',first_parent,'--candidate',head,'--commit',head,'--output',state/'delta.json'])
 (out/'delta-result.json').write_text(json.dumps({'base':first_parent,'candidate':head,'exit':delta.returncode}))
 base=take('base',head)
@@ -51,7 +51,7 @@ for mode,member in [('positive',''),('manifest','macos-publication-runtime')]:
     manifest=state/(mode+'-manifest.json')
     manifest.write_text(json.dumps({'schema':'chrono-input-composition/v1','sources':sources}))
     r=call(mode+'-compose',['compose','--host-root',root,'--config','.chrono-harness/config.json','--base',head,'--candidate',end,'--manifest',manifest,'--output',state/(mode+'-composed.json'),'--receipt',state/(mode+'-receipt.json')])
-    ok=(r.returncode==0 if not member else r.returncode!=0 and member.encode() in r.stderr)
+    ok=(r.returncode==0 if not member else r.returncode==2 and b'E_COMPOSE_INPUT' in r.stderr and member.encode() in r.stderr)
     (out/(mode+'-result.json')).write_text(json.dumps({'accepted':bool(ok),'exit':r.returncode,'base':head,'candidate':end,'member':member}))
     success &= ok
 git('switch','--detach',head)
