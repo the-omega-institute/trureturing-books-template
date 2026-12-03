@@ -151,6 +151,7 @@ fn main() {
         (".chrono-harness/verification/proof-runtime.sh", include_bytes!("proof-runtime.sh").as_slice()),
         (".chrono-harness/verification/ubuntu-proof-runtime.py", include_bytes!("ubuntu-proof-runtime.py").as_slice()),
         (".chrono-harness/verification/macos-runtime.py", include_bytes!("macos-runtime.py").as_slice()),
+        (".chrono-harness/verification/macos-book-runtime.py", include_bytes!("macos-book-runtime.py").as_slice()),
         ("tools/ci/harness_check.py", include_bytes!("../../tools/ci/harness_check.py").as_slice()),
         ("tools/ci/run.py", include_bytes!("../../tools/ci/run.py").as_slice()),
         ("tools/tests/test_ci_transport.py", include_bytes!("../../tools/tests/test_ci_transport.py").as_slice()),

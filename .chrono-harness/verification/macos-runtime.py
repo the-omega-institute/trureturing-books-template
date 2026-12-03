@@ -5,6 +5,7 @@ import ctypes
 import hashlib
 import json
 import os
+import runpy
 from pathlib import Path
 import shutil
 import subprocess
@@ -64,7 +65,9 @@ def verify(role: str, manifest: dict) -> None:
 
 def run(role: str, command: list[str]) -> int:
     manifest = json.loads((HERE / 'macos-runtime.json').read_text())
-    verify(role, manifest)
+    book = role in ('book', 'node-suite')
+    verify('filemap-inventory' if book else role, manifest)
+    book_runtime = runpy.run_path(str(HERE / 'macos-book-runtime.py')) if book else {}
     # The proof and template readers use only the registered standard library.
     # An empty virtual environment keeps caller-installed startup hooks out of them.
     with tempfile.TemporaryDirectory(prefix='tbook-python-') as tmp:
@@ -76,6 +79,17 @@ def run(role: str, command: list[str]) -> int:
                    PIP_CONFIG_FILE='/dev/null')
         for name in ('PYTHONHOME', 'PYTHONPATH', 'NODE_OPTIONS', 'NODE_PATH'):
             env.pop(name, None)
+        if book:
+            env['TBOOK_MACOS_REGISTERED'] = '1'
+            env.pop('TBOOK_MACOS_VERIFIED_WHEELS', None)
+            env.pop('PW_CHROMIUM_PATH', None)
+            if role == 'node-suite':
+                book_runtime['verify_selected'](python_tests=False, browser_tests=False, node_tests=True)
+            else:
+                python = book_runtime['selected_python'](Path('.venv/bin/python'), manifest['programs']['python3'])
+                if python:
+                    env['TBOOK_PYTHON'] = str(python)
+                    env['TBOOK_MACOS_VERIFIED_WHEELS'] = '1'
         return subprocess.run(command, env=env).returncode
 
 

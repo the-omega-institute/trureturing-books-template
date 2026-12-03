@@ -1256,6 +1256,12 @@
         "location": ".chrono-harness/verification/macos-runtime.json",
         "presence": "present",
         "sha256": "04d0581fbc87a841a9d588757565738e0b370f602f2d5467f9507c96317612e0"
+      },
+      {
+        "id": "macos-book-runtime",
+        "location": ".chrono-harness/verification/macos-book-runtime.json",
+        "presence": "present",
+        "sha256": "418c4a70efd04f8a5c17a3ea4420e494ca9308c1c74186ddee5f3ab399d09f4f"
       }
     ],
     "credential_environment": [
@@ -1266,10 +1272,8 @@
     "tool": "git"
   },
   "input_closure": {
-    "status": "incomplete",
-    "unresolved": [
-      "The selected tbook suite can use the Python environment, Node packages, Chromium, publishing binaries and fonts. Its suite-specific runtime inputs are not yet bound."
-    ],
+    "status": "complete",
+    "unresolved": [],
     "bindings": [
       {
         "id": "execute-registration",
@@ -1880,6 +1884,15 @@
         "inputs": [
           "input:macos-publication-runtime"
         ]
+      },
+      {
+        "id": "tbook-macos-runtime",
+        "consumer": "test:tbook",
+        "kind": "verified-selected-book-runtime",
+        "inputs": [
+          "input:macos-publication-runtime",
+          "input:macos-book-runtime"
+        ]
       }
     ],
     "scope": "selected-tests",
@@ -2168,9 +2181,11 @@
         {
           "consumer": "test:tbook",
           "domain": "execution-environment",
-          "state": "unresolved",
-          "bindings": [],
-          "reason": "The selected tbook suite can use the Python environment, Node packages, Chromium, publishing binaries and fonts. Its suite-specific runtime inputs are not yet bound."
+          "state": "bound",
+          "bindings": [
+            "tbook-macos-runtime"
+          ],
+          "reason": "The registered book selector verifies the runtime required by the actual Python and browser tests."
         },
         {
           "consumer": "test:copier-install",
