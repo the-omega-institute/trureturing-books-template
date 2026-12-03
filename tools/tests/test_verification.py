@@ -1486,7 +1486,12 @@ class BuildCacheWorkflowTests(unittest.TestCase):
 
     def test_pr_toolchain_uses_a_published_digest_and_falls_back_for_missing_inputs(self):
         jobs = workflow_jobs(self.WORKFLOWS / "ci.yml")
-        script = next(step["run"] for step in jobs["plan"] if step.get("id") == "pr-toolchain")
+        resolver = next(step for step in jobs["plan"] if step.get("id") == "pr-toolchain")
+        selected = {"steps.plan.outputs.browser": "false", "steps.plan.outputs.build": "false",
+                    "steps.plan.outputs.stills": "true"}
+        self.assertTrue(gha_if(resolver["if"], event="pull_request", ref="refs/pull/21/merge", context=selected))
+        self.assertFalse(gha_if(resolver["if"], event="push", ref="refs/heads/main", context=selected))
+        script = resolver["run"]
         image = "ghcr.io/the-omega-institute/trureturing-books-toolchain"
         key = "b" * 64
         digest = "sha256:" + "a" * 64

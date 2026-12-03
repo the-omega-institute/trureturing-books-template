@@ -396,7 +396,7 @@
       "mode": "100644"
     },
     ".github/workflows/ci.yml": {
-      "sha256": "f837d83cc2da5059b141af3c7e3bd000e0f8e479a336bfa7bc02c89596bfb150",
+      "sha256": "799ae513f12c8ce3f7cd53973397e77faea58893bf36ba5a6f881d13eae146a5",
       "mode": "100644"
     },
     ".github/workflows/dependabot-auto-merge.yml": {
@@ -472,7 +472,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "da2c9a947adce253ab04c7ed03c503e8c72d91b47ec8d2cd544c00c6e734b3b5",
+      "sha256": "745e839ff077bf9666a2ab1f1e6875fe0879cc798d71f89a87df9645d898367b",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -1568,7 +1568,7 @@
       "mode": "100644"
     },
     "tools/tests/test_verification.py": {
-      "sha256": "4632cd4b8b0cc27d83b43f4db7bb1ec09c9cd02aaae14c70f849be0d3e7d4380",
+      "sha256": "8d434b36e40603dbb714151ed9b5153ef77555113fee200abb6c579f3b4b1a97",
       "mode": "100644"
     },
     "tools/tests/test_viz.py": {
