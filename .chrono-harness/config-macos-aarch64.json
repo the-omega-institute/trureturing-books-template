@@ -1261,7 +1261,7 @@
         "id": "macos-book-runtime",
         "location": ".chrono-harness/verification/macos-book-runtime.json",
         "presence": "present",
-        "sha256": "b7903ab60e62755871073aebc64d67a18c63983a0e9b4a3b7ea9b5a0ebf94e1a"
+        "sha256": "ac9b5229b66f6e468a6471b0ce163fca9d9884066119635c7021afed9693b1d2"
       }
     ],
     "credential_environment": [

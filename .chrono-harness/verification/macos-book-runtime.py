@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 
 HERE = Path(__file__).resolve().parent
 
@@ -46,7 +47,21 @@ def expected(path: Path, value: str, registered: str) -> None:
         raise ValueError(f'{path}: expected SHA-256 {registered}, got {value}')
 
 
-def installed_path(name: str) -> Path:
+def java_home() -> Path:
+    settings = subprocess.run(['/usr/bin/java', '-XshowSettings:properties', '-version'],
+                              capture_output=True, text=True, check=True).stderr
+    for line in settings.splitlines():
+        key, separator, value = line.strip().partition(' = ')
+        if key == 'java.home' and separator and Path(value).is_absolute():
+            return Path(value)
+    raise ValueError('the selected Java runtime did not report java.home')
+
+
+def installed_path(name: str, jdk: Path | None = None) -> Path:
+    if name.startswith('java:'):
+        if jdk is None:
+            raise ValueError('the selected Java runtime is unknown')
+        return jdk / name.removeprefix('java:')
     if name.startswith('mise:'):
         return Path(os.environ.get('MISE_DATA_DIR') or Path.home() / '.local/share/mise') / name.removeprefix('mise:')
     return Path(name)
@@ -109,8 +124,7 @@ def verify_selected(*, python_tests, browser_tests: bool, node_tests: bool) -> N
             known = env_root / 'lib/python3.15/site-packages/pypandoc/files/pandoc'
             if Path(pandoc).resolve() != known.resolve():
                 raise ValueError(f'PANDOC selects an unregistered publishing binary at {pandoc}')
-        if os.environ.get('JAVA_HOME') and Path(os.environ['JAVA_HOME']).resolve() != Path(manifest['java_home']).resolve():
-            raise ValueError(f'JAVA_HOME differs from the registered Java installation {manifest["java_home"]}')
+        jdk = java_home()
         fonts = Path('.cache/fonts')
         expected(fonts, tree_digest(fonts), manifest['book_fonts'])
         for name, wanted in manifest['programs'].items():
@@ -121,10 +135,10 @@ def verify_selected(*, python_tests, browser_tests: bool, node_tests: bool) -> N
             if actual != wanted:
                 raise ValueError(f'{name} resolves to {actual}, expected {wanted}')
         for name, value in manifest['files'].items():
-            path = installed_path(name)
+            path = installed_path(name, jdk)
             expected(path, file_digest(path).hex(), value)
         for name, value in manifest['trees'].items():
-            path = Path(name)
+            path = installed_path(name, jdk)
             expected(path, tree_digest(path), value)
 
 

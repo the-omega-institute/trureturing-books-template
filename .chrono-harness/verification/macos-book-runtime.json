@@ -229,11 +229,11 @@
     "tectonic": null
   },
   "files": {
-    "/Users/runner/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-100000002.0/arm64/Contents/Home/bin/java": "8261edc44ac1643e7aba9f0df5155b6d81f7977cc8a0374bb7630d838d2a3910",
-    "/Users/runner/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-100000002.0/arm64/Contents/Home/lib/libjava.dylib": "3d9afa7a50559ae872b03ef4a574d8c417e5343a9f8a182a7b460dcaa6964f69",
-    "/Users/runner/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-100000002.0/arm64/Contents/Home/lib/libjimage.dylib": "40f8ac13448c693542033f6933c85a475d055a192deaa4880e7466f1b34decd0",
-    "/Users/runner/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-100000002.0/arm64/Contents/Home/lib/libjli.dylib": "6aad3c9d11050ca06661d2d4aa028edff01983f867ba1e41a4a86e9ee7048eb0",
-    "/Users/runner/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-100000002.0/arm64/Contents/Home/lib/server/libjvm.dylib": "c1898da5844fc520a55b882800526dca5e302ed70a291e98cd721ef3c7d67d5c",
+    "java:bin/java": "8261edc44ac1643e7aba9f0df5155b6d81f7977cc8a0374bb7630d838d2a3910",
+    "java:lib/libjava.dylib": "3d9afa7a50559ae872b03ef4a574d8c417e5343a9f8a182a7b460dcaa6964f69",
+    "java:lib/libjimage.dylib": "40f8ac13448c693542033f6933c85a475d055a192deaa4880e7466f1b34decd0",
+    "java:lib/libjli.dylib": "6aad3c9d11050ca06661d2d4aa028edff01983f867ba1e41a4a86e9ee7048eb0",
+    "java:lib/server/libjvm.dylib": "c1898da5844fc520a55b882800526dca5e302ed70a291e98cd721ef3c7d67d5c",
     "/opt/homebrew/Cellar/brotli/1.2.1/lib/libbrotlicommon.1.2.1.dylib": "51b57b91c8b8cd832a3edf8c4fc3bdd513eda6d54a6a64c755f0a81cb9617ebb",
     "/opt/homebrew/Cellar/brotli/1.2.1/lib/libbrotlidec.1.2.1.dylib": "fae34162867b9646622775f52d0384978bf0f1312ffdf12ee2836784c6a8de86",
     "/opt/homebrew/Cellar/brotli/1.2.1/lib/libbrotlienc.1.2.1.dylib": "8d712a3b49afcd4bae6bac3f0660d3c708fc43229a19d44bb09fd255d52fe9e4",
@@ -269,14 +269,13 @@
     "mise:installs/http-publication-mdbook/0.5.4/mdbook": "49f163c7a5a9d0a4fc9cacf34bd0b96b11801458effddb1b7e951377af909d8e"
   },
   "trees": {
-    "/Users/runner/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-100000002.0/arm64/Contents/Home/bin": "5bb5341f29287398245df4a253d6d08da95d9534605009a6d87e0194c9718a98",
-    "/Users/runner/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-100000002.0/arm64/Contents/Home/conf": "1eb3191a35104e1ce814cff4ea1b0e4c91bb8db2be2bb44508db7239fd2251ec",
-    "/Users/runner/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-100000002.0/arm64/Contents/Home/lib": "17a3b5c25a7484677996d0e6d24717cf958ab53475eb3241ad379cb8955d5b35",
+    "java:bin": "5bb5341f29287398245df4a253d6d08da95d9534605009a6d87e0194c9718a98",
+    "java:conf": "1eb3191a35104e1ce814cff4ea1b0e4c91bb8db2be2bb44508db7239fd2251ec",
+    "java:lib": "17a3b5c25a7484677996d0e6d24717cf958ab53475eb3241ad379cb8955d5b35",
     "/opt/homebrew/Cellar/node@22/22.23.5_2/lib/node_modules/npm": "486b98da4bd231488596d842594330bad9db4e4423e56aee4a72a53c545b9156",
     "/opt/homebrew/etc/fonts": "ee200dfe5db8fd0211d128b3e3d8dae28c54f904b80b601a7a5bc6caf513a3ad",
     "/opt/homebrew/etc/openssl@4/certs": "5beb567a05624c3f2d67532feec8cf5788b112e83fa573a338477849e09a746a"
   },
-  "java_home": "/Users/runner/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-100000002.0/arm64/Contents/Home",
   "book_fonts": "4afa88dd4b6896f653a6184029106f9c46172299bbbaf118a4a2a39a76d5052b",
   "browser_programs": [
     "chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
