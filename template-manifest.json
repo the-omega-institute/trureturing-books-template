@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "51fa108d71f0fe88d5415d5d93a7e99089008fd55e3b8e38b703c76101cdf283",
+      "sha256": "a8d45c9e395bc2238368cda0a4ba4f437260bc19da850445ce63a9735d911354",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -84,7 +84,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/check-copier.py": {
-      "sha256": "3cc9c77529189f0606c4d9bcd512d29750dd4d77a705be478cf154881f87f4ad",
+      "sha256": "e7dcea4efba522a99175463f0ec968a8ccd9294ef202b34c30ab772302e79af8",
       "mode": "100644"
     },
     ".chrono-harness/verification/check.sh": {
@@ -260,7 +260,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/copier_install.rs": {
-      "sha256": "3817a0f720ceaf5ccbd499b89cf7261ddf33b5ed0d6e370f8a63bf4add05bfb4",
+      "sha256": "9837a8a6ac103490d8a843416e8a85ddf89ef3f2eb71aba9cc472a5df97bb1bf",
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
