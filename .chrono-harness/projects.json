@@ -135,6 +135,8 @@
           "operation": "exercise.filemap-inventory",
           "tool": "sh",
           "argv": [
+            ".chrono-harness/verification/proof-runtime.sh",
+            "filemap-inventory",
             "-ec",
             "verus --no-cheating --no-external-by-default --compile --edition=2021 -o .chrono-harness/state/filemap-proofs/filemap-inventory .chrono-harness/verification/filemap_inventory.rs && .chrono-harness/state/filemap-proofs/filemap-inventory"
           ]
@@ -143,6 +145,8 @@
           "operation": "verify.publication-projection",
           "tool": "sh",
           "argv": [
+            ".chrono-harness/verification/proof-runtime.sh",
+            "harness-projections",
             "-ec",
             "stage=$(mktemp -d \".chrono-harness/state/template-proof/publication.XXXXXXXX\")\ntrap 'rm -rf -- \"$stage\"' EXIT\ntrap 'exit 1' HUP INT TERM\nverus --no-cheating --no-external-by-default --compile --edition=2021 -o \"$stage/check\" .chrono-harness/verification/publication_boundary.rs\n\"$stage/check\""
           ]
@@ -151,6 +155,8 @@
           "operation": "verify.copier-install",
           "tool": "sh",
           "argv": [
+            ".chrono-harness/verification/proof-runtime.sh",
+            "copier-install",
             "-ec",
             "stage=$(mktemp -d)\ntrap 'rm -rf -- \"$stage\"' EXIT\n\"${TBOOK_PYTHON:-.venv/bin/python}\" -m venv \"$stage\"\n\"$stage/bin/python\" -m pip --isolated install --disable-pip-version-check --only-binary=:all: --require-hashes -r .chrono-harness/verification/copier-requirements.txt\n\"$stage/bin/python\" -B .chrono-harness/verification/check-copier.py"
           ]
@@ -237,6 +243,8 @@
           "operation": "verify.template-setup",
           "tool": "sh",
           "argv": [
+            ".chrono-harness/verification/proof-runtime.sh",
+            "setup-proof",
             ".chrono-harness/verification/check.sh"
           ]
         }

@@ -1,5 +1,7 @@
 """Behaviour at the native FILEMAP and release evidence boundaries."""
+import hashlib
 import json
+import runpy
 import os
 from pathlib import Path
 import subprocess
@@ -29,6 +31,27 @@ class Tree:
 def row(path, target="test:tbook"):
     return {"path": path, "owner": "template", "cost": "unmeasured",
             "edges": [{"kind": "test-execution", "to": target}]}
+
+
+class ProofRuntimeTests(unittest.TestCase):
+    def test_selected_rust_component_rejects_changed_installed_bytes(self):
+        runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/ubuntu-proof-runtime.py"))
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, RUSTUP_HOME=directory):
+            rustlib = Path(directory) / "toolchains/test-toolchain/lib/rustlib"
+            rustlib.mkdir(parents=True)
+            installed = rustlib / "libstd.rlib"
+            installed.write_bytes(b"original")
+            member = "lib/rustlib/libstd.rlib"
+            (rustlib / "manifest-rust-std-x86_64-unknown-linux-gnu").write_text("file:" + member + "\n")
+            expected = hashlib.sha256(member.encode() + b"\0" + hashlib.sha256(b"original").digest()).hexdigest()
+            manifest = {
+                "rust_toolchain": "test-toolchain", "rust": {"rust-std": expected},
+                "operations": {"setup-proof": {"programs": {}, "packages": [], "rust": ["rust-std"], "files": []}},
+            }
+            runtime["verify"]("setup-proof", manifest)
+            installed.write_bytes(b"Original")
+            with self.assertRaisesRegex(SystemExit, "setup-proof: rust-std: expected SHA-256"):
+                runtime["verify"]("setup-proof", manifest)
 
 
 class FilemapTests(unittest.TestCase):
@@ -131,7 +154,8 @@ git() {
             self.assertEqual(run(), (0, "required=false"))
             for path in (".github/actions/harness-tools/action.yml", ".chrono-harness/install-tools.sh",
                          ".chrono-harness/check-template-host.sh", ".github/workflows/check.yml",
-                         ".config/mise/conf.d/chrono-harness.toml"):
+                         ".config/mise/conf.d/chrono-harness.toml", ".chrono-harness/ci/bootstrap.sh",
+                         ".chrono-harness/config.json", ".chrono-harness/config-macos-aarch64.json"):
                 with self.subTest(path=path):
                     self.assertEqual(run(path=path), (0, "required=true"))
             self.assertEqual(run("push"), (0, "required=false"))

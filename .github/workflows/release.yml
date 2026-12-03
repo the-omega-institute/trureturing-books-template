@@ -11,6 +11,7 @@
 #
 # Books that site.toml [books].hide hides are never released: a v* tag leaves them out, and a <slug>-v* tag
 # that names one fails.
+# The current version tag of a template layer published by this repository skips book release planning.
 #
 # A release is marked as a GitHub pre-release only when its version is a semantic-version pre-release:
 # the book.toml version of a one-book tag (1.0.0-rc.1), or the part after "v" of an all-books tag
@@ -186,7 +187,7 @@ jobs:
           import re
           import sys
 
-          from tbook import config
+          from tbook import config, paths, template
 
           preview = os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
           ref_name = os.environ["TAG"]
@@ -241,6 +242,12 @@ jobs:
               selected = [book]
               title = f"{book.primary.title} {book.version}"
               prerelease = is_prerelease(book.version)
+          elif any(layer.repo.casefold() == os.environ["GITHUB_REPOSITORY"].casefold()
+                   and tag == layer.tag_prefix + layer.version
+                   for layer in template.layer_configs(paths.ROOT)):
+              print(f"::notice title=Release::{tag} is a template layer release tag in its source repository.")
+              emit("skip", "true")
+              sys.exit(0)
           elif tag.startswith("v"):
               if os.environ["TEMPLATE_REPO"] == "true":
                   print(f"::notice title=Release::{tag} is a template release in the template repository; "

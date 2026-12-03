@@ -45,8 +45,9 @@ def require_digest(path, expected):
 
 def compare_projections(source, binary):
     subprocess.run(
-        ["verus", "--no-cheating", "--no-external-by-default", "--compile", "--edition=2021",
-         "-o", str(binary), "verification/install_target.rs"], cwd=source, check=True,
+        [HOST / ".chrono-harness/bin/verus", "--no-cheating", "--no-external-by-default",
+         "--compile", "--edition=2021", "-o", str(binary), "verification/install_target.rs"],
+        cwd=source, check=True,
     )
     for args, path in PROJECTIONS.items():
         expected = subprocess.check_output([str(binary), *args], cwd=source)

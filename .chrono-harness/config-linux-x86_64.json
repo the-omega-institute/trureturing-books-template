@@ -98,13 +98,13 @@
         "id": "installed-registration",
         "location": ".chrono-harness/bin/chrono-judge-registration",
         "presence": "present",
-        "sha256": "bea4acc367e5189bfbb17d980f657dd8030eb2cdcc5856557f657ee0e9e4c414"
+        "sha256": "8e920ee83816d463df114be6fa8d772a90547935d9ba7475335dbdb979f02fab"
       },
       {
         "id": "installed-filemap",
         "location": ".chrono-harness/bin/chrono-judge-filemap",
         "presence": "present",
-        "sha256": "c9f95500b34dda4d46608361cbb1d99600fc4f842e57dd978b29b036e31531fc"
+        "sha256": "67bf8e52efd786dec5cb58631a4fd7bc4a9836146ba605ab2dec7ab6eef4094f"
       },
       {
         "id": "installed-projects",
@@ -641,6 +641,12 @@
         "location": ".chrono-harness/verification/copier-requirements.txt",
         "presence": "present",
         "sha256": "56c3c20b4d2af566b77eb6db555c8ede2ee2b3499a345b0ce058267c8cbd2211"
+      },
+      {
+        "id": "ubuntu-native-proof-runtime",
+        "location": ".chrono-harness/verification/ubuntu-proof-runtime.json",
+        "presence": "present",
+        "sha256": "ba46b9a27795ca26f1593698061a640e2656acd54ff640a0f92763333a5708f4"
       }
     ],
     "credential_environment": [
@@ -652,12 +658,7 @@
   },
   "input_closure": {
     "status": "incomplete",
-    "unresolved": [
-      "The fresh installer still depends on the host Python runtime and native proof compiler inputs.",
-      "The native linker and host SDK inputs for the setup proof are not fully bound.",
-      "The native linker and host SDK inputs for the publishing proof are not fully bound.",
-      "The native linker and host SDK inputs for the inventory proof are not fully bound."
-    ],
+    "unresolved": [],
     "bindings": [
       {
         "id": "execute-registration",
@@ -1098,6 +1099,38 @@
         "inputs": [
           "input:copier-replay-wheels"
         ]
+      },
+      {
+        "id": "copier-install-ubuntu-runtime",
+        "consumer": "test:copier-install",
+        "kind": "verified-native-proof-runtime",
+        "inputs": [
+          "input:ubuntu-native-proof-runtime"
+        ]
+      },
+      {
+        "id": "setup-proof-ubuntu-runtime",
+        "consumer": "test:setup-proof",
+        "kind": "verified-native-proof-runtime",
+        "inputs": [
+          "input:ubuntu-native-proof-runtime"
+        ]
+      },
+      {
+        "id": "harness-projections-ubuntu-runtime",
+        "consumer": "test:harness-projections",
+        "kind": "verified-native-proof-runtime",
+        "inputs": [
+          "input:ubuntu-native-proof-runtime"
+        ]
+      },
+      {
+        "id": "filemap-inventory-ubuntu-runtime",
+        "consumer": "test:filemap-inventory",
+        "kind": "verified-native-proof-runtime",
+        "inputs": [
+          "input:ubuntu-native-proof-runtime"
+        ]
       }
     ],
     "scope": "selected-tests",
@@ -1395,9 +1428,11 @@
         {
           "consumer": "test:copier-install",
           "domain": "execution-environment",
-          "state": "unresolved",
-          "bindings": [],
-          "reason": "The fresh installer still depends on the host Python runtime and native proof compiler inputs."
+          "state": "bound",
+          "bindings": [
+            "copier-install-ubuntu-runtime"
+          ],
+          "reason": "Ubuntu package and Rust component contents checked by the selected native proof operation"
         },
         {
           "consumer": "test:template-manifest",
@@ -1411,23 +1446,29 @@
         {
           "consumer": "test:setup-proof",
           "domain": "execution-environment",
-          "state": "unresolved",
-          "bindings": [],
-          "reason": "The native linker and host SDK inputs for the setup proof are not fully bound."
+          "state": "bound",
+          "bindings": [
+            "setup-proof-ubuntu-runtime"
+          ],
+          "reason": "Ubuntu package and Rust component contents checked by the selected native proof operation"
         },
         {
           "consumer": "test:harness-projections",
           "domain": "execution-environment",
-          "state": "unresolved",
-          "bindings": [],
-          "reason": "The native linker and host SDK inputs for the publishing proof are not fully bound."
+          "state": "bound",
+          "bindings": [
+            "harness-projections-ubuntu-runtime"
+          ],
+          "reason": "Ubuntu package and Rust component contents checked by the selected native proof operation"
         },
         {
           "consumer": "test:filemap-inventory",
           "domain": "execution-environment",
-          "state": "unresolved",
-          "bindings": [],
-          "reason": "The native linker and host SDK inputs for the inventory proof are not fully bound."
+          "state": "bound",
+          "bindings": [
+            "filemap-inventory-ubuntu-runtime"
+          ],
+          "reason": "Ubuntu package and Rust component contents checked by the selected native proof operation"
         },
         {
           "consumer": "test:copier-install",
@@ -1467,7 +1508,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-judge-filemap 0.1.17"
+      "expected_version": "chrono-judge-filemap 0.1.18"
     },
     {
       "id": "chrono-judge-registration",
@@ -1476,7 +1517,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-judge-registration 0.1.28"
+      "expected_version": "chrono-judge-registration 0.1.29"
     },
     {
       "id": "chrono-judge-mixed",

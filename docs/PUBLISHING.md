@@ -189,10 +189,11 @@ tag（标签）是给某一个提交起的固定名字。分支（如 `main`）�
 | tag | 发布什么 |
 | --- | --- |
 | `<slug>-v<version>`，如 `example-monograph-v0.1.0` | 只发这一本书。`<version>` 必须等于 `books/<slug>/book.toml` 的 `version`，否则工作流失败并说明原因；被 `site.toml` 的 `[books] hide` 隐藏的书不能发 |
+| 当前仓库的模板层发行 tag，如 `chrono-pages-v1.4.0` | tag 与该提交中模板层登记的 `tag_prefix` 加 `version` 一致，并且 `repo` 指向当前仓库时，跳过书籍发行。若 tag 命中书籍 slug，仍按单书标签处理 |
 | `v<日期或版本>`，如 `v2026.11.08`、`v3.0.0` | 书库：一次发布全部（未隐藏的）书。模板仓库：这类 tag 是模板自身的版本，由 `template-release.yml` 处理，`release.yml` 跳过 |
 | `film-…`（旧的单个视频 tag） | 只给出提示并跳过；视频随站点构建，不单独发布 |
 
-名字不是这两种形式的 tag 不触发发版；形如 `<x>-v<y>` 而 `<x>` 不是任何书的 tag 会触发工作流，并以“tag 不指向任何书”失败。
+工作流由 `v*` 或 `*-v*` 触发。若形如 `<x>-v<y>` 的 tag 未匹配表中的任何条目，工作流会报告“tag 不指向任何书”。
 
 ### 6.3 推送之后发生什么
 
