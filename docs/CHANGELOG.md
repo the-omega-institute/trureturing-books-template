@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- Linux 作业安装 Chromium 后复用 Playwright 刷新的 APT 索引，影片分片可直接安装 FFmpeg 和字体。
+
 ## [1.35.0] - 2026-12-04
 
 - 模板层源仓库推送该层登记的版本标签时，书籍发布流程会跳过。Chrono Pages 可以按自己的发行标签发布模板层。

@@ -156,6 +156,7 @@ runs:
         key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
 
     - name: Install Chromium for Playwright
+      id: chromium
       if: steps.toolchain.outputs.preinstalled != 'true' && (inputs.browsers == 'true')
       shell: bash
       run: |
@@ -201,6 +202,7 @@ runs:
       env:
         FONTS: ${{ inputs.fonts }}
         FILMS: ${{ steps.films.outputs.install }}
+        APT_INDEX_READY: ${{ runner.os == 'Linux' && steps.chromium.outcome == 'success' }}
       run: |
         packages=()
         if [ "$FONTS" = "true" ]; then
@@ -216,8 +218,10 @@ runs:
           packages+=(ffmpeg fonts-dejavu-core fonts-freefont-ttf)
         fi
         apt_options=(-o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
-        # Run the deadline with the same privileges as apt and its helpers.
-        sudo timeout --kill-after=15s 8m apt-get "${apt_options[@]}" update -qq
+        # On Linux, Playwright's --with-deps has already refreshed the package lists.
+        if [[ "$APT_INDEX_READY" != true ]]; then
+          sudo timeout --kill-after=15s 8m apt-get "${apt_options[@]}" update -qq
+        fi
         sudo timeout --kill-after=15s 8m apt-get "${apt_options[@]}" install -y -qq --no-install-recommends "${packages[@]}"
         fc-cache -f >/dev/null
 
