@@ -16,8 +16,8 @@ class PagesScheduleTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.git("init", "-qb", "main")
-        self.live = self.commit("site.toml", "# online")
-        self.first = self.commit("site.toml", "# first push")
+        self.live = self.commit("site.toml", '[site.title]\nen = "Online"\n')
+        self.first = self.commit("site.toml", '[site.title]\nen = "First push"\n')
         self.head = self.commit("README.md", "Docs only in the last push")
 
     def git(self, *args):
@@ -36,7 +36,7 @@ class PagesScheduleTests(unittest.TestCase):
 
     def test_queued_tip_includes_changes_in_replaced_pushes(self):
         self.assertTrue(self.due(self.head))
-        reverted = self.commit("site.toml", "# online")
+        reverted = self.commit("site.toml", '[site.title]\nen = "Online"\n[ci]\ntool_browser_shards = 2\n')
         self.assertFalse(self.due(reverted))
         self.assertFalse(self.due(self.live))
         self.assertTrue(self.due(self.live, "workflow_dispatch"))

@@ -3,12 +3,13 @@ from pathlib import Path
 import json
 import shutil
 
+from example_support import example_fixture
 from tbook import config, figure, model, paths
 
 
 def prepare():
     directory = paths.ROOT / "books/example-monograph"
-    if not (directory / "book.toml").is_file():
+    if not example_fixture():
         return
     book = config.load_book(str(directory))
     changed, errors = figure.build(book)

@@ -1,20 +1,87 @@
 name: Harness setup
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: Open same-repository pull request whose merge tree should be verified
+        required: true
+        type: string
 permissions:
   contents: read
+  pull-requests: read
 jobs:
+  resolve-manual-pr:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    outputs:
+      base-sha: ${{ steps.manual-pr.outputs.base-sha }}
+      merge-sha: ${{ steps.manual-pr.outputs.merge-sha }}
+    steps:
+      - name: Resolve the pull request for a manual rerun
+        id: manual-pr
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pull_request }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [[ "$GITHUB_REF_TYPE" != branch || ! "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
+            echo 'Select the source branch and provide an open pull request number.' >&2
+            exit 1
+          fi
+          details=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" \
+            --jq '[.state, .base.ref, .base.sha, .head.repo.full_name, .head.ref, .head.sha, .merge_commit_sha] | @tsv')
+          IFS=$'\t' read -r state base_ref base_sha head_repo head_ref head_sha merge_sha <<< "$details"
+          if [[ "$state" != open || "$base_ref" != "$DEFAULT_BRANCH" ||
+                ! "$base_sha" =~ ^[0-9a-f]{40}$ || ! "$merge_sha" =~ ^[0-9a-f]{40}$ ||
+                "$head_repo" != "$GITHUB_REPOSITORY" || "$head_ref" != "$GITHUB_REF_NAME" ||
+                "$head_sha" != "$GITHUB_SHA" ]]; then
+            echo 'The open pull request must target the default branch and match this run’s branch and commit.' >&2
+            exit 1
+          fi
+          printf '%s\n' "merge-sha=$merge_sha" "base-sha=$base_sha" >> "$GITHUB_OUTPUT"
   setup:
-    name: ${{ matrix.runner == 'ubuntu-24.04' && (github.event_name == 'pull_request' && 'Harness setup' || 'Push setup') || 'macOS setup' }}
+    needs: resolve-manual-pr
+    if: ${{ !cancelled() }}
+    name: ${{ matrix.runner == 'ubuntu-24.04' && (github.event_name != 'push' && 'Harness setup' || 'Push setup') || 'macOS setup' }}
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
         runner: [ubuntu-24.04, macos-15]
     steps:
+      - name: Require a resolved merge tree for a manual rerun
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          RESOLVER_RESULT: ${{ needs.resolve-manual-pr.result }}
+        run: |
+          if [[ "$RESOLVER_RESULT" != success ]]; then
+            echo 'Could not resolve one merge commit for this pull request.' >&2
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: ${{ needs.resolve-manual-pr.outputs.merge-sha }}
           fetch-depth: 0
           persist-credentials: false
+      - name: Verify the pull request merge tree for a manual rerun
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          EXPECTED_BASE: ${{ needs.resolve-manual-pr.outputs.base-sha }}
+          EXPECTED_MERGE: ${{ needs.resolve-manual-pr.outputs.merge-sha }}
+        run: |
+          read -r merge_commit base_parent head_parent extra <<< "$(git rev-list --parents -n 1 HEAD)"
+          if [[ "$merge_commit" != "$EXPECTED_MERGE" || "$base_parent" != "$EXPECTED_BASE" ||
+                "$head_parent" != "$GITHUB_SHA" || -n "$extra" ]] ||
+             ! git merge-base --is-ancestor "$base_parent" "origin/$DEFAULT_BRANCH"; then
+            echo 'The pulled merge tree no longer matches this run. Restart the rerun for the current pull request.' >&2
+            exit 1
+          fi
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
         with:
           version: 2026.11.12
@@ -154,12 +221,16 @@ jobs:
           FORCED: ${{ github.event.forced }}
         run: |
           base="$BEFORE"
+          head="$GITHUB_SHA"
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             base=$(git rev-parse HEAD^1)
+          elif [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            base=$(git rev-parse HEAD^1)
+            head=$(git rev-parse HEAD)
           elif [[ -z "$base" || "$base" =~ ^0+$ ]]; then
             base=$(git merge-base HEAD "origin/$DEFAULT_BRANCH")
           elif [[ "$FORCED" == true && "$GITHUB_REF_NAME" != "$DEFAULT_BRANCH" ]] &&
             ! git cat-file -e "$base^{commit}" 2>/dev/null; then
             base=$(git merge-base HEAD "origin/$DEFAULT_BRANCH")
           fi
-          mise run harness-check --ci --base "$base" --head "$GITHUB_SHA"
+          mise run harness-check --ci --base "$base" --head "$head"

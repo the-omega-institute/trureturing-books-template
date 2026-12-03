@@ -24,15 +24,15 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from example_support import example_shown
+from example_support import example_fixture, example_shown
 
 from tbook import config, lean, paths, slides
 
 ROOT = paths.ROOT
 EXAMPLE = paths.BOOKS / "example-monograph"
 DECK = EXAMPLE / "slides" / "overview"
-HAVE_EXAMPLE = (DECK / "slides.md").is_file()
-needs_example = unittest.skipUnless(HAVE_EXAMPLE, "books/example-monograph (with its overview deck) is not in this repository")
+HAVE_EXAMPLE = example_fixture() and (DECK / "slides.md").is_file()
+needs_example = unittest.skipUnless(HAVE_EXAMPLE, "the example overview deck fixture is unavailable")
 NODE = shutil.which("node")
 HAVE_NODE = bool(NODE) and (ROOT / "node_modules" / "@slidev" / "parser").is_dir()
 HAVE_UNO = HAVE_NODE and (ROOT / "node_modules" / "unocss").is_dir()

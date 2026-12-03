@@ -21,7 +21,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from example_support import example_shown
+from example_support import example_fixture, example_shown
 
 from tbook import config, film, lean, mdscan, paths, render, site
 
@@ -32,8 +32,7 @@ GID3 = "D5/S1/Deficit/DeficitThreeValued.deficit_three_valued"
 GIDI = "D5/S1/Deficit/DeficitInteger.deficit_integer"
 GIDDEF = "D5/S1/Deficit/DeficitInteger.deficit"  # a Lean def
 THEME_FILM = paths.THEME / "film"
-# Downstream repositories may delete the example book (skills/book-new); tests built on it skip then.
-needs_example = unittest.skipUnless(EXAMPLE.is_dir(), "books/example-monograph is absent")
+needs_example = unittest.skipUnless(example_fixture(), "the example monograph fixture is unavailable")
 needs_listed_example = unittest.skipUnless(example_shown(), "books/example-monograph is absent or hidden")
 
 

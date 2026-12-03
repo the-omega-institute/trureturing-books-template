@@ -27,6 +27,27 @@ Dependabot 每天检查 GitHub Actions、根目录的 npm 和 Python 包、影�
 
 `template-manifest.json` 记录当前版本每个托管文件的 sha256 与权限位，用来判断“本地是否改过”。
 
+### 下游文件登记
+
+模板维护 `.chrono-harness/FILEMAP.json`。在同一目录创建 `filemap.project.json` 保存自己的登记。按需可使用多个 `filemap.*.json`，每个文件只包含 `files` 数组。每条路径在所有表中只登记一次，包括分片本身。
+
+The template owns the root FILEMAP. Put project rows in one or more sibling `filemap.*.json` files. Each file contains a `files` array. Register each path exactly once, including the fragment itself.
+
+例如，下游为自己的首页提交以下 `.chrono-harness/filemap.project.json`。中英文有独立源文件时，分别登记其路径。
+
+```json
+{
+  "files": [
+    {"path": ".chrono-harness/filemap.project.json", "owner": "maintenance", "surface": "judge-policy", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
+    {"path": "pages/local/index.html", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}}
+  ]
+}
+```
+
+升级已有书库时，对照已安装模板的基线，把旧主表中下游新增的行移入同级分片，并恢复模板主表。逐条保留下游行的归属、依赖和测试。旧主表如含有对模板行的自定义修改，先按现有升级流程保留本地文件与 `.template-new`，协调该行的单一归属后再提交。运行 `mise run harness-check --list` 核对路径与选测；以后的模板升级只更新托管文件。
+
+For an existing installation, compare the root to the installed template version and move project additions to the sibling file. Keep the local copy and the updater’s `.template-new` for conflicts on shared rows. Reconcile each row under one owner, then run `mise run harness-check --list`. Later template upgrades leave your project fragment in place.
+
 ## 2. 升级
 
 ```bash
@@ -61,6 +82,21 @@ git 历史指 `HEAD` 可达的全部提交，包括以合并提交（merge commi
 ```
 
 若清单因模板、工具或共享运行时改动而覆盖大部分或全部浏览器套件，不要在本地串行执行；停止并交给 CI 的并行矩阵验证。完整本地测试只能在用户明确要求时运行。
+
+### 配置工具浏览器分片
+
+在书库自己的 `site.toml` 中设置分片上限。例如，最多派发三个工具浏览器作业：
+
+```toml
+[ci]
+tool_browser_shards = 3
+```
+
+该值须为正整数，缺省为 8。计划器按实际选中的测试类分片，每个类执行一次。空选择跳过浏览器作业和安装。配置变更在下一次选测时生效。
+
+模板源仓负责共享工具的浏览器回归。下游根据可见书籍使用的 HTML、EPUB、脚本图、Slidev、立体影片和可视化选择相应的浏览器回归。隐藏的参考书仍可供有明确依赖的可见书籍套件读取。解隐藏会选择新增可见书籍的校验和构建。影片、静帧及书籍可视化各自沿用现有分片规则。
+
+下游的变更前后都没有可见书籍、自定义站点页面或 `static/` 内容时，书库只按显式依赖检查模板托管范围外的独立稿件或证明文件。模板与工具改动以及活跃书库中的未知路径仍按原有规则选测。
 
 ## 3. 自动升级 PR
 

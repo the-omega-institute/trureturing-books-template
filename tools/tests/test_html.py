@@ -20,8 +20,9 @@ import textwrap
 import tomllib
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
-from example_support import example_shown
+from example_support import example_fixture, example_shown
 
 from tbook import config, html, lean, ledger, mathrender, paths
 from tbook.model import load_edition
@@ -338,7 +339,7 @@ class SummaryTest(unittest.TestCase):
         self.assertIn("- [第二章 乙]()", text)
 
 
-@unittest.skipUnless(EXAMPLE.is_dir(), "books/example-monograph was removed")
+@unittest.skipUnless(example_fixture(), "the example monograph fixture is unavailable")
 class BookTomlTest(unittest.TestCase):
     def setUp(self):
         self.site = config.load_site()
@@ -422,10 +423,10 @@ class EditLinkTest(unittest.TestCase):
 
     def test_prefix(self):
         site = dataclasses.replace(config.load_site(), repo="o/r")
-        with tempfile.TemporaryDirectory() as tmp:  # outside the repository: no edit link
-            outside = config.load_book(write_book(Path(tmp))).editions[0]
-            self.assertEqual(html.edit_url_prefix(site, outside), "")
-        if EXAMPLE.is_dir():
+        # Only the edition directory is needed to test the external-path branch.
+        outside = SimpleNamespace(dir=paths.ROOT.parent / "other-book" / "en")
+        self.assertEqual(html.edit_url_prefix(site, outside), "")
+        if example_fixture():
             ed = config.load_book("example-monograph").edition("zh")
             self.assertEqual(html.edit_url_prefix(site, ed), "https://github.com/o/r/edit/main/books/example-monograph/zh/")
             self.assertEqual(html.edit_url_prefix(dataclasses.replace(site, repo=""), ed), "")

@@ -26,7 +26,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from example_support import example_shown
+from example_support import example_fixture, example_shown
 
 from tbook import config, doctor, lean, mdscan, paths, render, viz
 from tbook.model import load_edition
@@ -46,8 +46,7 @@ EXAMPLE_GIDS = [
     "D5/S1/Deficit/GoldenPhaseDistribution.limiting_deficit_distribution",
     "D5/S1/Digit/Addition.zeck_add",
 ]
-# Downstream repositories may delete the example book (skills/book-new); tests built on it skip then.
-needs_example = unittest.skipUnless(EXAMPLE.is_dir(), "books/example-monograph is absent")
+needs_example = unittest.skipUnless(example_fixture(), "the example monograph fixture is unavailable")
 needs_listed_example = unittest.skipUnless(example_shown(), "books/example-monograph is absent or hidden")
 
 
@@ -1874,7 +1873,8 @@ class Strings(unittest.TestCase):
         """Visualization pages link the Google Fonts URL of theme/tokens.json (it carries the Latin face English
         text uses), not a copy that drifts from it."""
         url = json.loads((paths.THEME / "tokens.json").read_text(encoding="utf-8"))["font"]["google-fonts-css"]
-        pages = [paths.ROOT / "templates" / "viz" / "index.html"] + sorted(paths.BOOKS.glob("*/viz/*/index.html"))
+        pages = [paths.TEMPLATES / "viz" / "index.html"]
+        pages += [page for slug in config.book_slugs() for page in sorted((paths.BOOKS / slug / "viz").glob("*/index.html"))]
         for page in pages:
             text = page.read_text(encoding="utf-8")
             if "fonts.googleapis.com/css" in text:
@@ -1891,11 +1891,13 @@ class Strings(unittest.TestCase):
         fallback = re.search(r"const FALLBACK = \{([^}]*)\}", shell).group(1)
         for key, value in re.findall(r"'?([a-z-]+)'?: '(#[0-9a-f]{6})'", fallback):
             self.assertEqual(tokens["screen"][key], value, f"shell.js fallback {key} drifted from tokens.json")
-        for name in ("style.css", "main.js"):
-            for page_dir in (paths.TEMPLATES / "viz", EXAMPLE / "viz" / "golden-carry"):
-                if page_dir.is_dir():  # the example book may have been deleted downstream
-                    text = (page_dir / name).read_text(encoding="utf-8")
-                    self.assertFalse(re.search(r"#[0-9a-fA-F]{6}\b", text), f"{page_dir.name}/{name}")
+        pages = [paths.TEMPLATES / "viz"]
+        if example_fixture() and (EXAMPLE / "viz" / "golden-carry").is_dir():
+            pages.append(EXAMPLE / "viz" / "golden-carry")
+        for page_dir in pages:
+            for name in ("style.css", "main.js"):
+                text = (page_dir / name).read_text(encoding="utf-8")
+                self.assertFalse(re.search(r"#[0-9a-fA-F]{6}\b", text), f"{page_dir.name}/{name}")
 
 
 if __name__ == "__main__":

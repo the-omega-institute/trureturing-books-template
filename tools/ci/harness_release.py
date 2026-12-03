@@ -13,7 +13,8 @@ PIN = Path(".chrono-harness/upstream-version")
 UPSTREAM_ONLY = {"README.md"}
 HOST_FILES = {"CLAUDE.md", "AGENTS.md", ".github/dependabot.yml", ".github/roadmap.cjs",
               ".github/PULL_REQUEST_TEMPLATE.md", ".github/workflows/check.yml",
-              ".github/workflows/dependabot-auto-merge.yml", ".github/workflows/issue-roadmap.yml"}
+              ".github/workflows/dependabot-auto-merge.yml", ".github/workflows/issue-roadmap.yml",
+              ".github/workflows/file-checks.yml"}
 RELOCATED = {".github/PULL_REQUEST_TEMPLATE.md": ".github/pull_request_template.md",
              ".chrono-harness/licenses/": "docs/licenses/"}
 
