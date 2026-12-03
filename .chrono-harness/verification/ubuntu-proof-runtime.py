@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import shutil
 
 HERE = Path(__file__).resolve().parent
 
@@ -42,18 +43,29 @@ def rust_component(name: str, toolchain: str) -> str:
     return group_digest(root, members)
 
 
-def installed_file(name: str) -> str:
+def installed_path(name: str) -> Path:
     cargo = Path(os.environ.get('CARGO_HOME', Path.home() / '.cargo'))
     path = cargo / name.removeprefix('cargo:') if name.startswith('cargo:') else Path(name)
-    return file_digest(path)
+    return path
 
 
 def verify(group: str, manifest: dict) -> None:
-    observed = {'packages': ubuntu_package, 'rust': lambda name: rust_component(name, manifest['rust_toolchain']), 'files': installed_file}
-    for kind, names in manifest['operations'][group].items():
+    selected = manifest['operations'][group]
+    for program, expected in selected['programs'].items():
+        actual = shutil.which(program)
+        if actual is None or not os.path.samefile(actual, installed_path(expected)):
+            raise SystemExit(f'{group}: {program} resolves to {actual}, expected {expected}')
+    if group in ('copier-install', 'harness-projections'):
+        python = os.environ.get('TBOOK_PYTHON', '.venv/bin/python') if group == 'copier-install' else '.venv/bin/python'
+        if Path(python).exists() and not os.path.samefile(python, '/usr/bin/python3'):
+            raise SystemExit(f'{group}: {python} differs from the registered system Python')
+    observed = {'packages': ubuntu_package, 'rust': lambda name: rust_component(name, manifest['rust_toolchain']),
+                'files': lambda name: file_digest(installed_path(name))}
+    for kind, read in observed.items():
+        names = selected[kind]
         for name in names:
             try:
-                actual = observed[kind](name)
+                actual = read(name)
             except (KeyError, OSError, ValueError) as error:
                 raise SystemExit(f'{group}: cannot read {name}: {error}') from error
             expected = manifest[kind][name]
