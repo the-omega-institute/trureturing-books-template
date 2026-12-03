@@ -646,7 +646,7 @@
         "id": "ubuntu-native-proof-runtime",
         "location": ".chrono-harness/verification/ubuntu-proof-runtime.json",
         "presence": "present",
-        "sha256": "74c77ec7bf766c1cc26a7584c5f0bce47a757123a4a49eebfa8f2f3779d63e87"
+        "sha256": "ba46b9a27795ca26f1593698061a640e2656acd54ff640a0f92763333a5708f4"
       }
     ],
     "credential_environment": [

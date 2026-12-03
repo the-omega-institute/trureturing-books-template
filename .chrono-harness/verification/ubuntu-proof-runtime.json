@@ -25,12 +25,19 @@
       "files": [
         "/etc/ld.so.cache",
         "/usr/bin/cc",
-        "/usr/bin/ld",
         "/usr/bin/python3",
-        "/usr/lib/gcc/x86_64-linux-gnu/13/liblto_plugin.so",
         "/usr/lib/locale/locale-archive",
         "cargo:bin/rustup"
-      ]
+      ],
+      "programs": {
+        "cc": "/usr/bin/cc",
+        "dirname": "/usr/bin/dirname",
+        "mktemp": "/usr/bin/mktemp",
+        "rm": "/usr/bin/rm",
+        "rustup": "cargo:bin/rustup",
+        "sh": "/usr/bin/sh",
+        "verus": ".chrono-harness/bin/verus"
+      }
     },
     "copier-install": {
       "packages": [
@@ -74,12 +81,24 @@
         "/etc/nsswitch.conf",
         "/etc/ssl/certs/ca-certificates.crt",
         "/usr/bin/cc",
-        "/usr/bin/ld",
         "/usr/bin/python3",
-        "/usr/lib/gcc/x86_64-linux-gnu/13/liblto_plugin.so",
         "/usr/lib/locale/locale-archive",
         "cargo:bin/rustup"
-      ]
+      ],
+      "programs": {
+        "cc": "/usr/bin/cc",
+        "cut": "/usr/bin/cut",
+        "getopt": "/usr/bin/getopt",
+        "git": "/usr/bin/git",
+        "lsb_release": "/usr/bin/lsb_release",
+        "mktemp": "/usr/bin/mktemp",
+        "rm": "/usr/bin/rm",
+        "rustup": "cargo:bin/rustup",
+        "sh": "/usr/bin/sh",
+        "tr": "/usr/bin/tr",
+        "uname": "/usr/bin/uname",
+        "verus": ".chrono-harness/bin/verus"
+      }
     },
     "harness-projections": {
       "packages": [
@@ -114,13 +133,21 @@
         "/etc/gitconfig",
         "/etc/ld.so.cache",
         "/usr/bin/cc",
-        "/usr/bin/ld",
         "/usr/bin/python3",
-        "/usr/lib/gcc/x86_64-linux-gnu/13/liblto_plugin.so",
         "/usr/lib/locale/locale-archive",
         "/usr/local/bin/node",
         "cargo:bin/rustup"
-      ]
+      ],
+      "programs": {
+        "cc": "/usr/bin/cc",
+        "git": "/usr/bin/git",
+        "mktemp": "/usr/bin/mktemp",
+        "node": "/usr/local/bin/node",
+        "rm": "/usr/bin/rm",
+        "rustup": "cargo:bin/rustup",
+        "sh": "/usr/bin/sh",
+        "verus": ".chrono-harness/bin/verus"
+      }
     },
     "filemap-inventory": {
       "packages": [
@@ -162,13 +189,26 @@
         "/etc/gitconfig",
         "/etc/ld.so.cache",
         "/usr/bin/cc",
-        "/usr/bin/ld",
         "/usr/bin/python3",
-        "/usr/lib/gcc/x86_64-linux-gnu/13/liblto_plugin.so",
         "/usr/lib/locale/locale-archive",
         "/usr/local/bin/node",
         "cargo:bin/rustup"
-      ]
+      ],
+      "programs": {
+        "bash": "/usr/bin/bash",
+        "cc": "/usr/bin/cc",
+        "git": "/usr/bin/git",
+        "grep": "/usr/bin/grep",
+        "mktemp": "/usr/bin/mktemp",
+        "node": "/usr/local/bin/node",
+        "python3": "/usr/bin/python3",
+        "rm": "/usr/bin/rm",
+        "rustup": "cargo:bin/rustup",
+        "sh": "/usr/bin/sh",
+        "tee": "/usr/bin/tee",
+        "touch": "/usr/bin/touch",
+        "verus": ".chrono-harness/bin/verus"
+      }
     }
   },
   "packages": {
@@ -219,9 +259,7 @@
     "/etc/nsswitch.conf": "b953df1d0016f515fc052ca6bb0ccd092b8d13c8789c51c4eaef2b0461574e57",
     "/etc/ssl/certs/ca-certificates.crt": "e05a523d99de77c6b1f2c7b7c3af502c8378f29e6e8484358ec55f96b0972ad6",
     "/usr/bin/cc": "1b99826121ae6682a634e5efe09bd3e3df58ce58e0b28f849114ab5b89139c26",
-    "/usr/bin/ld": "53573e462af34c7f18048f8f497cc1c8ce586ce398148f40e222d33b58459abb",
     "/usr/bin/python3": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
-    "/usr/lib/gcc/x86_64-linux-gnu/13/liblto_plugin.so": "14469ff8498fca3871c29dbf678c2330123207fffb8308151314a08395309ddf",
     "/usr/lib/locale/locale-archive": "7a31de159ded19d74c73126489d3f714c1684d5b9262cddae10bbe4fd8581a2b",
     "/usr/local/bin/node": "2f822d544601dfff107f57d945b649d15c5bf6302595735a6bd9cdc7ee9669bd",
     "cargo:bin/rustup": "b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55"
