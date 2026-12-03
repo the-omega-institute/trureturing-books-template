@@ -27,7 +27,7 @@ jobs:
         if: matrix.case == 'template'
         with:
           path: books
-          ref: cd257c3a942c4cad97bbf88d6b7b15e8e8542e39
+          ref: a9a6cf170acc97d17a4051fad23cebbe94b63027
           fetch-depth: 0
           persist-credentials: false
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
@@ -40,7 +40,7 @@ jobs:
         working-directory: books
         run: |
           mkdir "$RUNNER_TEMP/macos-selected-inputs"
-          jq -n --arg b "$(git rev-parse HEAD^)" --arg c "$(git rev-parse HEAD)" '{baseline:$b,candidate:$c}' > "$RUNNER_TEMP/macos-selected-inputs/identities.json"
+          jq -n --arg b "dbd09fce5e3c2f81b1469f58b7a0ff543937aba8" --arg c "$(git rev-parse HEAD)" '{baseline:$b,candidate:$c}' > "$RUNNER_TEMP/macos-selected-inputs/identities.json"
       - name: Restore the actual downstream two-file revision
         if: matrix.case == 'rotor'
         run: |
@@ -59,7 +59,7 @@ jobs:
         if: matrix.case == 'rotor'
         with:
           path: source
-          ref: cd257c3a942c4cad97bbf88d6b7b15e8e8542e39
+          ref: a9a6cf170acc97d17a4051fad23cebbe94b63027
           persist-credentials: false
       - name: Apply the same upstream browser delivery to both rotor endpoints
         if: matrix.case == 'rotor'
@@ -87,6 +87,10 @@ jobs:
         run: |
           set -euo pipefail
           mise trust
+          if test "${{ matrix.case }}" = template; then
+            mise install http:publication-mdbook
+            echo "MDBOOK=$(mise which mdbook)" >> "$GITHUB_ENV"
+          fi
           python3 -m venv .venv
           .venv/bin/python -m pip install -r requirements.txt
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --no-audit --no-fund
