@@ -4,6 +4,7 @@ on:
     branches: [ci/264-native-proof-measurement]
 permissions:
   contents: read
+  actions: read
 jobs:
   inspect:
     runs-on: ubuntu-24.04
@@ -20,30 +21,28 @@ jobs:
           path: driver
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 1c97566777a6da9ab3bce374245a148b9190d7fa
+          ref: a003de276355e155e52dd15cd32c9681c04d72dd
           persist-credentials: false
+          fetch-depth: 0
           path: books
       - name: Install the candidate tools
         run: |
           sh .chrono-harness/ci/bootstrap.sh
-          python3 -m venv .venv
-          .venv/bin/python -m pip install -r requirements.txt
-      - name: Capture the actual selected configuration for each Books unit
+      - name: Replay the original aggregate composition
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_JOB_NAME: aggregate
         run: |
-          set -euo pipefail
-          evidence="$RUNNER_TEMP/proof-environment"
-          mkdir -p "$evidence" .chrono-harness/state/native-capture
-          git rev-parse HEAD > "$evidence/commit.txt"
-          for unit in setup publication book; do
-            .chrono-harness/bin/chrono-inputs capture --host-root . --config .chrono-harness/config.json --commit "$(cat "$evidence/commit.txt")" --output ".chrono-harness/state/native-capture/$unit.json" --unit "$unit" > "$evidence/$unit.stdout"
-            cp ".chrono-harness/state/native-capture/$unit.json" "$evidence/$unit.json"
-            jq -e '.files["ubuntu-native-proof-runtime"].sha256 | test("^[0-9a-f]{64}$")' "$evidence/$unit.json"
-          done
-      - name: Exercise each proof and reject the changed Rust standard library
-        run: python3 ../driver/.github/accept-native-runtime.py
+          mkdir -p .chrono-harness/state/inputs .chrono-harness/state/collection "$RUNNER_TEMP/evidence"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15776989141/zip" > "$RUNNER_TEMP/original.zip"
+          unzip -q "$RUNNER_TEMP/original.zip" -d .chrono-harness/state/collection
+          curl -fsSL https://github.com/chrono-harness/chrono-harness-inputs/releases/download/v0.1.13/chrono-inputs-linux-x86_64 -o "$RUNNER_TEMP/inputs"
+          printf '1b8c7688606a6543fbfb31dfebbe6c0e2d3975869d804618ae3335736dfd833f  %s\n' "$RUNNER_TEMP/inputs" | sha256sum -c
+          chmod +x "$RUNNER_TEMP/inputs"
+          python3 ../driver/.github/replay-326-compose.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: native-proof-results
-          path: ${{ runner.temp }}/proof-environment
+          name: original-326-composition
+          path: ${{ runner.temp }}/evidence
           retention-days: 2
