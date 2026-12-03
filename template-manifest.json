@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "d620b6f4c46997288b05deca60e503c753baa7244cb5305c27ff4837497c87f1",
+      "sha256": "51784df2548e5a93547c504c188f2e6e7dfe6bfd5069cd92c5af0e3f35ffae06",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -32,7 +32,7 @@
       "mode": "100644"
     },
     ".chrono-harness/config-linux-x86_64.json": {
-      "sha256": "f9a5dd7e7833b7fdd3b8f2d4691d844e1bd024386971f23f291df0effaa2fe04",
+      "sha256": "03a1afcbc62576de8d73e8c7ca8d082dcea66b0f12c63bb596f019e6b91d4f50",
       "mode": "100644"
     },
     ".chrono-harness/config-macos-aarch64.json": {

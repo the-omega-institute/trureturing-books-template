@@ -801,6 +801,576 @@
             "from": "file:template.toml",
             "kind": "runtime-input",
             "to": "file:tools/tbook/site.py"
+          },
+          {
+            "from": "input:proof-link-scrt1-o",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-crti-o",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-crtbegins-o",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libstd-7d3c8b3343c9c95a",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libpanic_unwind-ff93ac03b0a682c8",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libobject-a7ba6115ade4b705",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libmemchr-1ba61398ed2c734a",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libaddr2line-7b0f6e97825481e2",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libgimli-1a6fc8b0208bb8fc",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libcfg_if-9c6f2168fa87763d",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-librustc_demangle-472a59a7b73a19f5",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libstd_detect-401278cbbb34fdda",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libhashbrown-4ff56eecd226607f",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-librustc_std_workspace_alloc-d8ea523cfa8887c8",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libminiz_oxide-a7264d6b6be47ce0",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libadler2-e2ce665ff67b57c0",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libunwind-340d0bf6f5821f74",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-liblibc-7d5a06a231119d28",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-librustc_std_workspace_core-dfb2205f94d45e38",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-liballoc-85247acc020adff6",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libcore-5cc9b44b3cc93987",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:rust-libcompiler_builtins-ea8da5fbd1b77660",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-libgcc-s-so",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-libgcc-s-so-1",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-libgcc-a",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-libutil-a",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-librt-a",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-libpthread-a",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-libm-so",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-libm-so-6",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-libmvec-so-1",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-libdl-a",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-libc-so",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-libc-so-6",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-libc-nonshared-a",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-ld-linux-x86-64-so-2",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-crtends-o",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-crtn-o",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-link-scrt1-o",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-crti-o",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-crtbegins-o",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libstd-7d3c8b3343c9c95a",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libpanic_unwind-ff93ac03b0a682c8",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libobject-a7ba6115ade4b705",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libmemchr-1ba61398ed2c734a",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libaddr2line-7b0f6e97825481e2",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libgimli-1a6fc8b0208bb8fc",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libcfg_if-9c6f2168fa87763d",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-librustc_demangle-472a59a7b73a19f5",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libstd_detect-401278cbbb34fdda",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libhashbrown-4ff56eecd226607f",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-librustc_std_workspace_alloc-d8ea523cfa8887c8",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libminiz_oxide-a7264d6b6be47ce0",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libadler2-e2ce665ff67b57c0",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libunwind-340d0bf6f5821f74",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-liblibc-7d5a06a231119d28",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-librustc_std_workspace_core-dfb2205f94d45e38",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-liballoc-85247acc020adff6",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libcore-5cc9b44b3cc93987",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:rust-libcompiler_builtins-ea8da5fbd1b77660",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-libgcc-s-so",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-libgcc-s-so-1",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-libgcc-a",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-libutil-a",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-librt-a",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-libpthread-a",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-libm-so",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-libm-so-6",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-libmvec-so-1",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-libdl-a",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-libc-so",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-libc-so-6",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-libc-nonshared-a",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-ld-linux-x86-64-so-2",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-crtends-o",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-crtn-o",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-link-scrt1-o",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-crti-o",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-crtbegins-o",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libstd-7d3c8b3343c9c95a",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libpanic_unwind-ff93ac03b0a682c8",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libobject-a7ba6115ade4b705",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libmemchr-1ba61398ed2c734a",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libaddr2line-7b0f6e97825481e2",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libgimli-1a6fc8b0208bb8fc",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libcfg_if-9c6f2168fa87763d",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-librustc_demangle-472a59a7b73a19f5",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libstd_detect-401278cbbb34fdda",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libhashbrown-4ff56eecd226607f",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-librustc_std_workspace_alloc-d8ea523cfa8887c8",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libminiz_oxide-a7264d6b6be47ce0",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libadler2-e2ce665ff67b57c0",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libunwind-340d0bf6f5821f74",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-liblibc-7d5a06a231119d28",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-librustc_std_workspace_core-dfb2205f94d45e38",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-liballoc-85247acc020adff6",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libcore-5cc9b44b3cc93987",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:rust-libcompiler_builtins-ea8da5fbd1b77660",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-libgcc-s-so",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-libgcc-s-so-1",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-libgcc-a",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-libutil-a",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-librt-a",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-libpthread-a",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-libm-so",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-libm-so-6",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-libmvec-so-1",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-libdl-a",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-libc-so",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-libc-so-6",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-libc-nonshared-a",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-ld-linux-x86-64-so-2",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-crtends-o",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-link-crtn-o",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
           }
         ]
       },
