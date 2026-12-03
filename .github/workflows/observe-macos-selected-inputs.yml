@@ -1,0 +1,37 @@
+name: Observe selected macOS book and compiler inputs
+on:
+  push:
+    branches: [ci/264-macos-input-observation]
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: macos-15
+    timeout-minutes: 38
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: experiment
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: books
+          ref: c038c8ab81503bf3bba6b0df70cdcddfd728ff1d
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install the selected compiler and local book environment
+        working-directory: books
+        run: |
+          sh .chrono-harness/ci/bootstrap.sh
+          python3 -m venv .venv
+      - name: Run registered operations and capture actual linker and interpreter inputs
+        working-directory: books
+        env:
+          RUSTUP_TOOLCHAIN: 1.100.0-aarch64-apple-darwin
+        run: python3 ../experiment/.github/observe-macos-selected-inputs.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: macos-selected-inputs
+          path: ${{ runner.temp }}/macos-selected-inputs
+          retention-days: 3
