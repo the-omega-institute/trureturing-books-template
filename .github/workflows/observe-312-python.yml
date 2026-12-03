@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: books
-          ref: 6c016256a199f1e741f0ee78885f995b572edde9
+          ref: 656f6586abdacc9b0d4b09a4aa52a08bca957b41
           fetch-depth: 0
           persist-credentials: false
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
@@ -30,14 +30,14 @@ jobs:
           sh .chrono-harness/ci/bootstrap.sh
           python3 -m venv .venv
           .venv/bin/python -m pip install -r requirements.txt
-      - name: Compose actual macOS unit originals and reject changed Python inputs
+      - name: Run four registered native plans and reject changed Python inputs
         working-directory: books
         env:
           RUSTUP_TOOLCHAIN: 1.100.0-aarch64-apple-darwin
-        run: python3 ../observation/.github/compose-312-python.py
+        run: python3 ../observation/.github/accept-312-selected.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: mac-python-composition
+          name: mac-selected-runtime-acceptance
           path: ${{ runner.temp }}/mac-python-runtime
           retention-days: 3
