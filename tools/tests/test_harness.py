@@ -304,6 +304,19 @@ def inventory_observations():
         path = f".github/workflows/{name}.yml"
         print("maintenance", name, str(check.plan._harness_maintenance(path)).lower())
 
+    from itertools import product
+    from test_verification import gha_if
+
+    workflow = (check.ROOT / ".github/workflows/template-release.yml").read_text()
+    publish = workflow.split("\n  publish:\n", 1)[1].split("    runs-on:", 1)[0]
+    guard = " ".join(publish.split("    if: >-", 1)[1].split())
+    statuses = ("success", "skipped", "failure", "cancelled")
+    for cancelled, verify, site, ci, reused in product((False, True), statuses, statuses, statuses, (False, True)):
+        context = {"needs.verify.result": verify, "needs.site.result": site, "needs.ci.result": ci,
+                   "needs.verify.outputs.verified_ci": "123" if reused else ""}
+        allowed = gha_if(guard, event="push", ref="refs/tags/v1", context=context, cancelled=cancelled)
+        print("release", str(cancelled).lower(), verify, site, ci, str(reused).lower(), str(allowed).lower())
+
 
 def recipe_observations():
     """Run the actual composite action's recipe step with mise replaced at its call boundary."""
