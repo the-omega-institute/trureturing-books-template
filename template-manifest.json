@@ -388,7 +388,7 @@
       "mode": "100644"
     },
     ".github/workflows/ci.yml": {
-      "sha256": "0832f65b503863e39d7cd1061da720bcc22d048c56f90fef51d55017fc351463",
+      "sha256": "25917d32ac8199a7cfc8e9381d4747d4a679e9c11da8721a5d62a05ede3da338",
       "mode": "100644"
     },
     ".github/workflows/dependabot-auto-merge.yml": {
