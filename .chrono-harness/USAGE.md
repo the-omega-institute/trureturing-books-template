@@ -14,6 +14,8 @@
 
 首次设置读取当前检出的 `origin` 和默认分支。书库模板使用 Copier 9.19.1 从 [官方源](https://github.com/chrono-harness/chrono-harness-copier/tree/9ddce56f99b8fad7182ea9de779f69a10433c957) 更新共用文件。本模板选用简体中文，采用的标签和宿主选项存于 `.chrono-harness/template-answers.yml`。书库下游使用 `./tbook template update` 接收托管清单。[模板升级说明](../docs/UPGRADING.md)
 
+Linux 与 macOS 的配置按操作登记已核实的工具、运行时和未决输入。本阶段的日常检查仍由 `.chrono-harness/ci/check.json` 选择。
+
 ## 从改动到下游采用
 
 在仓库根目录用 `mise run harness-check --list` 查看变更路径、FILEMAP 的依赖边和书库选测结果。用 `mise run harness-check` 执行所选检查。工作区默认与 `origin/main` 的分支点比较，包括未提交文件。可用 `--base <ref>` 指定基线。CI 在 PR 合并候选和实际默认分支的 push 上运行 Linux 安装、宿主绑定和 FILEMAP 检查。首次安装、安装输入变化和手动恢复会额外验证 macOS arm64；模板发布标签复用同一提交的默认分支安装结果。书籍测试由原有 CI 矩阵执行。原生文件检查在干净的 PR 合并树上核对两个父提交、已安装的 CI 工作流和已登记的必需检查；符合时，工具浏览器和可视化套件的执行结果见该 PR 的必需 `Check`，原生作业继续执行所选单元测试。自定义工作流、其他事件和本地检查执行各自的完整选测。
