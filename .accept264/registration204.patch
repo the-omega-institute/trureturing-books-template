@@ -1,5 +1,26 @@
+diff --git a/crates/judge-registration-tests/tests/verified_input_coverage.rs b/crates/judge-registration-tests/tests/verified_input_coverage.rs
+index 74e3caf..d093bfa 100644
+--- a/crates/judge-registration-tests/tests/verified_input_coverage.rs
++++ b/crates/judge-registration-tests/tests/verified_input_coverage.rs
+@@ -14,6 +14,16 @@ verus! {
+ 
+ fn expect(ok: bool) requires ok { if !ok { panic!(); } }
+ 
++#[cfg_attr(not(verus_keep_ghost), test)]
++fn only_unselected_test_domains_may_be_deferred() {
++    expect(policy::scope_blocks_domain(true, true, true));
++    expect(!policy::scope_blocks_domain(true, true, false));
++    expect(policy::scope_blocks_domain(true, false, false));
++    expect(policy::scope_blocks_domain(true, false, true));
++    expect(!policy::scope_blocks_domain(false, true, true));
++    expect(!policy::scope_blocks_domain(false, false, false));
++}
++
+ #[cfg_attr(not(verus_keep_ghost), test)]
+ fn reverse_input_edges_compute_the_least_closed_set_with_cycles_and_multiple_seeds() {
+     use vstd::hash_set::StringHashSet;
 diff --git a/crates/judge-registration/src/input_coverage.rs b/crates/judge-registration/src/input_coverage.rs
-index c86b53d..5d20dfe 100644
+index c86b53d..882ab92 100644
 --- a/crates/judge-registration/src/input_coverage.rs
 +++ b/crates/judge-registration/src/input_coverage.rs
 @@ -102,10 +102,13 @@ pub(crate) fn shape(coverage: &Value, closure: &Value) -> Result<(), String> {
@@ -18,7 +39,7 @@ index c86b53d..5d20dfe 100644
              }
          }
      }
-@@ -172,3 +175,126 @@ pub(crate) fn validate(registrations: &Registrations, response: &mut Response) {
+@@ -172,3 +175,130 @@ pub(crate) fn validate(registrations: &Registrations, response: &mut Response) {
          }
      }
  }
@@ -107,7 +128,11 @@ index c86b53d..5d20dfe 100644
 +            let domain = schema::string(&row["domain"])?;
 +            let reason = schema::string(&row["reason"])?;
 +            unresolved.insert(reason);
-+            if !plans.contains_key(consumer) || selected.contains(consumer) {
++            if crate::verified_input_coverage::scope_blocks_domain(
++                true,
++                plans.contains_key(consumer),
++                selected.contains(consumer),
++            ) {
 +                return Err(format!(
 +                    "unresolved selected input {consumer}/{domain}: {reason}"
 +                ));
@@ -146,7 +171,7 @@ index c86b53d..5d20dfe 100644
 +    Ok(())
 +}
 diff --git a/crates/judge-registration/src/lib.rs b/crates/judge-registration/src/lib.rs
-index b2a6210..5a5e378 100644
+index b2a6210..1b47122 100644
 --- a/crates/judge-registration/src/lib.rs
 +++ b/crates/judge-registration/src/lib.rs
 @@ -646,7 +646,7 @@ fn evaluate(
@@ -223,6 +248,24 @@ index b2a6210..5a5e378 100644
      {
          for (identity, view) in &nodes {
              if !view.kind.external_input() {
+@@ -940,6 +956,17 @@ fn references(
+             );
+         }
+     }
++    for path in a.keys() {
++        if !b.contains_key(path) && !changed_paths.contains(path) && ct.contains_key(path) {
++            issue(
++                r,
++                "E_UNREGISTERED",
++                format!("registration removed for a file still present in the candidate: {path}"),
++                path.clone(),
++                false,
++            );
++        }
++    }
+     if initial {
+         for path in ct.keys() {
+             if !b.contains_key(path.as_str()) {
 diff --git a/crates/judge-registration/src/schema.rs b/crates/judge-registration/src/schema.rs
 index 6fecf17..520e81f 100644
 --- a/crates/judge-registration/src/schema.rs
@@ -253,3 +296,22 @@ index 6fecf17..520e81f 100644
      if let Some(coverage) = v["input_closure"].get("coverage") {
          crate::input_coverage::shape(coverage, &v["input_closure"])?;
      }
+diff --git a/crates/judge-registration/src/verified_input_coverage.rs b/crates/judge-registration/src/verified_input_coverage.rs
+index f6d49de..bc081da 100644
+--- a/crates/judge-registration/src/verified_input_coverage.rs
++++ b/crates/judge-registration/src/verified_input_coverage.rs
+@@ -38,6 +38,14 @@ pub fn row_state_valid(
+     }
+ }
+ 
++/// Only an unselected registered test can defer one of its unresolved domains.
++/// Judge and acquisition inputs participate even in an empty test selection.
++pub fn scope_blocks_domain(unresolved: bool, owns_plan: bool, selected: bool) -> (blocks: bool)
++    ensures blocks == (unresolved && (!owns_plan || selected)),
++{
++    unresolved && (!owns_plan || selected)
++}
++
+ #[verifier::inline]
+ pub open spec fn absent_state(state: Seq<char>) -> bool {
+     state == "absent"@
