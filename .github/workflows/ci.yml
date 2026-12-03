@@ -105,7 +105,7 @@ jobs:
 
       - name: Resolve the verified toolchain for PR browser and export jobs
         id: pr-toolchain
-        if: github.event_name == 'pull_request' && (steps.plan.outputs.browser == 'true' || steps.plan.outputs.build == 'true')
+        if: github.event_name == 'pull_request' && (steps.plan.outputs.browser == 'true' || steps.plan.outputs.build == 'true' || steps.plan.outputs.stills == 'true')
         shell: bash
         run: |
           key=$(python3 tools/container/prepare.py --image-key)
@@ -380,6 +380,10 @@ jobs:
     needs: plan
     if: needs.plan.outputs.stills == 'true'
     runs-on: ubuntu-24.04
+    container: ${{ fromJSON(needs.plan.outputs.pr_toolchain || 'null') }}
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 25
     strategy:
       fail-fast: false
