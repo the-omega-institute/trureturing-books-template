@@ -5,8 +5,8 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import sys
 import shutil
+import sys
 
 HERE = Path(__file__).resolve().parent
 
@@ -35,7 +35,7 @@ def ubuntu_package(name: str) -> str:
 
 
 def rust_component(name: str, toolchain: str) -> str:
-    rustup = Path(os.environ.get('RUSTUP_HOME', Path.home() / '.rustup'))
+    rustup = Path(os.environ.get('RUSTUP_HOME') or Path.home() / '.rustup')
     root = rustup / 'toolchains' / toolchain
     manifest = root / 'lib/rustlib' / ('manifest-' + name + '-x86_64-unknown-linux-gnu')
     members = [line.removeprefix('file:') for line in manifest.read_text().splitlines()
@@ -44,7 +44,7 @@ def rust_component(name: str, toolchain: str) -> str:
 
 
 def installed_path(name: str) -> Path:
-    cargo = Path(os.environ.get('CARGO_HOME', Path.home() / '.cargo'))
+    cargo = Path(os.environ.get('CARGO_HOME') or Path.home() / '.cargo')
     path = cargo / name.removeprefix('cargo:') if name.startswith('cargo:') else Path(name)
     return path
 
@@ -53,11 +53,16 @@ def verify(group: str, manifest: dict) -> None:
     selected = manifest['operations'][group]
     for program, expected in selected['programs'].items():
         actual = shutil.which(program)
-        if actual is None or not os.path.samefile(actual, installed_path(expected)):
+        if actual is None or not installed_path(expected).is_file() or not os.path.samefile(actual, installed_path(expected)):
             raise SystemExit(f'{group}: {program} resolves to {actual}, expected {expected}')
     if group in ('copier-install', 'harness-projections'):
-        python = os.environ.get('TBOOK_PYTHON', '.venv/bin/python') if group == 'copier-install' else '.venv/bin/python'
-        if Path(python).exists() and not os.path.samefile(python, '/usr/bin/python3'):
+        python = '.venv/bin/python'
+        if group == 'copier-install':
+            python = os.environ.get('TBOOK_PYTHON') or python
+        elif not Path(python).is_file():
+            python = 'python3'
+        actual = shutil.which(python)
+        if actual is None or not os.path.samefile(actual, '/usr/bin/python3'):
             raise SystemExit(f'{group}: {python} differs from the registered system Python')
     observed = {'packages': ubuntu_package, 'rust': lambda name: rust_component(name, manifest['rust_toolchain']),
                 'files': lambda name: file_digest(installed_path(name))}
