@@ -1544,16 +1544,19 @@ docker() {
         text = (GITHUB_DIR / "actions" / "setup" / "action.yml").read_text(encoding="utf-8")
         block = re.search(r'if \[ "\$FONTS" = "true" \]; then\n(.*?)\n\s*fi\n', text, re.S).group(1)
         listed = set(re.findall(r"\b(x?fonts-[\w.-]+)", block))
-        deps = GITHUB_DIR.parent / "node_modules" / "playwright-core" / "lib" / "server" / "registry" / "nativeDeps.js"
-        if not deps.is_file():
+        package = GITHUB_DIR.parent / "node_modules" / "playwright-core"
+        if not package.exists():
             self.skipTest("node_modules/playwright-core is not installed")
-        r = subprocess.run(["node", "-e", "const d=require(process.argv[1]).deps['ubuntu24.04-x64'];"
-                            "console.log([...d.tools,...d.chromium].filter(p=>/^x?fonts-/.test(p)).join(' '))",
-                            str(deps)], capture_output=True, text=True)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        playwright = set(r.stdout.split())
+        bundle = (package / "lib" / "coreBundle.js").read_text(encoding="utf-8")
+        groups = re.search(
+            r'"ubuntu24\.04-x64":\s*\{\s*tools:\s*(\[[^\]]*\]),\s*chromium:\s*(\[[^\]]*\])',
+            bundle,
+        )
+        self.assertIsNotNone(groups, "Playwright Ubuntu 24.04 tools/chromium dependency table changed")
+        packages = json.loads(groups[1]) + json.loads(groups[2])
+        playwright = {name for name in packages if name.startswith(("fonts-", "xfonts-"))}
         self.assertTrue(playwright)
-        self.assertLessEqual(playwright, listed, "fonts 'true' installs every font Playwright's --with-deps adds")
+        self.assertFalse(playwright - listed, f"Missing Playwright fonts in setup: {sorted(playwright - listed)}")
 
     def test_chromium_install_is_bounded_and_cleans_up_on_linux(self):
         install = next(step["run"] for step in action_steps("setup")
