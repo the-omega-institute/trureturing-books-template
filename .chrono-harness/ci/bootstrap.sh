@@ -44,56 +44,34 @@ if [ -n "${GITHUB_PATH:-}" ]; then
     mise bin-paths >> "$GITHUB_PATH"
 fi
 
-# Observe effective book-native input identities for issue #264.
-python3 - <<'BOOK_INPUTS_264_PY'
-import hashlib
+# Observe the actual linked proof inputs for issue #264.
+python3 - <<'BOOK_LINK_264_PY'
 import json
 import os
-import platform
-import shutil
 import subprocess
-import sys
+import tempfile
 from pathlib import Path
+import hashlib
+import shlex
 
-def observe(path):
-    path = Path(path)
-    resolved = path.resolve(strict=True)
-    with resolved.open("rb") as binary:
-        digest = hashlib.file_digest(binary, "sha256").hexdigest()
-    return {"path": str(path), "resolved": str(resolved), "length": resolved.stat().st_size, "sha256": digest}
+def describe(path):
+    with path.open("rb") as fp:
+        digest = hashlib.file_digest(fp, "sha256").hexdigest()
+    return {"location":str(path),"resolved":str(path.resolve()),"length":path.stat().st_size,"sha256":digest}
 
-def version(program):
-    result = subprocess.run([str(program), "--version"], capture_output=True, text=True)
-    return {"exit_code": result.returncode, "stdout": result.stdout.strip(), "stderr": result.stderr.strip()}
-
-def installed(name):
-    result = subprocess.run(["mise", "which", name], capture_output=True, text=True)
-    if result.returncode:
-        return {"error": result.stderr.strip()}
-    path = Path(result.stdout.strip())
-    return {**observe(path), "version": version(path)}
-
-def main():
-    result = {"system": platform.system(), "arch": platform.machine(), "tools": {}, "verus": {}}
-    tools = result["tools"]
-    for name in ("python3", "node", "npm", "java", "pandoc", "typst", "mdbook"):
-        path = shutil.which(name)
-        if path:
-            tools[name] = {**observe(path), "version": version(path)}
-    py = Path(".venv/bin/python")
-    if py.is_file():
-        tools["book-python"] = {**observe(py), "version": version(py)}
-    for name in ("verus", "chrono-harness", "chrono-judge-registration", "chrono-judge-filemap", "chrono-judge-projects",
-                 "chrono-judge-routes", "chrono-judge-cost", "chrono-judge-mixed", "chrono-judge-workflow"):
-        tools[name] = installed(name)
-    directory = Path(tools["verus"]["resolved"]).parent
-    ext = ".dylib" if platform.system() == "Darwin" else ".so"
-    for name in ("verus", "rust_verify", "z3", "vstd.vir", "libvstd.rlib", "libverus_builtin.rlib",
-                 "libverus_builtin_macros"+ext,"libverus_state_machines_macros"+ext):
-        obj = directory / name
-        result["verus"][name] = observe(obj) if obj.is_file() else {"error":"absent"}
-    print("BOOK_INPUTS_264 " + json.dumps(result, sort_keys=True))
-
-if __name__ == "__main__":
-    main()
-BOOK_INPUTS_264_PY
+with tempfile.TemporaryDirectory() as directory:
+    for root in ("template_setup", "publication_boundary", "filemap_inventory"):
+        dep=Path(directory)/(root+".deps")
+        cmd=["mise","exec","--","verus","--no-cheating","--no-external-by-default","--compile","--edition=2021",
+             "-C","link-arg=-Wl,--dependency-file,"+str(dep),"-o",str(Path(directory)/root),".chrono-harness/verification/"+root+".rs"]
+        result=subprocess.run(cmd, capture_output=True, text=True)
+        report={"exit":result.returncode,"stdout":result.stdout[:350],"stderr":result.stderr[-1000:],"inputs":[]}
+        if dep.is_file():
+            text=dep.read_text().replace(chr(92)+"\n"," ")
+            first=text.splitlines()[0].partition(":")[2]
+            for entry in shlex.split(first):
+                p=Path(entry)
+                if not p.is_file() or not p.is_absolute() or p.is_relative_to(directory):continue
+                report["inputs"].append(describe(p))
+        print("BOOK_LINK_264 "+json.dumps({"root":root,**report},sort_keys=True))
+BOOK_LINK_264_PY
