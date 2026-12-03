@@ -16,6 +16,12 @@ jobs:
         with:
           ref: 5cf4629247c2554ee68cc684b77003743e3cf5af
           persist-credentials: false
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
+        if: runner.os == 'macOS'
+        with:
+          version: 2026.11.12
+          cache: false
+          install: false
       - name: Bootstrap the repository's verification environment
         run: sh .chrono-harness/ci/bootstrap.sh
       - name: Read the selected commands and exact version output
