@@ -147,6 +147,8 @@ fn main() {
         (".github/workflows/ci.yml", include_bytes!("../../.github/workflows/ci.yml").as_slice()),
         (".github/workflows/template-release.yml", include_bytes!("../../.github/workflows/template-release.yml").as_slice()),
         ("tools/ci/harness_check.py", include_bytes!("../../tools/ci/harness_check.py").as_slice()),
+        ("tools/ci/run.py", include_bytes!("../../tools/ci/run.py").as_slice()),
+        ("tools/tests/test_ci_transport.py", include_bytes!("../../tools/tests/test_ci_transport.py").as_slice()),
         ("tools/ci/plan.py", include_bytes!("../../tools/ci/plan.py").as_slice()),
         ("tools/tests/test_ci_performance.py", include_bytes!("../../tools/tests/test_ci_performance.py").as_slice()),
         ("tools/tbook/github.py", include_bytes!("../../tools/tbook/github.py").as_slice()),
@@ -213,7 +215,8 @@ fn main() {
     assert_eq!(String::from_utf8(result.stdout).unwrap().lines().collect::<Vec<_>>(), expected);
     let impact = std::process::Command::new("python3")
         .args(["-B", "-m", "unittest", "test_ci_performance.AffectedPlanTest.test_collaboration_ownership_additions_do_not_select_publication_outputs",
-            "test_ci_performance.PostBuildSelectionTest"])
+            "test_ci_performance.PostBuildSelectionTest", "test_ci_transport.BrowserShardTests",
+            "test_verification.ExportRegressionWorkflowTests"])
         .env("PYTHONPATH", "tools:tools/tests")
         .output().expect("run workflow impact regression");
     assert!(impact.status.success(), "{}", String::from_utf8_lossy(&impact.stderr));

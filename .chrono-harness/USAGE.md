@@ -16,7 +16,7 @@
 
 ## 从改动到下游采用
 
-在仓库根目录用 `mise run harness-check --list` 查看变更路径、FILEMAP 的依赖边和书库选测结果。用 `mise run harness-check` 执行所选检查。工作区默认与 `origin/main` 的分支点比较，包括未提交文件。可用 `--base <ref>` 指定基线。CI 的 Harness setup 作业取实际两个 Git 端点运行同一文件判官，书籍测试由原有 CI 矩阵执行。
+在仓库根目录用 `mise run harness-check --list` 查看变更路径、FILEMAP 的依赖边和书库选测结果。用 `mise run harness-check` 执行所选检查。工作区默认与 `origin/main` 的分支点比较，包括未提交文件。可用 `--base <ref>` 指定基线。CI 的 Harness setup 作业取实际两个 Git 端点运行同一文件判官，书籍测试由原有 CI 矩阵执行。原生文件检查在干净的 PR 合并树上核对两个父提交、已安装的 CI 工作流和已登记的必需检查；符合时，工具浏览器和可视化套件的执行结果见该 PR 的必需 `Check`，原生作业继续执行所选单元测试。自定义工作流、其他事件和本地检查执行各自的完整选测。
 
 模板发布 `.chrono-harness/FILEMAP.json`。下游可在同目录的 `filemap.project.json` 登记自有文件，或按团队分成多个 `filemap.*.json`。登记判官按每个端点读取这些文件。运行 `mise run harness-check --list` 查看漏登、失效路径和所选检查。[迁移与示例](../docs/UPGRADING.md#下游文件登记)
 

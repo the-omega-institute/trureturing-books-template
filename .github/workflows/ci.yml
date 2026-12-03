@@ -338,14 +338,11 @@ jobs:
         uses: actions/checkout@v7
       - *download-lock
       - *use-lock
-      - name: Materialize the selected plan and browser shard
+      - name: Materialize the selected plan
         run: |
           cat <<'TBOOK_PLAN_JSON' > "$RUNNER_TEMP/ci-plan.json"
           ${{ toJSON(fromJSON(needs.plan.outputs.plan)) }}
           TBOOK_PLAN_JSON
-          cat <<'TBOOK_BROWSER_JSON' > "$RUNNER_TEMP/browser.json"
-          ${{ toJSON(matrix.items) }}
-          TBOOK_BROWSER_JSON
       - name: Set up selected browser tools
         uses: ./.github/actions/setup
         with:
@@ -355,7 +352,8 @@ jobs:
       - name: Run the selected browser shard
         env:
           PYTHONPATH: tools
-        run: python tools/ci/run.py browser --plan-file "$RUNNER_TEMP/ci-plan.json" --items-file "$RUNNER_TEMP/browser.json"
+          BROWSER_SHARD: ${{ matrix.shard }}
+        run: python tools/ci/run.py browser --plan-file "$RUNNER_TEMP/ci-plan.json" --shard "$BROWSER_SHARD"
 
   stills:
     name: Prepare visualization images (${{ matrix.shard }})
