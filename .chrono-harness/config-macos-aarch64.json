@@ -442,6 +442,12 @@
         },
         "length": 5192,
         "sha256": "1addb22f36c4ed1e8cf1c1cf5fd1f1ed65cbc12c1a15f7e2ec339889f48b86c2"
+      },
+      {
+        "id": "copier-replay-wheels",
+        "location": ".chrono-harness/verification/copier-requirements.txt",
+        "presence": "present",
+        "sha256": "56c3c20b4d2af566b77eb6db555c8ede2ee2b3499a345b0ce058267c8cbd2211"
       }
     ],
     "credential_environment": [
@@ -455,7 +461,7 @@
     "status": "incomplete",
     "unresolved": [
       "The selected tbook suite can use the Python environment, Node packages, Chromium, publishing binaries and fonts. Its suite-specific runtime inputs are not yet bound.",
-      "The fresh Copier environment resolves transitive wheels from PyPI at execution time.",
+      "The fresh installer still depends on the host Python runtime and native proof compiler inputs.",
       "The template command starts through the selected tbook Python environment.",
       "The native linker and host SDK inputs for the setup proof are not fully bound.",
       "The native linker and host SDK inputs for the publishing proof are not fully bound.",
@@ -805,6 +811,14 @@
           "environment:TBOOK_PYTHON",
           "environment:TMPDIR"
         ]
+      },
+      {
+        "id": "copier-installer-wheels",
+        "consumer": "test:copier-install",
+        "kind": "hash-checked-python-wheels",
+        "inputs": [
+          "input:copier-replay-wheels"
+        ]
       }
     ],
     "scope": "selected-tests",
@@ -913,7 +927,8 @@
           "consumer": "test:copier-install",
           "domains": [
             "copier-install-toolchain",
-            "execution-environment"
+            "execution-environment",
+            "copier-installer-wheels"
           ]
         }
       ],
@@ -1101,7 +1116,7 @@
           "domain": "execution-environment",
           "state": "unresolved",
           "bindings": [],
-          "reason": "The fresh Copier environment resolves transitive wheels from PyPI at execution time."
+          "reason": "The fresh installer still depends on the host Python runtime and native proof compiler inputs."
         },
         {
           "consumer": "test:template-manifest",
@@ -1130,6 +1145,15 @@
           "state": "unresolved",
           "bindings": [],
           "reason": "The native linker and host SDK inputs for the inventory proof are not fully bound."
+        },
+        {
+          "consumer": "test:copier-install",
+          "domain": "copier-installer-wheels",
+          "state": "bound",
+          "bindings": [
+            "copier-installer-wheels"
+          ],
+          "reason": "Pip verifies each permitted binary distribution against the registered lock."
         }
       ]
     }

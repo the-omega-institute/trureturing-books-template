@@ -617,6 +617,12 @@
         "location": ".chrono-harness/ci/book-runtime-image",
         "presence": "present",
         "sha256": "ad4167873227983fe5cd21f4fe8824767b5c03823dba8f2c3a871ef61a496695"
+      },
+      {
+        "id": "copier-replay-wheels",
+        "location": ".chrono-harness/verification/copier-requirements.txt",
+        "presence": "present",
+        "sha256": "56c3c20b4d2af566b77eb6db555c8ede2ee2b3499a345b0ce058267c8cbd2211"
       }
     ],
     "credential_environment": [
@@ -629,7 +635,7 @@
   "input_closure": {
     "status": "incomplete",
     "unresolved": [
-      "The fresh Copier environment resolves transitive wheels from PyPI at execution time.",
+      "The fresh installer still depends on the host Python runtime and native proof compiler inputs.",
       "The native linker and host SDK inputs for the setup proof are not fully bound.",
       "The native linker and host SDK inputs for the publishing proof are not fully bound.",
       "The native linker and host SDK inputs for the inventory proof are not fully bound."
@@ -1056,6 +1062,14 @@
           "input:book-docker-client",
           "input:book-runtime-pin"
         ]
+      },
+      {
+        "id": "copier-installer-wheels",
+        "consumer": "test:copier-install",
+        "kind": "hash-checked-python-wheels",
+        "inputs": [
+          "input:copier-replay-wheels"
+        ]
       }
     ],
     "scope": "selected-tests",
@@ -1164,7 +1178,8 @@
           "consumer": "test:copier-install",
           "domains": [
             "copier-install-toolchain",
-            "execution-environment"
+            "execution-environment",
+            "copier-installer-wheels"
           ]
         }
       ],
@@ -1354,7 +1369,7 @@
           "domain": "execution-environment",
           "state": "unresolved",
           "bindings": [],
-          "reason": "The fresh Copier environment resolves transitive wheels from PyPI at execution time."
+          "reason": "The fresh installer still depends on the host Python runtime and native proof compiler inputs."
         },
         {
           "consumer": "test:template-manifest",
@@ -1385,6 +1400,15 @@
           "state": "unresolved",
           "bindings": [],
           "reason": "The native linker and host SDK inputs for the inventory proof are not fully bound."
+        },
+        {
+          "consumer": "test:copier-install",
+          "domain": "copier-installer-wheels",
+          "state": "bound",
+          "bindings": [
+            "copier-installer-wheels"
+          ],
+          "reason": "Pip verifies each permitted binary distribution against the registered lock."
         }
       ]
     }
