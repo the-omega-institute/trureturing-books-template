@@ -5,7 +5,7 @@ stage=$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/chrono-template-proof.XXXXXXX
 trap 'rm -rf -- "$stage"' EXIT
 trap 'exit 1' HUP INT TERM
 
-mise exec -- verus --no-cheating --no-external-by-default --compile --edition=2021 \
+.chrono-harness/bin/verus --no-cheating --no-external-by-default --compile --edition=2021 \
     -o "$stage/template-setup" .chrono-harness/verification/template_setup.rs
 "$stage/template-setup" > "$stage/setup.sh"
 "$stage/template-setup" --mise > "$stage/template-bootstrap.toml"

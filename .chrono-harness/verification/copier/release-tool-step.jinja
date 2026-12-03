@@ -1,0 +1,4 @@
+{%- set tools = release_verifier_workflow[0].jobs.reconcile.steps | selectattr('name', 'defined') | selectattr('name', 'equalto', 'Install the release verifier') | list %}      - name: Install the release verifier
+        uses: {{ tools[0].uses }}
+        with:
+          add-to-path: 'true'

@@ -36,8 +36,9 @@ The file inventory proof checks the publication planner’s classification of th
 Both source templates run `test:copier-install` through the registered native check.
 The book layer distributes the registration and `.chrono-harness/verification/copier/`.
 That directory holds the compiler and render inputs from Copier commit
-`5c21cb4299ace780304f898ef900d3824b7723ed`. The strict Verus operation verifies the complete
-installation crate. The replay verifies each pinned source digest, runs all five
+`9ddce56f99b8fad7182ea9de779f69a10433c957`. The strict Verus operation verifies the complete
+installation crate. The delivery projection uses the bytes of the release’s
+symlink target at its public path. The replay verifies each pinned source digest, runs all five
 projections and compares their output with the published files. Explicit channel
 overrides bypass fixed CI recipes.
 
@@ -50,6 +51,6 @@ repository. The five verified projections refer to the pinned source above.
 It compares the real Dependabot admission expression with the
 render, then checks the book-only manifest refresh and the head passed to
 `gh pr merge`. The scheduled stable update has its own workflow and Python
-boundary checks. The registered verification operation installs Copier 9.19.1 in a temporary Python directory for this replay.
+boundary checks. The registered verification operation creates a fresh Python environment and installs the wheels pinned in `copier-requirements.txt`. Pip checks the SHA-256 of every wheel before the installer replay.
 The replay creates its render and executables in one temporary directory and
 removes it on exit.
