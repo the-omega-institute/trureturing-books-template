@@ -159,6 +159,62 @@
         "location": ".chrono-harness/bin/chrono-judge-ci",
         "presence": "present",
         "sha256": "59a2fca0f1a099a4c825e842072391f691de192e5e86a171c26ad3b1d9793a0a"
+      },
+      {
+        "id": "verus",
+        "location": "verus",
+        "presence": "present",
+        "sha256": "ade4f919638b17b0e9c788166f05210de3282152fd0c6442a78481c19004dc97",
+        "relative_to_tool": "verus"
+      },
+      {
+        "id": "verus-backend",
+        "location": "rust_verify",
+        "presence": "present",
+        "sha256": "c87a3792f8275d58f9d8d2dddfee580b956e8942672ff4d43d4603e4a1f574ec",
+        "relative_to_tool": "verus"
+      },
+      {
+        "id": "verus-solver",
+        "location": "z3",
+        "presence": "present",
+        "sha256": "e583c4186a45e72411fa2cb2048401eed03f0f8e5f24694676a8f6271a50b765",
+        "relative_to_tool": "verus"
+      },
+      {
+        "id": "verus-vstd-proof",
+        "location": "vstd.vir",
+        "presence": "present",
+        "sha256": "54031a837a298bdb1e9186b8b303435f13d7af2049ceef9c2bdbb7a2764db47b",
+        "relative_to_tool": "verus"
+      },
+      {
+        "id": "verus-vstd-rlib",
+        "location": "libvstd.rlib",
+        "presence": "present",
+        "sha256": "a8d2be99b8e3f215f6dafc7746e3053a47a0169816dc7d7b3e5ff8019a229b91",
+        "relative_to_tool": "verus"
+      },
+      {
+        "id": "verus-builtin-rlib",
+        "location": "libverus_builtin.rlib",
+        "presence": "present",
+        "sha256": "b771ae18909c12ad0504eed14b9480b4f9885cd533b3d448d5e637762415cdc3",
+        "relative_to_tool": "verus"
+      },
+      {
+        "id": "verus-builtin-macros",
+        "location": "libverus_builtin_macros.so",
+        "presence": "present",
+        "sha256": "6792a477eb640860511b1eab246c69a701b1a9218bf7fa25ae1f8f86b95aa7d2",
+        "relative_to_tool": "verus"
+      },
+      {
+        "id": "verus-state-machine-macros",
+        "location": "libverus_state_machines_macros.so",
+        "presence": "present",
+        "sha256": "e83e6c266a806911822637d76da755f192a580f0f41a824e903727c98c281263",
+        "relative_to_tool": "verus"
       }
     ],
     "credential_environment": [
@@ -171,7 +227,7 @@
   "input_closure": {
     "status": "incomplete",
     "unresolved": [
-      "The publication and proof operations also consume the book toolchain and host SDK."
+      "Book tests also use their selected Python environment and packages, Node packages and browser, publishing binaries and fonts. The proof compiler consumes Rust libraries, the linker and host SDK beyond the verified Verus installation."
     ],
     "bindings": [
       {
@@ -288,6 +344,71 @@
           "environment:GITHUB_JOB",
           "environment:GH_TOKEN"
         ]
+      },
+      {
+        "id": "setup-proof-toolchain",
+        "consumer": "test:setup-proof",
+        "kind": "verus-library-verification",
+        "inputs": [
+          "tool:verus",
+          "input:verus",
+          "input:verus-backend",
+          "input:verus-solver",
+          "input:verus-vstd-proof",
+          "input:verus-vstd-rlib",
+          "input:verus-builtin-rlib",
+          "input:verus-builtin-macros",
+          "input:verus-state-machine-macros"
+        ]
+      },
+      {
+        "id": "harness-projections-toolchain",
+        "consumer": "test:harness-projections",
+        "kind": "verus-library-verification",
+        "inputs": [
+          "tool:verus",
+          "input:verus",
+          "input:verus-backend",
+          "input:verus-solver",
+          "input:verus-vstd-proof",
+          "input:verus-vstd-rlib",
+          "input:verus-builtin-rlib",
+          "input:verus-builtin-macros",
+          "input:verus-state-machine-macros"
+        ]
+      },
+      {
+        "id": "filemap-inventory-toolchain",
+        "consumer": "test:filemap-inventory",
+        "kind": "verus-library-verification",
+        "inputs": [
+          "tool:verus",
+          "input:verus",
+          "input:verus-backend",
+          "input:verus-solver",
+          "input:verus-vstd-proof",
+          "input:verus-vstd-rlib",
+          "input:verus-builtin-rlib",
+          "input:verus-builtin-macros",
+          "input:verus-state-machine-macros"
+        ]
+      },
+      {
+        "id": "tbook-runtime",
+        "consumer": "test:tbook",
+        "kind": "publication-test-tools",
+        "inputs": [
+          "tool:python3",
+          "tool:node"
+        ]
+      },
+      {
+        "id": "template-manifest-runtime",
+        "consumer": "test:template-manifest",
+        "kind": "publication-test-tools",
+        "inputs": [
+          "tool:python3"
+        ]
       }
     ]
   },
@@ -400,7 +521,7 @@
     },
     {
       "id": "verus",
-      "program": "verus",
+      "program": ".chrono-harness/bin/verus",
       "resolution": "PATH-once",
       "version_argv": [
         "--version"
@@ -442,6 +563,24 @@
         "--version"
       ],
       "expected_version": "chrono-inputs 0.1.11"
+    },
+    {
+      "id": "python3",
+      "program": "python3",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": null
+    },
+    {
+      "id": "node",
+      "program": "node",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": null
     }
   ],
   "semantic_fields": [],

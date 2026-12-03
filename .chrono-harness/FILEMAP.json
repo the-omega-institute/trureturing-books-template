@@ -636,6 +636,156 @@
       "from": "environment:GH_TOKEN",
       "kind": "runtime-input",
       "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "tool:verus",
+      "kind": "runtime-input",
+      "to": "test:setup-proof"
+    },
+    {
+      "from": "input:verus",
+      "kind": "runtime-input",
+      "to": "test:setup-proof"
+    },
+    {
+      "from": "input:verus-backend",
+      "kind": "runtime-input",
+      "to": "test:setup-proof"
+    },
+    {
+      "from": "input:verus-solver",
+      "kind": "runtime-input",
+      "to": "test:setup-proof"
+    },
+    {
+      "from": "input:verus-vstd-proof",
+      "kind": "runtime-input",
+      "to": "test:setup-proof"
+    },
+    {
+      "from": "input:verus-vstd-rlib",
+      "kind": "runtime-input",
+      "to": "test:setup-proof"
+    },
+    {
+      "from": "input:verus-builtin-rlib",
+      "kind": "runtime-input",
+      "to": "test:setup-proof"
+    },
+    {
+      "from": "input:verus-builtin-macros",
+      "kind": "runtime-input",
+      "to": "test:setup-proof"
+    },
+    {
+      "from": "input:verus-state-machine-macros",
+      "kind": "runtime-input",
+      "to": "test:setup-proof"
+    },
+    {
+      "from": "tool:verus",
+      "kind": "runtime-input",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "input:verus",
+      "kind": "runtime-input",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "input:verus-backend",
+      "kind": "runtime-input",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "input:verus-solver",
+      "kind": "runtime-input",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "input:verus-vstd-proof",
+      "kind": "runtime-input",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "input:verus-vstd-rlib",
+      "kind": "runtime-input",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "input:verus-builtin-rlib",
+      "kind": "runtime-input",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "input:verus-builtin-macros",
+      "kind": "runtime-input",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "input:verus-state-machine-macros",
+      "kind": "runtime-input",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "tool:verus",
+      "kind": "runtime-input",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "input:verus",
+      "kind": "runtime-input",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "input:verus-backend",
+      "kind": "runtime-input",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "input:verus-solver",
+      "kind": "runtime-input",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "input:verus-vstd-proof",
+      "kind": "runtime-input",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "input:verus-vstd-rlib",
+      "kind": "runtime-input",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "input:verus-builtin-rlib",
+      "kind": "runtime-input",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "input:verus-builtin-macros",
+      "kind": "runtime-input",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "input:verus-state-machine-macros",
+      "kind": "runtime-input",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "tool:python3",
+      "kind": "runtime-input",
+      "to": "test:tbook"
+    },
+    {
+      "from": "tool:node",
+      "kind": "runtime-input",
+      "to": "test:tbook"
+    },
+    {
+      "from": "tool:python3",
+      "kind": "runtime-input",
+      "to": "test:template-manifest"
     }
   ],
   "configuration_edges": {
