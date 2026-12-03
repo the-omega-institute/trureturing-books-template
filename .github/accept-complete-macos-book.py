@@ -8,7 +8,7 @@ for unit in ('setup','book','publication'):
 def fixture_commit(message):
     subprocess.run(['git','-c','user.name=Book fixture','-c','user.email=fixture@localhost','commit','-qm',message],check=True)
     return subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
-for label,path,old in [('template','tools/tests/test_harness.py',head+'^'),('export','tools/tests/test_export_layout.py',subprocess.check_output(['git','log','-2','--format=%H','--','tools/tests/test_export_layout.py'],text=True).splitlines()[-1])]:
+for label,path,old in [('template','tools/tests/test_harness.py',subprocess.check_output(['git','log','-2','--format=%H','--','tools/tests/test_harness.py'],text=True).splitlines()[-1]),('export','tools/tests/test_export_layout.py',subprocess.check_output(['git','log','-2','--format=%H','--','tools/tests/test_export_layout.py'],text=True).splitlines()[-1])]:
     subprocess.run(['git','switch','--detach',head],check=True);subprocess.run(['git','restore','--source',old,'--',path],check=True);subprocess.run(['git','add',path],check=True);prior=fixture_commit('Restore the original '+label+' regression input');subprocess.run(['git','restore','--source',head,'--',path],check=True);subprocess.run(['git','add',path],check=True);candidate=fixture_commit('Apply the registered '+label+' regression');
     assert subprocess.check_output(['git','rev-parse',head+'^{tree}'])==subprocess.check_output(['git','rev-parse','HEAD^{tree}']);
     run(label+'-selection',['./tbook','test','--base',prior,'--list']);run(label+'-book',['mise','run','harness-check','--base',prior,'--head',candidate,'--book-action','test']);
