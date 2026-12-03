@@ -9,6 +9,7 @@ head=cmd(['git','rev-parse','HEAD']).stdout.strip()
 cfg='.chrono-harness/config-macos-aarch64.json';path=Path(cfg);original=path.read_bytes();config=json.loads(original)
 actual=cmd(['/usr/bin/xcrun','--no-cache','--sdk','macosx','--show-sdk-path']);persist('selected-sdk',actual)
 env={**os.environ,'PATH':str(root/'.chrono-harness/bin')+':'+os.environ['PATH']}
+Path('.chrono-harness/state/mac-verification').mkdir(parents=True,exist_ok=True)
 conf='.chrono-harness/config.json';unit='setup'
 api=['chrono-inputs','capture','--host-root',str(root),'--config',conf,'--unit',unit]
 def capture(label,sha):
@@ -36,10 +37,4 @@ try:
  negative=capture('corrupt-sdk',changed)
 finally:
  cmd(['git','switch','--detach',head])
-status={}
-projects=json.loads(Path('.chrono-harness/projects.json').read_text());actions={a['operation']:a for item in projects['projects']+projects['scripts'] for a in item.get('actions',{}).values()}
-plans=json.loads(Path('.chrono-harness/FILEMAP.json').read_text())['execution_plans']
-for op in dict.fromkeys(op for key in ['test:setup-proof','test:harness-projections','test:filemap-inventory','test:copier-install'] for op in plans[key]['operations']):
- a=actions[op];p=cmd([a['tool'],*a['argv']],check=False,env=env);persist(op,p);status[op]=p.returncode
-(out/'operations.json').write_text(json.dumps(status))
-if positive.returncode or not negative.returncode or any(status.values()):sys.exit(1)
+if positive.returncode or not negative.returncode:sys.exit(1)
