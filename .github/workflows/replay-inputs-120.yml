@@ -47,6 +47,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$CANDIDATE"
           cp "$c/preparation/compose-native-inputs.json" "$receipt/prior-process.json"
           cp "$c/preparation/native-input-sources.json" "$receipt/source-manifest.json"
+          mkdir -p .chrono-harness/state/inputs
           "$RUNNER_TEMP/release/chrono-inputs-linux-x86_64" compose --host-root . --config .chrono-harness/config.json --base "$BASE" --candidate "$CANDIDATE" --manifest "$c/preparation/native-input-sources.json" --output .chrono-harness/state/inputs/retained.json --receipt "$c/preparation/native-input-composition.json" > "$receipt/compose.stdout" 2> "$receipt/compose.stderr" || { cat "$receipt/compose.stderr"; exit 1; }
           cp .chrono-harness/state/inputs/retained.json "$receipt/pair.json"
           cp "$c/preparation/native-input-composition.json" "$receipt/composition.json"
