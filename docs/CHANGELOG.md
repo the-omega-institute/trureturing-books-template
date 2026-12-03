@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- 普通 PR 的浏览器测试、可视化静帧和 PDF、EPUB 导出按检出依赖选择已验证的出版镜像。尚未发布对应镜像时，作业使用原生安装。
+
 - GitHub 托管 Ubuntu 作业为 Chromium、出版字体和 FFmpeg 复用已下载的 APT 软件包。缓存按运行机镜像和安装组合区分。PR 继续从软件源安装。
 - Linux 作业安装 Chromium 后复用 Playwright 刷新的 APT 索引，影片分片可直接安装 FFmpeg 和字体。
 

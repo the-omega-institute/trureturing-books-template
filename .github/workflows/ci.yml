@@ -65,6 +65,7 @@ jobs:
       pages: read
     outputs:
       plan_attempt: ${{ github.run_attempt }}
+      pr_toolchain: ${{ steps.pr-toolchain.outputs.container }}
       plan: ${{ steps.plan.outputs.plan }}
       pages_url: ${{ steps.pages.outputs.base_url }}
       release_index: ${{ steps.share-release-index.outputs.artifact-id }}
@@ -101,6 +102,21 @@ jobs:
           SELECTION_HEAD: ${{ inputs.head }}
           SLOW_FRAMES: ${{ inputs.slow_frames }}
         run: python3 tools/ci/plan.py
+
+      - name: Resolve the verified toolchain for PR browser and export jobs
+        id: pr-toolchain
+        if: github.event_name == 'pull_request' && (steps.plan.outputs.browser == 'true' || steps.plan.outputs.build == 'true' || steps.plan.outputs.stills == 'true')
+        shell: bash
+        run: |
+          key=$(python3 tools/container/prepare.py --image-key)
+          image=ghcr.io/the-omega-institute/trureturing-books-toolchain
+          if manifest=$(docker buildx imagetools inspect "$image:inputs-$key"); then
+            digest=$(awk '$1 == "Digest:" {print $2; exit}' <<< "$manifest")
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+            printf 'container={"image":"%s@%s","options":"--init --ipc=host"}\n' "$image" "$digest" >> "$GITHUB_OUTPUT"
+          else
+            echo "Using native setup for image inputs $key"
+          fi
 
       - name: Resolve one Pages URL for build cache keys
         if: steps.plan.outputs.build == 'true' || steps.plan.outputs.media == 'true' || steps.plan.outputs.films == 'true'
@@ -327,6 +343,10 @@ jobs:
     needs: plan
     if: needs.plan.outputs.browser == 'true'
     runs-on: ubuntu-24.04
+    container: ${{ fromJSON(needs.plan.outputs.pr_toolchain || 'null') }}
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -360,6 +380,10 @@ jobs:
     needs: plan
     if: needs.plan.outputs.stills == 'true'
     runs-on: ubuntu-24.04
+    container: ${{ fromJSON(needs.plan.outputs.pr_toolchain || 'null') }}
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 25
     strategy:
       fail-fast: false
@@ -420,6 +444,10 @@ jobs:
     if: always() && !cancelled() && needs.plan.outputs.build == 'true' && (needs.stills.result == 'success' || needs.stills.result == 'skipped')
     needs: [plan, stills]
     runs-on: ubuntu-24.04
+    container: ${{ fromJSON(matrix.target != 'html' && needs.plan.outputs.pr_toolchain || 'null') }}
+    defaults:
+      run:
+        shell: bash
     # Cold exports of large books capture all cited visualization stills before typesetting.
     timeout-minutes: 120
     strategy:
