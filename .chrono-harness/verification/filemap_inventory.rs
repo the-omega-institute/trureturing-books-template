@@ -81,6 +81,18 @@ fn recipe_result(count: usize, first_failure: usize) -> (result: (usize, bool))
     if first_failure < count { (first_failure + 1, false) } else { (count, true) }
 }
 
+// Release publication needs a verified template and a complete example site. A skipped
+// CI job is admissible only when the version check found a successful CI run for the tag.
+fn release_allowed(cancelled: bool, verified: bool, built: bool, ci_passed: bool, ci_skipped: bool,
+                   prior_ci: bool) -> (allowed: bool)
+    ensures
+        allowed ==> !cancelled && verified && built,
+        allowed && !ci_passed ==> ci_skipped && prior_ci,
+        !cancelled && verified && built && (ci_passed || ci_skipped && prior_ci) ==> allowed,
+{
+    !cancelled && verified && built && (ci_passed || ci_skipped && prior_ci)
+}
+
 fn expectations() {
     let accepted = inventory(true, false, false);
     assert(accepted is Accept);
@@ -109,6 +121,7 @@ fn main() {
         (".github/actions/setup/action.yml", include_bytes!("../../.github/actions/setup/action.yml").as_slice()),
         (".github/workflows/check.yml", include_bytes!("../../.github/workflows/check.yml").as_slice()),
         (".github/workflows/ci.yml", include_bytes!("../../.github/workflows/ci.yml").as_slice()),
+        (".github/workflows/template-release.yml", include_bytes!("../../.github/workflows/template-release.yml").as_slice()),
         ("tools/ci/harness_check.py", include_bytes!("../../tools/ci/harness_check.py").as_slice()),
         ("tools/ci/plan.py", include_bytes!("../../tools/ci/plan.py").as_slice()),
         ("tools/tests/test_ci_performance.py", include_bytes!("../../tools/tests/test_ci_performance.py").as_slice()),
@@ -150,6 +163,20 @@ fn main() {
         ("pages", Workflow::Pages), ("unrecognized-workflow", Workflow::Unknown)] {
         expected.push(format!("maintenance {name} {}", maintenance_workflow(workflow)));
     }
+    let statuses = ["success", "skipped", "failure", "cancelled"];
+    for cancelled in [false, true] {
+        for verify in statuses {
+            for site in statuses {
+                for ci in statuses {
+                    for reused in [false, true] {
+                        let allowed = release_allowed(cancelled, verify == "success", site == "success",
+                            ci == "success", ci == "skipped", reused);
+                        expected.push(format!("release {cancelled} {verify} {site} {ci} {reused} {allowed}"));
+                    }
+                }
+            }
+        }
+    }
     let result = std::process::Command::new("python3")
         .args(["-B", "tools/tests/test_harness.py", "--inventory-observations"])
         .env("PYTHONPATH", "tools")
@@ -170,5 +197,5 @@ fn main() {
         .env("PYTHONPATH", "tools:tools/tests")
         .output().expect("run book toolchain matrix regression");
     assert!(toolchain.status.success(), "{}", String::from_utf8_lossy(&toolchain.stderr));
-    println!("Inventory decisions match Python for 8 registry, 6 filesystem, 16 baseline, 4 component installation and 4 workflow classification cases.");
+    println!("Inventory decisions match Python for 8 registry, 6 filesystem, 16 baseline, 4 component installation 4 workflow classification cases and 256 template release publication cases.");
 }
