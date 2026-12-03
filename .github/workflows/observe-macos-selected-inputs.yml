@@ -15,32 +15,73 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          path: books
-          ref: 0a1357afcdcb7e7bb3c66fe68c59a3d23596c756
-          fetch-depth: 0
+          path: retained
+          ref: 2b2c8ba7f103cba0ecc8506ae92410ec45312600
+          sparse-checkout: .rotor-unit
           persist-credentials: false
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
         with:
           version: 2026.11.12
           cache: false
           install: false
-      - name: Install the selected compiler and local book environment
+      - name: Restore the actual downstream two-file revision
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/macos-selected-inputs"
+          cp retained/.rotor-unit/identities.json "$RUNNER_TEMP/macos-selected-inputs/"
+          ids=retained/.rotor-unit/identities.json
+          git init --bare "$RUNNER_TEMP/book.git"
+          git -C "$RUNNER_TEMP/book.git" fetch --depth=1 https://github.com/the-omega-institute/trureturing-books.git "$(jq -r .upstream "$ids")"
+          git -C "$RUNNER_TEMP/book.git" fetch "$PWD/retained/.rotor-unit/check.bundle" 'refs/rotor-unit/*:refs/rotor-unit/*'
+          git -C "$RUNNER_TEMP/book.git" fetch "$PWD/experiment/.github/macos-integrated-book.bundle" 'refs/macos-book/*:refs/macos-book/*'
+          git -C "$RUNNER_TEMP/book.git" update-ref refs/heads/book "$(git -C "$RUNNER_TEMP/book.git" rev-parse refs/macos-book/candidate)"
+          jq --arg base "$(git -C "$RUNNER_TEMP/book.git" rev-parse refs/macos-book/base)" --arg head "$(git -C "$RUNNER_TEMP/book.git" rev-parse refs/macos-book/candidate)" '.baseline=$base | .candidate=$head' "$ids" > "$RUNNER_TEMP/macos-selected-inputs/identities.json"
+          ids="$RUNNER_TEMP/macos-selected-inputs/identities.json"
+          git clone --local --branch book "$RUNNER_TEMP/book.git" books
+          git -C books remote set-url origin https://github.com/the-omega-institute/trureturing-books.git
+          git -C books diff --stat "$(jq -r .baseline "$ids")" "$(jq -r .candidate "$ids")" | tee "$RUNNER_TEMP/macos-selected-inputs/delta.txt"
+      - name: Install the native publication dependencies
         working-directory: books
         run: |
-          sh .chrono-harness/ci/bootstrap.sh
+          set -euo pipefail
+          mise trust
           python3 -m venv .venv
           .venv/bin/python -m pip install -r requirements.txt
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --no-audit --no-fund
-          bash tools/fetch-fonts.sh
           ./node_modules/.bin/playwright install chromium
-      - name: Exercise the registered macOS operations and damaged Git runtime input
+      - name: Run the selected book and JavaScript checks
         working-directory: books
-        env:
-          RUSTUP_TOOLCHAIN: 1.100.0-aarch64-apple-darwin
-        run: python3 ../experiment/.github/accept-complete-macos-book.py
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/macos-selected-inputs"
+          base=$(jq -r .baseline "$evidence/identities.json")
+          candidate=$(jq -r .candidate "$evidence/identities.json")
+          test "$(git rev-parse HEAD)" = "$candidate"
+          export GITHUB_REPOSITORY=the-omega-institute/trureturing-books
+          ./tbook test --base "$base" --list > "$evidence/selection.json"
+          suite=books/quantum-geometry/viz/tests/arc-completeness-missing-gap-sandbox.test.mjs
+          changed=node_modules/playwright-core/package.json
+          cp "$changed" "$RUNNER_TEMP/original-playwright.json"
+          echo ' ' >> "$changed"
+          set +e
+          mise run harness-check --base "$base" --head "$candidate" --book-action node-suite --suite "$suite" > "$evidence/damaged.stdout" 2> "$evidence/damaged.stderr"
+          damaged=$?
+          set -e
+          mv "$RUNNER_TEMP/original-playwright.json" "$changed"
+          echo "$damaged" > "$evidence/damaged.exit"
+          set +e
+          DEBUG=pw:api mise run harness-check --base "$base" --head "$candidate" --book-action node-suite --suite "$suite" > "$evidence/suite.stdout" 2> "$evidence/suite.stderr"
+          suite_status=$?
+          mise run harness-check --base "$base" --head "$candidate" --book-action test > "$evidence/book.stdout" 2> "$evidence/book.stderr"
+          book_status=$?
+          set -e
+          echo "$suite_status" > "$evidence/suite.exit"
+          echo "$book_status" > "$evidence/book.exit"
+          test "$damaged" -ne 0 && grep -F 'node_modules: expected SHA-256' "$evidence/damaged.stderr"
+          test "$suite_status" -eq 0 && test "$book_status" -eq 0
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: macos-selected-template-and-inputs
+          name: macos-integrated-rotor-acceptance
           path: ${{ runner.temp }}/macos-selected-inputs
           retention-days: 3
