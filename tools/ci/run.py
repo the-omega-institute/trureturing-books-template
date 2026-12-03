@@ -16,11 +16,13 @@ def run(command):
     subprocess.run(command, check=True)
 
 
-def browser_selection(selected, items):
-    if (not isinstance(items, list) or not items or any(not isinstance(x, str) for x in items)
-            or len(items) != len(set(items)) or set(items) - set(selected)):
-        raise ValueError('invalid, empty, duplicate or unplanned browser selection')
-    return items
+def browser_selection(selected, shards, name):
+    by_name = {shard["shard"]: shard["items"] for shard in shards}
+    assigned = [item for items in by_name.values() for item in items]
+    if (name not in by_name or len(by_name) != len(shards) or not all(by_name.values())
+            or sorted(assigned) != sorted(selected)):
+        raise ValueError("incomplete or invalid browser shard assignment")
+    return by_name[name]
 
 
 def selected_slides(items):
@@ -54,18 +56,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("kind", choices=("structure", "viz-static", "slides-static", "slides", "unit", "browser", "layer-manifests"))
     parser.add_argument("--plan-file", type=Path, required=True)
-    parser.add_argument("--items-file", type=Path)
+    parser.add_argument("--shard", help="browser shard identifier from the plan")
     args = parser.parse_args()
     plan = json.loads(args.plan_file.read_text(encoding="utf-8"))
     selected = plan["selections"]["normal"]
     books = selected["books"]
     kind = args.kind
-    if args.items_file and kind != 'browser':
-        raise ValueError('--items-file is only valid for browser shards')
+    if (kind == 'browser') != (args.shard is not None):
+        parser.error('--shard is required for browser jobs and only valid there')
     if kind in ("unit", "browser"):
         names = selected["unit_tests" if kind == "unit" else "browser_tests"]
-        if args.items_file:
-            names = browser_selection(names, json.loads(args.items_file.read_text(encoding='utf-8')))
+        if kind == 'browser':
+            names = browser_selection(names, plan['browser'], args.shard)
         testing.run_tests(names, required=kind == "browser")
     elif kind == "layer-manifests":
         testing.check_layer_manifests(paths.ROOT, selected["layer_manifests"])
