@@ -15,55 +15,28 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          path: retained
-          ref: 2b2c8ba7f103cba0ecc8506ae92410ec45312600
-          sparse-checkout: .rotor-unit
+          path: books
+          ref: 5a4e40f6fb85c80a83c4fa56c03bd7d6ed331a1d
+          fetch-depth: 0
           persist-credentials: false
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
         with:
           version: 2026.11.12
           cache: false
           install: false
-      - name: Restore the actual downstream two-file revision
-        run: |
-          set -euo pipefail
-          mkdir "$RUNNER_TEMP/macos-selected-inputs"
-          cp retained/.rotor-unit/identities.json "$RUNNER_TEMP/macos-selected-inputs/"
-          ids=retained/.rotor-unit/identities.json
-          git init --bare "$RUNNER_TEMP/book.git"
-          git -C "$RUNNER_TEMP/book.git" fetch --depth=1 https://github.com/the-omega-institute/trureturing-books.git "$(jq -r .upstream "$ids")"
-          git -C "$RUNNER_TEMP/book.git" fetch "$PWD/retained/.rotor-unit/check.bundle" 'refs/rotor-unit/*:refs/rotor-unit/*'
-          git -C "$RUNNER_TEMP/book.git" update-ref refs/heads/book "$(jq -r .candidate "$ids")"
-          git clone --local --branch book "$RUNNER_TEMP/book.git" books
-          git -C books remote set-url origin https://github.com/the-omega-institute/trureturing-books.git
-          git -C books diff --stat "$(jq -r .baseline "$ids")" "$(jq -r .candidate "$ids")" | tee "$RUNNER_TEMP/macos-selected-inputs/delta.txt"
-      - name: Install the native publication dependencies
+      - name: Install the selected compiler and local book environment
         working-directory: books
         run: |
-          set -euo pipefail
-          mise trust
+          sh .chrono-harness/ci/bootstrap.sh
           python3 -m venv .venv
-          .venv/bin/python -m pip install -r requirements.txt
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --no-audit --no-fund
-          ./node_modules/.bin/playwright install chromium
-      - name: Run the selected book and JavaScript checks
+      - name: Observe Python children from their installed site and loaded native libraries
         working-directory: books
-        run: |
-          set -euo pipefail
-          evidence="$RUNNER_TEMP/macos-selected-inputs"
-          base=$(jq -r .baseline "$evidence/identities.json")
-          candidate=$(jq -r .candidate "$evidence/identities.json")
-          test "$(git rev-parse HEAD)" = "$candidate"
-          export GITHUB_REPOSITORY=the-omega-institute/trureturing-books
-          ./tbook test --base "$base" --list > "$evidence/selection.json"
-          mise run harness-check --base "$base" --head "$candidate" --book-action test > "$evidence/book.stdout" 2> "$evidence/book.stderr"
-          suite=books/quantum-geometry/viz/tests/arc-completeness-missing-gap-sandbox.test.mjs
-          mise run harness-check --base "$base" --head "$candidate" --book-action node-suite --suite "$suite" > "$evidence/suite.stdout" 2> "$evidence/suite.stderr"
-          .venv/bin/python -m pip list --format=json > "$evidence/packages.json"
-          node --version > "$evidence/node-version.txt"
+        env:
+          RUSTUP_TOOLCHAIN: 1.100.0-aarch64-apple-darwin
+        run: python3 ../experiment/.github/observe-macos-python-children.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: macos-rotor-book-selection
+          name: macos-actual-python-children
           path: ${{ runner.temp }}/macos-selected-inputs
           retention-days: 3
