@@ -27,7 +27,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, relative, resolve } from 'node:path';
 import {
   ROOT, argParser, basePath, booksWithDecks, buildPdfName, deckBase, deckLangs, deckNames,
-  i18n, pdfName, primaryLang, readEdition, sitePathOf, slidev, toPosix,
+  i18n, pdfName, primaryLang, readEdition, fontSample, sitePathOf, slidev, toPosix,
 } from './slides-lib.mjs';
 import { backdropState, renderBackdrop } from './slides-backdrop.mjs';
 
@@ -176,8 +176,7 @@ async function checkEdition(browser, ed, dir, base) {
         catch { continue; }
         for (const f of fonts) {
           if (f.isCustomFont) continue;
-          const { outerHTML } = await cdp.send('DOM.getOuterHTML', { nodeId });
-          system.set(f.familyName, outerHTML.replace(/<[^>]+>/g, '').trim().slice(0, 40));
+          system.set(f.familyName, await fontSample(cdp, nodeId));
         }
       }
       for (const [family, text] of system) failures.push(`${ed.rel} slide ${n}: text falls back to the system font ${family} (e.g. “${text}”); use characters the theme fonts cover`);
