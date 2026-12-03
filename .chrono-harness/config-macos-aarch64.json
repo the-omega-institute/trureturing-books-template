@@ -685,7 +685,10 @@
           "tool:bash",
           "environment:TBOOK_PYTHON",
           "environment:PANDOC",
-          "environment:PLAYWRIGHT_BROWSERS_PATH"
+          "environment:PLAYWRIGHT_BROWSERS_PATH",
+          "tool:git",
+          "environment:GITHUB_REPOSITORY",
+          "environment:PATH"
         ]
       },
       {
@@ -695,7 +698,14 @@
         "inputs": [
           "tool:python3",
           "tool:bash",
-          "environment:TBOOK_PYTHON"
+          "environment:TBOOK_PYTHON",
+          "tool:node",
+          "tool:mise",
+          "environment:PANDOC",
+          "environment:PLAYWRIGHT_BROWSERS_PATH",
+          "tool:git",
+          "environment:GITHUB_REPOSITORY",
+          "environment:PATH"
         ]
       },
       {
