@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "f1cbbc62f93fc769d8a4ce61de46c406334bbfb43a12bda523fe206d3a01d8b6",
+      "sha256": "d537ea142289aa85c60353634d2b9a392d7addbe1273bdd495bfd44382d199d2",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -76,7 +76,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
-      "sha256": "4ff3954acb5fa440171756af32a4a3ecb832108f6fa17f5cd8a9ad65b5826575",
+      "sha256": "53b3ed06007fc9cb76f9acdb40e40c2bea9c8c3ece984f12e14b34fcb2dd3bb6",
       "mode": "100644"
     },
     ".chrono-harness/verification/publication_boundary.rs": {
@@ -228,7 +228,7 @@
       "mode": "100644"
     },
     ".github/workflows/toolchain-image.yml": {
-      "sha256": "1217fa03a6cdea3b79e4e5c4db2ec860d117999a31acaf5692b55d803f280c0d",
+      "sha256": "a991b68c015a4956e3fd42e1d7c14b421fd37e2332e0ec934532d4e9f6416cdd",
       "mode": "100644"
     },
     ".github/workflows/trureturing-bump.yml": {
@@ -1348,7 +1348,7 @@
       "mode": "100644"
     },
     "tools/tests/test_verification.py": {
-      "sha256": "22cfb9b85f78cc65a50ef8be9cd4e97fdf2f2cf7a432bd0446e5834dfe0a0467",
+      "sha256": "2a4bf3b7b9df1679db65f71ad17b85bd173e04c71f2ac97e20408a20fe9185d8",
       "mode": "100644"
     },
     "tools/tests/test_viz.py": {

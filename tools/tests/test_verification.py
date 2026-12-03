@@ -1472,6 +1472,14 @@ class BuildCacheWorkflowTests(unittest.TestCase):
             self.assertFalse(gha_if(prune["if"], event=event, ref=ref,
                                     context={"inputs.mode": "save", "inputs.prune": "false"}))
 
+    def test_image_build_prepares_stills_for_the_example_tests(self):
+        image = workflow_jobs(GITHUB_DIR / "workflows/toolchain-image.yml")["image"]
+        check = next(step for step in image if step["name"] == "Check and build the example books in the container")
+        commands = [line.strip() for line in check["run"].splitlines()]
+        build = commands.index("./tbook build all")
+        self.assertLess(build, commands.index("PYTHONPATH=tools python -m unittest discover -s tools/tests"))
+        self.assertLess(build, commands.index("node tools/node/viz-test.mjs --full"))
+
     def test_pdf_and_epub_jobs_see_the_same_system_fonts(self):
         """PDF and EPUB keys include the font families Typst finds on the system, so every job that builds them
         installs one font set: fonts 'true', which also covers the fonts Playwright's --with-deps adds in the
