@@ -29,7 +29,7 @@ Dependabot 每天检查 GitHub Actions、根目录的 npm 和 Python 包、影�
 
 ### 下游文件登记
 
-模板维护 `.chrono-harness/FILEMAP.json`。在同一目录创建 `filemap.project.json` 保存自己的登记。按需可使用多个 `filemap.*.json`，每个文件只包含 `files` 数组。每条路径在所有表中只登记一次，包括分片本身。
+模板维护 `.chrono-harness/FILEMAP.json`。在同一目录创建 `filemap.project.json` 保存自己的登记。按需可使用多个 `filemap.*.json`。每个分片都包含 `files` 数组。每条路径在所有表中只登记一次，包括分片本身。
 
 The template owns the root FILEMAP. Put project rows in one or more sibling `filemap.*.json` files. Each file contains a `files` array. Register each path exactly once, including the fragment itself.
 
@@ -47,6 +47,34 @@ The template owns the root FILEMAP. Put project rows in one or more sibling `fil
 升级已有书库时，对照已安装模板的基线，把旧主表中下游新增的行移入同级分片，并恢复模板主表。逐条保留下游行的归属、依赖和测试。旧主表如含有对模板行的自定义修改，先按现有升级流程保留本地文件与 `.template-new`，协调该行的单一归属后再提交。运行 `mise run harness-check --list` 核对路径与选测；以后的模板升级只更新托管文件。
 
 For an existing installation, compare the root to the installed template version and move project additions to the sibling file. Keep the local copy and the updater’s `.template-new` for conflicts on shared rows. Reconcile each row under one owner, then run `mise run harness-check --list`. Later template upgrades leave your project fragment in place.
+
+### 随书程序和验证操作
+
+书库可以在同一个 `filemap.*.json` 分片登记复算程序、验证它的操作和负责运行该测试的单元。这份分片和书库自己的证明源码由书库维护。模板升级会保留它们。
+
+1. 在 `files` 中为程序登记 `verification.role = "program"`。每个 `roots` 条目用 `path` 指向实际证明源码，用 `operation` 指向编译它的 Verus 操作。证明源码也要登记。把程序连接到相应的 `test-execution` 目标。编译操作沿用模板中 `verify.setup-source` 的严格 Verus 参数和输出契约，换成本书的源码及独立的输出路径。保留带 SHA-256 的 dep-info 输出，runner 用它核对程序是否确实参与了该次编译。参见[模板的项目与操作登记](../.chrono-harness/projects.json)。
+2. 用 `scripts` 或 `projects` 登记程序与测试，以及实际运行的工具和参数。分片采用根项目登记的格式。程序和测试脚本分别用 `test_script` 和 `tests_for` 指向对方。需要新所有者时在该片的 `owners` 中声明。
+3. 在 `execution_plans` 中用测试 ID 登记有序的操作列表、超时和输出上限。用 `test_costs` 记录该测试的成本。用 `unit_tests` 将计划分给模板已有单元。例如，转子实验的分配为 `{"book": ["test:arc-rotor-readout"]}`。一个计划只分给一个单元。操作或计划与上游重名时，登记器会给出两个定义的位置。
+4. 用 `mise run harness-check --list` 核对文件变更选中的测试。在提交上运行宿主的原生检查，核对编译器记录的输入、操作输出及单元报告。缺少程序分类时，调度器会报告该程序的具体路径。转子实验的证明读取卡片实际加载的 JavaScript，运行时逐行核对 16 行读数。把第一行的 3/13 改为 4/13 后，程序会报告读数与证明给出的结果不符。[书库用例及正反例](https://github.com/the-omega-institute/trureturing-books-template/issues/272#issuecomment-7379562924)
+
+
+转子实验分片中的计划和分配如下。操作名分别对应前面登记的准备、编译证明、核对实际读数和 JavaScript 测试。
+
+```json
+{
+  "execution_plans": {
+    "test:arc-rotor-readout": {
+      "operations": ["prepare.arc-rotor", "verify.arc-rotor", "exercise.arc-rotor", "test.arc-rotor-readout"],
+      "timeout_seconds": 300,
+      "output_limit_bytes": 2097152
+    }
+  },
+  "test_costs": [{"test": "arc-rotor-readout", "cost": "unmeasured"}],
+  "unit_tests": {"book": ["test:arc-rotor-readout"]}
+}
+```
+
+A book can keep its proof sources, file classifications, project or script actions, execution plans, and CI unit assignments in its own files. A plan names the operations that verify the program and exercise its observable behavior. Bind each plan to an existing unit using `unit_tests`. The registration judge evaluates each Git endpoint independently and reports both locations when declarations collide.
 
 ## 2. 升级
 
