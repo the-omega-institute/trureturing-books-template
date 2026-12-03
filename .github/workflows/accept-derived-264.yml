@@ -1,0 +1,87 @@
+name: Verify seven judges on the derived Books host
+on:
+  push:
+    branches: [ci/264-derived-checks]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        example: [positive, missing]
+    env:
+      CASE: ${{ matrix.example }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Restore the actual downstream commit and the isolated candidate
+        run: |
+          set -euo pipefail
+          repository=ChronoAIProject/chrono-kameo-es-pages
+          evidence="$RUNNER_TEMP/receipt"
+          mkdir -p "$evidence"
+          cp .accept264/checks264.json "$evidence/identities.json"
+          base=$(jq -r .baseline "$evidence/identities.json")
+          upstream=$(jq -r .upstream "$evidence/identities.json")
+          git clone --bare "https://github.com/$repository.git" "$RUNNER_TEMP/book.git"
+          git -C "$RUNNER_TEMP/book.git" fetch "$PWD/.accept264/checks264.bundle" 'refs/checks264/*:refs/checks264/*'
+          git -C "$RUNNER_TEMP/book.git" merge-base --is-ancestor "$upstream" "$base"
+          git -C "$RUNNER_TEMP/book.git" update-ref refs/heads/main "$base"
+          git clone "$RUNNER_TEMP/book.git" "$RUNNER_TEMP/owner"
+          git -C "$RUNNER_TEMP/owner" fetch origin 'refs/checks264/*:refs/checks264/*'
+          test "$(git -C "$RUNNER_TEMP/owner" rev-parse HEAD)" = "$base"
+      - name: Install the derived host's pinned tools
+        working-directory: ${{ runner.temp }}/owner
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          sh .chrono-harness/ci/bootstrap.sh
+      - name: Start the registered worktree and apply the isolated test case
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/owner"
+          export PATH="$PWD/.chrono-harness/bin:$PATH"
+          chrono-worktree start --host-root "$PWD" --config .chrono-harness/worktree.json --kind integration --name "264-$CASE" --path "$RUNNER_TEMP/candidate"
+          cd "$RUNNER_TEMP/candidate"
+          target=$(jq -r --arg c "$CASE" '.[$c]' "$RUNNER_TEMP/receipt/identities.json")
+          git merge --ff-only "$target"
+          git diff --stat HEAD^ HEAD
+          mise trust
+          sh .chrono-harness/ci/bootstrap.sh
+      - name: Exercise the canonical entry point on the published book
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/candidate"
+          export PATH="$PWD/.chrono-harness/bin:$PATH"
+          export CHRONO_CHECK_SOURCE=local
+          export GITHUB_REPOSITORY=ChronoAIProject/chrono-kameo-es-pages
+          evidence="$RUNNER_TEMP/receipt"
+          jq -r '.judges[]|[.id,.version,.sha256]|@tsv' .chrono-harness/judges-linux-x86_64.json > "$evidence/judges.tsv"
+          for command in .chrono-harness/bin/chrono-judge-*; do "$command" --version; done | tee "$evidence/versions.txt"
+          set +e
+          .chrono-harness/bin/chrono-harness check >"$evidence/check.stdout" 2>"$evidence/check.stderr"
+          code=$?
+          set -e
+          echo "$code" > "$evidence/check.exit"
+          cat "$evidence/check.stdout" "$evidence/check.stderr" | tail -c 4000
+          if test "$CASE" = positive; then test "$code" -eq 0; else test "$code" -ne 0; fi
+      - name: Preserve the program's inputs and results
+        if: always()
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/candidate"
+          if test -d .chrono-harness/state; then
+            mkdir -p "$RUNNER_TEMP/receipt/state"
+            cp -a .chrono-harness/state/. "$RUNNER_TEMP/receipt/state/"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: derived-264-${{ matrix.example }}
+          path: ${{ runner.temp }}/receipt
+          if-no-files-found: error
+          retention-days: 2
