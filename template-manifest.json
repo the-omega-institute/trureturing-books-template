@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "4da70799dc458aca64c005b33ec221f82a78088bbdb2a4ab156bcbbacbc55ec3",
+      "sha256": "40d08f810cb74847a9994a58262cd70a22ed89b8d27bc44e2641787fa3c5711e",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -264,7 +264,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
-      "sha256": "a21465cdee470a381cd72f6ae5cbe85ffa5d68323d49938c944ed8b341cf9d9b",
+      "sha256": "cead3b49d97cfd238c18e284be5a2bd46b6902d52a2305f3c4de48c0ed00dfef",
       "mode": "100644"
     },
     ".chrono-harness/verification/markup.rs": {
@@ -388,7 +388,7 @@
       "mode": "100644"
     },
     ".github/workflows/ci.yml": {
-      "sha256": "72a6eaa531081b18b77b9fa996f51d0213ffafd7032e473667f3d584c3741cd1",
+      "sha256": "5d32f5b6f1f2a30115419acd4051da7e25fd12f6caf259b747a101da9170b8f5",
       "mode": "100644"
     },
     ".github/workflows/dependabot-auto-merge.yml": {
@@ -408,7 +408,7 @@
       "mode": "100644"
     },
     ".github/workflows/pages.yml": {
-      "sha256": "879274421505f8a427a38e1ef1693cdb702ae7a5765418187f95d21d5482c5e7",
+      "sha256": "58f22c4e8de4c8510491e32b8fb1c13f53901c045ae9e0af137bd82627ced3ae",
       "mode": "100644"
     },
     ".github/workflows/pr-conventions.yml": {
@@ -464,7 +464,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "70d400259b8b6a5f2127f9345923efa2d2d5e8fc3b96acf21ab506a632f4b6ad",
+      "sha256": "f1e2af8934a6d4cadd22681f722f577295da44250dc2899dfa4ae054d7920acc",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -985,6 +985,10 @@
     },
     "tools/ci/pr_conventions.py": {
       "sha256": "40f2f3615a49e5208c673127d95a4fc5aa29bc66fef2ed4240bccae7a14cabe2",
+      "mode": "100644"
+    },
+    "tools/ci/resolve-toolchain.sh": {
+      "sha256": "b6553288ee418acc59460c90b1381ef4f33cbec46a17d0c3a853a584a1f0e213",
       "mode": "100644"
     },
     "tools/ci/run.py": {
@@ -1560,7 +1564,7 @@
       "mode": "100644"
     },
     "tools/tests/test_verification.py": {
-      "sha256": "eb27c535ae2082c5f299ddf8f48c8d420a9c6c075060222a697fa772407f5bfd",
+      "sha256": "8a9ecf6c1f386469c557c7e1f86f4423b68a18a2552a3e400cc09c9bbb4f4836",
       "mode": "100644"
     },
     "tools/tests/test_viz.py": {

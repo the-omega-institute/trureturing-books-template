@@ -1491,7 +1491,15 @@ class BuildCacheWorkflowTests(unittest.TestCase):
                     "steps.plan.outputs.stills": "true"}
         self.assertTrue(gha_if(resolver["if"], event="pull_request", ref="refs/pull/21/merge", context=selected))
         self.assertFalse(gha_if(resolver["if"], event="push", ref="refs/heads/main", context=selected))
-        script = resolver["run"]
+        pages = workflow_jobs(self.WORKFLOWS / "pages.yml")
+        film_resolver = next(step for step in pages["plan"] if step.get("id") == "film-toolchain")
+        self.assertEqual(film_resolver["if"], "steps.plan.outputs.films == 'true'")
+        command = "bash tools/ci/resolve-toolchain.sh"
+        self.assertEqual(resolver["run"].strip(), command)
+        self.assertEqual(film_resolver["run"].strip(), command)
+        self.assertIn("    container: ${{ fromJSON(needs.plan.outputs.film_toolchain || 'null') }}",
+                      (self.WORKFLOWS / "pages.yml").read_text())
+        script = (self.WORKFLOWS.parents[1] / "tools/ci/resolve-toolchain.sh").read_text()
         image = "ghcr.io/the-omega-institute/trureturing-books-toolchain"
         key = "b" * 64
         digest = "sha256:" + "a" * 64
