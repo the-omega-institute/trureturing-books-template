@@ -12,15 +12,30 @@ permissions:
   contents: read
   pull-requests: read
 jobs:
-  resolve-manual-pr:
-    if: github.event_name == 'workflow_dispatch'
+  resolve:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && github.repository == 'the-omega-institute/trureturing-books-template' &&
+       github.ref_type == 'tag' && startsWith(github.ref_name, 'v'))
     runs-on: ubuntu-24.04
     outputs:
+      template-release: ${{ steps.tag.outputs.template-release }}
       base-sha: ${{ steps.manual-pr.outputs.base-sha }}
       merge-sha: ${{ steps.manual-pr.outputs.merge-sha }}
     steps:
+      - name: Identify the template release tag
+        id: tag
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          # The release workflow verifies this SHA's default-branch setup. Its
+          # v* tag filter is case-sensitive, unlike Actions expressions.
+          if [[ "$GITHUB_REF_NAME" == v* && "$GITHUB_REF_NAME" != */* ]]; then
+            echo "template-release=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Resolve the pull request for a manual rerun
         id: manual-pr
+        if: github.event_name == 'workflow_dispatch'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -43,8 +58,8 @@ jobs:
           fi
           printf '%s\n' "merge-sha=$merge_sha" "base-sha=$base_sha" >> "$GITHUB_OUTPUT"
   setup:
-    needs: resolve-manual-pr
-    if: ${{ !cancelled() }}
+    needs: resolve
+    if: ${{ !cancelled() && needs.resolve.outputs.template-release != 'true' }}
     name: ${{ matrix.runner == 'ubuntu-24.04' && (github.event_name != 'push' && 'Harness setup' || 'Push setup') || 'macOS setup' }}
     runs-on: ${{ matrix.runner }}
     strategy:
@@ -56,7 +71,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         shell: bash
         env:
-          RESOLVER_RESULT: ${{ needs.resolve-manual-pr.result }}
+          RESOLVER_RESULT: ${{ needs.resolve.result }}
         run: |
           if [[ "$RESOLVER_RESULT" != success ]]; then
             echo 'Could not resolve one merge commit for this pull request.' >&2
@@ -75,8 +90,8 @@ jobs:
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
-          EXPECTED_BASE: ${{ needs.resolve-manual-pr.outputs.base-sha }}
-          EXPECTED_MERGE: ${{ needs.resolve-manual-pr.outputs.merge-sha }}
+          EXPECTED_BASE: ${{ needs.resolve.outputs.base-sha }}
+          EXPECTED_MERGE: ${{ needs.resolve.outputs.merge-sha }}
         run: |
           git -c credential.helper= -c 'credential.helper=!gh auth git-credential' fetch --no-tags origin "$EXPECTED_MERGE"
           read -r merge_commit base_parent head_parent extra <<< "$(git rev-list --parents -n 1 "$EXPECTED_MERGE")"
