@@ -62,6 +62,15 @@
     }
   })();
 
+  // Path of this page relative to the edition root ("ch01.html", "" for the root itself).
+  function pagePath() {
+    if (!root || doc.querySelector("base[href]")) return "";
+    const here = new URL(location.href);
+    here.hash = "";
+    here.search = "";
+    return here.href.startsWith(root.href) ? decodeURI(here.href.slice(root.href.length)) : "";
+  }
+
   function updateEditionLink(link) {
     const target = new URL(link.href);
     target.search = location.search;

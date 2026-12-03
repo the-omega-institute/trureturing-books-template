@@ -669,6 +669,30 @@ class SiteBuildTest(SiteCase):
         self.assertNotIn('class="langs"', (out / "index.html").read_text(encoding="utf-8"))
         self.assertFalse((out / "zh/index.html").exists())
 
+    def test_reader_language_links_use_relative_chapter_paths(self):
+        book = make_book(self.tmp)
+        out = self.tmp / "reader"
+        toolbar = '<div id="mdbook-menu-bar"><div class="right-buttons"></div></div>'
+        pages = {
+            "part/a & b.html": "../../en/part/a%20%26%20b.html",
+            "index.html": "../en/",
+            "404.html": "../en/",
+        }
+        for page in pages:
+            write(out / page, toolbar)
+        book_html.install_edition_switcher(out, book, book.editions[0])
+        for page, target in pages.items():
+            with self.subTest(page=page):
+                content = (out / page).read_text(encoding="utf-8")
+                self.assertIn('<details class="tr-langs"><summary ', content)
+                self.assertIn(f'class="tr-lang" href="{target}" hreflang="en"', content)
+                self.assertIn('lang="zh-CN" aria-current="page"', content)
+
+        single = make_book(self.tmp, "one-language", editions=("en",))
+        page = write(out / "index.html", toolbar)
+        book_html.install_edition_switcher(out, single, single.editions[0])
+        self.assertEqual(page.read_text(encoding="utf-8"), toolbar)
+
     def test_post_build_receives_catalogue_digests_before_changes(self):
         def edit_catalogue(_site, out):
             page = out / "zh" / "index.html"

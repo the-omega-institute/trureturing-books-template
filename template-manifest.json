@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "45ab763bebbc185886f9701f076e3fdbe9d5b02c6bbef1e871471df2be908770",
+      "sha256": "643f0f0b91a2fd7cc98ec5e8694b2856b97babc26df28c9f8fcbd02575373351",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -188,7 +188,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/publication_boundary.rs": {
-      "sha256": "7f9ee92eec9cf684bfc842d9fd3b4dee3480862835879ec07bc4252792df7685",
+      "sha256": "ae594e6c0e12e1d71e15bf3989856062febab7bd9e82d5656da0ee3f3054e68e",
       "mode": "100644"
     },
     ".chrono-harness/verification/template_setup.rs": {
@@ -680,7 +680,7 @@
       "mode": "100644"
     },
     "theme/mdbook/tr-book.js": {
-      "sha256": "c39b44e3c19588d9f69e89c95d682264b6b41c47c2e3e2933b7dfeb36fc918ff",
+      "sha256": "8abbb765d86e83d90e05768a5460d9f9d1033f146362a68b19c6fe584361a5ed",
       "mode": "100644"
     },
     "theme/site/favicon.svg": {
@@ -1428,7 +1428,7 @@
       "mode": "100644"
     },
     "tools/tests/test_site.py": {
-      "sha256": "edb014848abfd855d1b83979982c5b17f230ee00b6ef7ced73f5591605043ead",
+      "sha256": "07cafe2436a6882d3ef022b256939ffe3fafa2e68c3df6b79092f8837ac1ab9c",
       "mode": "100644"
     },
     "tools/tests/test_site_post_build.py": {
