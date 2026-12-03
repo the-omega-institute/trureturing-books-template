@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "f2d786d7301569bf6a7adc36f51c88c5f7b43260332266d527b65d5102b77292",
+      "sha256": "d3c087714d796f987f396e869840789b360de531c382b879feb88b8d332bd70c",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -180,7 +180,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
-      "sha256": "61cd4802614c6d0d91165458e653a86d11a9b22e745bb084a5dc84a0e429cd64",
+      "sha256": "5e3fe0164e7b91ce85749c3e5211be4cbd6137c903aef1119f2f91e7df98ae18",
       "mode": "100644"
     },
     ".chrono-harness/verification/markup.rs": {
@@ -320,7 +320,7 @@
       "mode": "100644"
     },
     ".github/workflows/release.yml": {
-      "sha256": "e10f2e5060f200b8aaf60dcce0e90931e3a322a86aa9c30b5b52f88016b488a2",
+      "sha256": "2d6261f491965602252623d6fc6b326c9cbdbc6d604f1512fd1b5985903eb0ad",
       "mode": "100644"
     },
     ".github/workflows/stable-dependencies.yml": {
@@ -368,7 +368,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "ce51c40b407a2159787c9e7474eac9e9748e09972622dae287699a9f3ace0aa0",
+      "sha256": "58fd406fa3fdd6c9f00416af9a045c41acf4e1b6b1c1327ca6eafda269b22ebf",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -384,7 +384,7 @@
       "mode": "100644"
     },
     "docs/PUBLISHING.md": {
-      "sha256": "1fc86fc43f55defc149c94392e87fe77d789a2d7175febc0d19c7713f2f86112",
+      "sha256": "13992befb33781098a2fa18c2e642efbb844887460e227a745ac60eb1d0d0476",
       "mode": "100644"
     },
     "docs/SOURCE-ONLY.md": {
@@ -1456,7 +1456,7 @@
       "mode": "100644"
     },
     "tools/tests/test_template.py": {
-      "sha256": "376c25ac858883e6a0bd5acb8201ed8e2359ae59b225bc95e81a45529095b2ad",
+      "sha256": "0b89f336f3001588ae7a4a82355bbd43de3b480540711f3b766c1c5c60aa8f66",
       "mode": "100644"
     },
     "tools/tests/test_template_layers.py": {
