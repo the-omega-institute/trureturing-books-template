@@ -1961,10 +1961,10 @@
       {
         "config": ".chrono-harness/config-macos-aarch64.json",
         "edges": [
-          {"from": "input:macos-publication-runtime", "kind": "runtime-input", "to": "test:copier-install"},
-          {"from": "input:macos-publication-runtime", "kind": "runtime-input", "to": "test:filemap-inventory"},
-          {"from": "input:macos-publication-runtime", "kind": "runtime-input", "to": "test:harness-projections"},
-          {"from": "input:macos-publication-runtime", "kind": "runtime-input", "to": "test:template-manifest"},
+          {"from": "input:macos-publication-runtime", "kind": "test-execution", "to": "test:copier-install"},
+          {"from": "input:macos-publication-runtime", "kind": "test-execution", "to": "test:filemap-inventory"},
+          {"from": "input:macos-publication-runtime", "kind": "test-execution", "to": "test:harness-projections"},
+          {"from": "input:macos-publication-runtime", "kind": "test-execution", "to": "test:template-manifest"},
           {
             "from": "file:template.toml",
             "kind": "runtime-input",
