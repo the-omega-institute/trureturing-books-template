@@ -13,8 +13,8 @@ from tbook import template
 
 ROOT = TOOLS.parent
 REGISTRY = ".chrono-harness/FILEMAP.json"
-OPERATIONS = {"test:tbook", "test:template-manifest", "test:harness-projections", "test:setup-proof",
-              "test:filemap-inventory", "test:copier-install"}
+# These three checks predate execution plans in historical adoption baselines.
+PRE_NATIVE_TESTS = {"test:tbook", "test:template-manifest", "test:harness-projections"}
 
 
 def sibling(path):
@@ -78,10 +78,14 @@ def registry(tree, *, required, endpoint="candidate"):
         missing_files = rows.keys() - tree.files
         if missing_files:
             raise ValueError(f"{REGISTRY}: registered path absent from {endpoint}: {min(missing_files)}")
+    plans = data.get("execution_plans", {})
+    if not isinstance(plans, dict):
+        raise ValueError(f"{REGISTRY}: expected execution_plans object in {endpoint}")
+    targets = plans if required or "execution_plans" in data else PRE_NATIVE_TESTS
     for path, row in rows.items():
         for edge in row["edges"]:
             target = edge["to"]
-            if edge["kind"] == "test-execution" and target in OPERATIONS:
+            if edge["kind"] == "test-execution" and target in targets:
                 continue
             if edge["kind"] == "runtime-input" and target.startswith("file:") and target[5:] in rows:
                 continue
