@@ -4,7 +4,7 @@
 
 ## 镜像与版本
 
-官方 [Playwright 镜像](https://playwright.dev/docs/docker) 提供浏览器与系统依赖，但不包含本模板的完整出版工具链。`tools/container/Dockerfile` 在与锁文件一致的 `mcr.microsoft.com/playwright:v1.65.1-noble`（固定摘要）上增加：
+官方 [Playwright 镜像](https://playwright.dev/docs/docker) 提供浏览器与系统依赖，但不包含本模板的完整出版工具链。`tools/container/Dockerfile` 在与锁文件一致的 `mcr.microsoft.com/playwright:v1.65.2-noble`（固定摘要）上增加：
 
 - Python 3.12 与 `requirements.txt` 的 Pandoc、Typst、epubcheck；Java、mdBook 0.5.4（校验发布附件 SHA-256）；
 - `package-lock.json` 的 KaTeX、Slidev、Playwright 与字体包；

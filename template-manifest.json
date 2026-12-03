@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "da2e4731ba8e965d6b8b0fb86906faba3ec61fb34683210e344c78f58e371c07",
+      "sha256": "f1cbbc62f93fc769d8a4ce61de46c406334bbfb43a12bda523fe206d3a01d8b6",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -76,7 +76,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
-      "sha256": "2787911efc02b60383204a62a42b007f2799327a04355f09ef1932538363e016",
+      "sha256": "4ff3954acb5fa440171756af32a4a3ecb832108f6fa17f5cd8a9ad65b5826575",
       "mode": "100644"
     },
     ".chrono-harness/verification/publication_boundary.rs": {
@@ -264,7 +264,7 @@
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
-      "sha256": "2a845011d1bb69aea4214f81806485981271c530c9ceb6d367f86d7239c030c1",
+      "sha256": "255edcb3cc4872a963dde70e9dc5b81355a6522d3d5edc6c66a3b70ed99d9eb4",
       "mode": "100644"
     },
     "docs/FORMALIZATION-REQUESTS.md": {

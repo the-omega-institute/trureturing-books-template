@@ -81,6 +81,13 @@ fn recipe_result(count: usize, first_failure: usize) -> (result: (usize, bool))
     if first_failure < count { (first_failure + 1, false) } else { (count, true) }
 }
 
+// The image build installs the npm lock and launches the browser shipped in FROM.
+fn matching_driver(image: &String, package: &String, locked: &String) -> (ok: bool)
+    ensures ok == (image@ == package@ && package@ == locked@),
+{
+    image == package && package == locked
+}
+
 // Release publication needs a verified template and a complete example site. A skipped
 // CI job is admissible only when the version check found a successful CI run for the tag.
 fn release_allowed(cancelled: bool, verified: bool, built: bool, ci_passed: bool, ci_skipped: bool,
@@ -116,7 +123,23 @@ fn expectations() {
 // filesystem boundaries. The fixed inputs let the driver run without Git.
 #[verifier::external]
 fn main() {
+    let recipe = include_str!("../../tools/container/Dockerfile");
+    let image = recipe.lines()
+        .find_map(|line| line.strip_prefix("FROM mcr.microsoft.com/playwright:v"))
+        .expect("Playwright base image")
+        .split_once('-').expect("Playwright version and distribution").0.to_owned();
+    let npm = std::process::Command::new("node")
+        .args(["-p", "require('./package.json').devDependencies['playwright-chromium'] + ' ' + require('./package-lock.json').packages['node_modules/playwright-chromium'].version"])
+        .output().expect("read Playwright package and lock");
+    assert!(npm.status.success(), "{}", String::from_utf8_lossy(&npm.stderr));
+    let versions = String::from_utf8(npm.stdout).expect("npm versions");
+    let (package, locked) = versions.trim_end().split_once(' ').expect("two npm versions");
+    assert!(matching_driver(&image, &package.to_owned(), &locked.to_owned()),
+        "Playwright image {image}, npm package {package}, and npm lock {locked} must match");
     for (path, compiled) in [
+        ("package.json", include_bytes!("../../package.json").as_slice()),
+        ("package-lock.json", include_bytes!("../../package-lock.json").as_slice()),
+        ("tools/container/Dockerfile", recipe.as_bytes()),
         (".github/actions/harness-tools/action.yml", include_bytes!("../../.github/actions/harness-tools/action.yml").as_slice()),
         (".github/actions/setup/action.yml", include_bytes!("../../.github/actions/setup/action.yml").as_slice()),
         (".github/workflows/check.yml", include_bytes!("../../.github/workflows/check.yml").as_slice()),
