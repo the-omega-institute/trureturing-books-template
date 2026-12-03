@@ -1145,6 +1145,11 @@
       "to": "test:tbook"
     },
     {
+      "from": "input:installed-mise",
+      "kind": "test-execution",
+      "to": "test:tbook"
+    },
+    {
       "from": "tool:python3",
       "kind": "test-execution",
       "to": "test:tbook"
@@ -1166,6 +1171,11 @@
     },
     {
       "from": "tool:mise",
+      "kind": "test-execution",
+      "to": "test:template-manifest"
+    },
+    {
+      "from": "input:installed-mise",
       "kind": "test-execution",
       "to": "test:template-manifest"
     },
