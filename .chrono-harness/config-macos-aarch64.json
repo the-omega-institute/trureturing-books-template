@@ -98,7 +98,7 @@
         "id": "installed-registration",
         "location": ".chrono-harness/bin/chrono-judge-registration",
         "presence": "present",
-        "sha256": "60cb81c698c06026d675f8dd829ba6d8684d3f10f6b4c5a3aa6411b1dd5dfc1d"
+        "sha256": "802bd5e186bba52bc0a30a2ad98e2dae3d32406fad8cb6aafaf2deeb07c67033"
       },
       {
         "id": "installed-filemap",
@@ -2273,7 +2273,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-judge-registration 0.1.29"
+      "expected_version": "chrono-judge-registration 0.1.30"
     },
     {
       "id": "chrono-judge-mixed",
