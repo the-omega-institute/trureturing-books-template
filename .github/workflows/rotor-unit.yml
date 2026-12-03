@@ -1,7 +1,7 @@
 name: Verify the published book's rotor unit
 on:
   push:
-    branches: [ci/272-rotor-book-unit]
+    branches: [ci/264-rotor-canonical-shell]
 permissions:
   contents: read
 jobs:
