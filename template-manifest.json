@@ -808,7 +808,7 @@
       "mode": "100644"
     },
     "tools/container/Dockerfile": {
-      "sha256": "fad64263620b784d3863e485059a95d1946492c9859161b2e40a2da9c9034f2d",
+      "sha256": "66dbfe634fb680547884223f4c6bbef3f0b208c23c92715e390504d9eaaa1a55",
       "mode": "100644"
     },
     "tools/container/Dockerfile.dockerignore": {
