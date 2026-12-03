@@ -113,17 +113,22 @@
             "{base}",
             "--head",
             "{candidate}",
-            "--fixed-book-runtime"
+            "--book-action",
+            "test"
           ]
         },
         "manifest": {
           "operation": "inspect.installed-templates",
-          "tool": "bash",
+          "tool": "mise",
           "argv": [
-            "tbook",
-            "template",
-            "list",
-            "--json"
+            "run",
+            "harness-check",
+            "--base",
+            "{base}",
+            "--head",
+            "{candidate}",
+            "--book-action",
+            "inspect"
           ]
         },
         "exercise_filemap_inventory": {
