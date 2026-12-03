@@ -13,6 +13,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          fetch-depth: 2
       - name: Restore the real derived checkout and observe the fixed image
         shell: bash
         env:
@@ -28,23 +29,16 @@ jobs:
           git -C "$RUNNER_TEMP/book" fetch "$PWD/.rotor-unit/check.bundle" 'refs/rotor-unit/*:refs/rotor-unit/*'
           git -C "$RUNNER_TEMP/book" checkout --detach "$candidate"
           docker pull "$IMAGE"
-          docker image inspect "$IMAGE" > "$evidence/image.json"
-          docker version --format '{{json .}}' > "$evidence/docker.json"
-          docker run --rm --read-only --network none --tmpfs /root:exec --tmpfs /tmp:exec --mount "type=bind,src=$RUNNER_TEMP/book,dst=/work" -w /work "$IMAGE" bash -eu -o pipefail -c '
-            python tools/container/prepare.py
-            python -V
-            node -v
-            cat /opt/tbook/inputs.json
-            node -e "console.log(require(\"playwright-chromium\").chromium.executablePath())"
-            for exe in git python3 node pandoc mdbook fc-list chromium java verus rustc; do
-              if tool=$(command -v "$exe"); then printf "%s %s " "$exe" "$tool"; sha256sum "$(readlink -f "$tool")"; fi
-            done
-            printf "Font files "; fc-list | wc -l
-            test -d /ms-playwright
-            test -d /opt/tbook/node_modules
-            git config --global --add safe.directory /work
-            ./tbook test --base HEAD^
-          ' > "$evidence/container.stdout" 2> "$evidence/container.stderr" || { cat "$evidence/container.stderr"; exit 1; }
+          /usr/bin/docker run --rm --read-only --network none "$IMAGE" sh -c '
+            for tool in cc gcc ld as collect2 copier verus rustc; do command -v "$tool" || echo "$tool absent"; done
+            python -c "import importlib.util; print(importlib.util.find_spec(\"copier\"))"
+          ' | tee "$evidence/tools.txt"
+          git -C "$RUNNER_TEMP/book" remote add origin https://github.com/the-omega-institute/trureturing-books.git
+          cp .chrono-harness/ci/book-runtime-image "$RUNNER_TEMP/book/.chrono-harness/ci/book-runtime-image"
+          for fixture in template derived; do
+            if test "$fixture" = template; then root="$PWD"; else root="$RUNNER_TEMP/book"; fi
+            GITHUB_REPOSITORY= PYTHONPATH="$PWD/tools" python3 .rotor-unit/compare-origin.py "$root" "$evidence" "$fixture"
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
