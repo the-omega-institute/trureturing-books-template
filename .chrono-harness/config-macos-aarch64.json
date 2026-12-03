@@ -88,6 +88,12 @@
     "values": {},
     "inputs": [
       {
+        "id": "installed-mise",
+        "location": ".chrono-harness/bin/mise",
+        "presence": "present",
+        "sha256": "87b2bd5a1b88a612ee8856df23499404b115870b5a8a8e008763c7cd51c8d412"
+      },
+      {
         "id": "installed-registration",
         "location": ".chrono-harness/bin/chrono-judge-registration",
         "presence": "present",
@@ -682,6 +688,7 @@
           "tool:python3",
           "tool:node",
           "tool:mise",
+          "input:installed-mise",
           "tool:bash",
           "environment:TBOOK_PYTHON",
           "environment:PANDOC",
@@ -701,6 +708,7 @@
           "environment:TBOOK_PYTHON",
           "tool:node",
           "tool:mise",
+          "input:installed-mise",
           "environment:PANDOC",
           "environment:PLAYWRIGHT_BROWSERS_PATH",
           "tool:git",
@@ -1146,7 +1154,7 @@
     },
     {
       "id": "mise",
-      "program": "mise",
+      "program": ".chrono-harness/bin/mise",
       "resolution": "PATH-once",
       "version_argv": [
         "--version"

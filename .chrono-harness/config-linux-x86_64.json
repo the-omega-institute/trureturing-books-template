@@ -89,6 +89,12 @@
     "values": {},
     "inputs": [
       {
+        "id": "installed-mise",
+        "location": ".chrono-harness/bin/mise",
+        "presence": "present",
+        "sha256": "9c12c24f5eac6b6357e5265e2629166cc3005459037f5d747680a99e375ff2ab"
+      },
+      {
         "id": "installed-registration",
         "location": ".chrono-harness/bin/chrono-judge-registration",
         "presence": "present",
@@ -856,6 +862,7 @@
         "inputs": [
           "tool:git",
           "tool:mise",
+          "input:installed-mise",
           "tool:python3",
           "environment:GITHUB_REPOSITORY",
           "environment:PATH",
@@ -869,6 +876,7 @@
         "inputs": [
           "tool:git",
           "tool:mise",
+          "input:installed-mise",
           "tool:python3",
           "environment:GITHUB_REPOSITORY",
           "environment:PATH",
@@ -1401,7 +1409,7 @@
     },
     {
       "id": "mise",
-      "program": "mise",
+      "program": ".chrono-harness/bin/mise",
       "resolution": "PATH-once",
       "version_argv": [
         "--version"

@@ -33,14 +33,20 @@ programs=$(jq -er '.tools[].program | select(startswith(".chrono-harness/bin/"))
 while IFS= read -r program; do
     case "${program#"$bin"/}" in */*|""|.|..) echo "Invalid tool path: $program" >&2; exit 1 ;; esac
     name=${program##*/}
-    if [ "${1:-}" = --installed ]; then
-        selected=$(mise ls --current --json "http:$name")
-        if [ "$(printf '%s\n' "$selected" | jq -er 'length')" = 0 ]; then continue; fi
-    fi
-    installed=$(mise which "$name")
     if [ -e "$program" ] && [ ! -L "$program" ]; then
         echo "A file already occupies the registered tool path: $program" >&2
         exit 1
+    fi
+    if [ "$name" = mise ]; then
+        installed=$(command -v mise)
+        if [ "$installed" -ef "$program" ]; then continue; fi
+        installed=$(cd -P "$(dirname "$installed")" && pwd)/mise
+    else
+        if [ "${1:-}" = --installed ]; then
+            selected=$(mise ls --current --json "http:$name")
+            if [ "$(printf '%s\n' "$selected" | jq -er 'length')" = 0 ]; then continue; fi
+        fi
+        installed=$(mise which "$name")
     fi
     ln -sfn "$installed" "$program"
 done <<EOF
