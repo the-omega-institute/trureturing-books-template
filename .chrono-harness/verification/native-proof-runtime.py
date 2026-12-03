@@ -1,4 +1,4 @@
-"""Verify the installed Ubuntu software selected by a registered proof operation."""
+"""Verify the installed software selected by a registered native operation."""
 from __future__ import annotations
 
 import hashlib
@@ -78,7 +78,38 @@ def verify(group: str, manifest: dict) -> None:
                 raise SystemExit(f'{group}: {name}: expected SHA-256 {expected}, got {actual}')
 
 
+def verify_macos(group: str, config: dict) -> None:
+    if group == 'setup-proof':
+        return
+    rows = {item['id']: item for item in config['environment']['inputs']}
+    binding = next(row for row in config['input_closure']['bindings']
+                   if row['id'] == group + '-mac-python')
+    expected_python = rows['mac-python-bin-python3-15']['location']
+    selected = {'python3': expected_python}
+    venv = '.venv/bin/python'
+    if group in ('template-manifest', 'harness-projections', 'copier-install'):
+        interpreter = venv if Path(venv).is_file() or group == 'copier-install' else 'python3'
+        if group != 'harness-projections':
+            interpreter = os.environ.get('TBOOK_PYTHON') or interpreter
+        selected[interpreter] = expected_python
+    if group == 'filemap-inventory':
+        selected['node'] = rows['mac-python-node-22-22-23-5_2-bin-node']['location']
+    for program, expected in selected.items():
+        actual = shutil.which(program)
+        if actual is None or not os.path.samefile(actual, expected):
+            raise SystemExit(f'{group}: {program} resolves to {actual}, expected {expected}')
+    for reference in binding['inputs']:
+        row = rows[reference.removeprefix('input:')]
+        path = Path(row['location'])
+        if file_digest(path) != row['sha256']:
+            raise SystemExit(f'{group}: {path}: installed file differs from its registered SHA-256')
+
+
 if __name__ == '__main__':
     if len(sys.argv) != 2:
-        raise SystemExit('usage: ubuntu-proof-runtime.py TEST')
-    verify(sys.argv[1], json.loads((HERE / 'ubuntu-proof-runtime.json').read_text()))
+        raise SystemExit('usage: native-proof-runtime.py TEST')
+    if sys.platform == 'darwin':
+        config = json.loads((HERE.parent / 'config-macos-aarch64.json').read_bytes())
+        verify_macos(sys.argv[1], config)
+    else:
+        verify(sys.argv[1], json.loads((HERE / 'ubuntu-proof-runtime.json').read_text()))

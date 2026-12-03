@@ -183,6 +183,10 @@ def main():
         if sys.platform.startswith("linux"):
             fixed_book_command(ROOT, args.base, head, repo, command)
         else:
+            if sys.platform == "darwin" and args.book_action == "inspect":
+                runtime = ROOT / ".chrono-harness/verification/native-proof-runtime.py"
+                subprocess.run([sys.executable, "-I", "-S", "-B", str(runtime), "template-manifest"],
+                               cwd=ROOT, check=True)
             subprocess.run(command, cwd=ROOT, check=True)
         return
     if args.head:

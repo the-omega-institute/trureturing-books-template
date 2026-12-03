@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "1ee6f2833b66eb8c2f010c60e309bafdbbb5db42d4381363492aa75b96efc3a1",
+      "sha256": "ea432b02b5a087808ae1c5b67dd62f1de813c0272340a9ded26dba340fa5bc18",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -40,7 +40,7 @@
       "mode": "100644"
     },
     ".chrono-harness/config-macos-aarch64.json": {
-      "sha256": "c4b93cbc7dcb0d8ccdde252f7bbf9f34ed6fd5e523e39331fb342753265998fe",
+      "sha256": "3362d88dcc9f392366fde60e81795bc556f914f17fffff8fe7e4cd0e8f1787cd",
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
@@ -264,15 +264,19 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
-      "sha256": "2897457aba368bffbe22d5173fecf604acc69b65d7a4023dfc768ebcaa1762a5",
+      "sha256": "b36ac61d44600fc153650b11c527456193017b05653fedb2a5c077c711a876ce",
       "mode": "100644"
     },
     ".chrono-harness/verification/markup.rs": {
       "sha256": "df589132adc2bffab1c36e8c88a7c4c733d40df245f7266e9ce3884502baedfd",
       "mode": "100644"
     },
+    ".chrono-harness/verification/native-proof-runtime.py": {
+      "sha256": "8260e478ea9f2509821f80bfd541a7b1072957130d07820499fd4385ad7dc25d",
+      "mode": "100644"
+    },
     ".chrono-harness/verification/proof-runtime.sh": {
-      "sha256": "63f3f2bac97c1bd78bc3ed90a03002b7aec7c4c04785d29d629c6c7c7eb42a69",
+      "sha256": "516e2a90eac142ed45963588c87fa2e94ae0fd9fadbd524b839ef9e6a3101a8f",
       "mode": "100644"
     },
     ".chrono-harness/verification/publication_boundary.rs": {
@@ -285,10 +289,6 @@
     },
     ".chrono-harness/verification/ubuntu-proof-runtime.json": {
       "sha256": "ba46b9a27795ca26f1593698061a640e2656acd54ff640a0f92763333a5708f4",
-      "mode": "100644"
-    },
-    ".chrono-harness/verification/ubuntu-proof-runtime.py": {
-      "sha256": "0fed3ae1b8faceb02f0b196f20a88d1fef07b9be74d380e1ed66abc40b009413",
       "mode": "100644"
     },
     ".chrono-harness/workflow.json": {
@@ -964,7 +964,7 @@
       "mode": "100644"
     },
     "tools/ci/harness_check.py": {
-      "sha256": "1b9c5df3a098a1a924868f1dc268f0c997f635ae1eb87ed8b0d09f72b539d323",
+      "sha256": "259ddf3f9513f38a96077824f77201e695741008a47357e97c5d4615038304b6",
       "mode": "100644"
     },
     "tools/ci/harness_release.py": {
@@ -1448,7 +1448,7 @@
       "mode": "100644"
     },
     "tools/tests/test_harness.py": {
-      "sha256": "5edf48571e917b6e295200ee7190729c740ced6eb977587d45f72cd19a0f8552",
+      "sha256": "04c4d40997ec617ca78dabd9d7a2a1a0e49ecc7e5d48ab69f4e57da248c4303c",
       "mode": "100644"
     },
     "tools/tests/test_heading_checks.py": {

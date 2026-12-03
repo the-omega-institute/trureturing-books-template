@@ -4208,11 +4208,7 @@
   "input_closure": {
     "status": "incomplete",
     "unresolved": [
-      "The selected tbook suite can use the Python environment, Node packages, Chromium, publishing binaries and fonts. Its suite-specific runtime inputs are not yet bound.",
-      "The fresh installer uses the selected host Python runtime and its standard library to install and execute the locked wheels.",
-      "The template command starts through the selected tbook Python environment.",
-      "The compiled projection runs site publication tests in the selected Python environment.",
-      "The inventory replay runs Node and Python to exercise the installed publication planner on the selected checkout."
+      "The selected tbook suite can use the Python environment, Node packages, Chromium, publishing binaries and fonts. Its suite-specific runtime inputs are not yet bound."
     ],
     "bindings": [
       {
@@ -6432,16 +6428,20 @@
         {
           "consumer": "test:copier-install",
           "domain": "execution-environment",
-          "state": "unresolved",
-          "bindings": [],
-          "reason": "The fresh installer uses the selected host Python runtime and its standard library to install and execute the locked wheels."
+          "state": "bound",
+          "bindings": [
+            "copier-install-mac-python"
+          ],
+          "reason": "Registered operation verifies the selected native interpreter and its observed Python and linked library files"
         },
         {
           "consumer": "test:template-manifest",
           "domain": "execution-environment",
-          "state": "unresolved",
-          "bindings": [],
-          "reason": "The template command starts through the selected tbook Python environment."
+          "state": "bound",
+          "bindings": [
+            "template-manifest-mac-python"
+          ],
+          "reason": "Registered operation verifies the selected native interpreter and its observed Python and linked library files"
         },
         {
           "consumer": "test:setup-proof",
@@ -6456,16 +6456,20 @@
         {
           "consumer": "test:harness-projections",
           "domain": "execution-environment",
-          "state": "unresolved",
-          "bindings": [],
-          "reason": "The compiled projection runs site publication tests in the selected Python environment."
+          "state": "bound",
+          "bindings": [
+            "harness-projections-mac-python"
+          ],
+          "reason": "Registered operation verifies the selected native interpreter and its observed Python and linked library files"
         },
         {
           "consumer": "test:filemap-inventory",
           "domain": "execution-environment",
-          "state": "unresolved",
-          "bindings": [],
-          "reason": "The inventory replay runs Node and Python to exercise the installed publication planner on the selected checkout."
+          "state": "bound",
+          "bindings": [
+            "filemap-inventory-mac-python"
+          ],
+          "reason": "Registered operation verifies the selected native interpreter and its observed Python and linked library files"
         },
         {
           "consumer": "test:copier-install",

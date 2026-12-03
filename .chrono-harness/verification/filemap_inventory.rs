@@ -149,7 +149,7 @@ fn main() {
         (".github/workflows/release.yml", include_bytes!("../../.github/workflows/release.yml").as_slice()),
         (".chrono-harness/verification/check.sh", include_bytes!("check.sh").as_slice()),
         (".chrono-harness/verification/proof-runtime.sh", include_bytes!("proof-runtime.sh").as_slice()),
-        (".chrono-harness/verification/ubuntu-proof-runtime.py", include_bytes!("ubuntu-proof-runtime.py").as_slice()),
+        (".chrono-harness/verification/native-proof-runtime.py", include_bytes!("native-proof-runtime.py").as_slice()),
         ("tools/ci/harness_check.py", include_bytes!("../../tools/ci/harness_check.py").as_slice()),
         ("tools/ci/run.py", include_bytes!("../../tools/ci/run.py").as_slice()),
         ("tools/tests/test_ci_transport.py", include_bytes!("../../tools/tests/test_ci_transport.py").as_slice()),

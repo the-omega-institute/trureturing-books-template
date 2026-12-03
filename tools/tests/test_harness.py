@@ -34,8 +34,29 @@ def row(path, target="test:tbook"):
 
 
 class ProofRuntimeTests(unittest.TestCase):
+    def test_macos_installer_checks_selected_python_and_file_bytes(self):
+        runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/native-proof-runtime.py"))
+        with tempfile.TemporaryDirectory() as directory:
+            python = Path(directory, "python")
+            python.write_bytes(b"original")
+            identifier = "mac-python-bin-python3-15"
+            config = {"environment": {"inputs": [{"id": identifier, "location": str(python),
+                       "sha256": runtime["file_digest"](python)}]},
+                      "input_closure": {"bindings": [{"id": "copier-install-mac-python",
+                                        "inputs": ["input:" + identifier]}]}}
+            with patch("shutil.which", return_value=str(python)):
+                runtime["verify_macos"]("copier-install", config)
+                python.write_bytes(b"changed")
+                with self.assertRaisesRegex(SystemExit, "copier-install: .*installed file differs"):
+                    runtime["verify_macos"]("copier-install", config)
+            other = Path(directory, "other-python")
+            other.write_bytes(b"original")
+            with patch.dict(os.environ, TBOOK_PYTHON=str(other)), patch("shutil.which", side_effect=[str(python), str(other)]):
+                with self.assertRaisesRegex(SystemExit, "other-python resolves to"):
+                    runtime["verify_macos"]("copier-install", config)
+
     def test_selected_rust_component_rejects_changed_installed_bytes(self):
-        runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/ubuntu-proof-runtime.py"))
+        runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/native-proof-runtime.py"))
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, RUSTUP_HOME=directory):
             rustlib = Path(directory) / "toolchains/test-toolchain/lib/rustlib"
             rustlib.mkdir(parents=True)
