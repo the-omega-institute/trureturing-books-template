@@ -276,5 +276,9 @@
     "/opt/homebrew/etc/openssl@4/certs": "5beb567a05624c3f2d67532feec8cf5788b112e83fa573a338477849e09a746a"
   },
   "java_home": "/Users/runner/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-100000002.0/arm64/Contents/Home",
-  "book_fonts": "4afa88dd4b6896f653a6184029106f9c46172299bbbaf118a4a2a39a76d5052b"
+  "book_fonts": "4afa88dd4b6896f653a6184029106f9c46172299bbbaf118a4a2a39a76d5052b",
+  "browser_programs": [
+    "chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+    "chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell"
+  ]
 }

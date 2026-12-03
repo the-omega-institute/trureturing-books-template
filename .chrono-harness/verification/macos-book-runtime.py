@@ -16,7 +16,7 @@ def file_digest(path: Path) -> bytes:
         return hashlib.file_digest(stream, 'sha256').digest()
 
 
-def tree_digest(root: Path, *, python: bool = False) -> str:
+def tree_digest(root: Path, *, python: bool = False, local_links: bool = False) -> str:
     if not root.is_dir():
         raise ValueError(f'missing installed directory {root}')
     result = hashlib.sha256()
@@ -26,11 +26,13 @@ def tree_digest(root: Path, *, python: bool = False) -> str:
         for name in sorted(files + links):
             # The registered interpreter disables bytecode caches. Pip rebuilds RECORD
             # for the installation path. The installed package bytes are checked directly.
-            if python and (name.endswith(('.pyc', '.pyo')) or name == 'RECORD'):
+            if python and (name.endswith(('.pyc', '.pyo')) or (name == 'RECORD' and Path(top).name.endswith('.dist-info'))):
                 continue
             path = Path(top) / name
             result.update(os.fsencode(path.relative_to(root)) + b'\0')
             if path.is_symlink():
+                if local_links and not path.resolve().is_relative_to(root.resolve()):
+                    raise ValueError(f'{path} resolves outside its registered installation')
                 result.update(b'L' + os.fsencode(os.readlink(path)) + b'\0')
             elif path.is_file():
                 result.update(b'F' + file_digest(path))
@@ -74,12 +76,15 @@ def verify_selected(*, python_tests: bool, browser_tests: bool, node_tests: bool
         return
     manifest = json.loads((HERE / 'macos-book-runtime.json').read_text())
     node_modules = Path('node_modules')
-    expected(node_modules, tree_digest(node_modules), manifest['npm'])
+    expected(node_modules, tree_digest(node_modules, local_links=True), manifest['npm'])
     if browser_tests or node_tests:
         browsers = Path(os.environ.get('PLAYWRIGHT_BROWSERS_PATH') or Path.home() / 'Library/Caches/ms-playwright')
         for name, value in manifest['browsers'].items():
             path = browsers / name
-            expected(path, tree_digest(path), value)
+            expected(path, tree_digest(path, local_links=True), value)
+        override = os.environ.get('PW_CHROMIUM_PATH')
+        if override and Path(override).resolve() not in {(browsers / name).resolve() for name in manifest['browser_programs']}:
+            raise ValueError(f'PW_CHROMIUM_PATH selects an unregistered Chromium at {override}')
         difference = font_paths() ^ {Path(name) for name in manifest['fonts']}
         if difference:
             raise ValueError(f'Core Text font registration differs at {min(difference)}')
@@ -89,6 +94,12 @@ def verify_selected(*, python_tests: bool, browser_tests: bool, node_tests: bool
     if python_tests or browser_tests:
         if not os.environ.get('TBOOK_MACOS_VERIFIED_WHEELS'):
             raise ValueError('selected Python tests require the registered book wheels in the active virtual environment')
+        pandoc = os.environ.get('PANDOC')
+        if pandoc:
+            env_root = Path(os.environ['TBOOK_MACOS_VERIFIED_WHEELS']).parent.parent
+            known = env_root / 'lib/python3.15/site-packages/pypandoc/files/pandoc'
+            if Path(pandoc).resolve() != known.resolve():
+                raise ValueError(f'PANDOC selects an unregistered publishing binary at {pandoc}')
         if os.environ.get('JAVA_HOME') and Path(os.environ['JAVA_HOME']).resolve() != Path(manifest['java_home']).resolve():
             raise ValueError(f'JAVA_HOME differs from the registered Java installation {manifest["java_home"]}')
         fonts = Path('.cache/fonts')
@@ -126,6 +137,6 @@ def selected_python(default: Path, system: str) -> Path | None:
         raise ValueError(f'{config} includes an unregistered Python site')
     packages = environment / 'lib/python3.15/site-packages'
     manifest = json.loads((HERE / 'macos-book-runtime.json').read_text())
-    if tree_digest(packages, python=True) == manifest['python']:
+    if tree_digest(packages, python=True, local_links=True) == manifest['python']:
         return executable
     return None

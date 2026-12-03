@@ -34,6 +34,29 @@ def row(path, target="test:tbook"):
 
 
 class ProofRuntimeTests(unittest.TestCase):
+    def test_apple_node_suite_verifies_only_the_browser_and_node_inputs(self):
+        module = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/macos-book-runtime.py"))
+        verify = module["verify_selected"]
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            folders = {"node_modules": root / "modules", "chromium": root / "cache/chromium"}
+            values = {}
+            for name, directory in folders.items():
+                directory.mkdir(parents=True)
+                (directory / "member").write_bytes(name.encode())
+                values[name] = hashlib.sha256(b"member\0F" + hashlib.sha256(name.encode()).digest()).hexdigest()
+            (root / "macos-book-runtime.json").write_text(json.dumps({
+                "npm": values["node_modules"], "browsers": {"chromium": values["chromium"]}, "fonts": {}}))
+            with patch.dict(verify.__globals__, HERE=root, font_paths=set), \
+                    patch.dict(os.environ, PLAYWRIGHT_BROWSERS_PATH=str(root / "cache"), PW_CHROMIUM_PATH=""), \
+                    patch.object(Path, "cwd", return_value=root):
+                with patch.dict(verify.__globals__, Path=lambda value: folders.get(value, Path(value))):
+                    verify(python_tests=False, browser_tests=False, node_tests=True)
+                    (folders["node_modules"] / "member").write_bytes(b"damaged")
+                    with self.assertRaisesRegex(ValueError, "expected SHA-256"):
+                        verify(python_tests=False, browser_tests=False, node_tests=True)
+                    verify(python_tests=False, browser_tests=False, node_tests=False)
+
     def test_apple_runtime_checks_the_selected_stdlib_and_program(self):
         runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/macos-runtime.py"))
         verify = runtime["verify"]
