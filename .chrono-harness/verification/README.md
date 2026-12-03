@@ -50,6 +50,6 @@ repository. The five verified projections refer to the pinned source above.
 It compares the real Dependabot admission expression with the
 render, then checks the book-only manifest refresh and the head passed to
 `gh pr merge`. The scheduled stable update has its own workflow and Python
-boundary checks. The registered verification operation installs Copier 9.19.1 in a temporary Python directory for this replay.
+boundary checks. The registered verification operation creates a fresh Python environment and installs the wheels pinned in `copier-requirements.txt`. Pip checks the SHA-256 of every wheel before the installer replay.
 The replay creates its render and executables in one temporary directory and
 removes it on exit.

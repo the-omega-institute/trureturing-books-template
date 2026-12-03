@@ -414,6 +414,7 @@
     {"path": "tools/tests/viz_solid_program_harness.mjs", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "trureturing.lock.json", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
     {"path": ".chrono-harness/verification/check-copier.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
+    {"path": ".chrono-harness/verification/copier-requirements.txt", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "data", "roots": []}},
     {"path": ".chrono-harness/verification/copier/.chrono-harness/ci/bootstrap.sh", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
     {"path": ".chrono-harness/verification/copier/.chrono-harness/install-policy.sh", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
     {"path": ".chrono-harness/verification/copier/.chrono-harness/install-target.sh", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "data", "roots": []}},
@@ -1829,6 +1830,11 @@
             "from": "tool:git",
             "kind": "test-execution",
             "to": "test:harness-projections"
+          },
+          {
+            "from": "input:copier-replay-wheels",
+            "kind": "test-execution",
+            "to": "test:copier-install"
           }
         ]
       },
@@ -2174,6 +2180,11 @@
             "from": "tool:node",
             "kind": "test-execution",
             "to": "test:template-manifest"
+          },
+          {
+            "from": "input:copier-replay-wheels",
+            "kind": "test-execution",
+            "to": "test:copier-install"
           }
         ]
       }
