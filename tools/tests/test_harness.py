@@ -34,6 +34,82 @@ def row(path, target="test:tbook"):
 
 
 class ProofRuntimeTests(unittest.TestCase):
+    def test_apple_node_suite_verifies_only_the_browser_and_node_inputs(self):
+        module = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/macos-book-runtime.py"))
+        verify = module["verify_selected"]
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            folders = {"node_modules": root / "modules", "chromium": root / "cache/chromium"}
+            values = {}
+            for name, directory in folders.items():
+                directory.mkdir(parents=True)
+                (directory / "member").write_bytes(name.encode())
+                values[name] = hashlib.sha256(b"member\0F" + hashlib.sha256(name.encode()).digest()).hexdigest()
+            (root / "macos-book-runtime.json").write_text(json.dumps({
+                "npm": values["node_modules"], "browsers": {"chromium": values["chromium"], "full": "absent"},
+                "browser_programs": {"headless": "chromium/member", "full": "full/member"}, "fonts": {},
+                "stdlib_only": ["fixed.CodeTests"]}))
+            with patch.dict(verify.__globals__, HERE=root, font_paths=set), \
+                    patch.dict(os.environ, PLAYWRIGHT_BROWSERS_PATH=str(root / "cache"), PW_CHROMIUM_PATH=""), \
+                    patch.object(Path, "cwd", return_value=root):
+                with patch.dict(verify.__globals__, Path=lambda value: folders.get(value, Path(value))):
+                    verify(python_tests=(), browser_tests=False, node_tests=True)
+                    with patch.dict(os.environ, PW_CHROMIUM_PATH=str(root / "cache/full/member")):
+                        with self.assertRaisesRegex(ValueError, "missing installed directory.*full"):
+                            verify(python_tests=(), browser_tests=False, node_tests=True)
+                    local_cache = folders["node_modules"] / "playwright-core/.local-browsers"
+                    local_cache.mkdir(parents=True)
+                    (local_cache / "chromium").mkdir()
+                    (local_cache / "chromium/member").write_bytes(b"chromium")
+                    with patch.dict(os.environ, PLAYWRIGHT_BROWSERS_PATH="0"):
+                        verify(python_tests=(), browser_tests=False, node_tests=True)
+                        (local_cache / "chromium/member").write_bytes(b"changed")
+                        with self.assertRaisesRegex(ValueError, "chromium: expected SHA-256"):
+                            verify(python_tests=(), browser_tests=False, node_tests=True)
+                    (folders["node_modules"] / "member").write_bytes(b"damaged")
+                    with self.assertRaisesRegex(ValueError, "expected SHA-256"):
+                        verify(python_tests=(), browser_tests=False, node_tests=True)
+                    verify(python_tests=["fixed.CodeTests"], browser_tests=False, node_tests=False)
+
+    def test_apple_runtime_checks_the_selected_stdlib_and_program(self):
+        runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/macos-runtime.py"))
+        verify = runtime["verify"]
+        with tempfile.TemporaryDirectory() as directory, patch.dict(verify.__globals__, shared_cache=lambda: "apple-15"):
+            root = Path(directory).resolve()
+            library = root / "enum.py"
+            library.write_bytes(b"registered source")
+            expected = hashlib.sha256(b"enum.py\0" + hashlib.sha256(library.read_bytes()).digest()).hexdigest()
+            manifest = {"operations": {"template-manifest": {"programs": ["git"], "files": []}},
+                        "programs": {"git": str(root / "git")}, "dyld_shared_cache": "apple-15",
+                        "stdlib": {"path": directory, "sha256": expected}}
+            with patch("shutil.which", return_value=str(root / "git")):
+                verify("template-manifest", manifest)
+                library.write_bytes(b"changed source")
+                with self.assertRaisesRegex(ValueError, "expected SHA-256"):
+                    verify("template-manifest", manifest)
+            with patch("shutil.which", return_value=str(root / "other-git")):
+                with self.assertRaisesRegex(ValueError, "git resolves to"):
+                    verify("template-manifest", manifest)
+
+    def test_macos_standard_library_requires_the_registered_source_bytes(self):
+        runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/macos-runtime.py"))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            module = root / "module.py"
+            module.write_bytes(b"original")
+            expected = hashlib.sha256(b"module.py\0" + hashlib.sha256(b"original").digest()).hexdigest()
+            manifest = {
+                "operations": {"template-manifest": {"programs": [], "files": []}},
+                "stdlib": {"path": str(root), "sha256": expected},
+                "dyld_shared_cache": "known",
+            }
+            verify = runtime["verify"]
+            with patch.dict(verify.__globals__, shared_cache=lambda: "known"):
+                verify("template-manifest", manifest)
+                module.write_bytes(b"Original")
+                with self.assertRaisesRegex(ValueError, "expected SHA-256"):
+                    verify("template-manifest", manifest)
+
     def test_selected_rust_component_rejects_changed_installed_bytes(self):
         runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/ubuntu-proof-runtime.py"))
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, RUSTUP_HOME=directory):

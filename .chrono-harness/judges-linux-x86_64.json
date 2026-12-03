@@ -6,7 +6,7 @@
     {
       "id": "registration",
       "executable": ".chrono-harness/bin/chrono-judge-registration",
-      "sha256": "8e920ee83816d463df114be6fa8d772a90547935d9ba7475335dbdb979f02fab",
+      "sha256": "adc5e313194fa695d43b9890f8c2ec92ff3f2d40040ef5aa599306daa5dff43c",
       "argv": [
         "--protocol",
         "chrono-judge/v1"
@@ -16,7 +16,7 @@
       "modes": [
         "evaluate"
       ],
-      "version": "0.1.29"
+      "version": "0.1.30"
     },
     {
       "id": "filemap",
