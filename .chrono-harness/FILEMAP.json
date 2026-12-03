@@ -940,6 +940,16 @@
       "to": "operation:prepare.check.ci"
     },
     {
+      "from": "input:installed-mise",
+      "kind": "test-execution",
+      "to": "test:tbook"
+    },
+    {
+      "from": "input:installed-mise",
+      "kind": "test-execution",
+      "to": "test:template-manifest"
+    },
+    {
       "from": "tool:verus",
       "kind": "test-execution",
       "to": "test:setup-proof"
@@ -1181,6 +1191,46 @@
       {
         "config": ".chrono-harness/config-linux-x86_64.json",
         "edges": [
+          {
+            "from": "input:installed-verus",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:proof-shell",
+            "kind": "test-execution",
+            "to": "test:setup-proof"
+          },
+          {
+            "from": "input:installed-verus",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:proof-shell",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "input:installed-verus",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-shell",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:installed-verus",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
+          {
+            "from": "input:proof-shell",
+            "kind": "test-execution",
+            "to": "test:copier-install"
+          },
           {
             "from": "file:template.toml",
             "kind": "runtime-input",
