@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: books
-          ref: 0a7b64cb9520bf15de0dfab350e29f8f70141f28
+          ref: 9bd9afd9d74d1047c0f3b3660d58a83c39cf2711
           fetch-depth: 0
           persist-credentials: false
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4

@@ -19,11 +19,14 @@ def run(label,cmd,env=environment):
     (out/'results.json').write_text(json.dumps({'candidate':candidate,'base':base,'operations':results},indent=2))
     print('::notice::'+label+' exit='+str(p.returncode)+' '+p.stderr.decode(errors='replace').strip()[-240:],flush=True)
     return p
+all_ok=True
 for test in ('copier-install','template-manifest','harness-projections','filemap-inventory'):
     for name in plans['test:'+test]['operations']:
         row=actions[name]
         argv=[row['tool'],*[s.replace('{base}',base).replace('{candidate}',candidate) for s in row['argv']]]
-        run(name,argv).check_returncode()
+        if run(name,argv).returncode:
+            all_ok=False
+            break
 cfg=Path('.chrono-harness/config-macos-aarch64.json')
 original=cfg.read_bytes()
 meta=json.loads(original)
@@ -40,3 +43,5 @@ finally:
 action=actions['verify.copier-install']
 p=run('changed-installer-python',[action['tool'],*action['argv']],{**environment,'TBOOK_PYTHON':'/bin/false'})
 if p.returncode==0 or b'/bin/false resolves' not in p.stderr:raise SystemExit('changed interpreter did not report target')
+
+raise SystemExit(0 if all_ok else 1)
