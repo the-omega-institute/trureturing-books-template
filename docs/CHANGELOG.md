@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- Linux 作业安装 Chromium 后复用 Playwright 刷新的 APT 索引，影片分片可直接安装 FFmpeg 和字体。
+
 ## [1.34.1] - 2026-12-04
 
 - 普通书稿 PR 在 Linux 上核对文件登记。安装输入变更时加验 macOS；功能分支 push 跳过 Harness 安装，默认分支仍为实际落地提交提供发布验收记录。
