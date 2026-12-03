@@ -1,8 +1,7 @@
 // trureturing books · mdBook enhancements (loaded after mdBook's own scripts).
 //
-// * Menu bar: a link to the book's landing page (../ = _site/<slug>/), a language switcher
-//   that opens the same chapter in the other editions (../<lang>/<same path>), and a
-//   "LEAN ✓ n" link to the verification ledger.
+// * Menu bar: a link to the book's landing page (../ = _site/<slug>/), a
+//   "LEAN ✓ n" link to the verification ledger, and routing state on the edition links.
 // * Localizes mdBook's built-in English chrome (tooltips, search, help, theme names).
 // * Hides "suggest an edit" on the generated ledger chapter (it has no source file).
 // * CJK-aware search: mdBook indexes whitespace-separated words, which leaves Chinese
@@ -72,12 +71,12 @@
     return here.href.startsWith(root.href) ? decodeURI(here.href.slice(root.href.length)) : "";
   }
 
-  function editionURL(code) {
-    const target = new URL("../" + encodeURIComponent(code) + "/" + encodeURI(pagePath()), root);
+  function updateEditionLink(link) {
+    const target = new URL(link.href);
     target.search = location.search;
-    if (target.searchParams.has("lang")) target.searchParams.set("lang", code);
+    if (target.searchParams.has("lang")) target.searchParams.set("lang", link.dataset.trEdition);
     target.hash = location.hash;
-    return target.href;
+    link.href = target.href;
   }
 
   function landingURL() {
@@ -90,36 +89,22 @@
 
   function menuBar() {
     const right = doc.querySelector("#mdbook-menu-bar .right-buttons");
-    if (!right || !root || right.querySelector(".tr-menu")) return;
-    const box = make("div", { class: "tr-menu" });
+    if (!right || !root) return;
+    const box = right.querySelector(".tr-menu") || make("div", { class: "tr-menu" });
+    for (const link of box.querySelectorAll("a[data-tr-edition]")) {
+      updateEditionLink(link);
+      link.addEventListener("click", () => updateEditionLink(link));
+    }
 
     if (data.verified > 0 && data.ledger) {
       const label = `${data.verified} ${S.verified_count || ""}`.trim();
-      box.append(make("a", {
+      box.prepend(make("a", {
         class: "tr-menu-verified",
         href: new URL(data.ledger, root).href,
         title: `${label} · ${S.verified_link || ""}`,
         "aria-label": `${label} · ${S.verified_link || ""}`,
       }, [make("span", { class: "tr-menu-verified-badge", text: S.badge_lean || "LEAN ✓" }),
           make("span", { class: "tr-menu-verified-count", text: String(data.verified) })]));
-    }
-
-    if (langs.length > 1) {
-      const nav = make("nav", { class: "tr-langs", "aria-label": S.editions || S.language || "Editions" });
-      for (const lang of langs) {
-        const name = lang.name || lang.code;
-        if (lang.code === data.current) {
-          nav.append(make("span", {
-            class: "tr-lang is-current", lang: lang.bcp47, "aria-current": "true", title: name, text: lang.short,
-          }));
-        } else {
-          nav.append(make("a", {
-            class: "tr-lang", href: editionURL(lang.code), hreflang: lang.bcp47, lang: lang.bcp47,
-            title: fmt(S.read_in, { name }), "aria-label": fmt(S.read_in, { name }), text: lang.short,
-          }));
-        }
-      }
-      box.append(nav);
     }
 
     if (data.landing) {
