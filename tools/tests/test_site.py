@@ -31,6 +31,7 @@ from unittest import mock
 
 import tbook
 from tbook import config, doctor, lean, leanverify, paths, releases, serve, site, slides, theme
+from tbook import html as book_html
 
 GID_3V = "D5/S1/Deficit/DeficitThreeValued.deficit_three_valued"
 GID_INT = "D5/S1/Deficit/DeficitInteger.deficit_integer"
@@ -665,8 +666,32 @@ class SiteBuildTest(SiteCase):
         out = self.run_build([])
         manifest = json.loads((out / "manifest.json").read_bytes())
         self.assertEqual(manifest["localized_catalogue_sha256"], {})
-        self.assertTrue((out / "index.html").is_file())
+        self.assertNotIn('class="langs"', (out / "index.html").read_text(encoding="utf-8"))
         self.assertFalse((out / "zh/index.html").exists())
+
+    def test_reader_language_links_use_relative_chapter_paths(self):
+        book = make_book(self.tmp)
+        out = self.tmp / "reader"
+        toolbar = '<div id="mdbook-menu-bar"><div class="right-buttons"></div></div>'
+        pages = {
+            "part/a & b.html": "../../en/part/a%20%26%20b.html",
+            "index.html": "../en/",
+            "404.html": "../en/",
+        }
+        for page in pages:
+            write(out / page, toolbar)
+        book_html.install_edition_switcher(out, book, book.editions[0])
+        for page, target in pages.items():
+            with self.subTest(page=page):
+                content = (out / page).read_text(encoding="utf-8")
+                self.assertIn('<details class="tr-langs"><summary ', content)
+                self.assertIn(f'class="tr-lang" href="{target}" hreflang="en"', content)
+                self.assertIn('lang="zh-CN" aria-current="page"', content)
+
+        single = make_book(self.tmp, "one-language", editions=("en",))
+        page = write(out / "index.html", toolbar)
+        book_html.install_edition_switcher(out, single, single.editions[0])
+        self.assertEqual(page.read_text(encoding="utf-8"), toolbar)
 
     def test_post_build_receives_catalogue_digests_before_changes(self):
         def edit_catalogue(_site, out):
@@ -952,13 +977,19 @@ const { chromium } = require(path.join(process.env.TBOOK_ROOT_DIR, 'node_modules
   const out = [];
   try {
     for (const job of jobs) {
-      const page = await browser.newPage({ viewport: { width: job.width, height: job.height || 900 } });
+      const page = await browser.newPage({ viewport: { width: job.width, height: job.height || 900 },
+        javaScriptEnabled: job.javaScriptEnabled ?? true, hasTouch: job.touch || false });
       const origin = new URL(job.url).origin;
       await page.route(/^https?:\/\//, (route) =>
         new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
       await page.goto(job.url, { waitUntil: 'load' });
       if (job.startUrl) await page.waitForURL(job.startUrl);
-      if (job.click) await page.locator(job.click).click();
+      for (const selector of [job.open, job.click].filter(Boolean)) {
+        const target = page.locator(selector);
+        if (job.keyboard) await target.press('Enter');
+        else if (job.touch) await target.tap();
+        else await target.click();
+      }
       if (job.endUrl) await page.waitForURL(job.endUrl);
       out.push(await page.evaluate(job.expr));
       await page.close();
@@ -1020,7 +1051,8 @@ class BrowserLayoutTest(SiteCase):
         chinese = base + "zh/test-book/?track=1#contents"
         result, hub = self.browse([
             {"url": base + "test-book/?lang=en&track=1#contents", "startUrl": english,
-             "width": 1200, "click": '[data-lang-set="zh"]', "endUrl": chinese,
+             "width": 1200, "open": ".langs > summary", "click": '[data-lang-set="zh"]',
+             "keyboard": True, "endUrl": chinese,
              "expr": """({
                  lang: document.documentElement.lang,
                  preference: localStorage.getItem('tr-lang'),
@@ -1028,43 +1060,59 @@ class BrowserLayoutTest(SiteCase):
                  chapter: document.querySelector('a[href$="/zh/ch01.html"]').href,
                  current: document.querySelector('[aria-current="page"]').dataset.langSet
              })"""},
-            {"url": base + "en/", "width": 1200,
+            {"url": base + "zh/", "width": 320, "javaScriptEnabled": False, "touch": True,
+             "open": ".langs > summary", "click": '[data-lang-set="en"]', "endUrl": base + "en/",
              "expr": """({
                  lang: document.documentElement.lang,
                  preference: localStorage.getItem('tr-lang'),
-                 book: document.querySelector('.more a').href
+                 book: document.querySelector('.more a').href,
+                 closed: !document.querySelector('.langs').open
              })"""},
         ])
         self.assertEqual(result, {"lang": "zh-CN", "preference": "zh", "library": base + "zh/",
                                   "chapter": base + "test-book/zh/ch01.html", "current": "zh"})
-        self.assertEqual(hub, {"lang": "en", "preference": "en", "book": base + "en/test-book/"})
+        self.assertEqual(hub, {"lang": "en", "preference": None, "book": base + "en/test-book/", "closed": True})
 
     def test_book_edition_links_and_landing_use_the_reading_language(self):
         root = self.tmp / "edition-language"
         script = (paths.THEME / "mdbook" / "tr-book.js").read_text(encoding="utf-8")
         write(root / "tr-book.js", script)
-        write(root / "book" / "en" / "chapter.html",
-              '<!doctype html><div id="mdbook-menu-bar"><div class="right-buttons"></div></div>'
-              '<script>window.TR_EDITIONS = {current: "en", landing: "../", langs: '
-              '[{code: "zh", short: "中"}, {code: "en", short: "EN"}]}; window.path_to_root = "./";</script>'
-              '<script src="../../tr-book.js"></script>')
+        book = make_book(self.tmp)
+        for edition in book.editions:
+            write(root / "book" / edition.lang / "part" / "chapter.html",
+                  f'<!doctype html><html lang="{edition.bcp47}"><meta charset="utf-8">'
+                  '<div id="mdbook-menu-bar"><div class="right-buttons"></div></div>'
+                  f'<script>window.TR_EDITIONS = {{current: "{edition.lang}", landing: "../", langs: '
+                  '[{code: "zh"}, {code: "en"}]}; window.path_to_root = "../";</script>'
+                  '<script src="../../../tr-book.js"></script>')
+            book_html.install_edition_switcher(root / "book" / edition.lang, book, edition)
         server = serve.make_server(0, root, base="/")
         worker = threading.Thread(target=server.serve_forever, daemon=True)
         worker.start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
         base = f"http://127.0.0.1:{server.server_address[1]}/"
-        result, = self.browse([{"url": base + "book/en/chapter.html?highlight=example#section", "width": 1024,
-                               "expr": """({
-                                   edition: document.querySelector('a.tr-lang').href,
-                                   landing: document.querySelector('.tr-menu-home').href,
-                                   stored: localStorage.getItem('tr-lang')
-                               })"""}])
+        english = base + "book/en/part/chapter.html"
+        chinese = base + "book/zh/part/chapter.html"
+        result, without_script = self.browse([
+            {"url": english + "?highlight=example&lang=en#section", "width": 1024,
+             "open": ".tr-langs > summary", "click": "a.tr-lang", "keyboard": True,
+             "endUrl": chinese + "?highlight=example&lang=zh#section",
+             "expr": """({
+                 edition: document.querySelector('a.tr-lang').href,
+                 landing: document.querySelector('.tr-menu-home').href,
+                 stored: localStorage.getItem('tr-lang')
+             })"""},
+            {"url": chinese, "width": 320, "javaScriptEnabled": False, "touch": True,
+             "open": ".tr-langs > summary", "click": "a.tr-lang", "endUrl": english,
+             "expr": "document.documentElement.lang"},
+        ])
         self.assertEqual(result, {
-            "edition": base + "book/zh/chapter.html?highlight=example#section",
-            "landing": base + "book/?lang=en",
-            "stored": "en",
+            "edition": english + "?highlight=example&lang=en#section",
+            "landing": base + "book/?lang=zh",
+            "stored": "zh",
         })
+        self.assertEqual(without_script, "en")
 
     def test_cjk_search_teasers_are_bounded_and_show_the_match(self):
         """An unspaced paragraph must not fill the results page or lose a match far from its start."""

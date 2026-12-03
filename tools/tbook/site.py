@@ -941,14 +941,19 @@ def lang_switch(frame: Frame, lang: str = "", slug: str = "") -> str:
         neutral = "../../" + slug + "/" if slug else "../" + (LIBRARY_ROUTE if frame.pages.homepage else "")
     else:
         neutral = "./"
+    selected = lang or frame.site.default_language
     links = []
     for code in langs:
         href = routes.get(code) or f"{neutral}?lang={code}"
-        current = ' aria-current="page"' if code == (lang or frame.site.default_language) else ""
+        current = ' aria-current="page"' if code == selected else ""
+        name = config.s(code, "meta.name") or code
         links.append(f'<a href="{esc(href)}" data-lang-set="{esc(code)}"{current} '
-                     f'hreflang="{esc(config.bcp47(code))}" lang="{esc(config.bcp47(code))}" '
-                     f'title="{esc(config.s(code, "meta.name"))}">{esc(config.s(code, "meta.short") or code.upper())}</a>')
-    return f'<div class="langs" role="group" {frame.bi.aria(lambda code: t(code, "lang_group"), lang or frame.site.default_language)}>{"".join(links)}</div>'
+                     f'hreflang="{esc(config.bcp47(code))}" lang="{esc(config.bcp47(code))}">{esc(name)}</a>')
+    bi = frame.bi
+    label = bi.aria(lambda code: f'{t(code, "lang_group")} · {config.s(code, "meta.name") or code}', selected)
+    short = bi.text(lambda code: config.s(code, "meta.short") or code.upper())
+    return (f'<details class="langs"><summary {label}>{short}</summary>'
+            f'<div class="lang-options">{"".join(links)}</div></details>')
 
 
 def footer(frame: Frame) -> str:

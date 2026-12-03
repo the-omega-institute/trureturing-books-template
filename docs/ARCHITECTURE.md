@@ -217,7 +217,7 @@ _site/                              GitHub Pages 产物（见 §6）
 .cache/artifacts/<target>/<unit>/<key>/  构建缓存的本地存储（git 忽略，见 §5.1）：entry.json 与 files/<i>/
 ```
 
-HTML 专有选项：`book.toml` 的 `[html] section-labels = true` 恢复 mdBook 侧栏的 “1.2.” 编号（默认关闭，因为标题已写“第一章 / Chapter 1”）；`site.toml` 的 `[site] branch = "main"` 决定“建议修改”链接指向的分支；链接指向 `books/<slug>/<lang>/<章节>.md`（mdBook 写出的 `src/` 前缀在构建后去掉），生成的验证账本页没有该链接。语言切换按 `_site/<slug>/<lang>/` 的布局链接到 `../<lang>/<同一页>`。
+HTML 专有选项：`book.toml` 的 `[html] section-labels = true` 恢复 mdBook 侧栏的 “1.2.” 编号（默认关闭，因为标题已写“第一章 / Chapter 1”）；`site.toml` 的 `[site] branch = "main"` 决定“建议修改”链接指向的分支；链接指向 `books/<slug>/<lang>/<章节>.md`（mdBook 写出的 `src/` 前缀在构建后去掉），生成的验证账本页没有该链接。语言下拉菜单使用原生 HTML，正文的相对链接按 `_site/<slug>/<lang>/` 的布局打开另一版的同一页。浏览器启用脚本时，链接还会保留查询参数和锚点。
 
 环境变量：`MDBOOK`（mdBook 路径）、`PANDOC`、`PW_CHROMIUM_PATH`（已有的 Chromium）、`TBOOK_EPUBCHECK=1|warn|0`、`TBOOK_SLIDES_NO_PDF=1`（不导出、不发布幻灯片 PDF；`slides.publish` 会去掉章节卡片中指向未发布 PDF 的链接）、`TBOOK_SLIDES_NO_CHECK=1`、`SOURCE_DATE_EPOCH`（可复现的时间戳）、`TBOOK_REPO` / `TBOOK_BASE_URL`（覆盖仓库与站点地址）、`TRURETURING_DIR`（本地 trureturing 检出）、`TRURETURING_TOKEN`（读取私有 trureturing；GitHub API 也依次用 `GITHUB_TOKEN`、`GH_TOKEN`）、`TBOOK_LANG=zh|en`（模板升级摘要语言）。
 
