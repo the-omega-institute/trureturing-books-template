@@ -1,3 +1,38 @@
+diff --git a/crates/judge-registration-tests/tests/registration_contract.rs b/crates/judge-registration-tests/tests/registration_contract.rs
+index da785d8..7546d5a 100644
+--- a/crates/judge-registration-tests/tests/registration_contract.rs
++++ b/crates/judge-registration-tests/tests/registration_contract.rs
+@@ -1199,6 +1199,30 @@ fn external_registration_passes_bounded_host_without_judging_historical_omission
+     assert_eq!(r["outputs"]["registration"]["scope"], "registration-only");
+ }
+ #[test]
++fn removing_a_row_for_an_unchanged_tracked_file_reports_that_file() {
++    let mut h = Host::new();
++    h.edit(".chrono-harness/FILEMAP.json", |registry| {
++        registry["files"]
++            .as_array_mut()
++            .unwrap()
++            .retain(|row| row["path"] != "document.txt");
++    });
++    let (exit, report) = h.run();
++    assert_eq!(exit, 1, "{report:#}");
++    assert!(
++        report["findings"]
++            .as_array()
++            .unwrap()
++            .iter()
++            .any(|finding| finding["code"] == "E_UNREGISTERED"
++                && finding["delta_refs"] == json!(["/filemap/files"])
++                && finding["message"]
++                    .as_str()
++                    .unwrap()
++                    .contains("document.txt"))
++    );
++}
++#[test]
+ fn changed_unregistered_fails_and_explicit_registration_repairs() {
+     let mut h = Host::new();
+     fs::write(h.root().join("new.txt"), "changed").unwrap();
 diff --git a/crates/judge-registration-tests/tests/verified_input_coverage.rs b/crates/judge-registration-tests/tests/verified_input_coverage.rs
 index 74e3caf..d093bfa 100644
 --- a/crates/judge-registration-tests/tests/verified_input_coverage.rs
@@ -171,7 +206,7 @@ index c86b53d..882ab92 100644
 +    Ok(())
 +}
 diff --git a/crates/judge-registration/src/lib.rs b/crates/judge-registration/src/lib.rs
-index b2a6210..1b47122 100644
+index b2a6210..771f42f 100644
 --- a/crates/judge-registration/src/lib.rs
 +++ b/crates/judge-registration/src/lib.rs
 @@ -646,7 +646,7 @@ fn evaluate(
@@ -248,17 +283,22 @@ index b2a6210..1b47122 100644
      {
          for (identity, view) in &nodes {
              if !view.kind.external_input() {
-@@ -940,6 +956,17 @@ fn references(
+@@ -940,6 +956,22 @@ fn references(
              );
          }
      }
-+    for path in a.keys() {
-+        if !b.contains_key(path) && !changed_paths.contains(path) && ct.contains_key(path) {
++    let owners = strings(&new.projects["owners"]);
++    for (path, former) in &a {
++        if !b.contains_key(path)
++            && !changed_paths.contains(path)
++            && ct.contains_key(path)
++            && owners.contains(former["owner"].as_str().unwrap())
++        {
 +            issue(
 +                r,
 +                "E_UNREGISTERED",
 +                format!("registration removed for a file still present in the candidate: {path}"),
-+                path.clone(),
++                "/filemap/files",
 +                false,
 +            );
 +        }
@@ -266,6 +306,14 @@ index b2a6210..1b47122 100644
      if initial {
          for path in ct.keys() {
              if !b.contains_key(path.as_str()) {
+@@ -953,7 +985,6 @@ fn references(
+             }
+         }
+     }
+-    let owners = strings(&new.projects["owners"]);
+     let edge_check = |edge: &Value, reference: &str, r: &mut Response| {
+         for k in ["from", "to"] {
+             if let Some(id) = edge[k].as_str() {
 diff --git a/crates/judge-registration/src/schema.rs b/crates/judge-registration/src/schema.rs
 index 6fecf17..520e81f 100644
 --- a/crates/judge-registration/src/schema.rs
@@ -315,3 +363,18 @@ index f6d49de..bc081da 100644
  #[verifier::inline]
  pub open spec fn absent_state(state: Seq<char>) -> bool {
      state == "absent"@
+diff --git a/spec/catalog.json b/spec/catalog.json
+index fd9b25b..edb9b1f 100644
+--- a/spec/catalog.json
++++ b/spec/catalog.json
+@@ -345,7 +345,9 @@
+       "title": "报告未解决的必需输入",
+       "behavior": "fixture、间接依赖、环境变量和外部数据等已知必需输入缺少登记或原件时，向消费方报告具体未决项。",
+       "acceptance": [
+-        "即使现有登记图可遍历，缺失输入仍不能得到完整结论；修复输入绑定后再核同一判定。"
++        "即使现有登记图可遍历，缺失输入仍不能得到完整结论；修复输入绑定后再核同一判定。",
++        "v4 宿主可在 incomplete 输入闭包中显式采用 scope=selected-tests，并为每个测试、判官及输入准备操作登记覆盖域。根据绑定的候选 FILEMAP、routes 在固定两端的选测和退役结果，仅未选中的测试可以保留逐域未解决项。已选测试、判官和输入准备操作的未解决项必须指明消费者和域并阻断。报告保存完整宿主的原声明、本次选测和两个端点。",
++        "删除仍受 Git 跟踪且未改动文件的登记必须指出原文件路径。"
+       ],
+       "requires": [
+         "judge-registration/snapshot-input-drift",
