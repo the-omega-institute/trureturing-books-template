@@ -32,6 +32,33 @@ def row(path, target="test:tbook"):
 
 
 class FilemapTests(unittest.TestCase):
+    def test_fixed_book_suite_selects_the_recorded_image_and_both_git_identities(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            pin = root / ".chrono-harness/ci/book-runtime-image"
+            pin.parent.mkdir(parents=True)
+            image = "ghcr.io/example/book@sha256:" + "a" * 64
+            pin.write_text(image + "\n")
+            with patch.object(check.subprocess, "run") as run:
+                check.fixed_book_test(root, "b" * 40, "c" * 40)
+                calls = [invocation.args[0] for invocation in run.call_args_list]
+                self.assertEqual(calls[1][-1], f"{'b' * 40}:refs/heads/base")
+                self.assertEqual(calls[2][-1], f"{'c' * 40}:refs/heads/book")
+                argv = calls[-1]
+                self.assertEqual(argv[0], "/usr/bin/docker")
+                self.assertIn(image, argv)
+                self.assertEqual(argv[-2:], ["b" * 40, "c" * 40])
+                self.assertEqual(argv.count("--volume"), 1)
+                self.assertTrue(argv[argv.index("--volume") + 1].endswith("/source.git:/source:ro"))
+                self.assertNotIn(str(root), " ".join(argv))
+                self.assertIn("--read-only", argv)
+                self.assertIn("none", argv)
+                self.assertTrue(all(entry.kwargs["check"] for entry in run.call_args_list))
+                pin.write_text("ghcr.io/example/book:latest")
+                with self.assertRaisesRegex(ValueError, "pinned by SHA-256"):
+                    check.fixed_book_test(root, "b" * 40, "c" * 40)
+                self.assertEqual(run.call_count, 4)
+
     def test_harness_reuses_landed_setup_only_for_template_release_tags(self):
         workflow = (check.ROOT / ".github/workflows/check.yml").read_text()
         resolve = workflow.split("  resolve:\n", 1)[1].split("    runs-on:", 1)[0]

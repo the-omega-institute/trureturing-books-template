@@ -110,7 +110,10 @@
             "run",
             "harness-check",
             "--base",
-            "{base}"
+            "{base}",
+            "--head",
+            "{candidate}",
+            "--fixed-book-runtime"
           ]
         },
         "manifest": {

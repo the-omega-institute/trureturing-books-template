@@ -2,9 +2,11 @@
 import argparse
 import json
 import os
+import re
 from pathlib import Path, PurePosixPath
 import subprocess
 import sys
+import tempfile
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
@@ -116,9 +118,36 @@ def selection(old, current, changed):
     return json.loads(run.stdout)
 
 
+def fixed_book_test(root, base, candidate):
+    """Run a clean admitted candidate against its immutable Linux publishing image."""
+    image = (root / ".chrono-harness/ci/book-runtime-image").read_text(encoding="ascii").strip()
+    if not re.fullmatch(r"[a-z0-9./_-]+@sha256:[0-9a-f]{64}", image):
+        raise ValueError("book runtime must be an OCI image pinned by SHA-256")
+    with tempfile.TemporaryDirectory(prefix="fixed-book-") as temporary:
+        source = Path(temporary) / "source.git"
+        subprocess.run(["git", "init", "--quiet", "--bare", "--template=", str(source)], check=True)
+        fetch = ["git", "-C", str(source), "fetch", "--quiet", "--no-tags", "--update-shallow"]
+        # Give the transfer a common commit before asking for the candidate.
+        # Only Git objects and the two explicit refs enter the container.
+        subprocess.run([*fetch, "--depth=1", str(root), f"{base}:refs/heads/base"], check=True)
+        subprocess.run([*fetch, str(root), f"{candidate}:refs/heads/book"], check=True)
+        subprocess.run([
+            "/usr/bin/docker", "run", "--rm", "--init", "--read-only", "--network", "none",
+            "--tmpfs", "/tmp:exec", "--tmpfs", "/root:exec",
+            "--volume", f"{source}:/source:ro", image, "bash", "-eu", "-o", "pipefail", "-c",
+            'git clone --quiet --no-local --branch book file:///source /tmp/book\n'
+            'cd /tmp/book\n'
+            'test "$(git rev-parse HEAD)" = "$2"\n'
+            'python "$TBOOK_TOOLCHAIN/container/prepare.py"\n'
+            'exec ./tbook test --base "$1"',
+            "book-runtime", base, candidate,
+        ], check=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="origin/main")
+    parser.add_argument("--fixed-book-runtime", action="store_true", help="run the fixed Linux book candidate in the registered publishing image")
     parser.add_argument("--head", help="exact checked-out candidate commit; default includes working changes")
     parser.add_argument("--list", action="store_true")
     parser.add_argument("--ci", action="store_true", help="book units run in the existing CI matrix")
@@ -150,7 +179,12 @@ def main():
     if source_host and {"test:setup-proof", "test:harness-projections"}.intersection(selected):
         subprocess.run(["sh", ".chrono-harness/verification/check.sh"], check=True)
     if "test:tbook" in selected and not args.ci:
-        subprocess.run(["./tbook", "test", "--base", old.sha], check=True)
+        if args.fixed_book_runtime and sys.platform.startswith("linux"):
+            if not args.head:
+                parser.error("--fixed-book-runtime requires --head")
+            fixed_book_test(ROOT, old.sha, current.sha)
+        else:
+            subprocess.run(["./tbook", "test", "--base", old.sha], check=True)
 
 
 if __name__ == "__main__":
