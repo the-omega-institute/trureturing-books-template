@@ -16,6 +16,7 @@ jobs:
     env:
       BASE: b9e254ecf6a1c543a99e4fa14546f6fab435c2d1
       SOURCE: 1ffd13354dd0f1eac4b7925ded45bbec887fb20d
+      PRIOR: fe0d3f1aafd585c53e09c7911bcee7546df06a4a
       UNIT: ${{ matrix.unit }}
     steps:
       - name: Restore the fixed baseline and the candidate tree
@@ -24,7 +25,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/receipt"
           git init --bare --initial-branch=main "$RUNNER_TEMP/template.git"
           repo="$RUNNER_TEMP/template.git"
-          git -C "$repo" fetch --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$BASE" "$SOURCE"
+          git -C "$repo" fetch --no-tags --depth=2 "https://github.com/$GITHUB_REPOSITORY.git" "$BASE" "$SOURCE" "$PRIOR"
           git -C "$repo" update-ref refs/heads/main "$BASE"
           tree=$(git -C "$repo" rev-parse "$SOURCE^{tree}")
           export GIT_AUTHOR_NAME="Book template scoped replay" GIT_COMMITTER_NAME="Book template scoped replay"
@@ -33,9 +34,11 @@ jobs:
           export GIT_COMMITTER_DATE="$GIT_AUTHOR_DATE"
           candidate=$(git -C "$repo" commit-tree "$tree" -p "$BASE" -m "Replay fixed PR 313 tree on the fixed PR 319 baseline")
           git -C "$repo" update-ref refs/heads/candidate "$candidate"
+          precursor=$(git -C "$repo" commit-tree "$(git -C "$repo" rev-parse "$PRIOR^{tree}")" -p "$BASE" -m "Prepare original baseline inputs with the fixed pre-upgrade registration")
+          git -C "$repo" update-ref refs/heads/precursor "$precursor"
           git clone "$repo" "$RUNNER_TEMP/owner"
           test "$(git -C "$RUNNER_TEMP/owner" rev-parse HEAD)" = "$BASE"
-          jq -n --arg source "$SOURCE" --arg base "$BASE" --arg tree "$tree" --arg candidate "$candidate" '{source:$source,base:$base,tree:$tree,candidate:$candidate}' > "$RUNNER_TEMP/receipt/identity.json"
+          jq -n --arg source "$SOURCE" --arg base "$BASE" --arg tree "$tree" --arg candidate "$candidate" --arg prior "$PRIOR" --arg precursor "$precursor" '{source:$source,base:$base,tree:$tree,candidate:$candidate,prior:$prior,precursor:$precursor}' > "$RUNNER_TEMP/receipt/identity.json"
       - name: Bootstrap the worktree owner
         working-directory: ${{ runner.temp }}/owner
         env:
@@ -48,8 +51,36 @@ jobs:
           export PATH="$PWD/.chrono-harness/bin:$PATH"
           chrono-worktree start --host-root "$PWD" --config .chrono-harness/worktree.json --kind integration --name "319-$UNIT" --path "$RUNNER_TEMP/candidate" > "$RUNNER_TEMP/receipt/worktree.json"
           cd "$RUNNER_TEMP/candidate"
-          candidate=$(jq -r .candidate "$RUNNER_TEMP/receipt/identity.json")
-          git merge --ff-only "$candidate"
+          git merge --ff-only "$(jq -er .precursor "$RUNNER_TEMP/receipt/identity.json")"
+      - name: Capture authentic baseline installations with the registered full input producer
+        working-directory: ${{ runner.temp }}/candidate
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          sh -ec 'python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt && . .chrono-harness/ci/bootstrap.sh'
+          export PATH="$PWD/.chrono-harness/bin:$PATH"
+          receipt="$RUNNER_TEMP/receipt"
+          sha256sum .chrono-harness/bin/chrono-{harness,judge-registration} > "$receipt/pre-upgrade-tools.sha256"
+          host=.chrono-harness/config.json
+          effective=$(jq -er '.platforms["linux-x86_64"]' "$host")
+          profile=$(jq -er '.canonical_check.profile' "$effective")
+          jq -n --arg root "$PWD" --arg host "$host" --arg effective "$effective" --arg profile "$profile" --arg unit "$UNIT" \
+            --arg host_sha "$(sha256sum "$host" | cut -d' ' -f1)" --arg effective_sha "$(sha256sum "$effective" | cut -d' ' -f1)" \
+            --arg profile_sha "$(sha256sum "$profile" | cut -d' ' -f1)" \
+            '{schema:"chrono-check-input-request/v1",host_root:$root,source:"local",host_config:$host,host_config_sha256:$host_sha,effective_config:$effective,effective_config_sha256:$effective_sha,profile:$profile,profile_sha256:$profile_sha,selection:{kind:"unit",unit:$unit},prepared:null,native_artifacts:null}' > "$receipt/preparation-request.json"
+          chrono-worktree check-inputs --config .chrono-harness/worktree.json < "$receipt/preparation-request.json" > "$receipt/baseline-preparation.json"
+          pair=$(jq -er .retained_inputs .chrono-harness/state/local/context.json)
+          jq -e --arg base "$BASE" 'select(.base.commit == $base) | .base | {commit,config_digest,files:(.files|with_entries(select(.key == "installed-harness" or .key == "installed-registration")))}' "$pair" > "$receipt/baseline-inputs.json"
+      - name: Advance the isolated worktree to the exact candidate tree
+        working-directory: ${{ runner.temp }}/candidate
+        run: |
+          set -eu
+          candidate=$(jq -er .candidate "$RUNNER_TEMP/receipt/identity.json")
+          test "$(git rev-parse HEAD)" = "$(jq -er .precursor "$RUNNER_TEMP/receipt/identity.json")"
+          git diff --quiet
+          git diff --cached --quiet
+          git reset --keep "$candidate"
           test "$(git rev-parse HEAD)" = "$candidate"
           test "$(git rev-parse 'HEAD^{tree}')" = "$(jq -r .tree "$RUNNER_TEMP/receipt/identity.json")"
       - name: Install the candidate's registered prerequisites
@@ -65,6 +96,7 @@ jobs:
           set -eu
           export PATH="$PWD/.chrono-harness/bin:$PATH"
           receipt="$RUNNER_TEMP/receipt"
+          sha256sum .chrono-harness/bin/chrono-{harness,judge-registration} > "$receipt/candidate-tools.sha256"
           .chrono-harness/bin/chrono-harness --version > "$receipt/runner-version.txt"
           git diff HEAD^ HEAD --name-status > "$receipt/delta.txt"
           set +e
@@ -82,6 +114,10 @@ jobs:
           receipt="$RUNNER_TEMP/receipt"
           mkdir -p "$receipt"
           if test -s "$state/$UNIT/check.json"; then cp "$state/$UNIT/check.json" "$receipt/unit.json"; fi
+          if test -d "$state/worktrees"; then
+            mkdir -p "$receipt/worktree-preparation"
+            find "$state/worktrees" -maxdepth 1 -type f -name '*.json' -exec cp {} "$receipt/worktree-preparation/" \;
+          fi
           if test -d "$state/preparation"; then find "$state/preparation" -name 'check-error-*.json' -exec cp {} "$receipt/" \;; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
