@@ -146,6 +146,8 @@ fn main() {
         (".github/workflows/check.yml", include_bytes!("../../.github/workflows/check.yml").as_slice()),
         (".github/workflows/toolchain-image.yml", include_bytes!("../../.github/workflows/toolchain-image.yml").as_slice()),
         (".github/workflows/ci.yml", include_bytes!("../../.github/workflows/ci.yml").as_slice()),
+        (".github/workflows/pages.yml", include_bytes!("../../.github/workflows/pages.yml").as_slice()),
+        ("tools/ci/resolve-toolchain.sh", include_bytes!("../../tools/ci/resolve-toolchain.sh").as_slice()),
         (".github/workflows/template-release.yml", include_bytes!("../../.github/workflows/template-release.yml").as_slice()),
         (".github/workflows/release.yml", include_bytes!("../../.github/workflows/release.yml").as_slice()),
         ("tools/ci/harness_check.py", include_bytes!("../../tools/ci/harness_check.py").as_slice()),

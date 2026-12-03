@@ -107,16 +107,7 @@ jobs:
         id: pr-toolchain
         if: github.event_name == 'pull_request' && (steps.plan.outputs.browser == 'true' || steps.plan.outputs.build == 'true' || steps.plan.outputs.stills == 'true')
         shell: bash
-        run: |
-          key=$(python3 tools/container/prepare.py --image-key)
-          image=ghcr.io/the-omega-institute/trureturing-books-toolchain
-          if manifest=$(docker buildx imagetools inspect "$image:inputs-$key"); then
-            digest=$(awk '$1 == "Digest:" {print $2; exit}' <<< "$manifest")
-            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
-            printf 'container={"image":"%s@%s","options":"--init --ipc=host"}\n' "$image" "$digest" >> "$GITHUB_OUTPUT"
-          else
-            echo "Using native setup for image inputs $key"
-          fi
+        run: bash tools/ci/resolve-toolchain.sh
 
       - name: Resolve one Pages URL for build cache keys
         if: steps.plan.outputs.build == 'true' || steps.plan.outputs.media == 'true' || steps.plan.outputs.films == 'true'
