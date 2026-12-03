@@ -51,7 +51,7 @@ jobs:
           .venv/bin/python -m pip install -r requirements.txt
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --no-audit --no-fund
           ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Run the complete book unit
+      - name: Read the unscoped diagnostic for the same book and DELTA
         run: |
           set -eu
           cd "$RUNNER_TEMP/candidate"
@@ -62,19 +62,38 @@ jobs:
           git diff --stat HEAD^ HEAD > "$evidence/delta.txt"
           jq -r '.judges[]|[.id,.version,.sha256]|@tsv' .chrono-harness/judges-linux-x86_64.json > "$evidence/judges.tsv"
           set +e
-          .chrono-harness/bin/chrono-harness check --unit book > "$evidence/book.stdout" 2> "$evidence/book.stderr"
+          .chrono-harness/bin/chrono-harness check > "$evidence/book.stdout" 2> "$evidence/book.stderr"
           code=$?
           set -e
           echo "$code" > "$evidence/book.exit"
           tail -c 4000 "$evidence/book.stdout" "$evidence/book.stderr"
           exit "$code"
-      - name: Retain the book unit's original report
+      - name: Retain the original judge receipts and registered errors
         if: always()
         run: |
           set -eu
           state="$RUNNER_TEMP/candidate/.chrono-harness/state"
           mkdir -p "$RUNNER_TEMP/receipt"
           if test -f "$state/book/check.json"; then cp "$state/book/check.json" "$RUNNER_TEMP/receipt/book.json"; fi
+          if test -d "$state"; then
+            find "$state" -maxdepth 4 -type f -printf '%s %p\n' | sort -nr | head -100 > "$RUNNER_TEMP/receipt/state-sizes.txt"
+            python3 - "$state" "$RUNNER_TEMP/receipt" <<'PYTHON'
+          import json, pathlib, shutil, sys
+          state, out = map(pathlib.Path, sys.argv[1:])
+          for directory in (state, state / "collection", state / "local"):
+              for path in [directory / "report.json", *directory.glob("run-*.json")]:
+                  if not path.is_file():
+                      continue
+                  data = json.loads(path.read_bytes())
+                  if data.get("scope") == "configured-judges":
+                      target = out / "global.json"
+                      if not target.exists():
+                          shutil.copyfile(path, target)
+                      break
+          for path in (state / "preparation").glob("check-error-*.json"):
+              shutil.copyfile(path, out / path.name)
+          PYTHON
+          fi
           if test -d "$state/rotor"; then cp -a "$state/rotor" "$RUNNER_TEMP/receipt/rotor"; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
