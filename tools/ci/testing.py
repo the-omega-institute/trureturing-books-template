@@ -233,19 +233,55 @@ def working_changes(root, ref):
     return old, current, changed
 
 
+def pr_browser_matrix(root, base, repo):
+    """Identify the managed PR matrix that owns browsers for this exact native check."""
+    from ci import plan
+    if os.environ.get("GITHUB_EVENT_NAME") != "pull_request" or os.environ.get("CHRONO_CHECK_SOURCE") != "ci":
+        return None
+    revision = os.environ.get("CHRONO_WORKFLOW_REVISION")
+    event_file = os.environ.get("GITHUB_EVENT_PATH")
+    if not revision or not event_file:
+        return None
+    workflow = ".github/workflows/ci.yml"
+    try:
+        pr = json.loads(Path(event_file).read_text())["pull_request"]
+        policy = json.loads((root / ".chrono-harness/pr-policy.json").read_text())
+        manifest = template.Manifest.load(root)
+        if (pr["base"]["repo"]["full_name"] != repo or os.environ.get("GITHUB_REPOSITORY") != repo
+                or "Check" not in policy["required_checks"] or not manifest or workflow not in manifest.files
+                or manifest.files[workflow] != template.file_entry(root / workflow)):
+            return None
+        parents = plan.git(root, "rev-list", "--parents", "-n", "1", "HEAD").decode().split()
+        if (parents != [revision, base, pr["head"]["sha"]]
+                or pr["merge_commit_sha"] != revision
+                or plan.git(root, "diff", "--name-only", base, revision, "--", workflow, ".chrono-harness/pr-policy.json")
+                or plan.git(root, "status", "--porcelain", "-z", "--untracked-files=normal")):
+            return None
+    except (KeyError, OSError, ValueError, TypeError, template.TemplateError, subprocess.CalledProcessError):
+        return None
+    return revision
+
+
 def local(args):
     from ci import plan
     root = Path(__file__).resolve().parents[2]
     old, current, changed = working_changes(root, args.base)
-    selected = plan.impact(current, old, changed, full=args.full,
-                           repo=template._origin_repo(root))
+    repo = template._origin_repo(root)
+    selected = plan.impact(current, old, changed, full=args.full, repo=repo)
     print(json.dumps(dict(paths=changed, **selected), ensure_ascii=False, indent=2), flush=True)
     if args.list:
         return 0
+    browser_tests, suites = selected["browser_tests"], selected["suites"]
+    if (browser_tests or suites) and not args.full and not args.slow:
+        matrix = pr_browser_matrix(root, old.sha, repo)
+        if matrix:
+            print(f"PR Check owns {len(browser_tests)} browser selectors and {len(suites)} visualization suites "
+                  f"for {old.sha}..{matrix}. See the CI matrix for their execution results.", flush=True)
+            browser_tests, suites = [], []
     if os.environ.get("CHRONO_CHECK_SOURCE") == "ci":
         # Native file checks run this entry point after resolving the FILEMAP.
         # Python unit fixtures use Node packages too, e.g. KaTeX for HTML tests.
-        browser = bool(selected["browser_tests"] or selected["suites"])
+        browser = bool(browser_tests or suites)
         if selected["unit_tests"] or browser:
             subprocess.run(["npm", "ci", "--no-audit", "--no-fund"], cwd=root, check=True,
                            env={**os.environ, "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD": "1"})
@@ -254,9 +290,9 @@ def local(args):
                            cwd=root, check=True)
     check_layer_manifests(root, selected["layer_manifests"])
     run_tests(selected["unit_tests"])
-    run_tests(selected["browser_tests"], required=True)
-    if selected["suites"]:
+    run_tests(browser_tests, required=True)
+    if suites:
         subprocess.run(["node", "tools/node/viz-test.mjs", "--selection-env", "TBOOK_TEST_ITEMS",
                         *(["--slow"] if args.slow else [])], cwd=root, check=True,
-                       env={**os.environ, "TBOOK_TEST_ITEMS": json.dumps(selected["suites"])})
+                       env={**os.environ, "TBOOK_TEST_ITEMS": json.dumps(suites)})
     return 0
