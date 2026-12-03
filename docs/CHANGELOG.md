@@ -6,6 +6,9 @@
 
 ## [1.36.0] - 2026-12-04
 
+- 普通 PR 的浏览器测试和 PDF、EPUB 导出按检出依赖选择已验证的出版镜像。尚未发布对应镜像时，作业使用原生安装。
+- GitHub 托管 Ubuntu 作业为 Chromium、出版字体和 FFmpeg 复用已下载的 APT 软件包。缓存按运行机镜像和安装组合区分。PR 继续从软件源安装。
+
 - Linux 作业安装 Chromium 后复用 Playwright 刷新的 APT 索引，影片分片可直接安装 FFmpeg 和字体。
 
 - 普通 PR 和主线推送按改动选择 setup、book、publication 单元，使用七项原生判官并保留逐项结果。已有书库通过模板更新接收平台配置，合并 Copier 答案时保留自己的仓库名和分支。

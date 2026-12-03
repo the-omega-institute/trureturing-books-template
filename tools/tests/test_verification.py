@@ -943,9 +943,11 @@ def workflow_jobs(path: Path) -> dict[str, list[dict]]:
 def condition_values(cond: str) -> list[dict[str, str]]:
     """Every assignment of the inputs and step outputs that ``cond`` reads to values they can take, as
     ``gha_if`` contexts: what a step runs with in whatever way its action is used."""
-    names = sorted(set(re.findall(r"\b(?:inputs\.[\w-]+|steps\.[\w-]+\.outputs\.[\w-]+)", cond)))
+    names = sorted(set(re.findall(r"\b(?:runner\.os|inputs\.[\w-]+|steps\.[\w-]+\.outputs\.[\w-]+)", cond)))
     choices = [("true", "false", "restore", "save", "") if n.startswith("inputs.") else ("", "true", "false")
                for n in names]
+    if "runner.os" in names:
+        choices[names.index("runner.os")] = ("Linux", "macOS")
     out = [{}]
     for name, values in zip(names, choices):
         out = [{**ctx, name: v} for ctx in out for v in values]
@@ -1096,7 +1098,8 @@ class PullRequestCacheTests(unittest.TestCase):
         self.assertNotIn("cache", python.get("with", {}), "setup-python's own cache saves in pull requests too")
         restores = {step["with"]["path"]: step for step in steps if step.get("uses", "").startswith("actions/cache/restore@")}
         saves = {step["with"]["path"]: step for step in steps if step.get("uses", "").startswith("actions/cache/save@")}
-        self.assertEqual(set(restores), {"~/.cache/pip", "~/.cache/ms-playwright", ".cache/fonts", ".cache/film/models"})
+        self.assertEqual(set(restores), {"~/.cache/pip", "~/.cache/ms-playwright", ".cache/fonts",
+                                        ".cache/film/models", "${{ runner.temp }}/tbook-apt/*.deb"})
         self.assertEqual(set(saves), set(restores))
         trusted = ("push", "schedule", "workflow_dispatch")
         pull_requests = ("pull_request", "pull_request_target", "pull_request_review", "pull_request_review_comment")
@@ -1104,7 +1107,7 @@ class PullRequestCacheTests(unittest.TestCase):
             restore = restores[path]
             self.assertEqual(save["with"]["key"], f"${{{{ steps.{restore['id']}.outputs.cache-primary-key }}}}", path)
             inputs = {"inputs.browsers": "true", "inputs.fonts": "true", "steps.films.outputs.install": "true",
-                      "steps.toolchain.outputs.preinstalled": "false"}
+                      "steps.toolchain.outputs.preinstalled": "false", "steps.apt.outputs.image": "ubuntu24-1"}
             conds = {name: re.sub(r"hashFiles\([^)]*\)", "'h'", step.get("if", ""))
                      for step, name in ((restore, "restore"), (save, "save"))}
             for name, cond in conds.items():
@@ -1206,7 +1209,7 @@ class PullRequestCacheTests(unittest.TestCase):
                 elif re.match(r"actions/setup-\w+@", uses) and "cache" in step["with"]:
                     self.assertTrue(uses.startswith("actions/setup-node@"), f"{action}: {uses} caches")
                     self.assertEqual(step["with"]["cache"], "npm", action)
-        self.assertEqual(action_caches, 2 * 4 + 3, "pip, Chromium, fonts, film models; build and film caches")
+        self.assertEqual(action_caches, 2 * 5 + 3, "APT, pip, Chromium, fonts, film models; build and film caches")
 
     def test_lean_verify_caches_outside_pull_requests(self):
         """lean-verify.yml restores and saves its pip and Lake caches (built .olean files, which the axiom check
@@ -1481,6 +1484,36 @@ class BuildCacheWorkflowTests(unittest.TestCase):
         self.assertLess(build, commands.index("PYTHONPATH=tools python -m unittest discover -s tools/tests"))
         self.assertLess(build, commands.index("node tools/node/viz-test.mjs --full"))
 
+    def test_pr_toolchain_uses_a_published_digest_and_falls_back_for_missing_inputs(self):
+        jobs = workflow_jobs(self.WORKFLOWS / "ci.yml")
+        script = next(step["run"] for step in jobs["plan"] if step.get("id") == "pr-toolchain")
+        image = "ghcr.io/the-omega-institute/trureturing-books-toolchain"
+        key = "b" * 64
+        digest = "sha256:" + "a" * 64
+        mocks = """
+python3() { [[ "$*" == 'tools/container/prepare.py --image-key' ]] && echo "$KEY"; }
+docker() {
+    [[ "$*" == "buildx imagetools inspect $IMAGE:inputs-$KEY" ]] || exit 44
+    [[ "$CASE" != missing ]] || return 1
+    printf 'Name: %s\nDigest: %s\n' "$IMAGE" "$DIGEST"
+}
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "output"
+            for case, value, ok in [("published", digest, True), ("missing", "", True), ("invalid", "bad", False)]:
+                with self.subTest(case=case):
+                    output.write_text("")
+                    result = subprocess.run(["bash", "-eu", "-c", mocks + script], capture_output=True,
+                                            env=dict(os.environ, GITHUB_OUTPUT=str(output), IMAGE=image, KEY=key,
+                                                     DIGEST=value, CASE=case))
+                    self.assertEqual(result.returncode == 0, ok, result.stderr)
+                    if case == "published":
+                        name, payload = output.read_text().strip().split("=", 1)
+                        self.assertEqual(name, "container")
+                        self.assertEqual(json.loads(payload)["image"], f"{image}@{digest}")
+                    else:
+                        self.assertEqual(output.read_text(), "")
+
     def test_pdf_and_epub_jobs_see_the_same_system_fonts(self):
         """PDF and EPUB keys include the font families Typst finds on the system, so every job that builds them
         installs one font set: fonts 'true', which also covers the fonts Playwright's --with-deps adds in the
@@ -1525,7 +1558,7 @@ class BuildCacheWorkflowTests(unittest.TestCase):
 sudo() {
     case "$1" in
         mktemp) mktemp ./apt-XXXXXXXX ;;
-        tee) [[ "$2" == ./apt-* ]] && tee "$2" ;;
+        tee) [[ "${@: -1}" == ./apt-* ]] && tee "${@:2}" ;;
         rm) [[ "$4" == ./apt-* ]] && rm -- "$4" ;;
         *) return 1 ;;
     esac
@@ -1540,6 +1573,10 @@ npx() {
     [[ "$*" == "playwright install --with-deps chromium" ]]
     touch ran-playwright
     if [[ "$RUNNER_OS" == Linux ]]; then
+        if [[ -n "$APT_ARCHIVES" ]]; then
+            grep -Fxq "Dir::Cache::archives \"$APT_ARCHIVES\";" apt-* || return 1
+            grep -Fxq 'Binary::apt-get::APT::Keep-Downloaded-Packages "true";' apt-* || return 1
+        fi
         grep -Fxq 'Acquire::Retries "2";' apt-*
         grep -Fxq 'Acquire::http::Timeout "30";' apt-*
         grep -Fxq 'Acquire::https::Timeout "30";' apt-*
@@ -1550,7 +1587,8 @@ npx() {
         for runner_os, code in (("Linux", 0), ("Linux", 1), ("Linux", 124), ("macOS", 0), ("macOS", 1)):
             with self.subTest(runner_os=runner_os, code=code), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
-                result = run_bash(stand_ins + install, root, {"RUNNER_OS": runner_os, "INSTALL_RESULT": str(code)})
+                result = run_bash(stand_ins + install, root, {"RUNNER_OS": runner_os, "INSTALL_RESULT": str(code),
+                                                             "APT_ARCHIVES": str(root / "archives") if code == 0 else ""})
                 self.assertEqual(result.returncode, code, result.stderr)
                 self.assertTrue((root / "ran-playwright").exists())
                 self.assertEqual((root / "used-timeout").exists(), runner_os == "Linux")
@@ -1573,6 +1611,11 @@ sudo() {
     shift 4
     [[ "$1 $2 $3 $4 $5 $6" == "-o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30" ]]
     shift 6
+    if [[ -n "$APT_ARCHIVES" ]]; then
+        [[ "$1" == "-o" && "$2" == "Dir::Cache::archives=$APT_ARCHIVES" ]] || return 1
+        [[ "$3 $4" == "-o APT::Keep-Downloaded-Packages=true" ]] || return 1
+        shift 4
+    fi
     printf '%s\n' "$*" >> apt-calls
     if [[ "$1" == "$FAIL_PHASE" ]]; then
         return 124
@@ -1586,6 +1629,7 @@ fc-cache() {
             with self.subTest(index_ready=ready, failing_phase=phase), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 result = run_bash(stand_ins + install, root, {"FONTS": "true", "FILMS": "true", "FAIL_PHASE": phase,
+                                                              "APT_ARCHIVES": str(root / "archives") if not phase else "",
                                                               "APT_INDEX_READY": str(ready).lower()})
                 self.assertEqual(result.returncode, 124 if phase else 0, result.stderr)
                 calls = (root / "apt-calls").read_text().splitlines()
