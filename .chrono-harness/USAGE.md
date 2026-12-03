@@ -14,6 +14,8 @@
 
 首次设置读取当前检出的 `origin` 和默认分支。书库模板使用 Copier 9.19.1 从 [官方源](https://github.com/chrono-harness/chrono-harness-copier/tree/9ddce56f99b8fad7182ea9de779f69a10433c957) 更新共用文件。本模板选用简体中文，采用的标签和宿主选项存于 `.chrono-harness/template-answers.yml`。书库下游使用 `./tbook template update` 接收托管清单。[模板升级说明](../docs/UPGRADING.md)
 
+Linux 与 macOS 的配置按操作登记已核实的工具、运行时和未决输入。
+
 ## 从改动到下游采用
 
 在书库工作区运行 `mise run harness-check --list` 可查看变更路径、FILEMAP 依赖和选中的测试。默认范围从 `origin/main` 分支点到工作区，包含未提交文件，可用 `--base <ref>` 指定基线。运行 `mise run harness-check` 可按所选范围执行书库测试，以及模板仓的托管清单和 setup 脚本投影检查。
