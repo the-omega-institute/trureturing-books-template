@@ -28,6 +28,7 @@
    ``PATH`` (0.5.x). mdBook writes "Suggest an edit" links as ``…/<edition dir>/src/<chapter>.md``;
    :func:`fix_edit_links` drops the staged ``src/`` (and the link of the generated ledger), and
    :func:`restore_toc_titles` restores pre-rendered title math in the TOCs and menu title;
+   :func:`install_edition_switcher` adds chapter links to the toolbar so they work without scripts;
    :func:`tbook.site.fix_print_media` points the iframes and video posters of ``print.html`` at
    their targets (mdBook rewrites only links and images there for nested chapters).
 
@@ -35,9 +36,9 @@
    unsearchable "word" per sentence; :func:`augment_search_index` adds CJK character
    uni-/bigrams and ``tr-book.js`` tokenizes queries the same way.
 
-The published layout is ``_site/<slug>/<lang>/<chapter>.html``; ``tr-book.js`` uses it for the
-language switcher (``../<other-lang>/<same path>``) and the link to the book's landing page
-(``../``). Warnings (unresolved references, links leaving the book, KaTeX fallbacks) go to
+The published layout is ``_site/<slug>/<lang>/<chapter>.html``; the toolbar links to the
+matching chapter in other editions and to the book's landing page (``../``).
+Warnings (unresolved references, links leaving the book, KaTeX fallbacks) go to
 stderr — as GitHub annotations under GitHub Actions — and never stop the build; a missing
 tool, an unparseable SUMMARY or a failing mdBook run raise :class:`HtmlError`.
 """
@@ -54,8 +55,9 @@ import subprocess
 import sys
 import unicodedata
 from dataclasses import dataclass, field
+from html import escape
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 from . import config, ledger, mathrender, mdscan, paths, render
 from .model import EditionModel, load_edition
@@ -797,6 +799,41 @@ def fix_edit_links(out_dir: Path, prefix: str, generated: set[str]) -> int:
     return changed
 
 
+def install_edition_switcher(out_dir: Path, book: config.Book, edition: config.Edition) -> None:
+    """Insert native disclosure links into mdBook's toolbar using its published paths."""
+    if len(book.editions) < 2:
+        return
+    marker = '<div class="right-buttons">'
+    label = ui(edition.lang, "editions")
+    name = config.s(edition.lang, "meta.name") or edition.lang
+    short = config.s(edition.lang, "meta.short") or edition.lang.upper()
+    for page in out_dir.rglob("*.html"):
+        text = page.read_text(encoding="utf-8")
+        if marker not in text:
+            continue
+        relative = page.relative_to(out_dir)
+        prefix = "../" * len(relative.parts)
+        # mdBook's 404 sets the edition root as document.baseURI.
+        target = "" if relative.as_posix() in {"index.html", "404.html"} else quote(relative.as_posix())
+        options = []
+        for other in book.editions:
+            code = other.lang
+            language = escape(other.bcp47)
+            name_in_menu = config.s(code, "meta.name") or code
+            if code == edition.lang:
+                options.append(f'<span class="tr-lang is-current" lang="{language}" '
+                               f'aria-current="page">{escape(name_in_menu)}</span>')
+                continue
+            href = f"{prefix}{quote(code, safe='')}/{target}"
+            read_in = ui(edition.lang, "read_in").replace("{name}", name_in_menu)
+            options.append(f'<a class="tr-lang" href="{escape(href)}" hreflang="{language}" lang="{language}" '
+                           f'aria-label="{escape(read_in)}" data-tr-edition="{escape(code)}">{escape(name_in_menu)}</a>')
+        picker = (f'<div class="tr-menu"><details class="tr-langs">'
+                  f'<summary aria-label="{escape(f"{label} · {name}")}">{escape(short)}</summary>'
+                  f'<div class="tr-lang-options">{"".join(options)}</div></details></div>')
+        page.write_text(text.replace(marker, marker + picker, 1), encoding="utf-8")
+
+
 def _warn(label: str, messages: list[str]) -> None:
     gh = os.environ.get("GITHUB_ACTIONS") == "true"
     for msg in messages:
@@ -820,6 +857,7 @@ def build_edition(site, book, edition, model, lock, out_dir: Path) -> Path:
     restore_toc_titles(out_dir, stage, model, edition)
     generated = {ledger.LEDGER_FILE} | ({"404.md"} if "404.md" not in stage.chapters else set())
     fix_edit_links(out_dir, edit_url_prefix(site, edition), generated)
+    install_edition_switcher(out_dir, book, edition)
     augment_search(out_dir)
     # mdBook's print.html does not rewrite iframe src / video poster of nested chapters; the same
     # (idempotent) repair site.publish_html applies, so build/html is right on its own too.

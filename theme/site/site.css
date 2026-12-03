@@ -112,13 +112,26 @@ a.logo:hover { color: var(--tr-ink); }
 .pill.warn { border-color: var(--mix-warn); color: var(--tr-warn); }
 .pill.warn strong { color: var(--tr-warn); }
 a.pill:hover { border-color: var(--tr-cyan); color: var(--tr-cyan); }
-.langs { display: inline-flex; border: 1px solid var(--hot); }
-.langs a {
-  background: transparent; border: 0; color: var(--tr-dim); cursor: pointer; min-width: 36px;
-  font-family: var(--tr-font-data); font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; padding: 4px 10px;
-  text-align: center; text-decoration: none;
+.langs {
+  position: relative;
+  font-family: var(--tr-font-data); font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em;
 }
-.langs a + a { border-left: 1px solid var(--hot); }
+.langs > summary {
+  display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer;
+  border: 1px solid var(--hot); color: var(--tr-ink); padding: 4px 10px;
+}
+.langs > summary::-webkit-details-marker { display: none; }
+.langs > summary::after {
+  content: ""; inline-size: 6px; block-size: 6px; border: solid currentColor; border-width: 0 1px 1px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.langs[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+.lang-options {
+  position: absolute; z-index: 5; inset-block-start: calc(100% + 4px); inset-inline-end: 0;
+  inline-size: max-content; min-inline-size: 100%;
+  background: var(--tr-panel-solid); border: 1px solid var(--hot);
+}
+.langs a { display: block; color: var(--tr-dim); padding: 6px 12px; text-decoration: none; }
 .langs a:hover { color: var(--tr-cyan); }
 .langs a[aria-current="page"] { background: var(--tr-cyan); color: var(--tr-on-accent); }
 
@@ -442,6 +455,9 @@ details.more-items > summary { cursor: pointer; color: var(--tr-cyan); font-fami
   :root { --gutter: 12px; }
   body { font-size: 14.5px; }
   .logo { font-size: 20px; }
+  .status { position: relative; }
+  .langs { position: static; }
+  .lang-options { min-inline-size: 0; }
   .hero { min-height: 0; }
   .hero-text { padding: 22px 16px 18px; }
   .hero .lede { font-size: 15px; }
