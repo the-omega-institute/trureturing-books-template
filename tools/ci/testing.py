@@ -242,6 +242,16 @@ def local(args):
     print(json.dumps(dict(paths=changed, **selected), ensure_ascii=False, indent=2), flush=True)
     if args.list:
         return 0
+    if os.environ.get("CHRONO_CHECK_SOURCE") == "ci":
+        # Native file checks run this entry point after resolving the FILEMAP.
+        # Python unit fixtures use Node packages too, e.g. KaTeX for HTML tests.
+        browser = bool(selected["browser_tests"] or selected["suites"])
+        if selected["unit_tests"] or browser:
+            subprocess.run(["npm", "ci", "--no-audit", "--no-fund"], cwd=root, check=True,
+                           env={**os.environ, "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD": "1"})
+        if browser:
+            subprocess.run(["./node_modules/.bin/playwright", "install", "--with-deps", "chromium"],
+                           cwd=root, check=True)
     check_layer_manifests(root, selected["layer_manifests"])
     run_tests(selected["unit_tests"])
     run_tests(selected["browser_tests"], required=True)

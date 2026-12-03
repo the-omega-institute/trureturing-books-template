@@ -814,10 +814,11 @@ class AffectedPlanTest(unittest.TestCase):
             self.assertEqual({row["book"] for row in fixture["exports"]}, {"one"})
             self.assertTrue(fixture["site"])
 
-    def test_release_and_cache_action_changes_select_direct_tests_and_declared_readers(self):
+    def test_scoped_workflows_select_direct_tests_and_declared_readers(self):
         import json
 
-        paths = (".github/workflows/release.yml", ".github/workflows/template-release.yml",
+        lean = ".github/workflows/lean-verify.yml"
+        paths = (lean, ".github/workflows/release.yml", ".github/workflows/template-release.yml",
                  ".github/actions/build-cache/action.yml", ".github/actions/build-cache/helper.mjs")
         expected = {
             "test_ci_cache_store": ("CacheTransferWorkflowTest", "CacheStoreTest"),
@@ -835,13 +836,17 @@ class AffectedPlanTest(unittest.TestCase):
         data["suites"]["a.test.mjs"] += list(paths)
         self.write(deps, json.dumps(data))
         old = planner.Tree(self.root, self.commit())
-        direct = {"test_ci_cache_store.CacheTransferWorkflowTest", "test_template.WorkflowTests",
-                  "test_verification.BuildCacheWorkflowTests", "test_verification.PullRequestCacheTests"}
+        direct = {"test_template.WorkflowTests", "test_verification.BuildCacheWorkflowTests",
+                  "test_verification.PullRequestCacheTests"}
         for path in paths:
             with self.subTest(path=path):
                 self.write(path, "name: Change\n")
                 head = planner.Tree(self.root, self.commit())
-                want = direct | ({"test_hide.ReleasePlanTests"} if path.endswith("/release.yml") else set())
+                want = direct.copy()
+                if path != lean:
+                    want.add("test_ci_cache_store.CacheTransferWorkflowTest")
+                if path.endswith("/release.yml"):
+                    want.add("test_hide.ReleasePlanTests")
                 for current, previous in ((head, old), (old, head)):
                     selected = planner.impact(current, previous, [path])
                     self.assertEqual(set(selected["unit_tests"]), want)
@@ -851,6 +856,13 @@ class AffectedPlanTest(unittest.TestCase):
                     self.assertFalse(selected["site"])
                 self.assertEqual(planner.signature(head, "runtime"), planner.signature(old, "runtime"))
                 old = head
+        chapter = "books/two/zh/chapter.md"
+        self.write(chapter, "# Revised chapter\n")
+        head = planner.Tree(self.root, self.commit())
+        mixed = planner.impact(head, old, [lean, chapter])
+        self.assertEqual(set(mixed["unit_tests"]), direct)
+        self.assertEqual({row["book"] for row in mixed["exports"]}, {"two"})
+        self.assertEqual(mixed["suites"], ["books/one/viz/tests/a.test.mjs", "books/two/viz/tests/a.test.mjs"])
         self.write(".github/actions/setup/action.yml", "name: Changed setup\n")
         self.assertNotEqual(planner.signature(planner.Tree(self.root, self.commit()), "runtime"),
                             planner.signature(old, "runtime"))
