@@ -1,0 +1,24 @@
+name: Read the selected Docker client on Ubuntu
+on:
+  push:
+    branches: [ci/272-oci-tools]
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Observe the runtime selection and executable bytes
+        run: |
+          docker_path=$(command -v docker)
+          {
+            docker --version
+            readlink -f "$docker_path"
+            sha256sum "$(readlink -f "$docker_path")"
+            docker version --format '{{json .}}'
+          } | tee "$RUNNER_TEMP/docker-client.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: docker-client
+          path: ${{ runner.temp }}/docker-client.txt
+          retention-days: 2
