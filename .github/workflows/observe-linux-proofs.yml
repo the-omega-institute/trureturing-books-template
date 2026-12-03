@@ -1,0 +1,44 @@
+name: Verify Linux book proof inputs
+on:
+  push:
+    branches: [ci/264-linux-proof-inputs]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          path: experiment
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 4543884354855a35f02e8f6f44283b8b2a52345b
+          persist-credentials: false
+          path: books
+      - name: Install the declared compiler and test environment
+        working-directory: books
+        run: |
+          set -eu
+          sh .chrono-harness/ci/bootstrap.sh
+          python3 -m venv .venv
+          command -v strace
+      - name: Run the registered operations
+        working-directory: books
+        run: |
+          set -eu
+          export RUSTUP_TOOLCHAIN=1.100.0-x86_64-unknown-linux-gnu
+          command -v verus
+          verus --version
+          python3 ../experiment/.github/observe-linux-proof.py
+      - name: Collect observed software identities
+        if: always()
+        run: python3 experiment/.github/summarize-proof-reads.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: native-proof-results
+          path: ${{ runner.temp }}/proof-environment
+          retention-days: 2
