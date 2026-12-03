@@ -15,6 +15,14 @@ HERE = Path(__file__).resolve().parent
 HOST = HERE.parent.parent
 FIXTURE = HERE / "copier"
 INSTALLER = Path(".chrono-harness/install-tools.sh")
+SELECTED_TOOLS = Path(".config/mise/conf.d/selected-chrono-harness.toml")
+# rustc cannot checksum the released template's space-containing filename.
+# Keep its original bytes under a literal name and reconstruct its upstream path for Copier.
+SELECTED_TEMPLATE = "selected-chrono-harness.toml.jinja"
+SELECTED_TEMPLATE_PATH = (
+    "scaffold/.config/mise/conf.d/{% import 'render-tools.jinja' as render with context %}"
+    "{% if render.install %}selected-chrono-harness.toml{% endif %}.jinja"
+)
 DEPENDABOT = Path(".github/workflows/dependabot-auto-merge.yml")
 PROJECTIONS = {
     (): "install-target.jinja",
@@ -26,7 +34,7 @@ PROJECTIONS = {
 # chrono-harness/chrono-harness-copier at 5c21cb4299ace780304f898ef900d3824b7723ed.
 REFERENCE_TAG = "v0.1.68"
 COPIER_SOURCE = "gh:chrono-harness/chrono-harness-copier"
-RELEASE_SUMS = "adcc69339e9abf215b8443f0dca453ec0e855f71a1cb7f54fcb1795b9733ac58"
+RELEASE_SUMS = "b1c93e927a77011d39246f7ff92e1b4a8b1a855a584cab976663236f9e74468e"
 
 
 def require_digest(path, expected):
@@ -48,8 +56,9 @@ def compare_projections(source, binary):
 def compare_host(source, destination, answers, *, vcs_ref=None):
     run_copy(str(source), destination, vcs_ref=vcs_ref, data=answers, defaults=True,
              quiet=True, skip_tasks=True, settings=Settings())
-    if (destination / INSTALLER).read_bytes() != (HOST / INSTALLER).read_bytes():
-        raise SystemExit(f"Installed file differs from the selected Copier render: {INSTALLER}")
+    for path in (INSTALLER, SELECTED_TOOLS):
+        if (destination / path).read_bytes() != (HOST / path).read_bytes():
+            raise SystemExit(f"Installed file differs from the selected Copier render: {path}")
     # The book workflow also refreshes the manifest from the trusted base when
     # needed. Compare the trigger and admission expression from Copier and
     # check the host's added step, checkout ref, and the guarded merge target.
@@ -114,7 +123,7 @@ def main():
         for row in sums.read_text().splitlines():
             digest, name = row.split("  ", 1)
             require_digest(FIXTURE / name, digest)
-            out = source / name
+            out = source / (SELECTED_TEMPLATE_PATH if name == SELECTED_TEMPLATE else name)
             out.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(FIXTURE / name, out)
         compare_projections(source, stage / "released")
@@ -129,7 +138,7 @@ def main():
         if installed_tag != REFERENCE_TAG:
             compare_host(COPIER_SOURCE, stage / "installed-host", answers, vcs_ref=installed_tag)
     verify_scheduled_update()
-    print("Released Copier installer: five projections match, installer bytes and Dependabot admission match")
+    print("Released Copier installer: five projections match, installer, selected mise tools and Dependabot admission match")
 
 
 if __name__ == "__main__":
