@@ -15,7 +15,7 @@
 # of it is installed when no book has a film (books/*/films/*/film.json; books that site.toml [books].hide
 # hides do not count): there is nothing to render.
 #
-# Caches. The pip cache, Playwright's Chromium, the fetched fonts and the film models are restored and
+# Caches. The APT archives, pip cache, Playwright Chromium, fetched fonts and film models are restored and
 # saved only outside pull-request events (pull_request, pull_request_target, pull_request_review…); a pull
 # request's runs download them from PyPI, the Playwright CDN and GitHub. Not saving is not enough:
 # a pull request's runs execute its own copy of this file, so one push can drop the save gate and
@@ -155,10 +155,35 @@ runs:
         path: ~/.cache/ms-playwright
         key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
 
+    - name: Select the native Ubuntu package cache
+      id: apt
+      if: >-
+        steps.toolchain.outputs.preinstalled != 'true' && runner.os == 'Linux' &&
+        !startsWith(github.event_name, 'pull_request') &&
+        (inputs.browsers == 'true' || inputs.fonts == 'true' || steps.films.outputs.install == 'true')
+      shell: bash
+      run: |
+        # The runner image determines which dependencies apt still needs to fetch.
+        if [[ -n "${ImageOS:-}" && -n "${ImageVersion:-}" ]]; then
+          mkdir -p "$RUNNER_TEMP/tbook-apt"
+          echo "archives=$RUNNER_TEMP/tbook-apt" >> "$GITHUB_OUTPUT"
+          echo "image=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Restore native Ubuntu packages
+      id: apt-cache
+      if: steps.toolchain.outputs.preinstalled != 'true' && steps.apt.outputs.image != '' && !startsWith(github.event_name, 'pull_request')
+      uses: actions/cache/restore@v6
+      with:
+        path: ${{ runner.temp }}/tbook-apt/*.deb
+        key: apt-${{ steps.apt.outputs.image }}-${{ runner.arch }}-b${{ inputs.browsers }}-f${{ inputs.fonts }}-m${{ steps.films.outputs.install }}-${{ hashFiles('.github/actions/setup/action.yml', 'package-lock.json') }}
+
     - name: Install Chromium for Playwright
       id: chromium
       if: steps.toolchain.outputs.preinstalled != 'true' && (inputs.browsers == 'true')
       shell: bash
+      env:
+        APT_ARCHIVES: ${{ steps.apt.outputs.archives }}
       run: |
         if [[ "$RUNNER_OS" != Linux ]]; then
           npx playwright install --with-deps chromium
@@ -174,6 +199,9 @@ runs:
         Acquire::http::Timeout "30";
         Acquire::https::Timeout "30";
         APT_CONFIG
+        if [[ -n "$APT_ARCHIVES" ]]; then
+          printf 'Dir::Cache::archives "%s";\nBinary::apt-get::APT::Keep-Downloaded-Packages "true";\n' "$APT_ARCHIVES" | sudo tee -a "$apt_config" >/dev/null
+        fi
         timeout --kill-after=15s 8m npx playwright install --with-deps chromium
 
     - name: Save Playwright browsers
@@ -200,6 +228,7 @@ runs:
       if: steps.toolchain.outputs.preinstalled != 'true' && (inputs.fonts == 'true' || steps.films.outputs.install == 'true')
       shell: bash
       env:
+        APT_ARCHIVES: ${{ steps.apt.outputs.archives }}
         FONTS: ${{ inputs.fonts }}
         FILMS: ${{ steps.films.outputs.install }}
         APT_INDEX_READY: ${{ runner.os == 'Linux' && steps.chromium.outcome == 'success' }}
@@ -218,12 +247,24 @@ runs:
           packages+=(ffmpeg fonts-dejavu-core fonts-freefont-ttf)
         fi
         apt_options=(-o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
+        if [[ -n "$APT_ARCHIVES" ]]; then
+          apt_options+=(-o "Dir::Cache::archives=$APT_ARCHIVES" -o APT::Keep-Downloaded-Packages=true)
+        fi
         # On Linux, Playwright's --with-deps has already refreshed the package lists.
         if [[ "$APT_INDEX_READY" != true ]]; then
           sudo timeout --kill-after=15s 8m apt-get "${apt_options[@]}" update -qq
         fi
         sudo timeout --kill-after=15s 8m apt-get "${apt_options[@]}" install -y -qq --no-install-recommends "${packages[@]}"
         fc-cache -f >/dev/null
+
+    - name: Save native Ubuntu packages
+      if: >-
+        steps.toolchain.outputs.preinstalled != 'true' && steps.apt.outputs.image != '' &&
+        steps.apt-cache.outputs.cache-hit != 'true' && !startsWith(github.event_name, 'pull_request')
+      uses: actions/cache/save@v6
+      with:
+        path: ${{ runner.temp }}/tbook-apt/*.deb
+        key: ${{ steps.apt-cache.outputs.cache-primary-key }}
 
     - name: Restore fetched fonts
       id: fonts-cache

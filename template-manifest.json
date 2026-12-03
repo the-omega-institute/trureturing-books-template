@@ -272,7 +272,7 @@
       "mode": "100644"
     },
     ".github/actions/setup/action.yml": {
-      "sha256": "9f7ec308853b4be15907fb49201cf3eae4b6e12e9d6e15f99155c82cff4880c6",
+      "sha256": "a2017e38ac5712b45f6809f4971ca0ceb5228e3e79b4083a4858b64059540944",
       "mode": "100644"
     },
     ".github/dependabot.yml": {
@@ -368,7 +368,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "c98528eb0e16fb99b49bcd1739c2c10ff7f817f2644215daea76a4499074705e",
+      "sha256": "b9105011c10a5d1488e945099009504ecbe39176105f05b6593c1ba59bf0eba2",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -1464,7 +1464,7 @@
       "mode": "100644"
     },
     "tools/tests/test_verification.py": {
-      "sha256": "9301de9bf65c8c666ad1953fb40c7dd6ea8e233d17c02c00b4e76662b5fe3591",
+      "sha256": "c97214fc02b7f290e5b71149a0b338d80e28a9fc77cbd5a0174ad5a8d7731c96",
       "mode": "100644"
     },
     "tools/tests/test_viz.py": {
