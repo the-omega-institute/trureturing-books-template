@@ -24,13 +24,13 @@ runs:
     - id: judge-cost
       uses: chrono-harness/chrono-harness-judge-cost@231362a510db34f73c5261991b944ba8f0640320
     - id: judge-filemap
-      uses: chrono-harness/chrono-harness-judge-filemap@3a71b4dac97409b1bcf3df5f10bc0efed7ca3fd2
+      uses: chrono-harness/chrono-harness-judge-filemap@0e4828ba54555f58c5a98d9a0aec0af4ac80b6e1
     - id: judge-mixed
       uses: chrono-harness/chrono-harness-judge-mixed@9ef8b1f4c6be6a5b5b44ccebbc34d2869786002a
     - id: judge-projects
       uses: chrono-harness/chrono-harness-judge-projects@67e5a4dcdcc0ee7b4183e80a10c90d4b7f38359d
     - id: judge-registration
-      uses: chrono-harness/chrono-harness-judge-registration@0bfefad3830aafc9697dcc20221bb0b2ada20da3
+      uses: chrono-harness/chrono-harness-judge-registration@ffc743f7708b515eb86d87bf7701d71a4ff8b942
     - id: judge-routes
       uses: chrono-harness/chrono-harness-judge-routes@27876a5fabef78037bc07ae7c6dd72d23b2cc76e
     - id: judge-workflow
