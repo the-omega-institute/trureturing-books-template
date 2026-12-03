@@ -279,6 +279,7 @@ jobs:
             .github/workflows/check.yml .github/actions/harness-tools \
             .config/mise mise.toml .mise.toml \
             .chrono-harness/install-tools.sh .chrono-harness/setup.sh \
+            .chrono-harness/ci/bootstrap.sh .chrono-harness/config.json .chrono-harness/config-macos-aarch64.json \
             .chrono-harness/check-template-host.sh .chrono-harness/setup-check-retention.sh \
             .chrono-harness/template-answers.yml .chrono-harness/pr-policy.json \
             .chrono-harness/rules.json AGENTS.md CLAUDE.md; then

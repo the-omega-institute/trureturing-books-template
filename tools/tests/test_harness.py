@@ -154,7 +154,8 @@ git() {
             self.assertEqual(run(), (0, "required=false"))
             for path in (".github/actions/harness-tools/action.yml", ".chrono-harness/install-tools.sh",
                          ".chrono-harness/check-template-host.sh", ".github/workflows/check.yml",
-                         ".config/mise/conf.d/chrono-harness.toml"):
+                         ".config/mise/conf.d/chrono-harness.toml", ".chrono-harness/ci/bootstrap.sh",
+                         ".chrono-harness/config.json", ".chrono-harness/config-macos-aarch64.json"):
                 with self.subTest(path=path):
                     self.assertEqual(run(path=path), (0, "required=true"))
             self.assertEqual(run("push"), (0, "required=false"))
