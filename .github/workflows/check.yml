@@ -59,14 +59,15 @@ jobs:
           printf '%s\n' "merge-sha=$merge_sha" "base-sha=$base_sha" >> "$GITHUB_OUTPUT"
   setup:
     needs: resolve
-    if: ${{ !cancelled() && needs.resolve.outputs.template-release != 'true' }}
-    name: ${{ matrix.runner == 'ubuntu-24.04' && (github.event_name != 'push' && 'Harness setup' || 'Push setup') || 'macOS setup' }}
-    runs-on: ${{ matrix.runner }}
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [ubuntu-24.04, macos-15]
-    steps:
+    if: >-
+      !cancelled() && needs.resolve.outputs.template-release != 'true' &&
+      (github.event_name != 'push' || (!github.event.deleted &&
+       (github.ref_type == 'tag' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch))))
+    name: ${{ github.event_name != 'push' && 'Harness setup' || 'Push setup' }}
+    runs-on: ubuntu-24.04
+    outputs:
+      macos: ${{ steps.platform.outputs.required }}
+    steps: &install
       - name: Require a resolved merge tree for a manual rerun
         if: github.event_name == 'workflow_dispatch'
         shell: bash
@@ -235,6 +236,7 @@ jobs:
                   raise SystemExit(f"{name}: unexpected versions {fixed[name]}, {versions[name]}")
               print(name, versions[name])
       - name: Check the book FILEMAP for this change
+        if: runner.os == 'Linux'
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           BEFORE: ${{ github.event.before }}
@@ -254,3 +256,41 @@ jobs:
             base=$(git merge-base HEAD "origin/$DEFAULT_BRANCH")
           fi
           mise run harness-check --ci --base "$base" --head "$head"
+      - name: Select macOS installation
+        id: platform
+        if: runner.os == 'Linux'
+        env:
+          BEFORE: ${{ github.event.before }}
+        shell: bash
+        run: |
+          required=true
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            base="$GITHUB_SHA^1"
+          elif [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_TYPE" == branch && -n "$BEFORE" && ! "$BEFORE" =~ ^0+$ ]]; then
+            base="$BEFORE"
+          else
+            # First installation, release tags and explicit recovery exercise both platforms.
+            echo 'required=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if git diff --quiet --no-renames "$base" "$GITHUB_SHA" -- \
+            .github/workflows/check.yml .github/actions/harness-tools \
+            .config/mise mise.toml .mise.toml \
+            .chrono-harness/install-tools.sh .chrono-harness/setup.sh \
+            .chrono-harness/check-template-host.sh .chrono-harness/setup-check-retention.sh \
+            .chrono-harness/template-answers.yml .chrono-harness/pr-policy.json \
+            .chrono-harness/rules.json AGENTS.md CLAUDE.md; then
+            required=false
+          else
+            status=$?
+            [[ "$status" == 1 ]] || exit "$status"
+          fi
+          echo "required=$required" >> "$GITHUB_OUTPUT"
+
+  macos:
+    name: macOS setup
+    needs: [resolve, setup]
+    if: ${{ !cancelled() && needs.setup.result == 'success' && needs.setup.outputs.macos == 'true' }}
+    runs-on: macos-15
+    steps: *install
