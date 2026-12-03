@@ -84,7 +84,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/check-copier.py": {
-      "sha256": "e7dcea4efba522a99175463f0ec968a8ccd9294ef202b34c30ab772302e79af8",
+      "sha256": "e29ac5f43772ce3170cc3ca50490c6c1f8dd98321a8866cc4a87b18339c926dd",
       "mode": "100644"
     },
     ".chrono-harness/verification/check.sh": {
