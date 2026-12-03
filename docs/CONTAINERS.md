@@ -19,6 +19,12 @@ ghcr.io/the-omega-institute/trureturing-books-toolchain:sha-<完整提交 SHA>
 
 默认分支更新 `latest`，容器集成检查通过后将镜像摘要登记在按 Git 输入内容生成的 `inputs-…` 标签下。版本 tag 读取相同输入的已验证摘要，直接为它添加同名镜像标签和提交标签。若该输入刚合入主干，发布等待对应的镜像验证完成。PR 只在镜像输入变化时构建和验证。下游仓库不运行镜像发布工作流。首次发布后需把 GHCR 包设为公开，使其他书库及 fork PR 可以匿名拉取；不要把私有包的令牌写进工作流。生产 CI 使用工作流摘要中的 `@sha256:…` 固定镜像，不跟随 `latest`。
 
+### 更新 Linux 判官使用的镜像
+
+模板维护者修改出版依赖时，在包含新依赖的模板工作分支运行已有的 `Toolchain image` 工作流（`workflow_dispatch`）。确认镜像构建、断网测试、示例书构建和 `Use the preinstalled image in Actions` 全部成功。从该次工作流摘要复制带 `@sha256:` 的镜像地址。工作分支的发布标签包含其完整提交 SHA。
+
+将镜像地址加一个换行写入 `.chrono-harness/ci/book-runtime-image`。用 `sha256sum .chrono-harness/ci/book-runtime-image` 计算文件摘要，更新 `.chrono-harness/config-linux-x86_64.json` 中 `book-runtime-pin` 的 `sha256`，然后运行 `./tbook template manifest`。在同一 PR 中交付依赖、镜像地址和登记。下游通过模板更新取得这组文件。运行时，镜像内的 `prepare.py` 会核对当前书库的依赖清单，发现不匹配会在运行测试前报出文件名。
+
 ## 本地运行
 
 在干净的书库 checkout 中运行（把镜像替换为已发布的摘要）：

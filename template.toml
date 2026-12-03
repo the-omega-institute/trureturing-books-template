@@ -27,7 +27,12 @@ paths = [
   ".chrono-harness/FILEMAP.json",
   ".chrono-harness/ci/",
   ".chrono-harness/config.json",
+  ".chrono-harness/config-linux-x86_64.json",
+  ".chrono-harness/config-macos-aarch64.json",
+  # 升级时按旧清单处理已改为按平台分发的判官登记。
   ".chrono-harness/judges.json",
+  ".chrono-harness/judges-linux-x86_64.json",
+  ".chrono-harness/judges-macos-aarch64.json",
   ".chrono-harness/projects.json",
   ".chrono-harness/workflow.json",
   ".chrono-harness/worktree.json",
