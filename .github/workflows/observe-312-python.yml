@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: books
-          ref: dbd09fce5e3c2f81b1469f58b7a0ff543937aba8
+          ref: a9a6cf170acc97d17a4051fad23cebbe94b63027
           fetch-depth: 0
           persist-credentials: false
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
@@ -30,13 +30,12 @@ jobs:
           sh .chrono-harness/ci/bootstrap.sh
           python3 -m venv .venv
           .venv/bin/python -m pip install -r requirements.txt
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --no-audit --no-fund
-          ./node_modules/.bin/playwright install chromium
-      - name: Run four registered native plans and reject changed Python inputs
+      - name: Run the registered native setup projection on this same candidate
         working-directory: books
         env:
           RUSTUP_TOOLCHAIN: 1.100.0-aarch64-apple-darwin
-        run: python3 ../observation/.github/accept-312-selected.py
+        run: |
+          python3 ../observation/.github/run-native-setup.py
       - name: Check native capture, pair and compose against changed required bytes
         if: ${{ !cancelled() }}
         working-directory: books
