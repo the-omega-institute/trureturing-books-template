@@ -1272,7 +1272,7 @@
     "tool": "git"
   },
   "input_closure": {
-    "status": "complete",
+    "status": "incomplete",
     "unresolved": [],
     "bindings": [
       {

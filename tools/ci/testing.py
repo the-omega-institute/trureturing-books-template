@@ -288,7 +288,7 @@ def local(args):
         if browser:
             subprocess.run(["./node_modules/.bin/playwright", "install", "--with-deps", "chromium"],
                            cwd=root, check=True)
-    if os.environ.get("TBOOK_MACOS_REGISTERED") == "1" and sys.platform == "darwin":
+    if sys.platform == "darwin" and os.environ.pop("TBOOK_MACOS_REGISTERED", None) == "1":
         import runpy
         runtime = runpy.run_path(str(root / ".chrono-harness/verification/macos-book-runtime.py"))
         runtime["verify_selected"](python_tests=selected["unit_tests"], browser_tests=bool(browser_tests),

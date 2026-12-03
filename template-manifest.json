@@ -40,7 +40,7 @@
       "mode": "100644"
     },
     ".chrono-harness/config-macos-aarch64.json": {
-      "sha256": "00bc9108ee61f6ddf548f9f67960c037e970f63063a8a2cdfab09159645d4ee7",
+      "sha256": "9731672bd02a0ebee46c5a64cbc27fd8625c013b7bed14522a96f86ddd993246",
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
@@ -1012,7 +1012,7 @@
       "mode": "100644"
     },
     "tools/ci/testing.py": {
-      "sha256": "0ce91fa26bd5f888bd73f47685b88291716d6ac9c99f93837171b83b502e8ee1",
+      "sha256": "7ba90dc618420942cfe26c879db3971c877d2897a52b538bfffd49c86a4d568c",
       "mode": "100644"
     },
     "tools/ci/tool_releases.py": {
@@ -1464,7 +1464,7 @@
       "mode": "100644"
     },
     "tools/tests/test_harness.py": {
-      "sha256": "fbfe16c6a4983a436da3f91a24c6f608b9348db4c9fec7eeb3c72656e8a2a16b",
+      "sha256": "8b2eb32514b05e11106d2f4d88f41e896663b766b35a04601095cd4f653fe4ca",
       "mode": "100644"
     },
     "tools/tests/test_heading_checks.py": {

@@ -62,7 +62,7 @@ class ProofRuntimeTests(unittest.TestCase):
         runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/macos-runtime.py"))
         verify = runtime["verify"]
         with tempfile.TemporaryDirectory() as directory, patch.dict(verify.__globals__, shared_cache=lambda: "apple-15"):
-            root = Path(directory)
+            root = Path(directory).resolve()
             library = root / "enum.py"
             library.write_bytes(b"registered source")
             expected = hashlib.sha256(b"enum.py\0" + hashlib.sha256(library.read_bytes()).digest()).hexdigest()
