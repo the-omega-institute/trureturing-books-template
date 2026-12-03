@@ -91,7 +91,7 @@
         "id": "installed-registration",
         "location": ".chrono-harness/bin/chrono-judge-registration",
         "presence": "present",
-        "sha256": "ebd6bfdc63952bd2582345f5b99513234aaaa4ef731e65243c51032d6669706d"
+        "sha256": "b4f5c9e8ba0e281b4d2d28ac680c42c052ccc5359f49b353f491924b92830aa0"
       },
       {
         "id": "installed-filemap",
@@ -454,7 +454,12 @@
   "input_closure": {
     "status": "incomplete",
     "unresolved": [
-      "Book tests also use their selected Python environment and packages, Node packages and browser, publishing binaries and fonts. The proof compiler consumes Rust libraries, the linker and host SDK beyond the verified Verus installation."
+      "The selected tbook suite can use the Python environment, Node packages, Chromium, publishing binaries and fonts. Its suite-specific runtime inputs are not yet bound.",
+      "The fresh Copier environment resolves transitive wheels from PyPI at execution time.",
+      "The template command starts through the selected tbook Python environment.",
+      "The native linker and host SDK inputs for the setup proof are not fully bound.",
+      "The native linker and host SDK inputs for the publishing proof are not fully bound.",
+      "The native linker and host SDK inputs for the inventory proof are not fully bound."
     ],
     "bindings": [
       {
@@ -680,7 +685,10 @@
           "tool:bash",
           "environment:TBOOK_PYTHON",
           "environment:PANDOC",
-          "environment:PLAYWRIGHT_BROWSERS_PATH"
+          "environment:PLAYWRIGHT_BROWSERS_PATH",
+          "tool:git",
+          "environment:GITHUB_REPOSITORY",
+          "environment:PATH"
         ]
       },
       {
@@ -690,7 +698,14 @@
         "inputs": [
           "tool:python3",
           "tool:bash",
-          "environment:TBOOK_PYTHON"
+          "environment:TBOOK_PYTHON",
+          "tool:node",
+          "tool:mise",
+          "environment:PANDOC",
+          "environment:PLAYWRIGHT_BROWSERS_PATH",
+          "tool:git",
+          "environment:GITHUB_REPOSITORY",
+          "environment:PATH"
         ]
       },
       {
@@ -791,7 +806,333 @@
           "environment:TMPDIR"
         ]
       }
-    ]
+    ],
+    "scope": "selected-tests",
+    "coverage": {
+      "schema": "chrono-input-coverage/v1",
+      "required": [
+        {
+          "consumer": "judge:registration",
+          "domains": [
+            "execute-registration"
+          ]
+        },
+        {
+          "consumer": "judge:filemap",
+          "domains": [
+            "execute-filemap"
+          ]
+        },
+        {
+          "consumer": "judge:projects",
+          "domains": [
+            "execute-projects"
+          ]
+        },
+        {
+          "consumer": "judge:routes",
+          "domains": [
+            "execute-routes"
+          ]
+        },
+        {
+          "consumer": "judge:cost",
+          "domains": [
+            "execute-cost"
+          ]
+        },
+        {
+          "consumer": "judge:mixed",
+          "domains": [
+            "execute-mixed"
+          ]
+        },
+        {
+          "consumer": "judge:workflow",
+          "domains": [
+            "execute-workflow"
+          ]
+        },
+        {
+          "consumer": "operation:validate.delta",
+          "domains": [
+            "canonical-check"
+          ]
+        },
+        {
+          "consumer": "operation:prepare.check.local",
+          "domains": [
+            "local-input-acquisition"
+          ]
+        },
+        {
+          "consumer": "operation:prepare.check.ci",
+          "domains": [
+            "ci-input-acquisition"
+          ]
+        },
+        {
+          "consumer": "test:setup-proof",
+          "domains": [
+            "setup-proof-toolchain",
+            "setup-proof-mac-link",
+            "execution-environment"
+          ]
+        },
+        {
+          "consumer": "test:harness-projections",
+          "domains": [
+            "harness-projections-toolchain",
+            "harness-projections-mac-link",
+            "execution-environment"
+          ]
+        },
+        {
+          "consumer": "test:filemap-inventory",
+          "domains": [
+            "filemap-inventory-toolchain",
+            "filemap-inventory-mac-link",
+            "execution-environment"
+          ]
+        },
+        {
+          "consumer": "test:tbook",
+          "domains": [
+            "tbook-runtime",
+            "execution-environment"
+          ]
+        },
+        {
+          "consumer": "test:template-manifest",
+          "domains": [
+            "template-manifest-runtime",
+            "execution-environment"
+          ]
+        },
+        {
+          "consumer": "test:copier-install",
+          "domains": [
+            "copier-install-toolchain",
+            "execution-environment"
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "consumer": "judge:registration",
+          "domain": "execute-registration",
+          "state": "bound",
+          "bindings": [
+            "execute-registration"
+          ],
+          "reason": "installed-judge-executable"
+        },
+        {
+          "consumer": "judge:filemap",
+          "domain": "execute-filemap",
+          "state": "bound",
+          "bindings": [
+            "execute-filemap"
+          ],
+          "reason": "installed-judge-executable"
+        },
+        {
+          "consumer": "judge:projects",
+          "domain": "execute-projects",
+          "state": "bound",
+          "bindings": [
+            "execute-projects"
+          ],
+          "reason": "installed-judge-executable"
+        },
+        {
+          "consumer": "judge:routes",
+          "domain": "execute-routes",
+          "state": "bound",
+          "bindings": [
+            "execute-routes"
+          ],
+          "reason": "installed-judge-executable"
+        },
+        {
+          "consumer": "judge:cost",
+          "domain": "execute-cost",
+          "state": "bound",
+          "bindings": [
+            "execute-cost"
+          ],
+          "reason": "installed-judge-executable"
+        },
+        {
+          "consumer": "judge:mixed",
+          "domain": "execute-mixed",
+          "state": "bound",
+          "bindings": [
+            "execute-mixed"
+          ],
+          "reason": "installed-judge-executable"
+        },
+        {
+          "consumer": "judge:workflow",
+          "domain": "execute-workflow",
+          "state": "bound",
+          "bindings": [
+            "execute-workflow"
+          ],
+          "reason": "installed-judge-executable"
+        },
+        {
+          "consumer": "operation:validate.delta",
+          "domain": "canonical-check",
+          "state": "bound",
+          "bindings": [
+            "canonical-check"
+          ],
+          "reason": "canonical-check-runner"
+        },
+        {
+          "consumer": "operation:prepare.check.local",
+          "domain": "local-input-acquisition",
+          "state": "bound",
+          "bindings": [
+            "local-input-acquisition"
+          ],
+          "reason": "worktree-input-acquisition"
+        },
+        {
+          "consumer": "operation:prepare.check.ci",
+          "domain": "ci-input-acquisition",
+          "state": "bound",
+          "bindings": [
+            "ci-input-acquisition"
+          ],
+          "reason": "github-event-input-acquisition"
+        },
+        {
+          "consumer": "test:setup-proof",
+          "domain": "setup-proof-toolchain",
+          "state": "bound",
+          "bindings": [
+            "setup-proof-toolchain"
+          ],
+          "reason": "verus-library-verification"
+        },
+        {
+          "consumer": "test:harness-projections",
+          "domain": "harness-projections-toolchain",
+          "state": "bound",
+          "bindings": [
+            "harness-projections-toolchain"
+          ],
+          "reason": "verus-library-verification"
+        },
+        {
+          "consumer": "test:filemap-inventory",
+          "domain": "filemap-inventory-toolchain",
+          "state": "bound",
+          "bindings": [
+            "filemap-inventory-toolchain"
+          ],
+          "reason": "verus-library-verification"
+        },
+        {
+          "consumer": "test:tbook",
+          "domain": "tbook-runtime",
+          "state": "bound",
+          "bindings": [
+            "tbook-runtime"
+          ],
+          "reason": "publication-test-tools"
+        },
+        {
+          "consumer": "test:template-manifest",
+          "domain": "template-manifest-runtime",
+          "state": "bound",
+          "bindings": [
+            "template-manifest-runtime"
+          ],
+          "reason": "publication-test-tools"
+        },
+        {
+          "consumer": "test:setup-proof",
+          "domain": "setup-proof-mac-link",
+          "state": "bound",
+          "bindings": [
+            "setup-proof-mac-link"
+          ],
+          "reason": "native-projection-link-inputs"
+        },
+        {
+          "consumer": "test:harness-projections",
+          "domain": "harness-projections-mac-link",
+          "state": "bound",
+          "bindings": [
+            "harness-projections-mac-link"
+          ],
+          "reason": "native-projection-link-inputs"
+        },
+        {
+          "consumer": "test:filemap-inventory",
+          "domain": "filemap-inventory-mac-link",
+          "state": "bound",
+          "bindings": [
+            "filemap-inventory-mac-link"
+          ],
+          "reason": "native-projection-link-inputs"
+        },
+        {
+          "consumer": "test:copier-install",
+          "domain": "copier-install-toolchain",
+          "state": "bound",
+          "bindings": [
+            "copier-install-toolchain"
+          ],
+          "reason": "copier-install-replay"
+        },
+        {
+          "consumer": "test:tbook",
+          "domain": "execution-environment",
+          "state": "unresolved",
+          "bindings": [],
+          "reason": "The selected tbook suite can use the Python environment, Node packages, Chromium, publishing binaries and fonts. Its suite-specific runtime inputs are not yet bound."
+        },
+        {
+          "consumer": "test:copier-install",
+          "domain": "execution-environment",
+          "state": "unresolved",
+          "bindings": [],
+          "reason": "The fresh Copier environment resolves transitive wheels from PyPI at execution time."
+        },
+        {
+          "consumer": "test:template-manifest",
+          "domain": "execution-environment",
+          "state": "unresolved",
+          "bindings": [],
+          "reason": "The template command starts through the selected tbook Python environment."
+        },
+        {
+          "consumer": "test:setup-proof",
+          "domain": "execution-environment",
+          "state": "unresolved",
+          "bindings": [],
+          "reason": "The native linker and host SDK inputs for the setup proof are not fully bound."
+        },
+        {
+          "consumer": "test:harness-projections",
+          "domain": "execution-environment",
+          "state": "unresolved",
+          "bindings": [],
+          "reason": "The native linker and host SDK inputs for the publishing proof are not fully bound."
+        },
+        {
+          "consumer": "test:filemap-inventory",
+          "domain": "execution-environment",
+          "state": "unresolved",
+          "bindings": [],
+          "reason": "The native linker and host SDK inputs for the inventory proof are not fully bound."
+        }
+      ]
+    }
   },
   "tools": [
     {
@@ -828,7 +1169,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-judge-registration 0.1.27"
+      "expected_version": "chrono-judge-registration 0.1.28"
     },
     {
       "id": "chrono-judge-mixed",

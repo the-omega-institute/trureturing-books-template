@@ -92,7 +92,7 @@
         "id": "installed-registration",
         "location": ".chrono-harness/bin/chrono-judge-registration",
         "presence": "present",
-        "sha256": "bc22796e9914543db924e88cc6793f16f69b66ad6ed441d22d0a2fdbb997fbec"
+        "sha256": "bea4acc367e5189bfbb17d980f657dd8030eb2cdcc5856557f657ee0e9e4c414"
       },
       {
         "id": "installed-filemap",
@@ -605,6 +605,18 @@
         "location": "/usr/lib/x86_64-linux-gnu/crtn.o",
         "presence": "present",
         "sha256": "a2266079f95b84ccc2162ebbf279bcd78858a748aa1882e0bdb912316c76a58f"
+      },
+      {
+        "id": "book-docker-client",
+        "location": "/usr/bin/docker",
+        "presence": "present",
+        "sha256": "6435ff9214bf8e0931078fb0980809728cac0a54a526d4f28a26d3e48132b58d"
+      },
+      {
+        "id": "book-runtime-pin",
+        "location": ".chrono-harness/ci/book-runtime-image",
+        "presence": "present",
+        "sha256": "ad4167873227983fe5cd21f4fe8824767b5c03823dba8f2c3a871ef61a496695"
       }
     ],
     "credential_environment": [
@@ -617,7 +629,10 @@
   "input_closure": {
     "status": "incomplete",
     "unresolved": [
-      "Book tests also use their selected Python environment and packages, Node packages and browser, publishing binaries and fonts. The proof compiler consumes Rust libraries, the linker and host SDK beyond the verified Verus installation."
+      "The fresh Copier environment resolves transitive wheels from PyPI at execution time.",
+      "The native linker and host SDK inputs for the setup proof are not fully bound.",
+      "The native linker and host SDK inputs for the publishing proof are not fully bound.",
+      "The native linker and host SDK inputs for the inventory proof are not fully bound."
     ],
     "bindings": [
       {
@@ -837,25 +852,27 @@
       {
         "id": "tbook-runtime",
         "consumer": "test:tbook",
-        "kind": "publication-test-tools",
+        "kind": "fixed-book-command-launcher",
         "inputs": [
-          "tool:python3",
-          "tool:node",
+          "tool:git",
           "tool:mise",
-          "tool:bash",
-          "environment:TBOOK_PYTHON",
-          "environment:PANDOC",
-          "environment:PLAYWRIGHT_BROWSERS_PATH"
+          "tool:python3",
+          "environment:GITHUB_REPOSITORY",
+          "environment:PATH",
+          "environment:TMPDIR"
         ]
       },
       {
         "id": "template-manifest-runtime",
         "consumer": "test:template-manifest",
-        "kind": "publication-test-tools",
+        "kind": "fixed-book-command-launcher",
         "inputs": [
+          "tool:git",
+          "tool:mise",
           "tool:python3",
-          "tool:bash",
-          "environment:TBOOK_PYTHON"
+          "environment:GITHUB_REPOSITORY",
+          "environment:PATH",
+          "environment:TMPDIR"
         ]
       },
       {
@@ -945,7 +962,10 @@
           "input:proof-link-libc-nonshared-a",
           "input:proof-link-ld-linux-x86-64-so-2",
           "input:proof-link-crtends-o",
-          "input:proof-link-crtn-o"
+          "input:proof-link-crtn-o",
+          "tool:node",
+          "tool:python3",
+          "tool:git"
         ]
       },
       {
@@ -990,7 +1010,11 @@
           "input:proof-link-libc-nonshared-a",
           "input:proof-link-ld-linux-x86-64-so-2",
           "input:proof-link-crtends-o",
-          "input:proof-link-crtn-o"
+          "input:proof-link-crtn-o",
+          "tool:bash",
+          "tool:node",
+          "tool:python3",
+          "tool:git"
         ]
       },
       {
@@ -1012,8 +1036,358 @@
           "environment:TBOOK_PYTHON",
           "environment:TMPDIR"
         ]
+      },
+      {
+        "id": "book-image-runtime",
+        "consumer": "test:tbook",
+        "kind": "immutable-publishing-image",
+        "inputs": [
+          "tool:docker",
+          "input:book-docker-client",
+          "input:book-runtime-pin"
+        ]
+      },
+      {
+        "id": "manifest-image-runtime",
+        "consumer": "test:template-manifest",
+        "kind": "immutable-publishing-image",
+        "inputs": [
+          "tool:docker",
+          "input:book-docker-client",
+          "input:book-runtime-pin"
+        ]
       }
-    ]
+    ],
+    "scope": "selected-tests",
+    "coverage": {
+      "schema": "chrono-input-coverage/v1",
+      "required": [
+        {
+          "consumer": "judge:registration",
+          "domains": [
+            "execute-registration"
+          ]
+        },
+        {
+          "consumer": "judge:filemap",
+          "domains": [
+            "execute-filemap"
+          ]
+        },
+        {
+          "consumer": "judge:projects",
+          "domains": [
+            "execute-projects"
+          ]
+        },
+        {
+          "consumer": "judge:routes",
+          "domains": [
+            "execute-routes"
+          ]
+        },
+        {
+          "consumer": "judge:cost",
+          "domains": [
+            "execute-cost"
+          ]
+        },
+        {
+          "consumer": "judge:mixed",
+          "domains": [
+            "execute-mixed"
+          ]
+        },
+        {
+          "consumer": "judge:workflow",
+          "domains": [
+            "execute-workflow"
+          ]
+        },
+        {
+          "consumer": "operation:validate.delta",
+          "domains": [
+            "canonical-check"
+          ]
+        },
+        {
+          "consumer": "operation:prepare.check.local",
+          "domains": [
+            "local-input-acquisition"
+          ]
+        },
+        {
+          "consumer": "operation:prepare.check.ci",
+          "domains": [
+            "ci-input-acquisition"
+          ]
+        },
+        {
+          "consumer": "test:setup-proof",
+          "domains": [
+            "setup-proof-toolchain",
+            "setup-proof-linux-link",
+            "execution-environment"
+          ]
+        },
+        {
+          "consumer": "test:harness-projections",
+          "domains": [
+            "harness-projections-toolchain",
+            "harness-projections-linux-link",
+            "execution-environment"
+          ]
+        },
+        {
+          "consumer": "test:filemap-inventory",
+          "domains": [
+            "filemap-inventory-toolchain",
+            "filemap-inventory-linux-link",
+            "execution-environment"
+          ]
+        },
+        {
+          "consumer": "test:tbook",
+          "domains": [
+            "tbook-runtime",
+            "execution-environment"
+          ]
+        },
+        {
+          "consumer": "test:template-manifest",
+          "domains": [
+            "template-manifest-runtime",
+            "execution-environment"
+          ]
+        },
+        {
+          "consumer": "test:copier-install",
+          "domains": [
+            "copier-install-toolchain",
+            "execution-environment"
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "consumer": "judge:registration",
+          "domain": "execute-registration",
+          "state": "bound",
+          "bindings": [
+            "execute-registration"
+          ],
+          "reason": "installed-judge-executable"
+        },
+        {
+          "consumer": "judge:filemap",
+          "domain": "execute-filemap",
+          "state": "bound",
+          "bindings": [
+            "execute-filemap"
+          ],
+          "reason": "installed-judge-executable"
+        },
+        {
+          "consumer": "judge:projects",
+          "domain": "execute-projects",
+          "state": "bound",
+          "bindings": [
+            "execute-projects"
+          ],
+          "reason": "installed-judge-executable"
+        },
+        {
+          "consumer": "judge:routes",
+          "domain": "execute-routes",
+          "state": "bound",
+          "bindings": [
+            "execute-routes"
+          ],
+          "reason": "installed-judge-executable"
+        },
+        {
+          "consumer": "judge:cost",
+          "domain": "execute-cost",
+          "state": "bound",
+          "bindings": [
+            "execute-cost"
+          ],
+          "reason": "installed-judge-executable"
+        },
+        {
+          "consumer": "judge:mixed",
+          "domain": "execute-mixed",
+          "state": "bound",
+          "bindings": [
+            "execute-mixed"
+          ],
+          "reason": "installed-judge-executable"
+        },
+        {
+          "consumer": "judge:workflow",
+          "domain": "execute-workflow",
+          "state": "bound",
+          "bindings": [
+            "execute-workflow"
+          ],
+          "reason": "installed-judge-executable"
+        },
+        {
+          "consumer": "operation:validate.delta",
+          "domain": "canonical-check",
+          "state": "bound",
+          "bindings": [
+            "canonical-check"
+          ],
+          "reason": "canonical-check-runner"
+        },
+        {
+          "consumer": "operation:prepare.check.local",
+          "domain": "local-input-acquisition",
+          "state": "bound",
+          "bindings": [
+            "local-input-acquisition"
+          ],
+          "reason": "worktree-input-acquisition"
+        },
+        {
+          "consumer": "operation:prepare.check.ci",
+          "domain": "ci-input-acquisition",
+          "state": "bound",
+          "bindings": [
+            "ci-input-acquisition"
+          ],
+          "reason": "github-event-input-acquisition"
+        },
+        {
+          "consumer": "test:setup-proof",
+          "domain": "setup-proof-toolchain",
+          "state": "bound",
+          "bindings": [
+            "setup-proof-toolchain"
+          ],
+          "reason": "verus-library-verification"
+        },
+        {
+          "consumer": "test:harness-projections",
+          "domain": "harness-projections-toolchain",
+          "state": "bound",
+          "bindings": [
+            "harness-projections-toolchain"
+          ],
+          "reason": "verus-library-verification"
+        },
+        {
+          "consumer": "test:filemap-inventory",
+          "domain": "filemap-inventory-toolchain",
+          "state": "bound",
+          "bindings": [
+            "filemap-inventory-toolchain"
+          ],
+          "reason": "verus-library-verification"
+        },
+        {
+          "consumer": "test:tbook",
+          "domain": "tbook-runtime",
+          "state": "bound",
+          "bindings": [
+            "tbook-runtime"
+          ],
+          "reason": "publication-test-tools"
+        },
+        {
+          "consumer": "test:template-manifest",
+          "domain": "template-manifest-runtime",
+          "state": "bound",
+          "bindings": [
+            "template-manifest-runtime"
+          ],
+          "reason": "publication-test-tools"
+        },
+        {
+          "consumer": "test:setup-proof",
+          "domain": "setup-proof-linux-link",
+          "state": "bound",
+          "bindings": [
+            "setup-proof-linux-link"
+          ],
+          "reason": "native-projection-link-inputs"
+        },
+        {
+          "consumer": "test:harness-projections",
+          "domain": "harness-projections-linux-link",
+          "state": "bound",
+          "bindings": [
+            "harness-projections-linux-link"
+          ],
+          "reason": "native-projection-link-inputs"
+        },
+        {
+          "consumer": "test:filemap-inventory",
+          "domain": "filemap-inventory-linux-link",
+          "state": "bound",
+          "bindings": [
+            "filemap-inventory-linux-link"
+          ],
+          "reason": "native-projection-link-inputs"
+        },
+        {
+          "consumer": "test:copier-install",
+          "domain": "copier-install-toolchain",
+          "state": "bound",
+          "bindings": [
+            "copier-install-toolchain"
+          ],
+          "reason": "copier-install-replay"
+        },
+        {
+          "consumer": "test:tbook",
+          "domain": "execution-environment",
+          "state": "bound",
+          "bindings": [
+            "book-image-runtime"
+          ],
+          "reason": "Fixed Docker executable and content-addressed read-only Linux image"
+        },
+        {
+          "consumer": "test:copier-install",
+          "domain": "execution-environment",
+          "state": "unresolved",
+          "bindings": [],
+          "reason": "The fresh Copier environment resolves transitive wheels from PyPI at execution time."
+        },
+        {
+          "consumer": "test:template-manifest",
+          "domain": "execution-environment",
+          "state": "bound",
+          "bindings": [
+            "manifest-image-runtime"
+          ],
+          "reason": "Fixed Docker executable and content-addressed read-only Linux image"
+        },
+        {
+          "consumer": "test:setup-proof",
+          "domain": "execution-environment",
+          "state": "unresolved",
+          "bindings": [],
+          "reason": "The native linker and host SDK inputs for the setup proof are not fully bound."
+        },
+        {
+          "consumer": "test:harness-projections",
+          "domain": "execution-environment",
+          "state": "unresolved",
+          "bindings": [],
+          "reason": "The native linker and host SDK inputs for the publishing proof are not fully bound."
+        },
+        {
+          "consumer": "test:filemap-inventory",
+          "domain": "execution-environment",
+          "state": "unresolved",
+          "bindings": [],
+          "reason": "The native linker and host SDK inputs for the inventory proof are not fully bound."
+        }
+      ]
+    }
   },
   "tools": [
     {
@@ -1050,7 +1424,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-judge-registration 0.1.27"
+      "expected_version": "chrono-judge-registration 0.1.28"
     },
     {
       "id": "chrono-judge-mixed",
@@ -1187,6 +1561,15 @@
         "--version"
       ],
       "expected_version": "v22.23.5"
+    },
+    {
+      "id": "docker",
+      "program": "/usr/bin/docker",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "Docker version 28.0.4, build b8034c0"
     }
   ],
   "semantic_fields": [],

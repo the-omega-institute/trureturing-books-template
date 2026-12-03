@@ -654,41 +654,6 @@
       "to": "operation:prepare.check.ci"
     },
     {
-      "from": "tool:mise",
-      "kind": "test-execution",
-      "to": "test:tbook"
-    },
-    {
-      "from": "tool:bash",
-      "kind": "test-execution",
-      "to": "test:tbook"
-    },
-    {
-      "from": "environment:TBOOK_PYTHON",
-      "kind": "test-execution",
-      "to": "test:tbook"
-    },
-    {
-      "from": "environment:PANDOC",
-      "kind": "test-execution",
-      "to": "test:tbook"
-    },
-    {
-      "from": "environment:PLAYWRIGHT_BROWSERS_PATH",
-      "kind": "test-execution",
-      "to": "test:tbook"
-    },
-    {
-      "from": "tool:bash",
-      "kind": "test-execution",
-      "to": "test:template-manifest"
-    },
-    {
-      "from": "environment:TBOOK_PYTHON",
-      "kind": "test-execution",
-      "to": "test:template-manifest"
-    },
-    {
       "from": "tool:sh",
       "kind": "test-execution",
       "to": "test:copier-install"
@@ -1109,21 +1074,6 @@
       "to": "test:filemap-inventory"
     },
     {
-      "from": "tool:python3",
-      "kind": "test-execution",
-      "to": "test:tbook"
-    },
-    {
-      "from": "tool:node",
-      "kind": "test-execution",
-      "to": "test:tbook"
-    },
-    {
-      "from": "tool:python3",
-      "kind": "test-execution",
-      "to": "test:template-manifest"
-    },
-    {
       "from": "tool:verus",
       "kind": "test-execution",
       "to": "test:copier-install"
@@ -1172,6 +1122,56 @@
       "from": "tool:python3",
       "kind": "test-execution",
       "to": "test:copier-install"
+    },
+    {
+      "from": "environment:GITHUB_REPOSITORY",
+      "kind": "test-execution",
+      "to": "test:tbook"
+    },
+    {
+      "from": "environment:PATH",
+      "kind": "test-execution",
+      "to": "test:tbook"
+    },
+    {
+      "from": "tool:git",
+      "kind": "test-execution",
+      "to": "test:tbook"
+    },
+    {
+      "from": "tool:mise",
+      "kind": "test-execution",
+      "to": "test:tbook"
+    },
+    {
+      "from": "tool:python3",
+      "kind": "test-execution",
+      "to": "test:tbook"
+    },
+    {
+      "from": "environment:GITHUB_REPOSITORY",
+      "kind": "test-execution",
+      "to": "test:template-manifest"
+    },
+    {
+      "from": "environment:PATH",
+      "kind": "test-execution",
+      "to": "test:template-manifest"
+    },
+    {
+      "from": "tool:git",
+      "kind": "test-execution",
+      "to": "test:template-manifest"
+    },
+    {
+      "from": "tool:mise",
+      "kind": "test-execution",
+      "to": "test:template-manifest"
+    },
+    {
+      "from": "tool:python3",
+      "kind": "test-execution",
+      "to": "test:template-manifest"
     }
   ],
   "configuration_edges": {
@@ -1754,6 +1754,81 @@
             "from": "input:proof-link-crtn-o",
             "kind": "test-execution",
             "to": "test:filemap-inventory"
+          },
+          {
+            "from": "environment:TMPDIR",
+            "kind": "test-execution",
+            "to": "test:tbook"
+          },
+          {
+            "from": "input:book-docker-client",
+            "kind": "test-execution",
+            "to": "test:tbook"
+          },
+          {
+            "from": "input:book-runtime-pin",
+            "kind": "test-execution",
+            "to": "test:tbook"
+          },
+          {
+            "from": "tool:docker",
+            "kind": "test-execution",
+            "to": "test:tbook"
+          },
+          {
+            "from": "environment:TMPDIR",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:book-docker-client",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "input:book-runtime-pin",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "tool:docker",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "tool:bash",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "tool:node",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "tool:python3",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "tool:git",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "tool:node",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "tool:python3",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
+          {
+            "from": "tool:git",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
           }
         ]
       },
@@ -2049,6 +2124,56 @@
             "from": "input:rust-libunwind-da52949f5823d29e",
             "kind": "test-execution",
             "to": "test:filemap-inventory"
+          },
+          {
+            "from": "environment:PANDOC",
+            "kind": "test-execution",
+            "to": "test:tbook"
+          },
+          {
+            "from": "environment:PLAYWRIGHT_BROWSERS_PATH",
+            "kind": "test-execution",
+            "to": "test:tbook"
+          },
+          {
+            "from": "environment:TBOOK_PYTHON",
+            "kind": "test-execution",
+            "to": "test:tbook"
+          },
+          {
+            "from": "tool:bash",
+            "kind": "test-execution",
+            "to": "test:tbook"
+          },
+          {
+            "from": "tool:node",
+            "kind": "test-execution",
+            "to": "test:tbook"
+          },
+          {
+            "from": "environment:PANDOC",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "environment:PLAYWRIGHT_BROWSERS_PATH",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "environment:TBOOK_PYTHON",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "tool:bash",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
+          },
+          {
+            "from": "tool:node",
+            "kind": "test-execution",
+            "to": "test:template-manifest"
           }
         ]
       }

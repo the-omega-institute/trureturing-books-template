@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "e66f4e6e77dc1344ec1830aee83444741a66622b881644d8ce155070f3ee4f82",
+      "sha256": "780d4cfe815d6e6c2cdfe112586d0faaf608c8bb49e02ea8edb506ac941305bb",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -36,11 +36,11 @@
       "mode": "100644"
     },
     ".chrono-harness/config-linux-x86_64.json": {
-      "sha256": "1a50fbf17643520d2fec7aa8c7a8ef60f82c1ec524acf4d79b33e5965cd607da",
+      "sha256": "77c75ecad02318089ebee07c62ca2de4c4d335ffbaa7c59de79ed462bdaee70d",
       "mode": "100644"
     },
     ".chrono-harness/config-macos-aarch64.json": {
-      "sha256": "c8a2258a41806cbad214e47f84843f466531e5c1a4f475d5a5e55851a436b0c3",
+      "sha256": "81095e05b86f6efc8fde4fd080d51d1e60776bd082eb5a5330eb671c9c8b9444",
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
@@ -52,11 +52,11 @@
       "mode": "100644"
     },
     ".chrono-harness/judges-linux-x86_64.json": {
-      "sha256": "0cdac0b13dde14171f8920461b46d2a0636563faa7c5344002ca9188e8e0cd0a",
+      "sha256": "0b7510625211ad5fa0b3a3197d3135098594def778138dd02aa05cb34f94b7f8",
       "mode": "100644"
     },
     ".chrono-harness/judges-macos-aarch64.json": {
-      "sha256": "7c61fdbb107a5ebb360116a5b7f36855b1c47bd59087d68f6d5d3c0ed4833db8",
+      "sha256": "5d72db608d5650698cc9b0818c04bfc3b9897fc46c0d4878e98e3e7afb1744b0",
       "mode": "100644"
     },
     ".chrono-harness/pr-policy.json": {
@@ -236,7 +236,7 @@
       "mode": "100644"
     },
     ".config/mise/conf.d/chrono-harness.toml": {
-      "sha256": "23d90a8af56af9765cee18d5d6bf2c62f169fc51a6a46d1432fa4301cd6dc828",
+      "sha256": "eae998eb4af7b8113e81acd24f5c2f4e665cc6dcfa203645e5c066bf9ee722fd",
       "mode": "100644"
     },
     ".config/mise/conf.d/selected-chrono-harness.toml": {
@@ -284,7 +284,7 @@
       "mode": "100644"
     },
     ".github/actions/harness-tools/action.yml": {
-      "sha256": "4352b23b2dbb1e130075500fd092a0fa8096ca404d1da391ed96af0f1b46d781",
+      "sha256": "aa935f8127ca4764c3878c7410d6701f5153eb8b0b149510691ef22a08e3a0ee",
       "mode": "100644"
     },
     ".github/actions/resolve-lock/action.yml": {
