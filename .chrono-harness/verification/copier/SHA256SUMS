@@ -14,6 +14,7 @@ d97c8cd3f019b1e287ef784abcb516564442607ff7b1d1b24a9f67143485abe6  render-tools.j
 bb69c631b7f9b8188369cf8174d7a79a4662019f75aaf9096fe2b7a6da64c9f3  scaffold/.chrono-harness/{%include'render-adapter-directory.jinja'%}/host_adapters.rs.jinja
 5c7bfeb4e5276902fcdf2e3a05c09b039dd8d79051a2e756edb1d8ef76292cc9  scaffold/.chrono-harness/{%include'render-tools.jinja'%}.jinja
 ab53acaa2c58fc76a80db441c341e9e1ac7f2565fe9cfa87f4adacb57c6b5f7e  scaffold/.github/workflows/{% import 'render-selection.jinja' as policy %}{% if policy.enable_auto_merge[not not dependabot_updates, dependabot_auto_merge] %}dependabot-auto-merge.yml{% endif %}.jinja
+fbe3c6cd58a2018995facdd61c220714c94cdb24706d1667fb109bb83dbeff52  selected-chrono-harness.toml.jinja
 5d32d70a1a54575abd6f1b802378ca89983b450ad200d9d4944e7242ddaea88f  tests/check.sh
 911f08fc078a2a67926af54da602e60758154567e83ef3d37f88cc3a9f790e08  tests/test_install.py
 7ba515e4b360bae652cfed57663df92b556da4b47d5645e8b70311b5ee28968c  tool-catalog.jinja
