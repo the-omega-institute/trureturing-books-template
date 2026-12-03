@@ -15,7 +15,7 @@ jobs:
         unit: [book, publication, setup]
     env:
       BASE: b9e254ecf6a1c543a99e4fa14546f6fab435c2d1
-      SOURCE: 1ffd13354dd0f1eac4b7925ded45bbec887fb20d
+      SOURCE: 26544e2535b3e002f6ccd10a90f02c3f587aada6
       PRIOR: fe0d3f1aafd585c53e09c7911bcee7546df06a4a
       UNIT: ${{ matrix.unit }}
     steps:
