@@ -31,7 +31,7 @@ class ExportRequestTests(unittest.TestCase):
               "base": {"ref": "main", "sha": BASE, "repo": repo}, "changed_files": 1}
         env = {"GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REF": "refs/heads/main",
                "GITHUB_REPOSITORY": "owner/books", "GITHUB_SHA": BASE,
-               "GITHUB_WORKFLOW_REF": "owner/books/.github/workflows/ci.yml@refs/heads/main"}
+               "GITHUB_WORKFLOW_REF": "owner/books/.github/workflows/book-exports.yml@refs/heads/main"}
         exports.validate_request(env, repo, pr, SHA, 7)
         mutations = [("state", "closed"), ("head", {"sha": "c" * 40, "repo": repo}),
                      ("head", {"sha": SHA, "repo": {"full_name": "fork/books"}}),
@@ -42,6 +42,9 @@ class ExportRequestTests(unittest.TestCase):
                 exports.validate_request(env, repo, {**pr, key: value}, SHA, 7)
         with self.assertRaises(exports.ExportError):
             exports.validate_request({**env, "GITHUB_REF": "refs/heads/feature"}, repo, pr, SHA, 7)
+        with self.assertRaises(exports.ExportError):
+            exports.validate_request({**env, "GITHUB_WORKFLOW_REF":
+                                      "owner/books/.github/workflows/ci.yml@refs/heads/main"}, repo, pr, SHA, 7)
         with self.assertRaises(exports.ExportError):
             exports.validate_request(env, repo, pr, "a" * 39, 7)
 
@@ -230,7 +233,7 @@ class ExportWorkflowTests(unittest.TestCase):
     def test_prepare_rejects_old_executable_tree_before_candidate_setup(self):
         env = {"GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REF": "refs/heads/main",
                "GITHUB_REPOSITORY": "owner/books", "GITHUB_SHA": BASE,
-               "GITHUB_WORKFLOW_REF": "owner/books/.github/workflows/ci.yml@refs/heads/main",
+               "GITHUB_WORKFLOW_REF": "owner/books/.github/workflows/book-exports.yml@refs/heads/main",
                "EXPORT_PR": "7", "EXPORT_HEAD": SHA, "EXPORT_BOOKS": '["a"]', "GH_TOKEN": "dummy-read-token"}
         repo = {"full_name": "owner/books", "default_branch": "main"}
         pr = {"number": 7, "state": "open", "head": {"sha": SHA, "repo": repo},
@@ -262,8 +265,10 @@ class ExportWorkflowTests(unittest.TestCase):
             self.assertFalse((root / "control").exists())
 
     def test_export_is_separate_and_validated_before_candidate_setup(self):
-        source = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
-        job = source.split("  book-exports:\n", 1)[1].split("\n  plan:", 1)[0]
+        source = (ROOT / ".github/workflows/book-exports.yml").read_text(encoding="utf-8")
+        job = source.split("  book-exports:\n", 1)[1]
+        self.assertNotIn("workflow_call:", source)
+        self.assertIn("  workflow_dispatch:", source)
         self.assertIn("persist-credentials: false", job)
         self.assertIn("pull-requests: read", job)
         self.assertIn("cache-read: 'false'", job)
@@ -274,13 +279,14 @@ class ExportWorkflowTests(unittest.TestCase):
         self.assertNotIn("secrets.", job)
         self.assertNotIn("build-cache", job)
         self.assertIn("retention-days: 14", job)
-        self.assertIn("inputs.export_books == ''", source.split("  plan:", 1)[1].split("steps:", 1)[0])
-        self.assertIn("inputs.export_books == ''", source.split("  check:", 1)[1].split("steps:", 1)[0])
+        ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        self.assertNotIn("export_books", ci)
+        self.assertNotIn("book-exports:", ci)
 
     def test_existing_selector_selects_new_test_for_workflow_and_setup_changes(self):
         files = {"tools/tests/test_ci_book_exports.py": "import unittest\nclass Guard(unittest.TestCase):\n def test_bound(self): pass\n"}
         tree = SimpleNamespace(files=set(files), read=lambda name: files[name])
-        for changed in (".github/workflows/ci.yml", ".github/actions/setup/action.yml"):
+        for changed in (".github/workflows/book-exports.yml", ".github/actions/setup/action.yml"):
             selected = testing.select(tree, None, [changed], browsers=set())
             self.assertEqual(selected["unit_tests"], ["test_ci_book_exports.Guard"])
 

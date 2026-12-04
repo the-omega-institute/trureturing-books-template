@@ -63,7 +63,7 @@ def validate_request(env, repo, pr, head, number):
     require(env.get("GITHUB_EVENT_NAME") == "workflow_dispatch", "manual exports only")
     ref = "refs/heads/" + default
     require(env.get("GITHUB_REF") == ref, "dispatch from the default branch")
-    require(env.get("GITHUB_WORKFLOW_REF") == f"{name}/.github/workflows/ci.yml@{ref}",
+    require(env.get("GITHUB_WORKFLOW_REF") == f"{name}/.github/workflows/book-exports.yml@{ref}",
             "use the default branch workflow")
     require(bool(SHA.fullmatch(head)) and bool(SHA.fullmatch(env.get("GITHUB_SHA", ""))),
             "full lowercase 40-character SHAs are required")
