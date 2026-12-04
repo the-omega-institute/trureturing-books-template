@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- 书库可在 `site.toml` 的 `[books].allowed_entries` 配置书目录一级白名单，`tbook check` 对未登记用途的附加文件与目录报错。
+
 ## [1.36.0] - 2026-12-04
 
 - 普通 PR 和主线推送按改动选择 setup、book、publication 单元，使用七项原生判官并保留逐项结果。已有书库通过模板更新接收平台配置，合并 Copier 答案时保留自己的仓库名和分支。

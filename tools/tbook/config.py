@@ -284,6 +284,7 @@ class Site:
     book_order: list[str]
     raw: dict[str, Any] = field(repr=False, default_factory=dict)
     book_hide: list[str] = field(default_factory=list)
+    book_allowed_entries: list[str] | None = None
     pdf_release_only: bool = False
     epub_release_only: bool = False
     film_release_only: bool = False
@@ -393,6 +394,7 @@ def load_site() -> Site:
         book_order=list(books.get("order", [])),
         raw=raw,
         book_hide=hide_patterns(books.get("hide")),
+        book_allowed_entries=allowed_book_entries(books.get("allowed_entries")),
         pdf_release_only=pdf_release_only,
         epub_release_only=epub_release_only,
         film_release_only=film_release_only,
@@ -422,6 +424,18 @@ def hide_patterns(value: Any) -> list[str]:
         if not isinstance(item, str) or not item:
             raise ConfigError(f"site.toml: [books].hide entries must be non-empty strings (glob patterns such as "
                               f"\"example-*\"); got {json.dumps(item, ensure_ascii=False, default=str)}")
+    return list(value)
+
+
+def allowed_book_entries(value: Any) -> list[str] | None:
+    """Optional exact names of additional entries permitted at each book root."""
+    if value is None:
+        return None
+    if not isinstance(value, list) or any(
+        not isinstance(item, str) or item in ("", ".", "..")
+        or "/" in item or "\\" in item for item in value
+    ):
+        raise ConfigError("site.toml: [books].allowed_entries must contain only individual entry names")
     return list(value)
 
 

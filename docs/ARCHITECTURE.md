@@ -66,6 +66,7 @@ skills/                   内置 agent skills（.claude/skills → ../skills）
 | `[trureturing] repo`、`branch` | 形式化仓库；`./tbook pin` 跟随、`./tbook check` 核对的分支（默认 `dev`） |
 | `[books] order` | 书库首页的顺序；未列出的书按目录名排在后面 |
 | `[books] hide` | 隐藏的书：glob 模式的列表，默认 `[]`（不隐藏）；书库用 `["example-*"]` 隐藏模板附带的示例书 |
+| `[books] allowed_entries` | 可选书目录一级白名单。启用时 `tbook check` 允许各书的语言目录、`book.toml` 和列出的精确名称（含文件及目录）；未配置时不限制。 |
 | `[figures] phone_labels` | 静态图在手机上的最小标签不到 10 px 时的级别：`"warning"`（默认）或 `"error"`（`./tbook check` 与 `./tbook fig build` 失败）；其他值报错（§4 第 7 项） |
 
 `[books] hide` 的每一项是非空字符串，按 Python 的 `fnmatch.fnmatchcase` 与书的目录名（slug）匹配：`*`、`?`、`[seq]`、`[!seq]`，区分大小写；类型不对时 `site.toml` 报错。被隐藏的书仍留在 `books/` 中，但所有命令与产物都当它不存在，这样从模板创建的书库不必删除示例书，以后用 git 合并模板改动时就不会因示例书冲突（`docs/UPGRADING.md` §6）：

@@ -646,6 +646,15 @@ def check_theme(issues: list[Issue]) -> None:
         _err(issues, path, 0, "generated from theme/tokens.json but out of date; run ./tbook theme")
 
 
+def check_book_entries(book: config.Book, site: config.Site, issues: list[Issue]) -> None:
+    if site.book_allowed_entries is None:
+        return
+    allowed = {"book.toml", *book.languages, *site.book_allowed_entries}
+    for entry in sorted(book.dir.iterdir()):
+        if entry.name not in allowed:
+            _err(issues, entry, 0, "entry is outside [books].allowed_entries in site.toml")
+
+
 def run(books: list[config.Book], *, offline: bool = False) -> list[Issue]:
     from . import theme
     theme.write()
@@ -665,6 +674,8 @@ def run(books: list[config.Book], *, offline: bool = False) -> list[Issue]:
     models_by_book: dict[str, dict[str, EditionModel]] = {}
     for book in books:
         from . import derived, page_lines
+
+        check_book_entries(book, site, issues)
 
         for path, actual, limit in page_lines.check_book(book):
             _err(issues, path, limit + 1, page_lines.message(actual, limit))

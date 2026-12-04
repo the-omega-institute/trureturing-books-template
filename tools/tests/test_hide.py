@@ -92,12 +92,42 @@ class ConfigTests(unittest.TestCase):
             with self.subTest(table=table), self.assertRaisesRegex(config.ConfigError, "site.toml: " + msg):
                 self.site_with(table)
 
+    def test_allowed_book_entries(self):
+        self.assertIsNone(self.site_with("[books]\norder = []\n").book_allowed_entries)
+        self.assertEqual(self.site_with('[books]\nallowed_entries = ["figures", ".gitignore"]\n').book_allowed_entries,
+                         ["figures", ".gitignore"])
+        for raw in ('"replay"', '[1]', '[""]', '[".."]', '["foo/bar"]'):
+            with self.subTest(raw=raw), self.assertRaisesRegex(config.ConfigError, "allowed_entries"):
+                self.site_with(f"[books]\nallowed_entries = {raw}\n")
+
     def test_patterns_follow_fnmatchcase(self):
         s = self.site_with('[books]\nhide = ["example-*", "draft-?", "[!a-m]*-old", "Caps"]\n')
         for slug, by in (("example-monograph", "example-*"), ("example-", "example-*"), ("draft-1", "draft-?"),
                          ("draft-12", ""), ("zeta-old", "[!a-m]*-old"), ("alpha-old", ""), ("caps", ""),
                          ("my-example-book", ""), ("Example-x", "")):
             self.assertEqual(s.hidden_by(slug), by, slug)
+
+
+class BookEntryTests(unittest.TestCase):
+    def test_check_rejects_unlisted_file_and_directory(self):
+        settings = SITE.split("[books]")[0] + '[books]\nallowed_entries = ["figures", "assets"]\n'
+        with CoreRepo(settings) as repo:
+            book = repo.book("demo")
+            (book.dir / "figures").mkdir(exist_ok=True)
+            (book.dir / "replay").mkdir()
+            (book.dir / "standalone.py").write_text("pass\n")
+            issues = []
+            check.check_book_entries(book, config.load_site(), issues)
+            self.assertEqual({issue.path.name for issue in issues}, {"replay", "standalone.py"})
+            self.assertTrue(all(issue.severity == "error" for issue in issues))
+
+    def test_unspecified_allows_existing_extensions(self):
+        with CoreRepo() as repo:
+            book = repo.book("demo")
+            (book.dir / "replay").mkdir()
+            issues = []
+            check.check_book_entries(book, config.load_site(), issues)
+            self.assertEqual(issues, [])
 
 
 class BookListTests(unittest.TestCase):

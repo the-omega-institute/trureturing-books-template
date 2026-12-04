@@ -472,7 +472,7 @@
       "mode": "100644"
     },
     "docs/ARCHITECTURE.md": {
-      "sha256": "2069a9e6d929fc83ca4a5793ba37ac1b388e57807ed23019df4ff9d34cf86c16",
+      "sha256": "bb7067408a32bec17102a86b982fe2b06c3680bd951fe3c7d0a2cfc39b7a1cad",
       "mode": "100644"
     },
     "docs/AUTHORING.md": {
@@ -480,7 +480,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "be08bb06e0df35f369caf7fd14e4999561c870c9af3d6a265466af96c9d7debc",
+      "sha256": "10d5b727521ff1caf09c733cd65d67951787e1ad78205c0b575f706efef5d739",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -1188,7 +1188,7 @@
       "mode": "100644"
     },
     "tools/tbook/check.py": {
-      "sha256": "db43cbb2d18f087f3d225d28a9741d7046a056fa31da1890b00434e5557e82c5",
+      "sha256": "f477cd7930b107c9aa4eb7b0ac67b66a3286e3656c91be94397caea42eaa87db",
       "mode": "100644"
     },
     "tools/tbook/cli.py": {
@@ -1196,7 +1196,7 @@
       "mode": "100644"
     },
     "tools/tbook/config.py": {
-      "sha256": "32ff7e247f17035e7ed950be27f725a352dd204f07e25c5ae917eb94ea17013c",
+      "sha256": "ea03527197b2526cd23d034d317d90737a18bc99133f4b2b4e457e195af90c88",
       "mode": "100644"
     },
     "tools/tbook/cover.py": {
@@ -1476,7 +1476,7 @@
       "mode": "100644"
     },
     "tools/tests/test_hide.py": {
-      "sha256": "fbddfefd31b004095048579ad0ab7be793e6ebf2be7948235ef8d7879688f486",
+      "sha256": "5e67e895151b54863919e837915d4c0a3646ba680b98fd4f04ea7fd3b5d1dea3",
       "mode": "100644"
     },
     "tools/tests/test_html.py": {
