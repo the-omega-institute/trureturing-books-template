@@ -7,6 +7,9 @@ JUDGE=$(realpath -- "$2")
 BUNDLE=$(realpath -- "$3")
 OUT=$4
 EXPECTED=$5
+CALLER_UID=$(id -u)
+CALLER_GID=$(id -g)
+[[ "$CALLER_UID" =~ ^[0-9]+$ && "$CALLER_GID" =~ ^[0-9]+$ ]] || exit 2
 IMAGE=docker.io/library/python@sha256:e123d49d13f666b842ae2b925bf30703910481c67c89edc0a6b42e09d2b2168d
 test "$(sha256sum -- "$RUNNER" | cut -d' ' -f1)" = 23e8643e58db6dfa31088c1200f91c309c11e3502616e8f59afb00c28cecec61
 test "$(sha256sum -- "$JUDGE" | cut -d' ' -f1)" = e46c975f79c843bead30398f63630bcbbb4fd60fd698ee15243ee7ad55377794
@@ -17,6 +20,8 @@ test "$(sha256sum -- "$BUNDLE/manifest.json" | cut -d' ' -f1)" = "$EXPECTED"
 [[ "$RUNNER$JUDGE$BUNDLE" != *','* ]] || exit 2
 test ! -e "$OUT"
 mkdir -m 700 -- "$OUT"
+printf 'host_uid=%s\nhost_gid=%s\nrequested_container_uid=%s\nrequested_container_gid=%s\n' \
+    "$CALLER_UID" "$CALLER_GID" "$CALLER_UID" "$CALLER_GID" > "$OUT/execution-identity.raw"
 NONCE=$(cat /proc/sys/kernel/random/uuid)
 NAME=omega-lifetime-repro-$NONCE
 printf '%s\n' "$NAME" > "$OUT/owned-container-name.txt"
@@ -55,6 +60,7 @@ timeout --signal=KILL 3s docker image inspect "$IMAGE" \
     > "$OUT/image-identity.raw" 2> "$OUT/image-identity.stderr.raw"
 grep -F ' linux amd64 ' "$OUT/image-identity.raw" > /dev/null
 timeout --signal=KILL 3s docker create --pull=never --name "$NAME" --label "omega.repro.nonce=$NONCE" \
+    --user "${CALLER_UID}:${CALLER_GID}" \
     --init --network none --read-only --memory 256m --memory-swap 256m --pids-limit 48 --cpus 1 \
     --tmpfs /tmp:rw,nosuid,noexec,size=16m \
     --mount "type=bind,src=$RUNNER,dst=/probe-bin/chrono-harness,readonly" \

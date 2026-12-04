@@ -14,8 +14,8 @@
     },
     {
       "name": "run-owned-container.sh",
-      "bytes": 3887,
-      "sha256": "03e4e018a2a98c39101a1b38bc799082a271191a48846510e5ce5785fac3f280"
+      "bytes": 4227,
+      "sha256": "8f9ae44e75420e1c32332af42f0702e01128717dc718eea6030f8b8ca0ae4436"
     }
   ],
   "originalFailureSha256": "c8f87d97d4ada4ac4dfe1867f65ac367cf2bd60d1e80b333202bb0f80c758720",
@@ -28,8 +28,8 @@
   "scope": "actual released Rust runner primitives; judgeCI binary identity only, no judgeCI invocation",
   "syntheticOnly": true,
   "original7507BudgetPolicyFlagsUnchanged": true,
-  "revision": 4,
-  "previousPreparedManifestSha256": "4d825c794917b15147b79b01e364038b141962c08deaf81d972f486a3db26dad",
+  "revision": 5,
+  "previousPreparedManifestSha256": "883222f5080efa63245409cf33bc39f05748d2ed73c4447b63d185ca9be90a0d",
   "corrections": [
     "Uncapped complete native cases and three controls require actual native CLI exit0.",
     "Close any opened pidfd when the subsequent identity read/check fails."
@@ -46,15 +46,53 @@
     "decompressedTarBytes": 122446336,
     "freshCiDiskReserveBytes": 4294967296,
     "productionEnvironmentEquivalenceClaim": false,
-    "nativeRuntimeCompatibility": "First actual record-normal passed. Retained setup was rejected before child execution; the full three-control baseline remains unestablished."
+    "nativeRuntimeCompatibility": "V4 actual pinned-image Rust observations ran all eight cases and all three normal controls passed under the previous container identity. V5 caller UID:GID execution identity is prepared and not executed; no production environment equivalence is claimed."
   },
   "previousProviderV3ManifestSha256": "d484a814f78eb71488f2fc750c10a02a1d0c2224beeb2c7c9588fd2903906998",
   "previousProviderOnlyChange": "Only run-owned-container.sh IMAGE constant and corresponding manifest/provider metadata change. Rust pins, run_cases.py, probe_child.py, eight cases, native protocols, all synthetic caps and production7507 inputs remain unchanged.",
-  "currentRevisionChange": "Two retained request paths use the required .chrono-harness/state/ namespace; all eight cases, protocols, Rust/image pins and caps are unchanged.",
+  "currentRevisionChange": "Controlled execution identity provider change: derive and validate numeric caller UID/GID, record host and requested container identity, and pass one Docker --user UID:GID. Collection finalizer captures phase_exit before collection and forces final exit2 for any copy failure. All eight cases, controller/probe bytes, Rust/image pins, caps and production7507 inputs remain unchanged.",
   "firstDiagnosticFailureSha256": "25b9ad85c19c5f5e83aef6c026f84d4f2c9f272a22dc949d01abf86acae96646",
   "retainedArtifactPathSource": {
     "commit": "ebb687a725a2dbe89746880bed73f36a476bb9b5",
     "gitBlob": "e98f0aa4bc9c7c33007db03930523f59da5918dd",
     "sha256": "23fb932c09108e5761c126c1c4141c418b653a5686aa8a13ed6ea6284b55fe89"
+  },
+  "executionIdentityProvider": {
+    "changedInRevision": 5,
+    "source": "Validated numeric id -u and id -g outputs from the host caller",
+    "dockerCreateUser": "One --user ${CALLER_UID}:${CALLER_GID}",
+    "record": "OUT/execution-identity.raw records host UID/GID and requested container UID/GID",
+    "rootFallback": false,
+    "sudoAdded": false,
+    "additionalMounts": false,
+    "currentControlsStatus": "PREPARED_NOT_EXECUTED_UNDER_CALLER_IDENTITY"
+  },
+  "collectionFinalizer": {
+    "phaseStatusCapture": "PHASE_RC=$? is the first finalize command",
+    "copyFailureFinalExit": 2,
+    "capExit3PreservedOnlyWhenCopyExit0": true,
+    "preservedStatusFields": [
+      "phase",
+      "phase_exit",
+      "exit",
+      "copy"
+    ],
+    "originalPhaseAndContainerFiles": "native-cases.exit and container-run raw/exit files remain original producer records"
+  },
+  "previousV4ActualObservation": {
+    "run": 47424814576,
+    "source": "28ebe1b5ed545c6170cce16c4f51ca65b8ddd01f",
+    "reviewSHA256": "535fb50d65a9b1760c4b6b0c3d568ef788f28141245646f9f7a909fcce320d99",
+    "status": "GENUINE_SYNTHETIC_CAP_OBSERVATIONS_WITH_INCOMPLETE_RETAINED_ORIGINALS",
+    "eightCasesExecuted": true,
+    "threeNormalControlsPassed": true,
+    "syntheticCapCases": [
+      "retained-hold-stdout",
+      "retained-hold-stderr",
+      "blocked-forward"
+    ],
+    "missingRetainedLaunchOriginals": 3,
+    "missingBytesRemainUnverified": true,
+    "v5DoesNotBackfillV4": true
   }
 }
