@@ -400,7 +400,7 @@
       "mode": "100644"
     },
     ".github/workflows/book-exports.yml": {
-      "sha256": "991f74843a6d03fd0a685c22d167124eb8d01dda5e13874f45dd6587f27faa3c",
+      "sha256": "5db3a08991e25acfec7effb81bfac3782f32c14701d4a1973ad9a9fb93d4b9bc",
       "mode": "100644"
     },
     ".github/workflows/check.yml": {
@@ -484,7 +484,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "2c92bfe51dbbae3c48919c2b5a904a78be15f69f33488fe54b9c96883dc8c09c",
+      "sha256": "65c8662a78de2556fa9abb8ff832fc95b39d71dc56baa309345fab7ceba6a102",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -500,7 +500,7 @@
       "mode": "100644"
     },
     "docs/PUBLISHING.md": {
-      "sha256": "006ec22b6863b2d5b10188e5344a81359de73ea372e0dc7ed24bf3ace0186c6f",
+      "sha256": "eb2b0459d923f0ffc6ff9e20646c81164dc2313614e22fb17f737fb56e9b6178",
       "mode": "100644"
     },
     "docs/SOURCE-ONLY.md": {
@@ -968,7 +968,7 @@
       "mode": "100644"
     },
     "tools/ci/book_exports.py": {
-      "sha256": "17e988b51188d5c827bcd8e83d3ea18f1a98eeab9c0d085e7e33c19654b32853",
+      "sha256": "30637a9333d732f1a71b20475cc1c42715640e41ac1643c8878b2c0cfe81f4c1",
       "mode": "100644"
     },
     "tools/ci/cache_store.py": {
@@ -1396,7 +1396,7 @@
       "mode": "100644"
     },
     "tools/tests/test_ci_book_exports.py": {
-      "sha256": "f53816a474c67f4cfee1ecb0220e2fb4039562a70b34cf25ee067b36bcd6a6f9",
+      "sha256": "c6b2aa96c8bb5b462e9a954dfe9dec7724a187872f577cb13faf189ae863319c",
       "mode": "100644"
     },
     "tools/tests/test_ci_cache_store.py": {

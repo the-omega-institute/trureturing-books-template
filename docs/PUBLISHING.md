@@ -23,7 +23,7 @@
 
 这个入口只接受所选书籍已有语言目录下普通 `100644` Markdown 的新增／修改，以及已有 `trureturing.lock.json` 的修改；最多两种语言，HTML、EPUB 与一至三个 PDF 变体须已在书籍元数据中启用。完整分页的 PR 文件表与 Git 对象差异须一致，媒体嵌入的顺序、种类与属性保持不变。删除、改名、类型／权限变化、符号链接、子模块、其他书籍、媒体文件、元数据、依赖、工具、主题及工作流改动均被拒绝。候选树还须与启动工作流的受信默认分支源比较；旧 PR 不能带回较旧的工具，须先同步或变基，再核验新的精确 head。
 
-受信校验器先保存到 checkout 外，再完整检出候选提交，并在 setup 前核对 HEAD、tree 和已跟踪文件。独立的 `Manual exact-head book exports` 作业只持只读令牌；不读取发布 secrets，不创建 Release、不发布 Pages、不写可信构建缓存或普通覆盖记录。setup 的 `cache-read`／`cache-write` 输入只接受 `auto`（保留原有事件限制）或 `false`（收紧），此作业两者均为 `false`，包括 npm 的 post-save；经校验的内容寻址 Release 输入仍可由现有构建器读取。
+默认分支 checkout 始终保留，setup、校验器与构建入口都来自这份受信源码。校验完成后在 runner 临时目录创建独立的精确候选 worktree，提供书稿与产物目录；开始和结束时核对两份源码的 HEAD、tree 与已跟踪文件。只把 setup 安装的 `node_modules` 与存在的 `.cache/fonts` 复制给候选，拒绝已有目标或已跟踪路径，不复制整份缓存。独立的 `Manual exact-head book exports` 作业只持只读令牌；不读取发布 secrets，不创建 Release、不发布 Pages、不写可信构建缓存或普通覆盖记录。setup 的 `cache-read`／`cache-write` 输入只接受 `auto`（保留原有事件限制）或 `false`（收紧），此作业两者均为 `false`，包括 npm 的 post-save；build 与 collect 入口还移除运行时缓存、artifact 与 OIDC 能力变量，覆盖直接 EPUBCheck 子进程。后续独立的 artifact 上传步骤使用 runner 正常环境。经校验的内容寻址 Release 输入仍可由现有构建器读取。这是受信入口与已验证数据的分离，不是操作系统沙箱。
 
 作业解析一次 branch-lock 快照，运行所选书籍检查、现有图片准备流程与显式 `tbook build html pdf epub`，不调用 `all`、站点、影片或幻灯片构建。需要的 Chromium 只在 runner 缺少相应图片输入时按现有流程安装。每个启用的语言／PDF 变体都必须有非空产物，每份 EPUB 都必须实际通过 EPUBCheck；缺 Java 或校验包不计成功。`book-exports-<head>-<run>-<attempt>` artifact 保留 14 天，含 HTML、PDF、EPUB、失败时已生成的产物和日志，以及源／锁／工具版本、命令退出码、EPUB 警告与产物哈希清单。此独立工作流不执行普通计划和 `Check`；手动导出成功只证明这次导出，不替代普通 PR 所选检查与覆盖。
 

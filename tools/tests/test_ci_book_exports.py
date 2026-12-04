@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -16,6 +17,69 @@ from tbook import template
 ROOT = Path(__file__).resolve().parents[2]
 SHA = "a" * 40
 BASE = "b" * 40
+TRUSTED_SHA = "c" * 40
+TRUSTED_TREE = "d" * 40
+RUNTIME_KEYS = ("ACTIONS_RUNTIME_TOKEN", "ACTIONS_CACHE_URL", "ACTIONS_RESULTS_URL", "ACTIONS_RUNTIME_URL",
+                "ACTIONS_ID_TOKEN_REQUEST_TOKEN", "ACTIONS_ID_TOKEN_REQUEST_URL")
+
+
+class ExportFixture:
+    """Distinct source/data identities, with mocks only at the command boundary."""
+    def __init__(self, parent, *, materialized=True):
+        self.root, self.out = Path(parent) / "trusted", Path(parent) / "report"
+        self.candidate = self.out.with_name(self.out.name + "-candidate")
+        self.root.mkdir()
+        self.out.mkdir()
+        if materialized:
+            self.candidate.mkdir()
+        self.request = {"head": SHA, "tree": BASE, "trusted_sha": TRUSTED_SHA,
+                        "trusted_tree": TRUSTED_TREE, "operations": [], "outputs": [], "epubcheck": [],
+                        "status": "MATERIALIZED_NOT_BUILT" if materialized else "VALIDATED_NOT_BUILT",
+                        "books": [{"slug": "a", "version": "1", "languages": ["en"], "pdf": ["screen"]}]}
+        self.git_calls, self.commands, self.identities, self.tracked = [], [], {}, {}
+        self.after_command = lambda argv: None
+        self.seed_candidate = lambda path: None
+        self.fail_command = None
+
+    def run(self, argv, **kwargs):
+        if argv[0] == "git":
+            self.git_calls.append(argv)
+            location = Path(argv[2])
+            if "worktree" in argv and "add" in argv:
+                self.candidate.mkdir()
+                self.seed_candidate(self.candidate)
+                value = b""
+            elif "ls-files" in argv:
+                value = self.tracked.get((location, argv[-1]), b"")
+            elif "status" in argv:
+                value = self.identities.get((location, "status"), b"")
+            elif "rev-parse" in argv:
+                key = argv[-1]
+                trusted = location == self.root
+                default = (TRUSTED_SHA if trusted else SHA) if key == "HEAD" else (TRUSTED_TREE if trusted else BASE)
+                value = (self.identities.get((location, key), default) + "\n").encode()
+            else:
+                raise AssertionError(f"unexpected mocked Git command: {argv}")
+            return subprocess.CompletedProcess(argv, 0, value, b"")
+        self.commands.append((argv, {**kwargs, "env": kwargs["env"].copy()}))
+        kwargs["stdout"].write(json.dumps({"commit": SHA}).encode() if "resolve-lock" in argv else b"tool output\n")
+        self.after_command(argv)
+        return subprocess.CompletedProcess(argv, 1 if self.fail_command in argv else 0)
+
+    def outputs(self):
+        for name in exports.expected_outputs(self.request["books"]):
+            path = self.candidate / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"an output")
+
+    def dependencies(self, *, fonts=False):
+        path = self.root / "node_modules/katex/package.json"
+        path.parent.mkdir(parents=True)
+        path.write_bytes(b"trusted node dependency")
+        if fonts:
+            font = self.root / ".cache/fonts/fixture/font.ttf"
+            font.parent.mkdir(parents=True)
+            font.write_bytes(b"trusted font dependency")
 
 
 class ExportRequestTests(unittest.TestCase):
@@ -47,6 +111,9 @@ class ExportRequestTests(unittest.TestCase):
                                       "owner/books/.github/workflows/ci.yml@refs/heads/main"}, repo, pr, SHA, 7)
         with self.assertRaises(exports.ExportError):
             exports.validate_request(env, repo, pr, "a" * 39, 7)
+        for public_sha in ("a" * 39, "A" * 40, "not-a-commit", ""):
+            with self.subTest(public_sha=public_sha), self.assertRaises(exports.ExportError):
+                exports.validate_request({**env, "GITHUB_SHA": public_sha}, repo, pr, SHA, 7)
 
     def test_api_paginates_to_end_and_reconciles_count(self):
         first = [{"filename": f"books/a/en/{i}.md"} for i in range(100)]
@@ -112,27 +179,44 @@ class ExportDiffTests(unittest.TestCase):
 
 
 class ExportArtifactTests(unittest.TestCase):
-    def test_collect_binds_all_output_bytes_and_actual_epubcheck_and_tools(self):
-        from tbook import pandoc
+    def test_build_executes_absolute_trusted_bootstrap_with_candidate_as_data(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            spec = [{"slug": "a", "version": "1", "languages": ["en"], "pdf": ["screen"]}]
-            request = {"head": SHA, "tree": BASE, "operations": [], "books": spec,
-                       "outputs": [], "epubcheck": [], "status": "BUILT_PENDING_OUTPUT_VALIDATION"}
-            for name in exports.expected_outputs(spec):
-                path = root / name
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(b"an output")
+            root = Path(temp) / "trusted"
+            out = Path(temp) / "report"
+            candidate = out.with_name(out.name + "-candidate")
+            for directory in (root, out, candidate):
+                directory.mkdir()
+            request = {"head": SHA, "tree": BASE, "trusted_sha": SHA, "trusted_tree": BASE,
+                       "operations": [], "books": [{"slug": "a", "languages": ["en", "zh"]}]}
+            calls = []
             def run(argv, **kwargs):
                 if argv[0] == "git":
                     value = "" if "status" in argv else ((SHA if argv[-1] == "HEAD" else BASE) + "\n")
                     return subprocess.CompletedProcess(argv, 0, value.encode(), b"")
-                kwargs["stdout"].write(b"tool version\n")
+                calls.append((argv, kwargs["cwd"], kwargs["env"].copy()))
+                if "resolve-lock" in argv:
+                    kwargs["stdout"].write(json.dumps({"commit": SHA}).encode())
                 return subprocess.CompletedProcess(argv, 0)
-            with patch.object(exports.subprocess, "run", side_effect=run), \
+            with patch.object(exports.subprocess, "run", side_effect=run), patch.dict(exports.os.environ):
+                exports.build(root, out, request)
+            self.assertEqual(calls[0][0][0], str(root / "tbook"))
+            for argv, cwd, env in calls:
+                self.assertEqual(cwd, candidate)
+                self.assertEqual(env["TBOOK_ROOT"], str(candidate))
+                if "stills.py" in " ".join(argv):
+                    self.assertEqual(argv[1], str(root / "tools/ci/stills.py"))
+
+    def test_collect_binds_all_output_bytes_and_actual_epubcheck_and_tools(self):
+        from tbook import pandoc
+        with tempfile.TemporaryDirectory() as temp:
+            fixture = ExportFixture(temp)
+            request = fixture.request
+            request["status"] = "BUILT_PENDING_OUTPUT_VALIDATION"
+            fixture.outputs()
+            with patch.object(exports.subprocess, "run", side_effect=fixture.run), \
                     patch.dict(exports.os.environ), \
                     patch.object(pandoc, "check_epub", return_value=pandoc.EpubReport(True, [], ["warning kept"])) as check:
-                exports.collect(root, root, request)
+                exports.collect(fixture.root, fixture.out, request)
             self.assertEqual(request["status"], "PASSED_MANUAL_EXPORTS_ONLY")
             self.assertEqual(len(request["outputs"]), 3)
             self.assertTrue(all(len(item["sha256"]) == 64 for item in request["outputs"]))
@@ -152,26 +236,16 @@ class ExportArtifactTests(unittest.TestCase):
 
     def test_build_uses_one_snapshot_and_only_bounded_canonical_targets(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            request = {"head": SHA, "tree": BASE, "operations": [],
-                       "books": [{"slug": "a", "languages": ["en", "zh"]}]}
-            def run(argv, **kwargs):
-                if argv[0] == "git":
-                    value = (SHA if argv[-1] == "HEAD" else BASE) + "\n"
-                    if "status" in argv:
-                        value = ""
-                    return subprocess.CompletedProcess(argv, 0, value.encode(), b"")
-                if "resolve-lock" in argv:
-                    kwargs["stdout"].write(json.dumps({"commit": SHA}).encode())
-                    kwargs["stderr"].write(b"diagnostic kept separately\n")
-                else:
-                    self.assertEqual(kwargs["env"]["TBOOK_LOCK_SNAPSHOT"], str(root / "resolved-lock.json"))
-                return subprocess.CompletedProcess(argv, 0)
-            with patch.object(exports.subprocess, "run", side_effect=run):
-                exports.build(root, root, request)
+            fixture = ExportFixture(temp)
+            request = fixture.request
+            request["books"][0]["languages"] = ["en", "zh"]
+            with patch.object(exports.subprocess, "run", side_effect=fixture.run), patch.dict(exports.os.environ):
+                exports.build(fixture.root, fixture.out, request)
             commands = [op["argv"] for op in request["operations"]]
-            self.assertEqual(commands[-1], ["./tbook", "build", "html", "pdf", "epub", "--book", "a",
+            self.assertEqual(commands[-1], [str(fixture.root / "tbook"), "build", "html", "pdf", "epub", "--book", "a",
                                              "--lang", "en", "--lang", "zh"])
+            for _, call in fixture.commands[1:]:
+                self.assertEqual(call["env"]["TBOOK_LOCK_SNAPSHOT"], str(fixture.out / "resolved-lock.json"))
             self.assertFalse({"all", "site", "films", "slides"}.intersection(sum(commands, [])))
             self.assertEqual(request["resolved_lock"]["commit"], SHA)
 
@@ -207,7 +281,236 @@ class ExportArtifactTests(unittest.TestCase):
         self.assertIn("build/html/a/zh/index.html", expected)
 
 
+class ExportTrustBoundaryTests(unittest.TestCase):
+    def test_dependency_supply_preserves_relative_symlink_layout(self):
+        with tempfile.TemporaryDirectory() as temp:
+            fixture = ExportFixture(temp)
+            fixture.dependencies()
+            package = fixture.root / "node_modules/pkg/cli.js"
+            package.parent.mkdir()
+            package.write_text("require('./relative-module');\n", encoding="utf-8")
+            link = fixture.root / "node_modules/.bin/command"
+            link.parent.mkdir()
+            try:
+                link.symlink_to(Path("..") / "pkg" / "cli.js")
+            except OSError:
+                # Windows without symlink privilege: still require the copy
+                # contract; Linux/privileged hosts exercise the real link above.
+                with patch.object(exports.subprocess, "run", side_effect=fixture.run), \
+                        patch.object(exports.shutil, "copytree", wraps=exports.shutil.copytree) as copy:
+                    exports.supply_dependencies(fixture.root, fixture.candidate)
+                call = next(call for call in copy.call_args_list
+                            if call.args[0] == fixture.root / "node_modules")
+                self.assertTrue(call.kwargs.get("symlinks", False))
+                return
+            with patch.object(exports.subprocess, "run", side_effect=fixture.run):
+                exports.supply_dependencies(fixture.root, fixture.candidate)
+            copied = fixture.candidate / "node_modules/.bin/command"
+            self.assertTrue(copied.is_symlink())
+            self.assertEqual(copied.readlink().as_posix(), "../pkg/cli.js")
+            self.assertEqual(copied.read_bytes(), package.read_bytes())
+
+    def test_materialize_detaches_exact_head_in_fresh_sibling_and_copies_only_dependencies(self):
+        for fonts in (False, True):
+            with self.subTest(fonts=fonts), tempfile.TemporaryDirectory() as temp:
+                fixture = ExportFixture(temp, materialized=False)
+                fixture.dependencies(fonts=fonts)
+                with patch.object(exports.subprocess, "run", side_effect=fixture.run):
+                    exports.materialize(fixture.root, fixture.out, fixture.request)
+                worktree = next(call for call in fixture.git_calls if "worktree" in call)
+                self.assertEqual(worktree[-5:], ["worktree", "add", "--detach", str(fixture.candidate), SHA])
+                self.assertIn("core.hooksPath=/dev/null", worktree)
+                self.assertFalse(fixture.candidate.is_relative_to(fixture.out))
+                self.assertEqual(fixture.request["status"], "MATERIALIZED_NOT_BUILT")
+                expected = ["node_modules", ".cache/fonts"] if fonts else ["node_modules"]
+                self.assertEqual(fixture.request["supplied_dependencies"], expected)
+                copied = fixture.candidate / "node_modules/katex/package.json"
+                self.assertEqual(copied.read_bytes(), b"trusted node dependency")
+                copied.write_bytes(b"candidate-local change")
+                self.assertEqual((fixture.root / "node_modules/katex/package.json").read_bytes(), b"trusted node dependency")
+                if fonts:
+                    self.assertEqual((fixture.candidate / ".cache/fonts/fixture/font.ttf").read_bytes(),
+                                     b"trusted font dependency")
+                self.assertFalse(fixture.commands)
+
+    def test_materialize_rejects_existing_candidate_missing_dependency_and_tracked_collisions(self):
+        cases = ("existing-candidate", "missing-node", "trusted-tracked-node", "candidate-tracked-font", "existing-node")
+        for case in cases:
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as temp:
+                fixture = ExportFixture(temp, materialized=case == "existing-candidate")
+                fixture.request["status"] = "VALIDATED_NOT_BUILT"
+                if case != "missing-node":
+                    fixture.dependencies()
+                if case == "trusted-tracked-node":
+                    fixture.tracked[(fixture.root, "node_modules")] = b"node_modules/tracked.js\0"
+                if case == "candidate-tracked-font":
+                    fixture.tracked[(fixture.candidate, ".cache/fonts")] = b".cache/fonts/tracked.ttf\0"
+                if case == "existing-node":
+                    fixture.seed_candidate = lambda path: (path / "node_modules").mkdir()
+                with patch.object(exports.subprocess, "run", side_effect=fixture.run), \
+                        self.assertRaises(exports.ExportError):
+                    exports.materialize(fixture.root, fixture.out, fixture.request)
+                self.assertFalse(fixture.commands)
+                self.assertNotEqual(fixture.request["status"], "MATERIALIZED_NOT_BUILT")
+
+    def test_candidate_must_be_outside_trusted_and_report_directories(self):
+        with tempfile.TemporaryDirectory() as temp:
+            fixture = ExportFixture(temp, materialized=False)
+            with patch.object(exports.subprocess, "run", side_effect=fixture.run), \
+                    self.assertRaisesRegex(exports.ExportError, "outside"):
+                exports.materialize(fixture.root, fixture.root / "report", fixture.request)
+            self.assertFalse(any("worktree" in call for call in fixture.git_calls))
+
+    def test_build_rejects_each_source_identity_or_cleanliness_mismatch_before_commands(self):
+        for side in ("trusted", "candidate"):
+            for coordinate in ("HEAD", "HEAD^{tree}", "status"):
+                with self.subTest(side=side, coordinate=coordinate), tempfile.TemporaryDirectory() as temp:
+                    fixture = ExportFixture(temp)
+                    path = fixture.root if side == "trusted" else fixture.candidate
+                    fixture.identities[(path, coordinate)] = b" M tracked.py\0" if coordinate == "status" else "e" * 40
+                    with patch.object(exports.subprocess, "run", side_effect=fixture.run), \
+                            patch.dict(exports.os.environ), self.assertRaises(exports.ExportError):
+                        exports.build(fixture.root, fixture.out, fixture.request)
+                    self.assertFalse(fixture.commands)
+
+    def test_build_detects_tracked_changes_after_commands_and_preserves_manifest(self):
+        for side in ("trusted", "candidate"):
+            with self.subTest(side=side), tempfile.TemporaryDirectory() as temp:
+                fixture = ExportFixture(temp)
+                path = fixture.root if side == "trusted" else fixture.candidate
+                def mutate(argv):
+                    if "build" in argv:
+                        fixture.identities[(path, "status")] = b" M tracked.py\0"
+                fixture.after_command = mutate
+                with patch.object(exports.subprocess, "run", side_effect=fixture.run), \
+                        patch.dict(exports.os.environ), self.assertRaisesRegex(exports.ExportError, "tracked source changed"):
+                    exports.build(fixture.root, fixture.out, fixture.request)
+                saved = json.loads((fixture.out / "manifest.json").read_text())
+                self.assertEqual(len(saved["operations"]), 4)
+
+    def test_build_strips_all_runtime_capabilities_but_keeps_readonly_repository_tokens(self):
+        fake_env = {**{key: "test-capability" for key in RUNTIME_KEYS},
+                    "GH_TOKEN": "test-readonly-gh", "GITHUB_TOKEN": "test-readonly-github"}
+        with tempfile.TemporaryDirectory() as temp:
+            fixture = ExportFixture(temp)
+            with patch.object(exports.subprocess, "run", side_effect=fixture.run), patch.dict(exports.os.environ, fake_env):
+                exports.build(fixture.root, fixture.out, fixture.request)
+                self.assertTrue(all(key not in exports.os.environ for key in RUNTIME_KEYS))
+            for argv, call in fixture.commands:
+                env = call["env"]
+                self.assertTrue(all(key not in env for key in RUNTIME_KEYS))
+                self.assertEqual(env["GH_TOKEN"], "test-readonly-gh")
+                self.assertEqual(env["GITHUB_TOKEN"], "test-readonly-github")
+                self.assertEqual(env["TBOOK_ROOT"], str(fixture.candidate))
+                self.assertEqual(env["TBOOK_PYTHON"], sys.executable)
+                self.assertEqual(env["PYTHONPATH"], str(fixture.root / "tools"))
+                self.assertEqual(call["cwd"], fixture.candidate)
+
+    def test_failed_build_command_keeps_real_exit_and_stops_remaining_targets(self):
+        with tempfile.TemporaryDirectory() as temp:
+            fixture = ExportFixture(temp)
+            fixture.fail_command = "check"
+            with patch.object(exports.subprocess, "run", side_effect=fixture.run), \
+                    patch.dict(exports.os.environ), self.assertRaisesRegex(exports.ExportError, "command failed \\(1\\)"):
+                exports.build(fixture.root, fixture.out, fixture.request)
+            saved = json.loads((fixture.out / "manifest.json").read_text())
+            self.assertEqual([op["exit_code"] for op in saved["operations"]], [0, 1])
+            self.assertFalse(any("build" in argv or "--ensure-books" in argv for argv, _ in fixture.commands))
+            self.assertTrue((fixture.out / saved["operations"][-1]["log"]).is_file())
+
+    def test_collect_strips_direct_epubcheck_environment_and_reads_only_candidate_outputs(self):
+        from tbook import pandoc
+        fake_env = {**{key: "test-capability" for key in RUNTIME_KEYS}, "GH_TOKEN": "test-readonly-gh"}
+        with tempfile.TemporaryDirectory() as temp:
+            fixture = ExportFixture(temp)
+            fixture.outputs()
+            fixture.request["status"] = "BUILT_PENDING_OUTPUT_VALIDATION"
+            def check_epub(path):
+                self.assertEqual(path.parent.parent.parent, fixture.candidate / "build")
+                self.assertTrue(path.is_relative_to(fixture.candidate))
+                self.assertEqual(exports.os.environ["TBOOK_ROOT"], str(fixture.candidate))
+                self.assertTrue(all(key not in exports.os.environ for key in RUNTIME_KEYS))
+                self.assertEqual(exports.os.environ["GH_TOKEN"], "test-readonly-gh")
+                return pandoc.EpubReport(True, [], [])
+            with patch.object(exports.subprocess, "run", side_effect=fixture.run), \
+                    patch.dict(exports.os.environ, fake_env), patch.object(pandoc, "check_epub", side_effect=check_epub) as check:
+                exports.collect(fixture.root, fixture.out, fixture.request)
+            self.assertEqual(check.call_count, 1)
+            self.assertEqual(fixture.request["status"], "PASSED_MANUAL_EXPORTS_ONLY")
+            self.assertEqual(len(fixture.request["outputs"]), 3)
+            for _, call in fixture.commands:
+                self.assertEqual(call["cwd"], fixture.candidate)
+                self.assertTrue(all(key not in call["env"] for key in RUNTIME_KEYS))
+
+    def test_collect_cannot_accept_missing_outputs_skipped_epubcheck_or_unfinished_build(self):
+        from tbook import pandoc
+        for case in ("missing-output", "skipped-epubcheck", "unfinished-build"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as temp:
+                fixture = ExportFixture(temp)
+                fixture.outputs()
+                fixture.request["status"] = "BUILT_PENDING_OUTPUT_VALIDATION"
+                if case == "missing-output":
+                    (fixture.candidate / exports.expected_outputs(fixture.request["books"])[0]).unlink()
+                elif case == "unfinished-build":
+                    fixture.request["status"] = "BUILDING"
+                report = pandoc.EpubReport(True, [], [], skipped="missing java" if case == "skipped-epubcheck" else "")
+                with patch.object(exports.subprocess, "run", side_effect=fixture.run), \
+                        patch.dict(exports.os.environ), patch.object(pandoc, "check_epub", return_value=report), \
+                        self.assertRaises(exports.ExportError):
+                    exports.collect(fixture.root, fixture.out, fixture.request)
+                self.assertNotEqual(fixture.request["status"], "PASSED_MANUAL_EXPORTS_ONLY")
+
+
 class ExportWorkflowTests(unittest.TestCase):
+    def test_prepare_binds_public_trusted_sha_without_copying_controller_or_tokens(self):
+        env = {"GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REF": "refs/heads/main",
+               "GITHUB_REPOSITORY": "owner/books", "GITHUB_SHA": TRUSTED_SHA,
+               "GITHUB_WORKFLOW_REF": "owner/books/.github/workflows/book-exports.yml@refs/heads/main",
+               "EXPORT_PR": "7", "EXPORT_HEAD": SHA, "EXPORT_BOOKS": '["a"]', "GH_TOKEN": "dummy-read-token"}
+        repo = {"full_name": "owner/books", "default_branch": "main"}
+        pr = {"number": 7, "state": "open", "head": {"sha": SHA, "repo": repo},
+              "base": {"ref": "main", "sha": BASE, "repo": repo}, "changed_files": 1}
+        rows = [{"filename": "books/a/en/x.md", "status": "modified", "sha": SHA}]
+        book = SimpleNamespace(slug="a", languages=["en"], outputs_html=True, outputs_epub=True,
+                               outputs_pdf=["screen"], version="1.0")
+        raw = f":100644 100644 {BASE} {SHA} M\0books/a/en/x.md\0".encode()
+        with tempfile.TemporaryDirectory() as temp:
+            fixture = ExportFixture(temp, materialized=False)
+            def run(argv, **kwargs):
+                if "fetch" in argv:
+                    self.assertNotIn("dummy-read-token", repr(argv))
+                    self.assertIn("GIT_CONFIG_COUNT", kwargs["env"])
+                    value = b""
+                elif "diff" in argv:
+                    value = raw
+                elif "cat-file" in argv:
+                    value = b"ordinary prose\n"
+                elif "merge-base" in argv:
+                    value = (BASE + "\n").encode()
+                elif argv[-1] == SHA + "^{tree}":
+                    value = (BASE + "\n").encode()
+                else:
+                    return fixture.run(argv, **kwargs)
+                return subprocess.CompletedProcess(argv, 0, value, b"")
+            with patch.dict(exports.os.environ, env, clear=True), \
+                    patch.object(exports, "api", side_effect=[repo, pr, rows, pr]), \
+                    patch("tbook.config.load_books", return_value=[book]), \
+                    patch.object(exports.subprocess, "run", side_effect=run):
+                request = exports.prepare(fixture.root, fixture.out)
+            self.assertEqual(request["trusted_sha"], TRUSTED_SHA)
+            self.assertEqual(request["trusted_tree"], TRUSTED_TREE)
+            self.assertEqual(request["tree"], BASE)
+            self.assertEqual(sorted(path.name for path in Path(temp).iterdir()), ["report", "trusted"])
+            saved = (fixture.out / "manifest.json").read_text(encoding="utf-8")
+            self.assertNotIn("dummy-read-token", saved)
+            self.assertNotIn("AUTHORIZATION", saved)
+
+    def test_export_keeps_one_trusted_checkout_and_never_checks_out_pr_head(self):
+        source = (ROOT / ".github/workflows/book-exports.yml").read_text(encoding="utf-8")
+        self.assertEqual(source.count("uses: actions/checkout@"), 1)
+        self.assertIn("ref: ${{ github.sha }}", source)
+        self.assertNotIn("ref: ${{ inputs.head }}", source)
+
     def test_every_setup_cache_is_tightened_and_npm_post_save_disabled(self):
         source = (ROOT / ".github/actions/setup/action.yml").read_text(encoding="utf-8")
         self.assertIn("cache-read:", source)
@@ -261,7 +564,7 @@ class ExportWorkflowTests(unittest.TestCase):
                 patch.object(exports.subprocess, "run", side_effect=run):
             root = Path(temp)
             with self.assertRaisesRegex(exports.ExportError, "outside selected"):
-                exports.prepare(root, root / "report", root / "control")
+                exports.prepare(root, root / "report")
             self.assertFalse((root / "control").exists())
 
     def test_export_is_separate_and_validated_before_candidate_setup(self):
@@ -273,8 +576,13 @@ class ExportWorkflowTests(unittest.TestCase):
         self.assertIn("pull-requests: read", job)
         self.assertIn("cache-read: 'false'", job)
         self.assertIn("cache-write: 'false'", job)
-        self.assertLess(job.index("book_exports.py prepare"), job.index("ref: ${{ inputs.head }}"))
-        self.assertLess(job.index('book_exports.py" verify-checkout'), job.index("uses: ./.github/actions/setup"))
+        self.assertLess(job.index("book_exports.py prepare"), job.index("uses: ./.github/actions/setup"))
+        self.assertLess(job.index("uses: ./.github/actions/setup"), job.index("book_exports.py materialize"))
+        self.assertLess(job.index("book_exports.py materialize"), job.index("book_exports.py build"))
+        self.assertNotIn("--control", job)
+        self.assertNotIn("book-export-control", job)
+        self.assertIn("book-exports-candidate/build/html/", job)
+        self.assertIn("book-exports-candidate/build/dist/", job)
         self.assertIn("id: export-build", job)
         self.assertNotIn("secrets.", job)
         self.assertNotIn("build-cache", job)
