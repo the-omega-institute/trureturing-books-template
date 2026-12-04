@@ -17,8 +17,8 @@ from tbook import template
 ROOT = Path(__file__).resolve().parents[2]
 SHA = "a" * 40
 BASE = "b" * 40
-TRUSTED_SHA = "c" * 40
-TRUSTED_TREE = "d" * 40
+WORKFLOW_COMMIT = "c" * 40
+WORKFLOW_TREE = "d" * 40
 RUNTIME_KEYS = ("ACTIONS_RUNTIME_TOKEN", "ACTIONS_CACHE_URL", "ACTIONS_RESULTS_URL", "ACTIONS_RUNTIME_URL",
                 "ACTIONS_ID_TOKEN_REQUEST_TOKEN", "ACTIONS_ID_TOKEN_REQUEST_URL")
 
@@ -32,8 +32,8 @@ class ExportFixture:
         self.out.mkdir()
         if materialized:
             self.candidate.mkdir()
-        self.request = {"head": SHA, "tree": BASE, "trusted_sha": TRUSTED_SHA,
-                        "trusted_tree": TRUSTED_TREE, "operations": [], "outputs": [], "epubcheck": [],
+        self.request = {"head": SHA, "tree": BASE, "workflow_commit": WORKFLOW_COMMIT,
+                        "workflow_tree": WORKFLOW_TREE, "operations": [], "outputs": [], "epubcheck": [],
                         "status": "MATERIALIZED_NOT_BUILT" if materialized else "VALIDATED_NOT_BUILT",
                         "books": [{"slug": "a", "version": "1", "languages": ["en"], "pdf": ["screen"]}]}
         self.git_calls, self.commands, self.identities, self.tracked = [], [], {}, {}
@@ -55,8 +55,8 @@ class ExportFixture:
                 value = self.identities.get((location, "status"), b"")
             elif "rev-parse" in argv:
                 key = argv[-1]
-                trusted = location == self.root
-                default = (TRUSTED_SHA if trusted else SHA) if key == "HEAD" else (TRUSTED_TREE if trusted else BASE)
+                is_workflow_source = location == self.root
+                default = (WORKFLOW_COMMIT if is_workflow_source else SHA) if key == "HEAD" else (WORKFLOW_TREE if is_workflow_source else BASE)
                 value = (self.identities.get((location, key), default) + "\n").encode()
             else:
                 raise AssertionError(f"unexpected mocked Git command: {argv}")
@@ -186,7 +186,7 @@ class ExportArtifactTests(unittest.TestCase):
             candidate = out.with_name(out.name + "-candidate")
             for directory in (root, out, candidate):
                 directory.mkdir()
-            request = {"head": SHA, "tree": BASE, "trusted_sha": SHA, "trusted_tree": BASE,
+            request = {"head": SHA, "tree": BASE, "workflow_commit": SHA, "workflow_tree": BASE,
                        "operations": [], "books": [{"slug": "a", "languages": ["en", "zh"]}]}
             calls = []
             def run(argv, **kwargs):
@@ -462,9 +462,9 @@ class ExportTrustBoundaryTests(unittest.TestCase):
 
 
 class ExportWorkflowTests(unittest.TestCase):
-    def test_prepare_binds_public_trusted_sha_without_copying_controller_or_tokens(self):
+    def test_prepare_binds_public_workflow_commit_without_copying_controller_or_tokens(self):
         env = {"GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REF": "refs/heads/main",
-               "GITHUB_REPOSITORY": "owner/books", "GITHUB_SHA": TRUSTED_SHA,
+               "GITHUB_REPOSITORY": "owner/books", "GITHUB_SHA": WORKFLOW_COMMIT,
                "GITHUB_WORKFLOW_REF": "owner/books/.github/workflows/book-exports.yml@refs/heads/main",
                "EXPORT_PR": "7", "EXPORT_HEAD": SHA, "EXPORT_BOOKS": '["a"]', "GH_TOKEN": "dummy-read-token"}
         repo = {"full_name": "owner/books", "default_branch": "main"}
@@ -497,8 +497,8 @@ class ExportWorkflowTests(unittest.TestCase):
                     patch("tbook.config.load_books", return_value=[book]), \
                     patch.object(exports.subprocess, "run", side_effect=run):
                 request = exports.prepare(fixture.root, fixture.out)
-            self.assertEqual(request["trusted_sha"], TRUSTED_SHA)
-            self.assertEqual(request["trusted_tree"], TRUSTED_TREE)
+            self.assertEqual(request["workflow_commit"], WORKFLOW_COMMIT)
+            self.assertEqual(request["workflow_tree"], WORKFLOW_TREE)
             self.assertEqual(request["tree"], BASE)
             self.assertEqual(sorted(path.name for path in Path(temp).iterdir()), ["report", "trusted"])
             saved = (fixture.out / "manifest.json").read_text(encoding="utf-8")

@@ -25,7 +25,7 @@
 
 默认分支 checkout 始终保留，setup、校验器与构建入口都来自这份受信源码。校验完成后在 runner 临时目录创建独立的精确候选 worktree，提供书稿与产物目录；开始和结束时核对两份源码的 HEAD、tree 与已跟踪文件。只把 setup 安装的 `node_modules` 与存在的 `.cache/fonts` 复制给候选，拒绝已有目标或已跟踪路径，不复制整份缓存。独立的 `Manual exact-head book exports` 作业只持只读令牌；不读取发布 secrets，不创建 Release、不发布 Pages、不写可信构建缓存或普通覆盖记录。setup 的 `cache-read`／`cache-write` 输入只接受 `auto`（保留原有事件限制）或 `false`（收紧），此作业两者均为 `false`，包括 npm 的 post-save；build 与 collect 入口还移除运行时缓存、artifact 与 OIDC 能力变量，覆盖直接 EPUBCheck 子进程。后续独立的 artifact 上传步骤使用 runner 正常环境。经校验的内容寻址 Release 输入仍可由现有构建器读取。这是受信入口与已验证数据的分离，不是操作系统沙箱。
 
-作业解析一次 branch-lock 快照，运行所选书籍检查、现有图片准备流程与显式 `tbook build html pdf epub`，不调用 `all`、站点、影片或幻灯片构建。需要的 Chromium 只在 runner 缺少相应图片输入时按现有流程安装。每个启用的语言／PDF 变体都必须有非空产物，每份 EPUB 都必须实际通过 EPUBCheck；缺 Java 或校验包不计成功。`book-exports-<head>-<run>-<attempt>` artifact 保留 14 天，含 HTML、PDF、EPUB、失败时已生成的产物和日志，以及源／锁／工具版本、命令退出码、EPUB 警告与产物哈希清单。此独立工作流不执行普通计划和 `Check`；手动导出成功只证明这次导出，不替代普通 PR 所选检查与覆盖。
+作业解析一次 branch-lock 快照，运行所选书籍检查、现有图片准备流程与显式 `tbook build html pdf epub`，不调用 `all`、站点、影片或幻灯片构建。需要的 Chromium 只在 runner 缺少相应图片输入时按现有流程安装。每个启用的语言／PDF 变体都必须有非空产物，每份 EPUB 都必须实际通过 EPUBCheck；缺 Java 或校验包不计成功。`book-exports-<head>-<run>-<attempt>` artifact 保留 14 天，含 HTML、PDF、EPUB、失败时已生成的产物和日志，以及源／锁／工具版本、命令退出码、EPUB 警告与产物哈希清单。清单中的 `workflow_commit` 与 `workflow_tree` 是默认分支源码的公开 Git 标识，完整保留并用于精确核对；访问令牌不写入清单。此独立工作流不执行普通计划和 `Check`；手动导出成功只证明这次导出，不替代普通 PR 所选检查与覆盖。
 
 在 `site.toml` 的 `[site]` 下设置 `nyx_assistant = true`，书库首页、书籍主页和 HTML 章节会显示 Nyx 助手。读者先选“仅文字聊天”或“文字＋语音通话”，再用自己的 NyxID 授权。选择语音时会同时预选 OpenAI，授权可用后才显示通话入口。面板的“设置”可查看授权或调整语音偏好。手动启用语音时，浏览器请求默认麦克风，检查完成后释放音轨。挂件跟随页面配色，浏览器校验固定版本脚本的完整性。设为 `false` 或省略该项即可关闭。
 

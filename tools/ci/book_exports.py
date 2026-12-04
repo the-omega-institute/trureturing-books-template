@@ -201,8 +201,8 @@ def prepare(root, out):
     validate_request(os.environ, repository, pr, head, number)
     # Record the declared public workflow identity, rather than process output
     # from the credential-bearing fetch environment. Verify the actual checkout.
-    trusted = os.environ["GITHUB_SHA"]
-    require(git(root, "rev-parse", "HEAD").decode().strip() == trusted, "trusted checkout mismatch")
+    workflow_commit = os.environ["GITHUB_SHA"]
+    require(git(root, "rev-parse", "HEAD").decode().strip() == workflow_commit, "trusted checkout mismatch")
     rows = api_files(repo, number, pr["changed_files"])
     # checkout deliberately does not persist credentials. Supply its read-only
     # repository token to this fetch only, in process environment, never argv/logs.
@@ -233,14 +233,14 @@ def prepare(root, out):
     validate_diff(pr_changes, languages, read)
     # Also compare against the workflow's source: an old PR cannot restore older
     # tools, actions, dependency recipes or other executable/configuration inputs.
-    validate_diff(diff(root, trusted, head), languages, read)
+    validate_diff(diff(root, workflow_commit, head), languages, read)
     # Re-read head after pagination/object validation, before the candidate checkout.
     current = api(f"repos/{repo}/pulls/{number}")
     validate_request(os.environ, repository, current, head, number)
     require(current["base"]["sha"] == pr["base"]["sha"] and current["changed_files"] == len(rows),
             "PR base or diff moved during validation")
     request = dict(kind="manual-book-exports", status="VALIDATED_NOT_BUILT", repository=repo, pr=number,
-                   trusted_sha=trusted, trusted_tree=git(root, "rev-parse", f"{trusted}^{{tree}}").decode().strip(),
+                   workflow_commit=workflow_commit, workflow_tree=git(root, "rev-parse", f"{workflow_commit}^{{tree}}").decode().strip(),
                    controller_sha256=digest(Path(__file__)),
                    base_sha=pr["base"]["sha"], merge_base=merge_base, head=head,
                    tree=git(root, "rev-parse", f"{head}^{{tree}}").decode().strip(), books=spec,
@@ -258,7 +258,7 @@ def verify_checkout(root, request, *, label="candidate"):
 
 
 def verify_trusted(root, request):
-    verify_checkout(root, dict(head=request["trusted_sha"], tree=request["trusted_tree"]), label="trusted")
+    verify_checkout(root, dict(head=request["workflow_commit"], tree=request["workflow_tree"]), label="trusted")
 
 
 def candidate_path(root, out):

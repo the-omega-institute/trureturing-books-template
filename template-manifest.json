@@ -500,7 +500,7 @@
       "mode": "100644"
     },
     "docs/PUBLISHING.md": {
-      "sha256": "eb2b0459d923f0ffc6ff9e20646c81164dc2313614e22fb17f737fb56e9b6178",
+      "sha256": "4a9437935e82550668c26df872883911a2571d81b31494c0a198c99ee469a5e8",
       "mode": "100644"
     },
     "docs/SOURCE-ONLY.md": {
@@ -968,7 +968,7 @@
       "mode": "100644"
     },
     "tools/ci/book_exports.py": {
-      "sha256": "30637a9333d732f1a71b20475cc1c42715640e41ac1643c8878b2c0cfe81f4c1",
+      "sha256": "5d71b115411b1506a856487a8654699477482f68fa57dc47a6ea4ff1e7d496a2",
       "mode": "100644"
     },
     "tools/ci/cache_store.py": {
@@ -1396,7 +1396,7 @@
       "mode": "100644"
     },
     "tools/tests/test_ci_book_exports.py": {
-      "sha256": "c6b2aa96c8bb5b462e9a954dfe9dec7724a187872f577cb13faf189ae863319c",
+      "sha256": "1db3c4bc6a9fa5126b603e5effcc0e29cd9172d3a0ee8874d3abb80de7527c1c",
       "mode": "100644"
     },
     "tools/tests/test_ci_cache_store.py": {
