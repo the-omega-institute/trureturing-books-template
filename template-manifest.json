@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "1f111810286cceeb0d55d6dbd62ef9d66bb56e094c1747892f7e71dd90ef0ad6",
+      "sha256": "e5908e22d066cdeba7cb944da73268a01b4fee5addc9e42694b4337edb3d02d7",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -292,7 +292,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/publication_boundary.rs": {
-      "sha256": "02aa31bb5eab26915f5e23e8171f296f52cd5dbb1dc243cd6fc76dcc1d5c7f01",
+      "sha256": "a2d81b85759edd5c93fe16641df8186792f3a0be3963476fdc698189246bc0c9",
       "mode": "100644"
     },
     ".chrono-harness/verification/template_setup.rs": {
@@ -1188,7 +1188,7 @@
       "mode": "100644"
     },
     "tools/tbook/check.py": {
-      "sha256": "f477cd7930b107c9aa4eb7b0ac67b66a3286e3656c91be94397caea42eaa87db",
+      "sha256": "43615cd5b5290e48e4ee4695a8e7fb85225c3ac9f506854845c2ac5b58692c7a",
       "mode": "100644"
     },
     "tools/tbook/cli.py": {
@@ -1284,7 +1284,7 @@
       "mode": "100644"
     },
     "tools/tbook/publication_boundary.py": {
-      "sha256": "764a820c972a3674261b49e2988acef013bc930a668d93e882f01c91097c82d7",
+      "sha256": "caa2a15b4b4fce6b99e6da3b78cffa1d0b8b014874dcfd350d64b0d68f6cee9b",
       "mode": "100644"
     },
     "tools/tbook/releases.py": {

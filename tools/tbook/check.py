@@ -647,11 +647,14 @@ def check_theme(issues: list[Issue]) -> None:
 
 
 def check_book_entries(book: config.Book, site: config.Site, issues: list[Issue]) -> None:
-    if site.book_allowed_entries is None:
+    from .publication_boundary import reject_book_entry
+
+    policy_enabled = site.book_allowed_entries is not None
+    if not policy_enabled:
         return
     allowed = {"book.toml", *book.languages, *site.book_allowed_entries}
     for entry in sorted(book.dir.iterdir()):
-        if entry.name not in allowed:
+        if reject_book_entry(policy_enabled, entry.name in allowed):
             _err(issues, entry, 0, "entry is outside [books].allowed_entries in site.toml")
 
 

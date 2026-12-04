@@ -44,8 +44,22 @@ fn digest_identifies_written_bytes(
         ==> sha256(page@) == sha256(current));
 }
 
+fn reject_book_entry(policy_enabled: bool, listed: bool) -> (rejected: bool)
+    ensures rejected == (policy_enabled && !listed),
+{
+    policy_enabled && !listed
+}
+
 // Independent expectations for the decisions consumed by the emitter.
 fn boundary_expectations() {
+    let disabled_unlisted = reject_book_entry(false, false);
+    let disabled_listed = reject_book_entry(false, true);
+    let enabled_unlisted = reject_book_entry(true, false);
+    let enabled_listed = reject_book_entry(true, true);
+    assert(!disabled_unlisted);
+    assert(!disabled_listed);
+    assert(enabled_unlisted);
+    assert(!enabled_listed);
     let page = &[0u8, 195, 169, 10];
     let single = catalogue_emission(false, false, page);
     let single_collision = catalogue_emission(false, true, page);
@@ -77,6 +91,9 @@ fn python_projection() -> String {
         }
     }));
     let [single, multiple] = decisions;
+    let [disabled, enabled] = [false, true].map(|policy| [false, true].map(|listed| {
+        if reject_book_entry(policy, listed) { "True" } else { "False" }
+    }));
     let (write, hash) = catalogue_emission(true, false, b"page").unwrap();
     let write = std::str::from_utf8(write).unwrap();
     let hash = std::str::from_utf8(hash).unwrap();
@@ -86,6 +103,13 @@ import hashlib
 
 # Indexed by (multiple site languages, case-folded book-slug collision).
 _OWNED = (({}, {}), ({}, {}))
+
+# Indexed by (root entry policy enabled, name listed).
+_REJECTED = (({}, {}), ({}, {}))
+
+
+def reject_book_entry(policy_enabled, listed):
+    return _REJECTED[policy_enabled][listed]
 
 
 def catalogue_languages(languages, book_slugs):
@@ -97,7 +121,7 @@ def catalogue_languages(languages, book_slugs):
 def write_catalogue(path, page):
     path.write_bytes({write})
     return hashlib.sha256({hash}).hexdigest()
-"#, single[0], single[1], multiple[0], multiple[1])
+"#, single[0], single[1], multiple[0], multiple[1], disabled[0], disabled[1], enabled[0], enabled[1])
 }
 
 #[verifier::external]
@@ -106,12 +130,14 @@ fn verify_boundary() {
     // Run the real test modules only after comparing their live inputs with
     // the bytes read by this compilation. The native dep-info binds these
     // same inputs to the fixed candidate.
-    let sources: [(&str, &[u8]); 9] = [
+    let sources: [(&str, &[u8]); 11] = [
         (PROJECTION, include_bytes!("../../tools/tbook/publication_boundary.py")),
         (PRODUCER, include_bytes!("../../tools/tbook/site.py")),
         (SITE_TEST, include_bytes!("../../tools/tests/test_site.py")),
         ("tools/tests/test_template.py", include_bytes!("../../tools/tests/test_template.py")),
         ("tools/tbook/config.py", include_bytes!("../../tools/tbook/config.py")),
+        ("tools/tbook/check.py", include_bytes!("../../tools/tbook/check.py")),
+        ("tools/tests/test_hide.py", include_bytes!("../../tools/tests/test_hide.py")),
         ("theme/site/site.js", include_bytes!("../../theme/site/site.js")),
         ("tools/tests/test_core.py", include_bytes!("../../tools/tests/test_core.py")),
         ("tools/tbook/html.py", include_bytes!("../../tools/tbook/html.py")),
@@ -138,6 +164,8 @@ fn verify_boundary() {
         .args([
             "-B", "-m", "unittest", "-v",
             "test_core.ConfigTests.test_default_language_uses_an_enabled_language",
+            "test_hide.ConfigTests.test_allowed_book_entries",
+            "test_hide.BookEntryTests",
             "test_site.SiteBuildTest.test_default_language_applies_to_neutral_pages",
             "test_site.SharedLanguageTest.test_query_beats_choice_and_each_page_uses_its_own_default",
             "test_site.SiteBuildTest.test_full_build",

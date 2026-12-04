@@ -5,6 +5,13 @@ import hashlib
 # Indexed by (multiple site languages, case-folded book-slug collision).
 _OWNED = ((False, False), (True, False))
 
+# Indexed by (root entry policy enabled, name listed).
+_REJECTED = ((False, False), (True, False))
+
+
+def reject_book_entry(policy_enabled, listed):
+    return _REJECTED[policy_enabled][listed]
+
 
 def catalogue_languages(languages, book_slugs):
     folded_slugs = {slug.casefold() for slug in book_slugs}
