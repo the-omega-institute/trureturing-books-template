@@ -582,12 +582,54 @@ def candidate_files(root: Path, cfg: TemplateConfig) -> list[str]:
     return sorted({p for p in names if os.path.lexists(root / p)})
 
 
+def _windows_index_modes(root: Path) -> dict[str, str] | None:
+    """Windows cannot recover tracked executable/symlink modes from lstat.
+
+    Keep bytes from the worktree and modes from Git's actual stage-zero index.
+    POSIX checkouts still use their real worktree mode, including mode changes.
+    An unreadable/conflicted index is never treated as a regular-file fallback.
+    """
+    if sys.platform != "win32":
+        return None
+    if not _is_repo_root(root):
+        if os.path.lexists(root / ".git"):
+            raise TemplateError("cannot identify Windows index modes for a checkout with a .git marker")
+        return None  # A source archive has no Git index to preserve.
+    raw = _git(root, "ls-files", "--stage", "-z", check=True).stdout
+    if raw and not raw.endswith(b"\0"):
+        raise TemplateError("unterminated Windows Git index entries")
+    modes = {}
+    for record in raw.split(b"\0"):
+        if not record:
+            continue
+        try:
+            header, name = record.split(b"\t", 1)
+            mode, oid, stage = header.decode("ascii").split()
+            name = name.decode("utf-8", "surrogateescape")
+        except (ValueError, UnicodeError) as exc:
+            raise TemplateError("cannot identify Windows Git index modes") from exc
+        if (stage != "0" or mode not in (MODE_FILE, MODE_EXEC, MODE_LINK) or not name or
+                name in modes or not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", oid)):
+            raise TemplateError(f"conflicted or unsupported Windows Git index entry: {name!r}")
+        modes[name] = mode
+    return modes
+
+
 def managed_files(root: Path, cfg: TemplateConfig) -> dict[str, Entry]:
     out: dict[str, Entry] = {}
+    index_modes = _windows_index_modes(root)
     for p in candidate_files(root, cfg):
         if not cfg.manages(p):
             continue
         entry = file_entry(root / p)
+        if index_modes is not None:
+            mode = index_modes.get(p)
+            if mode is not None:
+                if entry is None or entry.mode == MODE_OTHER or (entry.mode == MODE_LINK and mode != MODE_LINK):
+                    raise TemplateError(f"working-tree type differs from Windows Git index: {p}")
+                entry = Entry(entry.sha256, mode)
+            elif entry is not None and entry.mode == MODE_EXEC:
+                entry = Entry(entry.sha256, MODE_FILE)
         if entry is None or entry.mode == MODE_OTHER:  # gitlinks / directories are not files
             continue
         out[p] = entry
@@ -672,8 +714,8 @@ def cmd_manifest(root: Path, *, check: bool = False, layer: str | None = None, o
               "unless that is what you want.", file=sys.stderr)
     text = new.to_json()
     path = root / cfg.manifest_path
-    if not path.exists() or path.read_text(encoding="utf-8") != text:
-        path.write_text(text, encoding="utf-8")
+    if not path.exists() or path.read_bytes() != text.encode("utf-8"):
+        path.write_bytes(text.encode("utf-8"))
         out(f"wrote {cfg.manifest_path} ({len(new.files)} files, version {new.version})")
     else:
         out(f"{cfg.manifest_path} is up to date ({len(new.files)} files, version {new.version})")

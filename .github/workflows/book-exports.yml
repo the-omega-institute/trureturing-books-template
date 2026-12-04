@@ -1,0 +1,94 @@
+# Dispatch-only: not callable by release/ordinary CI with narrower permissions.
+name: Book exports
+
+on:
+  workflow_dispatch:
+    inputs:
+      export_books:
+        description: JSON array of one or two visible book slugs
+        type: string
+        required: true
+      export_pr:
+        description: Same-repository open prose/lock-only PR targeting the default branch
+        type: string
+        required: true
+      head:
+        description: Exact current PR head, full40-character lowercase SHA
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+
+concurrency:
+  group: book-exports-${{ inputs.export_pr }}-${{ inputs.head }}
+  cancel-in-progress: false
+
+env:
+  FORCE_COLOR: '0'
+
+jobs:
+  book-exports:
+    name: Manual exact-head book exports
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    env:
+      EXPORT_BOOKS: ${{ inputs.export_books }}
+      EXPORT_PR: ${{ inputs.export_pr }}
+      EXPORT_HEAD: ${{ inputs.head }}
+    steps:
+      - name: Check out the trusted workflow source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate the exact PR head before executing candidate inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python3 tools/ci/book_exports.py prepare
+          --out "$RUNNER_TEMP/book-exports"
+      - name: Set up the unchanged publishing toolchain without shared caches
+        uses: ./.github/actions/setup
+        with:
+          browsers: 'false'
+          fonts: 'true'
+          mdbook: 'true'
+          cache-read: 'false'
+          cache-write: 'false'
+      - name: Materialize validated prose in a separate worktree
+        run: >-
+          python3 tools/ci/book_exports.py materialize
+          --out "$RUNNER_TEMP/book-exports"
+      - name: Build the selected editions and all their enabled PDF variants
+        id: export-build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: >-
+          python3 tools/ci/book_exports.py build
+          --out "$RUNNER_TEMP/book-exports"
+      - name: Require complete outputs and actual EPUBCheck results
+        if: always() && steps.export-build.outcome != 'skipped'
+        run: >-
+          python3 tools/ci/book_exports.py collect
+          --out "$RUNNER_TEMP/book-exports"
+      - name: Preserve export evidence, logs and available outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: book-exports-${{ inputs.head }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/book-exports/
+            ${{ runner.temp }}/book-exports-candidate/build/html/
+            ${{ runner.temp }}/book-exports-candidate/build/dist/
+          if-no-files-found: error
+          retention-days: 14

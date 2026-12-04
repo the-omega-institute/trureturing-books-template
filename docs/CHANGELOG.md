@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+- 独立的 `Book exports` 工作流新增默认分支手动触发的精确 PR head 书稿导出入口：只读校验同仓库 prose／lock 差异和不变的工具／媒体输入，在保留的默认分支源码中执行 setup 与构建入口，另建候选 worktree 并提供受信 KaTeX／字体依赖；为至多两册、两语言构建 HTML、启用的 PDF 变体与 EPUB，保存实际 EPUBCheck 与产物哈希。独立作业不冒充普通 `Check` 覆盖；setup 新增只能收紧的缓存读写输入，手动候选导出禁用所有共享缓存及 npm post-save，build／collect 同时去除运行时缓存、artifact 与 OIDC 能力变量。
+- Windows 生成模板清单时保留真实 Git index 中已跟踪文件的可执行／符号链接模式，内容哈希仍读取工作树；冲突或不可识别的 index 报错。POSIX 仍检查实际工作树模式，避免在 Windows 更新工具时把原有模式降成普通文件。
+
 ## [1.36.0] - 2026-12-04
 
 - 普通 PR 和主线推送按改动选择 setup、book、publication 单元，使用七项原生判官并保留逐项结果。已有书库通过模板更新接收平台配置，合并 Copier 答案时保留自己的仓库名和分支。

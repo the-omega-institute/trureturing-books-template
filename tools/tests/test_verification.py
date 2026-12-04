@@ -1107,7 +1107,8 @@ class PullRequestCacheTests(unittest.TestCase):
             restore = restores[path]
             self.assertEqual(save["with"]["key"], f"${{{{ steps.{restore['id']}.outputs.cache-primary-key }}}}", path)
             inputs = {"inputs.browsers": "true", "inputs.fonts": "true", "steps.films.outputs.install": "true",
-                      "steps.toolchain.outputs.preinstalled": "false", "steps.apt.outputs.image": "ubuntu24-1"}
+                      "steps.toolchain.outputs.preinstalled": "false", "steps.apt.outputs.image": "ubuntu24-1",
+                      "inputs.cache-read": "auto", "inputs.cache-write": "auto"}
             conds = {name: re.sub(r"hashFiles\([^)]*\)", "'h'", step.get("if", ""))
                      for step, name in ((restore, "restore"), (save, "save"))}
             for name, cond in conds.items():
@@ -1120,6 +1121,14 @@ class PullRequestCacheTests(unittest.TestCase):
                 for event in pull_requests:
                     self.assertFalse(gha_if(cond, event=event, ref="refs/pull/7/merge", context=context),
                                      f"{path}: {name} on {event}")
+            # New explicit gates may only tighten the default event policy.
+            for key in ("inputs.cache-read", "inputs.cache-write"):
+                for name, cond in conds.items():
+                    if key == "inputs.cache-read" or name == "save":
+                        context = {**inputs, key: "false", f"steps.{restore['id']}.outputs.cache-hit": ""}
+                        for event in trusted + pull_requests:
+                            self.assertFalse(gha_if(cond, event=event, ref="refs/heads/main", context=context),
+                                             f"{path}: {name} disabled by {key} on {event}")
             for key in ("inputs.browsers", "inputs.fonts", "steps.films.outputs.install"):
                 if key in conds["restore"]:
                     off = {**inputs, key: "false"}
