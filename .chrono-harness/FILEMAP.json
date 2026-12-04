@@ -467,7 +467,131 @@
     {"path": ".chrono-harness/verification/copier/verification/install_target.rs", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
     {"path": ".chrono-harness/verification/copier/verification/render_selection.rs", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
     {"path": ".chrono-harness/verification/copier/verification/template_admission.rs", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier_install.rs", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}}
+    {"path": ".chrono-harness/verification/copier_install.rs", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
+    {
+      "path": ".github/workflows/runtime-lifetime-diagnostic.yml",
+      "owner": "maintenance",
+      "surface": "product",
+      "cost": "unmeasured",
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/verification/filemap_inventory.rs",
+            "operation": "verify.filemap-inventory"
+          }
+        ]
+      },
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:tbook"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:template-manifest"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:filemap-inventory"
+        }
+      ]
+    },
+    {
+      "path": ".chrono-harness/diagnostics/consumer7507-v036/probe_child.py",
+      "owner": "maintenance",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "runtime-input",
+          "to": "file:.github/workflows/runtime-lifetime-diagnostic.yml"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:filemap-inventory"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/verification/filemap_inventory.rs",
+            "operation": "verify.filemap-inventory"
+          }
+        ]
+      }
+    },
+    {
+      "path": ".chrono-harness/diagnostics/consumer7507-v036/run_cases.py",
+      "owner": "maintenance",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "runtime-input",
+          "to": "file:.github/workflows/runtime-lifetime-diagnostic.yml"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:filemap-inventory"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/verification/filemap_inventory.rs",
+            "operation": "verify.filemap-inventory"
+          }
+        ]
+      }
+    },
+    {
+      "path": ".chrono-harness/diagnostics/consumer7507-v036/run-owned-container.sh",
+      "owner": "maintenance",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "runtime-input",
+          "to": "file:.github/workflows/runtime-lifetime-diagnostic.yml"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:filemap-inventory"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": ".chrono-harness/verification/filemap_inventory.rs",
+            "operation": "verify.filemap-inventory"
+          }
+        ]
+      }
+    },
+    {
+      "path": ".chrono-harness/diagnostics/consumer7507-v036/manifest.json",
+      "owner": "maintenance",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "runtime-input",
+          "to": "file:.github/workflows/runtime-lifetime-diagnostic.yml"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:filemap-inventory"
+        }
+      ],
+      "verification": {
+        "role": "data",
+        "roots": []
+      }
+    }
   ],
   "project_edges": [
     {

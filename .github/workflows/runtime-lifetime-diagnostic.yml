@@ -1,0 +1,111 @@
+name: Consumer7507 isolated lifetime diagnostic
+on:
+  push:
+    branches: [ci/integration-runtime-lifetime-7507]
+    paths:
+      - .github/workflows/runtime-lifetime-diagnostic.yml
+      - .chrono-harness/diagnostics/consumer7507-v036/**
+      - .chrono-harness/FILEMAP.json
+      - template-manifest.json
+permissions:
+  contents: read
+concurrency:
+  group: consumer7507-lifetime-diagnostic
+  cancel-in-progress: false
+jobs:
+  diagnostic:
+    if: github.repository == 'the-omega-institute/trureturing-books-template'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Check out exact diagnostic commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Provision exact fixture and retain bounded native observations
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_RUN_ID" =~ ^[0-9]+$ && "$GITHUB_RUN_ATTEMPT" =~ ^[0-9]+$ ]]
+          RECORDS="$RUNNER_TEMP/omega7507-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          OUT="/tmp/omega-lifetime-repro-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test ! -e "$RECORDS"
+          mkdir -m 700 "$RECORDS"
+          printf 'OMEGA7507_RECORDS=%s\n' "$RECORDS" >> "$GITHUB_ENV"
+          PHASE=source
+          finalize() {
+            RC=$?
+            trap - EXIT
+            set +e
+            if test -d "$OUT"; then cp -a -- "$OUT" "$RECORDS/experiment"; COPY_RC=$?; else COPY_RC=0; fi
+            if test "$RC" = 0 && test "$COPY_RC" != 0; then RC=2; fi
+            printf 'phase=%s\nexit=%s\ncopy=%s\n' "$PHASE" "$RC" "$COPY_RC" > "$RECORDS/final.status"
+            exit "$RC"
+          }
+          trap finalize EXIT
+          trap 'exit 143' TERM
+          trap 'exit 130' INT
+          test "$(git rev-parse --verify HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse --verify HEAD^)" = 9e026eea40bb43eb01fcc0779402fa16a868c40d
+          git rev-parse HEAD HEAD^{tree} HEAD^ > "$RECORDS/source.identity.raw"
+          BUNDLE="$GITHUB_WORKSPACE/.chrono-harness/diagnostics/consumer7507-v036"
+          cd "$BUNDLE"
+          sha256sum --check > "$RECORDS/bundle-check.stdout.raw" 2> "$RECORDS/bundle-check.stderr.raw" <<'HASHES'
+          d484a814f78eb71488f2fc750c10a02a1d0c2224beeb2c7c9588fd2903906998  manifest.json
+          dd421ea67190c116e64d1efe0dd2cc3be7176b8899be38f70329b6e088f2fc10  probe_child.py
+          32f103be964fa66b46d3697d6f9f754d2923e290395b70851fc26a3e43c9adc8  run_cases.py
+          03e4e018a2a98c39101a1b38bc799082a271191a48846510e5ce5785fac3f280  run-owned-container.sh
+          HASHES
+          cd "$GITHUB_WORKSPACE"
+          mkdir -m 700 "$RECORDS/assets"
+          run_phase() {
+            PHASE=$1
+            shift
+            set +e
+            "$@" > "$RECORDS/$PHASE.stdout.raw" 2> "$RECORDS/$PHASE.stderr.raw"
+            RC=$?
+            set -e
+            printf '%s\n' "$RC" > "$RECORDS/$PHASE.exit"
+            return "$RC"
+          }
+          RUNNER="$RECORDS/assets/chrono-harness"
+          JUDGE="$RECORDS/assets/chrono-judge-ci"
+          run_phase runner-download curl --fail --location --proto '=https' --tlsv1.2 --connect-timeout 10 --max-time 45 --retry 0 --output "$RUNNER" https://github.com/chrono-harness/chrono-harness-runner/releases/download/v0.1.36/chrono-harness-linux-x86_64
+          run_phase judge-download curl --fail --location --proto '=https' --tlsv1.2 --connect-timeout 10 --max-time 45 --retry 0 --output "$JUDGE" https://github.com/chrono-harness/chrono-harness-judge-ci/releases/download/v0.1.22/chrono-judge-ci-linux-x86_64
+          PHASE=asset-binding
+          test "$(wc -c < "$RUNNER")" = 9164424
+          test "$(wc -c < "$JUDGE")" = 4683232
+          printf '%s  %s\n' 23e8643e58db6dfa31088c1200f91c309c11e3502616e8f59afb00c28cecec61 "$RUNNER" e46c975f79c843bead30398f63630bcbbb4fd60fd698ee15243ee7ad55377794 "$JUDGE" | sha256sum --check > "$RECORDS/asset-check.raw"
+          chmod 700 "$RUNNER" "$JUDGE"
+          PHASE=provider-preflight
+          docker version > "$RECORDS/docker-version.raw"
+          DOCKER_ROOT=$(docker info --format '{{.DockerRootDir}}')
+          test -d "$DOCKER_ROOT"
+          df -B1 "$DOCKER_ROOT" "$RUNNER_TEMP" > "$RECORDS/disk-before.raw"
+          for DISK_PATH in "$DOCKER_ROOT" "$RUNNER_TEMP"; do
+            FREE=$(df --output=avail -B1 "$DISK_PATH" | tail -n 1 | tr -d ' ')
+            [[ "$FREE" =~ ^[0-9]+$ ]] && test "$FREE" -ge 4294967296
+          done
+          IMAGE=docker.io/library/python@sha256:e123d49d13f666b842ae2b925bf30703910481c67c89edc0a6b42e09d2b2168d
+          run_phase image-pull timeout --signal=TERM --kill-after=5s 60s docker pull "$IMAGE"
+          PHASE=provider-binding
+          docker image inspect "$IMAGE" --format '{{.Id}} {{.Os}} {{.Architecture}} {{.Size}} {{json .RepoDigests}} {{json .RootFS.Layers}}' > "$RECORDS/image-identity.raw"
+          grep -F 'sha256:1027b00b5e347f838a953a6788820eaa24d51a61a13570020011bb85b86ae598 linux amd64 ' "$RECORDS/image-identity.raw" > /dev/null
+          grep -F 'sha256:e123d49d13f666b842ae2b925bf30703910481c67c89edc0a6b42e09d2b2168d' "$RECORDS/image-identity.raw" > /dev/null
+          df -B1 "$DOCKER_ROOT" "$RUNNER_TEMP" > "$RECORDS/disk-after.raw"
+          for DISK_PATH in "$DOCKER_ROOT" "$RUNNER_TEMP"; do
+            FREE=$(df --output=avail -B1 "$DISK_PATH" | tail -n 1 | tr -d ' ')
+            [[ "$FREE" =~ ^[0-9]+$ ]] && test "$FREE" -ge 4294967296
+          done
+          run_phase native-cases timeout --signal=TERM --kill-after=1s 44s bash "$BUNDLE/run-owned-container.sh" "$RUNNER" "$JUDGE" "$BUNDLE" "$OUT" d484a814f78eb71488f2fc750c10a02a1d0c2224beeb2c7c9588fd2903906998
+      - name: Retain original diagnostic bytes
+        if: ${{ always() && env.OMEGA7507_RECORDS != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: consumer7507-lifetime-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.OMEGA7507_RECORDS }}
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7

@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "55c4c5a88dc6612e7e5cab004537fcf7a6a66da00b267eab9c4c24560ad4e0bd",
+      "sha256": "93496c6c3f62e6ace9705deb15bcc6be6af9d2bc83f5ddc53ebdd49cb6abf9c1",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -437,6 +437,10 @@
     },
     ".github/workflows/release.yml": {
       "sha256": "cee8febab384eb03b2ad1484d0135008437968f0c5e51fe4c6777b6171bdb0bc",
+      "mode": "100644"
+    },
+    ".github/workflows/runtime-lifetime-diagnostic.yml": {
+      "sha256": "99cbbd9e765a4225f2e55266ecce241f8d1faf5bb763747c05a9b12c1badd385",
       "mode": "100644"
     },
     ".github/workflows/stable-dependencies.yml": {

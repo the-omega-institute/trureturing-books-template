@@ -1,0 +1,52 @@
+{
+  "schema": "omega.consumer7507.minimal-native-repro.prepared.v1",
+  "status": "PREPARED_NOT_EXECUTED_NO_DISPATCH",
+  "files": [
+    {
+      "name": "probe_child.py",
+      "bytes": 2901,
+      "sha256": "dd421ea67190c116e64d1efe0dd2cc3be7176b8899be38f70329b6e088f2fc10"
+    },
+    {
+      "name": "run_cases.py",
+      "bytes": 20426,
+      "sha256": "32f103be964fa66b46d3697d6f9f754d2923e290395b70851fc26a3e43c9adc8"
+    },
+    {
+      "name": "run-owned-container.sh",
+      "bytes": 3887,
+      "sha256": "03e4e018a2a98c39101a1b38bc799082a271191a48846510e5ce5785fac3f280"
+    }
+  ],
+  "originalFailureSha256": "c8f87d97d4ada4ac4dfe1867f65ac367cf2bd60d1e80b333202bb0f80c758720",
+  "sourceReviewSha256": "6cab739cb66d08b23499290f4db61a05b1508c1e5f66cbd0d962a08257300568",
+  "actualBinaryPins": {
+    "runner036": "23e8643e58db6dfa31088c1200f91c309c11e3502616e8f59afb00c28cecec61",
+    "judgeCI022": "e46c975f79c843bead30398f63630bcbbb4fd60fd698ee15243ee7ad55377794"
+  },
+  "image": "docker.io/library/python@sha256:e123d49d13f666b842ae2b925bf30703910481c67c89edc0a6b42e09d2b2168d",
+  "scope": "actual released Rust runner primitives; judgeCI binary identity only, no judgeCI invocation",
+  "syntheticOnly": true,
+  "original7507BudgetPolicyFlagsUnchanged": true,
+  "revision": 3,
+  "previousPreparedManifestSha256": "4d825c794917b15147b79b01e364038b141962c08deaf81d972f486a3db26dad",
+  "corrections": [
+    "Uncapped complete native cases and three controls require actual native CLI exit0.",
+    "Close any opened pidfd when the subsequent identity read/check fails."
+  ],
+  "previousReviewedV2ManifestSha256": "e8a027cc15cf541030b999c9f94d36b832cb0c5ddc8ce76737042e692339b8a2",
+  "imageProvider": {
+    "kind": "Docker Official Image; isolated synthetic fixture provider, not production environment",
+    "tagObserved": "3.13.18-slim-trixie",
+    "officialSourceCommit": "152874b138f0b1c4699fbdcb52b174608cfbfff5",
+    "officialDockerfile": "3.13/slim-trixie/Dockerfile",
+    "configDigest": "sha256:1027b00b5e347f838a953a6788820eaa24d51a61a13570020011bb85b86ae598",
+    "layerStreamReceiptSha256": "ab1e211cbf2b0ee7491c45e29d45eb151f1b80ad3cf7d0d32f400862d63d209d",
+    "compressedBytes": 43056684,
+    "decompressedTarBytes": 122446336,
+    "freshCiDiskReserveBytes": 4294967296,
+    "productionEnvironmentEquivalenceClaim": false,
+    "nativeRuntimeCompatibility": "NOT_RUN; three real native controls must establish executable/provider compatibility before scenario interpretation"
+  },
+  "providerOnlyChange": "Only run-owned-container.sh IMAGE constant and corresponding manifest/provider metadata change. Rust pins, run_cases.py, probe_child.py, eight cases, native protocols, all synthetic caps and production7507 inputs remain unchanged."
+}
