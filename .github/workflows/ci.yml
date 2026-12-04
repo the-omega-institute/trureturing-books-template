@@ -20,6 +20,14 @@ on:
         description: Also select the slow-frame visualization profile
         type: boolean
         default: false
+      export_books:
+        description: 'Opt-in manual exports only: JSON array of one or two visible book slugs'
+        type: string
+        default: ''
+      export_pr:
+        description: Same-repository open prose/lock-only PR targeting the default branch (requires exact head)
+        type: string
+        default: ''
   workflow_call:
     inputs:
       selection_mode:
@@ -43,7 +51,7 @@ permissions:
 
 concurrency:
   group: >-
-    ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}${{
+    ci-${{ github.workflow }}-${{ inputs.export_books != '' && format('exports-{0}-{1}', inputs.export_pr, inputs.head) || github.event.pull_request.number || github.ref }}${{
       github.event_name == 'push' && format('-{0}', github.sha) ||
       github.event_name == 'schedule' && '-schedule' || '' }}
   # Push plans compare the event's before and after commits. Give each push its own
@@ -55,8 +63,79 @@ env:
   FORCE_COLOR: '0'
 
 jobs:
+  book-exports:
+    name: Manual exact-head book exports
+    if: github.event_name == 'workflow_dispatch' && inputs.export_books != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    env:
+      EXPORT_BOOKS: ${{ inputs.export_books }}
+      EXPORT_PR: ${{ inputs.export_pr }}
+      EXPORT_HEAD: ${{ inputs.head }}
+    steps:
+      - name: Check out the trusted workflow source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate the exact PR head before executing candidate inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python3 tools/ci/book_exports.py prepare
+          --out "$RUNNER_TEMP/book-exports"
+          --control "$RUNNER_TEMP/book-export-control"
+      - name: Check out the complete validated candidate
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.head }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the candidate checkout before setup
+        run: >-
+          python3 "$RUNNER_TEMP/book-export-control/tools/ci/book_exports.py" verify-checkout
+          --out "$RUNNER_TEMP/book-exports"
+      - name: Set up the unchanged publishing toolchain without shared caches
+        uses: ./.github/actions/setup
+        with:
+          browsers: 'false'
+          fonts: 'true'
+          mdbook: 'true'
+          cache-read: 'false'
+          cache-write: 'false'
+      - name: Build the selected editions and all their enabled PDF variants
+        id: export-build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: >-
+          python3 "$RUNNER_TEMP/book-export-control/tools/ci/book_exports.py" build
+          --out "$RUNNER_TEMP/book-exports"
+      - name: Require complete outputs and actual EPUBCheck results
+        if: always() && steps.export-build.outcome != 'skipped'
+        run: >-
+          python3 "$RUNNER_TEMP/book-export-control/tools/ci/book_exports.py" collect
+          --out "$RUNNER_TEMP/book-exports"
+      - name: Preserve export evidence, logs and available outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: book-exports-${{ inputs.head }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/book-exports/
+            build/html/
+            build/dist/
+          if-no-files-found: error
+          retention-days: 14
+
   plan:
     name: Plan affected work
+    if: github.event_name != 'workflow_dispatch' || inputs.export_books == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -806,7 +885,7 @@ jobs:
   check:
     name: Check
     needs: [plan, validate, browser, stills, build, viz, viz-slow, media, films]
-    if: always()
+    if: always() && (github.event_name != 'workflow_dispatch' || inputs.export_books == '')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

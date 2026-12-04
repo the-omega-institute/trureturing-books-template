@@ -17,6 +17,16 @@
 
 所有构建命令都接受 `--book <slug>`（可重复）与 `--lang <code>`（可重复）。所选的书都没有 `--lang` 指定的语言版本时，构建报错退出（退出码 2），不会静默跳过。
 
+### 手动核验 PR 的精确提交
+
+需要在托管 runner 构建尚未合入的书稿时，从**默认分支**手动运行 `CI`，设置 `export_books` 为一至两册未隐藏书籍的 JSON 数组（例如 `["alpha","beta"]`）、`export_pr` 为本仓库中指向默认分支的开放 PR 编号、`head` 为该 PR 当前的完整 40 位小写提交 SHA。空 `export_books` 保持原来的 CI 行为。新输入随模板正式发布并同步后使用；尚未合入的工作流 ref 是否接受新增 dispatch 输入，不能据此视为已经验证。
+
+这个入口只接受所选书籍已有语言目录下普通 `100644` Markdown 的新增／修改，以及已有 `trureturing.lock.json` 的修改；最多两种语言，HTML、EPUB 与一至三个 PDF 变体须已在书籍元数据中启用。完整分页的 PR 文件表与 Git 对象差异须一致，媒体嵌入的顺序、种类与属性保持不变。删除、改名、类型／权限变化、符号链接、子模块、其他书籍、媒体文件、元数据、依赖、工具、主题及工作流改动均被拒绝。候选树还须与启动工作流的受信默认分支源比较；旧 PR 不能带回较旧的工具，须先同步或变基，再核验新的精确 head。
+
+受信校验器先保存到 checkout 外，再完整检出候选提交，并在 setup 前核对 HEAD、tree 和已跟踪文件。独立的 `Manual exact-head book exports` 作业只持只读令牌；不读取发布 secrets，不创建 Release、不发布 Pages、不写可信构建缓存或普通覆盖记录。setup 的 `cache-read`／`cache-write` 输入只接受 `auto`（保留原有事件限制）或 `false`（收紧），此作业两者均为 `false`，包括 npm 的 post-save；经校验的内容寻址 Release 输入仍可由现有构建器读取。
+
+作业解析一次 branch-lock 快照，运行所选书籍检查、现有图片准备流程与显式 `tbook build html pdf epub`，不调用 `all`、站点、影片或幻灯片构建。需要的 Chromium 只在 runner 缺少相应图片输入时按现有流程安装。每个启用的语言／PDF 变体都必须有非空产物，每份 EPUB 都必须实际通过 EPUBCheck；缺 Java 或校验包不计成功。`book-exports-<head>-<run>-<attempt>` artifact 保留 14 天，含 HTML、PDF、EPUB、失败时已生成的产物和日志，以及源／锁／工具版本、命令退出码、EPUB 警告与产物哈希清单。普通计划和 `Check` 在此模式跳过；手动导出成功只证明这次导出，不替代普通 PR 所选检查与覆盖。
+
 在 `site.toml` 的 `[site]` 下设置 `nyx_assistant = true`，书库首页、书籍主页和 HTML 章节会显示 Nyx 助手。读者先选“仅文字聊天”或“文字＋语音通话”，再用自己的 NyxID 授权。选择语音时会同时预选 OpenAI，授权可用后才显示通话入口。面板的“设置”可查看授权或调整语音偏好。手动启用语音时，浏览器请求默认麦克风，检查完成后释放音轨。挂件跟随页面配色，浏览器校验固定版本脚本的完整性。设为 `false` 或省略该项即可关闭。
 
 读者可以点“讲解本页”或“带我导读”填入问题，也可以选中正文再提问。语音导读能把读者带到对应段落；读者主动共享标签页后，助手还能查看跳转后的画面。书库在 `theme/mdbook/nyx-reader.js` 启用 SDK 的 `data-page-guide`，由 SDK 读取选区、分页列出或读取段落、定位原文并跟随读者滚动。书库通过 `data-nyx-guide-target` 将定理卡加入导读，在 `nyx-ready` 中注册 `read_evidence`，返回本书的证据状态、公式及来源。[Nyx Assistant SDK](https://github.com/ChronoAIProject/nyx-assistant-sdk)
