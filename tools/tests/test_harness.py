@@ -536,6 +536,76 @@ mise() { printf '%s\n' "$*"; }
 
 
 class AcceptanceTests(unittest.TestCase):
+    def test_pages_attempt_uses_its_original_run_and_paginated_jobs(self):
+        latest = dict(id=25, run_attempt=3, html_url="https://example/runs/25", conclusion="success")
+        original = dict(latest, run_attempt=1, conclusion="success")
+        args = ("owner/book", "main", "a" * 40, "pages.yml", "Deploy", "Publish")
+        url = "repos/owner/book/actions/runs/25/attempts"
+        for selected, expected in [(1, original), (None, latest)]:
+            with self.subTest(selected=selected):
+                number = expected["run_attempt"]
+                jobs = [{"name": "Build", "run_attempt": 1},
+                        {"name": "Deploy", "run_id": 25, "run_attempt": number, "head_sha": args[2],
+                         "steps": [{"name": "Publish", "conclusion": "success"}]}]
+                pages = [{"jobs": [row]} for row in jobs]
+                with patch.object(accept, "push_run", return_value=latest) as push, \
+                        patch.object(accept, "gh_json", return_value=original) as get, \
+                        patch.object(subprocess, "check_output", return_value=json.dumps(pages)) as gh, \
+                        patch.object(subprocess, "run") as verifier:
+                    self.assertEqual(accept.verify_run(*args, attempt=selected), expected["html_url"] + f"/attempts/{number}")
+                push.assert_called_once_with(*args[:4])
+                self.assertEqual(get.call_args_list, [call(url + "/1")] if selected is not None else [])
+                gh.assert_called_once_with(["gh", "api", "--paginate", "--slurp", f"{url}/{number}/jobs"])
+                operations, inputs = [], []
+                for invocation in verifier.call_args_list:
+                    operations.append(invocation.args[0])
+                    self.assertTrue(invocation.kwargs["check"])
+                    inputs.append(json.loads(invocation.kwargs["input"]))
+                self.assertEqual(operations, [["chrono-host-release", "template-run-v1"],
+                                              ["chrono-host-release", "template-acceptance-v1"]])
+                self.assertEqual(inputs, [dict(repository=args[0], branch="main", sha=args[2], workflow="pages.yml", run=expected),
+                                          dict(sha=args[2], jobs=jobs, required_jobs=["Deploy"], step="Publish")])
+
+    def test_pages_rejects_a_substituted_attempt_or_deploy_job(self):
+        origin = dict(id=25, run_attempt=1, html_url="https://example/runs/25")
+        deploy = dict(name="Deploy", run_id=25, run_attempt=1)
+        for wrong_run, wrong_job in [(dict(id=26), {}), (dict(run_attempt=2), {}),
+                                     ({}, dict(run_id=26)), ({}, dict(run_attempt=2))]:
+            with self.subTest(run=wrong_run, job=wrong_job), \
+                    patch.object(accept, "push_run", return_value=origin), \
+                    patch.object(accept, "gh_json", return_value=origin | wrong_run), \
+                    patch.object(subprocess, "check_output", return_value=json.dumps([{"jobs": [deploy | wrong_job]}])), \
+                    patch.object(accept, "judge") as judge:
+                with self.assertRaisesRegex(ValueError, "attempt"):
+                    accept.verify_run("owner/book", "main", "a" * 40, "pages.yml", "Deploy", "Publish", attempt=1)
+                self.assertNotIn("template-acceptance-v1", [c.args[0] for c in judge.call_args_list])
+
+    def test_cli_applies_attempt_to_the_covering_pages_sha_only(self):
+        landed, deployed = "a" * 40, "b" * 40
+        host = {"repository": "owner/book", "base": "main"}
+        pr = {"merged": True, "base": {"ref": "main", "repo": {"full_name": "owner/book"}},
+              "merge_commit_sha": landed, "html_url": "example/pull/2", "head": {"sha": "topic"}}
+        argv = ["harness_accept", "--pr", "2", "--pages-sha", deployed, "--pages-attempt", "1"]
+        with patch.object(accept.sys, "argv", argv), patch.object(Path, "read_text", return_value=json.dumps(host)), \
+                patch.object(accept, "gh_json", return_value=pr), patch("builtins.print"), \
+                patch.object(accept, "push_run", return_value={"conclusion":"cancelled", "html_url":"example/runs/1"}), \
+                patch.object(accept, "verify_covering_tree") as cover, \
+                patch.object(accept, "verify_run", return_value="example/runs/2/attempts/1") as verify:
+            accept.main()
+        cover.assert_called_once_with(landed, deployed, release=False)
+        self.assertEqual(verify.call_args_list, [
+            call("owner/book", "main", landed, "check.yml", "Push setup", "Verify the host selected by this checkout"),
+            call("owner/book", "main", deployed, "pages.yml", "Deploy", "Deploy to GitHub Pages", attempt=1)])
+
+    def test_invalid_attempt_stops_before_reading_evidence(self):
+        for arguments in (["--pr", "2", "--pages-attempt", "0"], ["--landed", "a" * 40, "--pages-attempt", "1"]):
+            with self.subTest(arguments=arguments), patch.object(accept.sys, "argv", ["harness_accept", *arguments]), \
+                    patch.object(accept.sys, "stderr"), patch.object(accept, "gh_json") as gh:
+                with self.assertRaises(SystemExit) as error:
+                    accept.main()
+                self.assertEqual(error.exception.code, 2)
+                gh.assert_not_called()
+
     def test_wrong_installed_version_stops_before_release_lookup(self):
         with patch.object(accept, "file_at", return_value=b'[template]\nrepo="test/books"\nversion="1.0.0"'):
             with self.assertRaisesRegex(ValueError, "has template 1.0.0"):

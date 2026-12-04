@@ -33,3 +33,5 @@ The template ships the root FILEMAP. Keep your own rows in sibling files named `
 开 PR 用 `mise exec -- chrono-pr pr-open`，按上节的 `pr-status` 核对候选提交。合入并部署后运行 `mise run harness-accept --pr <编号>`，核对该 PR 的落地提交、宿主安装与 Pages 的具体成功作业和步骤。模板发版使用现有 tag 工作流；在下游升级 PR 合入后，加上 `--release vX.Y.Z` 比较该提交安装的模板清单与上游 tag，按 Release 缓存清单核验附件摘要。命令向 stdout 写入证据链接，缺少对应运行、版本不一致或原始检查失败时以非零状态退出。
 
 Pages 队列会合并等待中的发布。若该提交的运行已取消或完成但跳过部署，先用 `git fetch origin main` 取得完整历史，再在同一验收命令加 `--pages-sha <实际部署的完整 SHA>`。该提交须来自本分支的成功 push 部署、包含 PR 落地提交，并保留本次 PR 修改的文件。指定发行版时同时核对模板版本、清单和附件。输出分别记录原运行与覆盖它的部署。
+
+Pages 运行重复执行时，默认验收最新一次。在同一命令加 `--pages-attempt 1` 可核验第一次部署，其他次数用相应的正整数。与 `--pages-sha` 合用时，次数属于该 SHA 的部署运行。验收核对该次 push、Deploy 作业及其中成功执行的部署步骤，并输出带尝试编号的运行链接。

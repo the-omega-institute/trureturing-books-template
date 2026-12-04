@@ -32,14 +32,24 @@ def push_run(repo, branch, sha, workflow):
     return runs[0]
 
 
-def verify_run(repo, branch, sha, workflow, job, step):
+def verify_run(repo, branch, sha, workflow, job, step, *, attempt=None):
     run = push_run(repo, branch, sha, workflow)
+    run_id = run["id"]
+    attempts = f"repos/{repo}/actions/runs/{run_id}/attempts"
+    if attempt is not None:
+        run = gh_json(f"{attempts}/{attempt}")
+        if (run["id"], run["run_attempt"]) != (run_id, attempt):
+            raise ValueError(f"expected run {run_id} attempt {attempt}, got {run['id']}/{run['run_attempt']}")
+    number = run["run_attempt"]
     judge("template-run-v1", dict(repository=repo, branch=branch, sha=sha, workflow=workflow, run=run))
-    url = f"repos/{repo}/actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs"
-    pages = json.loads(subprocess.check_output(["gh", "api", "--paginate", "--slurp", url + "?per_page=100"]))
+    url = f"{attempts}/{number}/jobs"
+    pages = json.loads(subprocess.check_output(["gh", "api", "--paginate", "--slurp", url]))
     jobs = [j for page in pages for j in page["jobs"]]
+    for row in jobs:
+        if row["name"] == job and (row["run_id"], row["run_attempt"]) != (run_id, number):
+            raise ValueError(f"{job} belongs to run {row['run_id']} attempt {row['run_attempt']}, expected {run_id}/{number}")
     judge("template-acceptance-v1", dict(sha=sha, jobs=jobs, required_jobs=[job], step=step))
-    return run["html_url"] + f"/attempts/{run['run_attempt']}"
+    return run["html_url"] + f"/attempts/{number}"
 
 
 def verify_covering_tree(landed, deployed, *, release=False):
@@ -90,7 +100,10 @@ def main():
     group.add_argument("--landed", help="verify the template setup on a tagged commit before release")
     parser.add_argument("--release", help="also verify the release installed at the merged PR")
     parser.add_argument("--pages-sha", help="a deployed mainline descendant covering a queued Pages run")
+    parser.add_argument("--pages-attempt", type=int, help="verify this numbered attempt of the selected Pages push")
     args = parser.parse_args()
+    if args.pages_attempt is not None and (args.pr is None or args.pages_attempt < 1):
+        parser.error("--pages-attempt requires --pr and a positive attempt number")
     host = json.loads(Path(".chrono-harness/pr.json").read_text())
     repo, branch = host["repository"], host["base"]
     if args.landed:
@@ -112,7 +125,8 @@ def main():
         verify_covering_tree(sha, deployed, release=bool(args.release))
         result["original_pages"] = {"url": original["html_url"], "conclusion": original["conclusion"]}
     result["pages_sha"] = deployed
-    result["pages"] = verify_run(repo, branch, deployed, "pages.yml", "Deploy", "Deploy to GitHub Pages")
+    result["pages"] = verify_run(repo, branch, deployed, "pages.yml", "Deploy", "Deploy to GitHub Pages",
+                                 attempt=args.pages_attempt)
     if args.release:
         result["release"] = verify_release(repo, sha, args.release)
     print(json.dumps(result, ensure_ascii=False, indent=2))
