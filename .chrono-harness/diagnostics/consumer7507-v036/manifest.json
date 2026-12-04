@@ -9,8 +9,8 @@
     },
     {
       "name": "run_cases.py",
-      "bytes": 20426,
-      "sha256": "32f103be964fa66b46d3697d6f9f754d2923e290395b70851fc26a3e43c9adc8"
+      "bytes": 20470,
+      "sha256": "6f3298293d5d8faa4518aedca6849f1befdd8086be04a36f91363dc132eef6d2"
     },
     {
       "name": "run-owned-container.sh",
@@ -28,7 +28,7 @@
   "scope": "actual released Rust runner primitives; judgeCI binary identity only, no judgeCI invocation",
   "syntheticOnly": true,
   "original7507BudgetPolicyFlagsUnchanged": true,
-  "revision": 3,
+  "revision": 4,
   "previousPreparedManifestSha256": "4d825c794917b15147b79b01e364038b141962c08deaf81d972f486a3db26dad",
   "corrections": [
     "Uncapped complete native cases and three controls require actual native CLI exit0.",
@@ -46,7 +46,15 @@
     "decompressedTarBytes": 122446336,
     "freshCiDiskReserveBytes": 4294967296,
     "productionEnvironmentEquivalenceClaim": false,
-    "nativeRuntimeCompatibility": "NOT_RUN; three real native controls must establish executable/provider compatibility before scenario interpretation"
+    "nativeRuntimeCompatibility": "First actual record-normal passed. Retained setup was rejected before child execution; the full three-control baseline remains unestablished."
   },
-  "providerOnlyChange": "Only run-owned-container.sh IMAGE constant and corresponding manifest/provider metadata change. Rust pins, run_cases.py, probe_child.py, eight cases, native protocols, all synthetic caps and production7507 inputs remain unchanged."
+  "previousProviderV3ManifestSha256": "d484a814f78eb71488f2fc750c10a02a1d0c2224beeb2c7c9588fd2903906998",
+  "previousProviderOnlyChange": "Only run-owned-container.sh IMAGE constant and corresponding manifest/provider metadata change. Rust pins, run_cases.py, probe_child.py, eight cases, native protocols, all synthetic caps and production7507 inputs remain unchanged.",
+  "currentRevisionChange": "Two retained request paths use the required .chrono-harness/state/ namespace; all eight cases, protocols, Rust/image pins and caps are unchanged.",
+  "firstDiagnosticFailureSha256": "25b9ad85c19c5f5e83aef6c026f84d4f2c9f272a22dc949d01abf86acae96646",
+  "retainedArtifactPathSource": {
+    "commit": "ebb687a725a2dbe89746880bed73f36a476bb9b5",
+    "gitBlob": "e98f0aa4bc9c7c33007db03930523f59da5918dd",
+    "sha256": "23fb932c09108e5761c126c1c4141c418b653a5686aa8a13ed6ea6284b55fe89"
+  }
 }

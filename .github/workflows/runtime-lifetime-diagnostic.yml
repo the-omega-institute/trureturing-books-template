@@ -48,14 +48,14 @@ jobs:
           trap 'exit 143' TERM
           trap 'exit 130' INT
           test "$(git rev-parse --verify HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse --verify HEAD^)" = 9e026eea40bb43eb01fcc0779402fa16a868c40d
+          test "$(git rev-parse --verify HEAD^)" = 2d823611f3b51beca63354d3b8ea07d0e3fcc058
           git rev-parse HEAD HEAD^{tree} HEAD^ > "$RECORDS/source.identity.raw"
           BUNDLE="$GITHUB_WORKSPACE/.chrono-harness/diagnostics/consumer7507-v036"
           cd "$BUNDLE"
           sha256sum --check > "$RECORDS/bundle-check.stdout.raw" 2> "$RECORDS/bundle-check.stderr.raw" <<'HASHES'
-          d484a814f78eb71488f2fc750c10a02a1d0c2224beeb2c7c9588fd2903906998  manifest.json
+          883222f5080efa63245409cf33bc39f05748d2ed73c4447b63d185ca9be90a0d  manifest.json
           dd421ea67190c116e64d1efe0dd2cc3be7176b8899be38f70329b6e088f2fc10  probe_child.py
-          32f103be964fa66b46d3697d6f9f754d2923e290395b70851fc26a3e43c9adc8  run_cases.py
+          6f3298293d5d8faa4518aedca6849f1befdd8086be04a36f91363dc132eef6d2  run_cases.py
           03e4e018a2a98c39101a1b38bc799082a271191a48846510e5ce5785fac3f280  run-owned-container.sh
           HASHES
           cd "$GITHUB_WORKSPACE"
@@ -99,7 +99,7 @@ jobs:
             FREE=$(df --output=avail -B1 "$DISK_PATH" | tail -n 1 | tr -d ' ')
             [[ "$FREE" =~ ^[0-9]+$ ]] && test "$FREE" -ge 4294967296
           done
-          run_phase native-cases timeout --signal=TERM --kill-after=1s 44s bash "$BUNDLE/run-owned-container.sh" "$RUNNER" "$JUDGE" "$BUNDLE" "$OUT" d484a814f78eb71488f2fc750c10a02a1d0c2224beeb2c7c9588fd2903906998
+          run_phase native-cases timeout --signal=TERM --kill-after=1s 44s bash "$BUNDLE/run-owned-container.sh" "$RUNNER" "$JUDGE" "$BUNDLE" "$OUT" 883222f5080efa63245409cf33bc39f05748d2ed73c4447b63d185ca9be90a0d
       - name: Retain original diagnostic bytes
         if: ${{ always() && env.OMEGA7507_RECORDS != '' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

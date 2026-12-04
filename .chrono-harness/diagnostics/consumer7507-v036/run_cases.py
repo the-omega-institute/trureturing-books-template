@@ -205,9 +205,9 @@ def run_case(root, runner, name, mode, kind, nonce, blocked, nested):
         argv = [str(runner), "observed-command-v1"]
     else:
         request = [
-            dict(operation="begin-directory", producer="runtime-repro", path="originals",
+            dict(operation="begin-directory", producer="runtime-repro", path=".chrono-harness/state/originals",
                  reference="runtime-repro:" + nonce, intent={"case": name}, rooted=False),
-            dict(operation="execute-retained", path="originals", command=spec,
+            dict(operation="execute-retained", path=".chrono-harness/state/originals", command=spec,
                  expected_sha256=expected, member=None),
         ]
         wire = b"".join(json.dumps(row, separators=(",", ":")).encode() + b"\n" for row in request)
