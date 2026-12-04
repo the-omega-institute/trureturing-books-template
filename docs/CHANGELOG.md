@@ -2,6 +2,10 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
+## [Unreleased]
+
+- PDF 导出修复了 TeX 双中括号 `\llbracket` 与 `\rrbracket` 的排印。
+
 ## [1.37.0] - 2026-12-04
 
 - 独立的 `Book exports` 工作流新增默认分支手动触发的精确 PR head 书稿导出入口：只读校验同仓库 prose／lock 差异和不变的工具／媒体输入，在保留的默认分支源码中执行 setup 与构建入口，另建候选 worktree 并提供受信 KaTeX／字体依赖；为至多两册、两语言构建 HTML、启用的 PDF 变体与 EPUB，保存实际 EPUBCheck 与产物哈希。独立作业不冒充普通 `Check` 覆盖；setup 新增只能收紧的缓存读写输入，手动候选导出禁用所有共享缓存及 npm post-save，build／collect 同时去除运行时缓存、artifact 与 OIDC 能力变量。

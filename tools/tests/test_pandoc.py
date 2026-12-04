@@ -804,6 +804,8 @@ class TypstSymbolTest(unittest.TestCase):
         self.assertNotIn("#sym.", literal)
 
     def test_renamed_symbols(self):
+        brackets = run_filters(r"$\llbracket X\rrbracket$", "typst", self.META)
+        self.assertEqual(brackets.strip(), "$bracket.l.stroked X bracket.r.stroked$")
         md = ("Meet $A \\cap B$, $\\bigcap_i A_i$, $A \\Cap B$, $a \\sqcap b$, $a \\odot b$, $\\bigodot_i a_i$, "
               "$a \\otimes b$, $\\bigotimes_i a_i$, $a \\ominus b$, $a \\circleddash b$, $\\text{sect} \\cap x$, "
               "$\\mathrm{intersect}$.\n\n"
