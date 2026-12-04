@@ -60,6 +60,8 @@ end
 -- {name Pandoc writes, name Typst knows}; matched as whole names (a longer name is not touched), and the
 -- modifiers that follow (sect.big → inter.big) are kept.
 M.RENAMES = {
+  { "bracket.l.double", "bracket.l.stroked" }, -- \llbracket
+  { "bracket.r.double", "bracket.r.stroked" }, -- \rrbracket
   { "sect", "inter" },             -- \cap \Cap \bigcap \sqcap: sect, sect.double, sect.big, sect.sq
   { "dot.circle", "dot.o" },       -- \odot \bigodot
   { "times.circle", "times.o" },   -- \otimes \bigotimes
