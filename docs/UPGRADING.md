@@ -48,6 +48,10 @@ The template owns the root FILEMAP. Put project rows in one or more sibling `fil
 
 For an existing installation, compare the root to the installed template version and move project additions to the sibling file. Keep the local copy and the updater’s `.template-new` for conflicts on shared rows. Reconcile each row under one owner, then run `mise run harness-check --list`. Later template upgrades leave your project fragment in place.
 
+升级改变哪些文件须显式登记时，先找出仍开放且增删、改名了这类文件的 PR。若它们已启用自动合并，先暂停，待复验通过后恢复。升级落地后，在下游 GitHub 分支保护中核对贡献规范列出的必需检查及来源应用。[仓库初始化与维护](../CONTRIBUTING.md#仓库初始化与维护)
+
+对这些 PR，查看 `check.yml`（Harness setup）和 `file-checks.yml`（原生文件检查）的运行记录。确认实际检出的合并提交以包含升级的目标分支提交为第一父，以 PR 当前的 head 为第二父。若缺少检查或只查过旧树，将包含升级的目标分支合入该 PR 的源分支，触发常规 PR 检查。取得新树的成功结果后按原流程合并。
+
 原生检查的历史基线漏登文件时，普通正文或工具变更仍报错。仅补登记的候选可以增加恰好覆盖所有漏登普通文件的行：固定 Git 两端的路径集合、模式、非 FILEMAP 文件对象、所有已有文件行和非文件登记均须保持不变，候选清单仍须完整。适配器保留原基线漏登清单，并通过原基线和候选的真实边为补登路径选测；不为历史基线虚构登记。补登修复须先提交，再按两个固定提交核对；缺少 Git 对象身份的工作树不获此恢复准入，普通有效基线的本地检查不变。此恢复不接受正文、工具、政策或不完整补登，原生判官的对应能力仍须通过正常发行和宿主升级接入。
 
 ### 随书程序和验证操作
