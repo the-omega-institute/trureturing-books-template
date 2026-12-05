@@ -288,19 +288,23 @@ git() {
             policy.parent.mkdir()
             policy.write_text('{"required_checks":["Check"]}')
             event = root / "event"
-            event.write_text(json.dumps({"pull_request": {"merge_commit_sha": merge, "base": {"repo": {"full_name": repo}},
-                                                         "head": {"sha": head, "repo": {"full_name": "fork/books"}}}}))
+            pr = {"base": {"sha": base, "repo": {"full_name": repo}},
+                  "head": {"sha": head, "repo": {"full_name": "fork/books"}}}
+            event.write_text(json.dumps({"pull_request": pr}))
             env = {"CHRONO_CHECK_SOURCE": "ci", "GITHUB_EVENT_NAME": "pull_request", "GITHUB_REPOSITORY": repo,
                    "GITHUB_EVENT_PATH": str(event), "CHRONO_WORKFLOW_REVISION": merge}
             parents = f"{merge} {base} {head}".encode()
 
-            def check_action(delegated, git_outputs=(), platform="linux", **changes):
+            def check_action(delegated, git_outputs=(), platform="linux", ancestor=False, **changes):
                 with (patch.dict(os.environ, {**env, **changes}, clear=True), patch.object(check, "ROOT", root),
-                      patch.object(check.os, "chdir"), patch.object(check.plan, "git", side_effect=[merge.encode(), *git_outputs]),
+                      patch.object(check.os, "chdir"), patch.object(check.plan, "ancestor", return_value=ancestor) as ancestry,
+                      patch.object(check.plan, "git", side_effect=[merge.encode(), *git_outputs]),
                       patch.object(check.sys, "argv", ["harness-check", "--base", base, "--head", merge, "--book-action", "test"]),
                       patch.object(check.sys, "platform", platform), patch.object(check, "fixed_book_command") as command,
                       patch.object(check.subprocess, "run") as native, patch("builtins.print") as output):
                     check.main()
+                    if ancestor:
+                        ancestry.assert_called_once_with(root, pr["base"]["sha"], base)
                     if platform == "darwin":
                         command.assert_not_called()
                         native.assert_called_once()
@@ -313,7 +317,19 @@ git() {
                     else:
                         command.assert_called_once_with(root, base, merge, repo, ["./tbook", "test", "--base", base])
 
-            check_action(True, [parents, b"", b""])
+            for reported_merge in (merge, None, "d" * 40):
+                pr["merge_commit_sha"] = reported_merge
+                event.write_text(json.dumps({"pull_request": pr}))
+                check_action(True, [parents, b"", b""])
+            pr["base"]["sha"] = "e" * 40
+            event.write_text(json.dumps({"pull_request": pr}))
+            check_action(True, [parents, b"", b""], ancestor=True)
+            check_action(False, [parents])
+            del pr["base"]["sha"]
+            event.write_text(json.dumps({"pull_request": pr}))
+            check_action(False, [parents])
+            pr["base"]["sha"] = base
+            event.write_text(json.dumps({"pull_request": pr}))
             check_action(False, [parents, b"", b""], platform="darwin")
             check_action(False, [b"wrong parents"])
             check_action(False, [parents], CHRONO_WORKFLOW_REVISION=head)
