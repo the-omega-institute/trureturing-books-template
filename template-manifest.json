@@ -1,7 +1,7 @@
 {
   "schema": "trureturing-books.template-manifest.v1",
   "template": "trureturing-books-template",
-  "version": "1.37.3",
+  "version": "1.38.0",
   "files": {
     ".chrono-harness/.gitignore": {
       "sha256": "dd4c1cc5a0ee9c56d696e84976634b38a9a50383af3dfad575d544bc5071ff24",
@@ -488,7 +488,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "0f474f74c83a485b38612ba3e8b31e7fdc212f05341a207e8055114b8cbb3036",
+      "sha256": "fa2694340289774198ef68bf6e805e982326b1c809fe7c58b839ea94207da5f5",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
