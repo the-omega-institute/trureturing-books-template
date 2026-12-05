@@ -233,33 +233,39 @@ def working_changes(root, ref):
     return old, current, changed
 
 
-def pr_browser_matrix(root, base, repo):
-    """Identify the managed PR matrix that owns browsers for this exact native check."""
+def pr_check_owns_tests(root, base, repo):
+    """Report the required publishing Check only for its exact native PR inputs."""
     from ci import plan
-    if os.environ.get("GITHUB_EVENT_NAME") != "pull_request" or os.environ.get("CHRONO_CHECK_SOURCE") != "ci":
-        return None
+    # The publishing matrix verifies Linux. macOS has its own registered runtime.
+    if (not sys.platform.startswith("linux") or os.environ.get("GITHUB_EVENT_NAME") != "pull_request"
+            or os.environ.get("CHRONO_CHECK_SOURCE") != "ci"):
+        return False
     revision = os.environ.get("CHRONO_WORKFLOW_REVISION")
     event_file = os.environ.get("GITHUB_EVENT_PATH")
     if not revision or not event_file:
-        return None
+        return False
     workflow = ".github/workflows/ci.yml"
     try:
         pr = json.loads(Path(event_file).read_text())["pull_request"]
         policy = json.loads((root / ".chrono-harness/pr-policy.json").read_text())
+        required_checks = policy["required_checks"]
         manifest = template.Manifest.load(root)
         if (pr["base"]["repo"]["full_name"] != repo or os.environ.get("GITHUB_REPOSITORY") != repo
-                or "Check" not in policy["required_checks"] or not manifest or workflow not in manifest.files
+                or not isinstance(required_checks, list) or "Check" not in required_checks
+                or not manifest or workflow not in manifest.files
                 or manifest.files[workflow] != template.file_entry(root / workflow)):
-            return None
+            return False
         parents = plan.git(root, "rev-list", "--parents", "-n", "1", "HEAD").decode().split()
         if (parents != [revision, base, pr["head"]["sha"]]
                 or pr["merge_commit_sha"] != revision
                 or plan.git(root, "diff", "--name-only", base, revision, "--", workflow, ".chrono-harness/pr-policy.json")
                 or plan.git(root, "status", "--porcelain", "-z", "--untracked-files=normal")):
-            return None
+            return False
     except (KeyError, OSError, ValueError, TypeError, template.TemplateError, subprocess.CalledProcessError):
-        return None
-    return revision
+        return False
+    print("Required PR Check owns the selected unit tests, browser regressions, visualization suites and layer "
+          f"manifests for {base}..{revision}. See that Check for execution results.", flush=True)
+    return True
 
 
 def local(args):
@@ -267,17 +273,13 @@ def local(args):
     root = Path(__file__).resolve().parents[2]
     old, current, changed = working_changes(root, args.base)
     repo = template._origin_repo(root)
+    if not (args.list or args.full or args.slow) and pr_check_owns_tests(root, old.sha, repo):
+        return 0
     selected = plan.impact(current, old, changed, full=args.full, repo=repo)
     print(json.dumps(dict(paths=changed, **selected), ensure_ascii=False, indent=2), flush=True)
     if args.list:
         return 0
     browser_tests, suites = selected["browser_tests"], selected["suites"]
-    if (browser_tests or suites) and not args.full and not args.slow:
-        matrix = pr_browser_matrix(root, old.sha, repo)
-        if matrix:
-            print(f"PR Check owns {len(browser_tests)} browser selectors and {len(suites)} visualization suites "
-                  f"for {old.sha}..{matrix}. See the CI matrix for their execution results.", flush=True)
-            browser_tests, suites = [], []
     if os.environ.get("CHRONO_CHECK_SOURCE") == "ci":
         # Native file checks run this entry point after resolving the FILEMAP.
         # Python unit fixtures use Node packages too, e.g. KaTeX for HTML tests.

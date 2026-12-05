@@ -227,6 +227,9 @@ def main():
             parser.error("registered book actions require a full base OID and the checked-out candidate OID")
         repo = template._origin_repo(ROOT)
         if args.book_action == "test":
+            # The fixed Linux runtime receives only Git objects and command arguments.
+            if testing.pr_check_owns_tests(ROOT, args.base, repo):
+                return
             command = ["./tbook", "test", "--base", args.base]
         elif args.book_action == "inspect":
             command = ["./tbook", "template", "list", "--json"]
