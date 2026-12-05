@@ -26,6 +26,8 @@ CI 在 PR 合并候选和实际默认分支的 push 上运行 Linux 安装、宿
 
 书库作者从最新的 `origin/main` 建立贡献分支并开 PR。GitHub 的文件检查从分支创建记录取得首次发布的提交、时间与当时的目标分支，再核对 PR 合并提交的两个父提交。目标分支接收改动后，判官使用相应 PR 已成功的运行和实际 push 范围核对落地。来源缺失、发生歧义或超过宿主时效时，检测器或工作流判官会报告对应证据。可在 `Template file checks` 运行中查看各单元和汇总结果。
 
+主线推送与手动给定两个提交时，模板的文件检查把已选可视化和工具浏览器测试发给 GitHub Actions 分片。作业 `check` 核对原生收集结果及本次分片报告。工作流把原始测试报告保留一天。手动运行填写完整的 `base` 和 `candidate`；无父提交的首次盘点用 `initial=true`、空基线。首次盘点、建分支及旧候选沿用该检出的原生检查。
+
 模板发布 `.chrono-harness/FILEMAP.json`。下游可在同目录的 `filemap.project.json` 登记自有文件，或按团队分成多个 `filemap.*.json`。登记判官按每个端点读取这些文件。运行 `mise run harness-check --list` 查看漏登、失效路径和所选检查。[迁移与示例](../docs/UPGRADING.md#下游文件登记)
 
 The template ships the root FILEMAP. Keep your own rows in sibling files named `filemap.*.json`, such as `.chrono-harness/filemap.project.json`. The registration judge reads them at each endpoint. Run `mise run harness-check --list` to see the selected checks.

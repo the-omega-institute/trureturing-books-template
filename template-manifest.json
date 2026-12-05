@@ -8,11 +8,11 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "b07fa062d38c495cffcd2f72d4ec57e0f4c63e45e755bbe61988cbb0dc56b4e8",
+      "sha256": "270a81fbf499c68f6e5ada46a1253139b902be2cb01c17c70fa14fcae00a6d33",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
-      "sha256": "10459b454a441181b4bb98b325e24c77c0ac9db7f855f6b5f97c186f08de37a0",
+      "sha256": "32a1da8d0c2050343d942fd856af2ad7ff509a02c2b33baafbe0f4abae84be0b",
       "mode": "100644"
     },
     ".chrono-harness/check-template-host.sh": {
@@ -32,15 +32,15 @@
       "mode": "100644"
     },
     ".chrono-harness/ci/github.json": {
-      "sha256": "274853dfbff8034159496e1f9dff67cd9eb599220aa13d0961d3f42718a25597",
+      "sha256": "7d3dfe274ffc970e8a1337b11c56ec52bfdfe9ecfe49285978019000fb39d48f",
       "mode": "100644"
     },
     ".chrono-harness/config-linux-x86_64.json": {
-      "sha256": "0985db8075a1438e3f3762354502c249a605f83415307ef824a90c26b841c0a9",
+      "sha256": "dc03fef0e631d79f7d3ae7ddeca1f5394beb7e2627cbb92d82ebf3d388c8b38b",
       "mode": "100644"
     },
     ".chrono-harness/config-macos-aarch64.json": {
-      "sha256": "e229ec8269559351f727a66c5924ca830e4d25baa6176ce24777c81b5a64d301",
+      "sha256": "f49e3d40d0d129338d1bf125463fdeccb9428e104b8be415d7bcf9a369b10b6d",
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
@@ -264,7 +264,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
-      "sha256": "33fd289edc0d9d9dd263e4b1ff703ca07525104fd2c555b010ea1947cab15117",
+      "sha256": "286ada007c9a3f8406a4c085e5c5e8ead2e4f27023260ee63e1201f5c0b9e4b3",
       "mode": "100644"
     },
     ".chrono-harness/verification/macos-book-runtime.json": {
@@ -416,7 +416,7 @@
       "mode": "100644"
     },
     ".github/workflows/file-checks.yml": {
-      "sha256": "38f2e5e3d594bb542974b37c93e7d43f9b09b4574bbda89d065c022631f48542",
+      "sha256": "66afbefc082e8ce9bdb3844aafb6d85651802b53b51e078777f0c7e0898c83bf",
       "mode": "100644"
     },
     ".github/workflows/issue-roadmap.yml": {
@@ -425,6 +425,10 @@
     },
     ".github/workflows/lean-verify.yml": {
       "sha256": "d0063bec8efc5ea69a26be7c738217d6faf871e499cd7d7e3bf9d857f36c5c14",
+      "mode": "100644"
+    },
+    ".github/workflows/native-file-checks.yml": {
+      "sha256": "3f65a2ca7b6bfcb169dda1cd3372162bf14b838a70239299d9351717450f846a",
       "mode": "100644"
     },
     ".github/workflows/pages.yml": {
@@ -484,7 +488,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "212b7ce34a74016acba7018b296698509f5cff8e1a929b5cb3415fffc7b4b573",
+      "sha256": "1f48c855e2254cdacc0a926c6917751242fc9bf02d16f6ae6e025aa629df9d24",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -979,6 +983,10 @@
       "sha256": "4f9e879316ace348d92ee0dc1e7922436311d6b8dcae55605623eef04b34d5bd",
       "mode": "100644"
     },
+    "tools/ci/file_shards.py": {
+      "sha256": "24059e7b6e45847d1e5362ea14a608a1603c925c68920ca0115f20ba092fa468",
+      "mode": "100644"
+    },
     "tools/ci/films.py": {
       "sha256": "4e9c31d7d9a75694f48ca2f8ecbdd508a06ad23df19c0f39e483304f0e0b874d",
       "mode": "100644"
@@ -988,7 +996,7 @@
       "mode": "100644"
     },
     "tools/ci/harness_check.py": {
-      "sha256": "8a65ca4ed323338e60b8ec31033590d1b7e2f1ea5f151b9d3835e209551a73bb",
+      "sha256": "ea6ebaee4c54fdedce3b203386920892262df33235fd8939ba050ba1227cc0d1",
       "mode": "100644"
     },
     "tools/ci/harness_release.py": {
@@ -1004,7 +1012,7 @@
       "mode": "100644"
     },
     "tools/ci/plan.py": {
-      "sha256": "65aefa3c7bb3a8a477ff6f856115ef88754bfae62a011a9d506fa25c4e3c9484",
+      "sha256": "5ebccb55df59026ed0330532ca605951d8a0ceb93cea27747591787b60678174",
       "mode": "100644"
     },
     "tools/ci/pr_conventions.py": {
@@ -1024,7 +1032,7 @@
       "mode": "100644"
     },
     "tools/ci/testing.py": {
-      "sha256": "639456ef09f4c1361ef7cd30f7e4f6ab44ad9f9edc8d1796191f0a4d1471170a",
+      "sha256": "75c17a7fd5d57b94b933ba50595835fe9b834231cb363d323b64da5687b4472a",
       "mode": "100644"
     },
     "tools/ci/tool_releases.py": {
@@ -1457,6 +1465,10 @@
     },
     "tools/tests/test_figure_shots.py": {
       "sha256": "7ae30e51098177957ecdb2d905e13b93ff5fcd9f6a7cafa7b06dcf8377ae786b",
+      "mode": "100644"
+    },
+    "tools/tests/test_file_shards.py": {
+      "sha256": "9b1fa603c86e13500973852ed97bbfb384925da9f463262cc38afaedce08eee6",
       "mode": "100644"
     },
     "tools/tests/test_film.py": {

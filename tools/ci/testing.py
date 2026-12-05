@@ -273,7 +273,9 @@ def local(args):
     root = Path(__file__).resolve().parents[2]
     old, current, changed = working_changes(root, args.base)
     repo = template._origin_repo(root)
-    if not (args.list or args.full or args.slow) and pr_check_owns_tests(root, old.sha, repo):
+    from ci import file_shards
+    if not (args.list or args.full or args.slow) and (
+            pr_check_owns_tests(root, old.sha, repo) or file_shards.owns(root, old.sha, repo)):
         return 0
     selected = plan.impact(current, old, changed, full=args.full, repo=repo)
     print(json.dumps(dict(paths=changed, **selected), ensure_ascii=False, indent=2), flush=True)
