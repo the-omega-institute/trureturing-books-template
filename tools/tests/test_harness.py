@@ -464,6 +464,21 @@ mise() { printf '%s\n' "$*"; }
         self.assertEqual(result["selected_tests"], ["test:tbook"])
         self.assertEqual(result["forward_file_registration"]["original_unregistered_files"], [en, zh])
 
+    def test_forward_registration_preserves_existing_row_shards(self):
+        first = ".chrono-harness/filemap.first.json"
+        second = ".chrono-harness/filemap.second.json"
+        tracked = [first, second, "listed.md", "missing.md"]
+        old = Tree([row(first), row(second)], *tracked)
+        new = Tree([row(first), row(second)], *tracked)
+        old.data[first] = {"files": [row("listed.md")]}
+        old.data[second] = {"files": []}
+        new.data[first] = {"files": []}
+        new.data[second] = {"files": [row("listed.md"), row("missing.md")]}
+        before = {p: row(p) for p in old.files - {"missing.md"}}
+        after = {**before, "missing.md": row("missing.md")}
+        with self.assertRaisesRegex(ValueError, "unregistered path in base: missing.md.*existing file row moved"):
+            check.forward_registration(old, new, before, after, [first, second])
+
     def test_forward_registration_rejects_incomplete_or_noninventory_repairs(self):
         profile = ".chrono-harness/ci/check.json"
         en, zh = "missing.en.md", "missing.zh.md"
