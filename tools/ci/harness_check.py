@@ -127,8 +127,13 @@ def forward_registration(old, current, before, after, changed):
     if after.keys() - before.keys() != missing or after.keys() != current.files:
         reject("candidate does not cover exactly the missing file rows")
     for path in sorted(p for p in old.files if p == REGISTRY or sibling(p)):
-        metadata = lambda tree: {k: v for k, v in tree.json(path).items() if k != "files"}
-        if metadata(old) != metadata(current):
+        historical = dict(old.json(path))
+        candidate = dict(current.json(path))
+        old_paths = {r["path"] for r in historical.pop("files", [])}
+        new_paths = {r["path"] for r in candidate.pop("files", [])}
+        if old_paths - new_paths:
+            reject("existing file row moved from " + path)
+        if historical != candidate:
             reject("non-file FILEMAP declaration changed")
     return missing
 
