@@ -314,6 +314,24 @@ git() {
                         command.assert_called_once_with(root, base, merge, repo, ["./tbook", "test", "--base", base])
 
             check_action(True, [parents, b"", b""])
+            payload = json.loads(event.read_text())
+            pr = payload["pull_request"]
+            pr["merge_commit_sha"] = None
+            pr["base"]["sha"] = base
+            event.write_text(json.dumps(payload))
+            check_action(True, [parents, b"", b""])
+            pr["base"]["sha"] = head
+            event.write_text(json.dumps(payload))
+            check_action(False, [parents])
+            pr["base"]["sha"] = base
+            del pr["merge_commit_sha"]
+            event.write_text(json.dumps(payload))
+            check_action(False, [parents])
+            pr["merge_commit_sha"] = ""
+            event.write_text(json.dumps(payload))
+            check_action(False, [parents])
+            pr["merge_commit_sha"] = merge
+            event.write_text(json.dumps(payload))
             check_action(False, [parents, b"", b""], platform="darwin")
             check_action(False, [b"wrong parents"])
             check_action(False, [parents], CHRONO_WORKFLOW_REVISION=head)
