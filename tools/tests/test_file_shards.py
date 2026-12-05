@@ -59,6 +59,37 @@ class StandaloneShardTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             shards.fixed_pair("push", dict(push, before="moving-branch"))
 
+    def test_selected_parents_expand_to_the_same_execution_parts_as_ci(self):
+        selected = dict(unit_tests=[], browser_tests=[], suites=["split", "whole"], layer_manifests=[])
+        execution = {"split": {"split#one": "v1", "split#two": "v1"}, "whole": {"whole": "v2"},
+                     "unrelated": {"unrelated": "v3"}}
+        with (patch.dict(os.environ, GITHUB_REPOSITORY="owner/library"),
+              patch.object(shards.plan, "Tree") as tree,
+              patch.object(shards.plan, "changed_paths", return_value=["change"]),
+              patch.object(shards.plan, "impact", return_value=selected),
+              patch.object(shards.plan, "execution_inventory", return_value=execution)):
+            tree.return_value.toml.return_value = {}
+            result = shards.produce(Path("."), ("b"*40, "c"*40), "123", "1")
+        self.assertEqual(result["members"]["suites"], ["split#one", "split#two", "whole"])
+        self.assertCountEqual([j["items"] for j in result["jobs"]], [["split#one"], ["split#two"], ["whole"]])
+
+    def test_native_receipt_names_owner_inputs_and_run(self):
+        base, candidate = self.identity["base"], self.identity["candidate"]
+        with tempfile.TemporaryDirectory() as directory:
+            event = Path(directory) / "event.json"
+            event.write_text(json.dumps(dict(before=base, after=candidate)))
+            env = dict(GITHUB_EVENT_NAME="push", GITHUB_EVENT_PATH=str(event),
+                       GITHUB_WORKFLOW_REF=f"owner/library/{shards.PARENT}@refs/heads/main",
+                       CHRONO_CHECK_SOURCE="ci", CHRONO_WORKFLOW_REVISION=candidate,
+                       GITHUB_RUN_ID="123", GITHUB_RUN_ATTEMPT="2")
+            with (patch.dict(os.environ, env), patch.object(shards.sys, "platform", "linux"),
+                  patch.object(shards, "supported", return_value=True), patch("builtins.print") as emitted):
+                self.assertTrue(shards.owns(Path(directory), base, "owner/library"))
+                line = emitted.call_args.args[0]
+                for expected in (base, candidate, shards.PARENT, "run 123", "attempt 2"):
+                    self.assertIn(expected, line)
+                self.assertFalse(shards.owns(Path(directory), base, "other/library"))
+
     def test_worker_executes_only_assigned_tests_and_records_results(self):
         env = dict(GITHUB_RUN_ID="123", GITHUB_RUN_ATTEMPT="2", GITHUB_REPOSITORY="owner/library")
         with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, env), patch.object(

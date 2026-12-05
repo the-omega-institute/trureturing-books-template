@@ -64,7 +64,12 @@ def owns(root, base, repo):
         return False
     payload = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
     pair = fixed_pair(event, payload)
-    return bool(pair and pair[0] == base and supported(root, pair, os.environ["CHRONO_WORKFLOW_REVISION"]))
+    if not (pair and pair[0] == base and supported(root, pair, os.environ["CHRONO_WORKFLOW_REVISION"])):
+        return False
+    print(f"Standalone book-test shards in {caller} own {base}..{pair[1]} for run "
+          f"{os.environ['GITHUB_RUN_ID']}, attempt {os.environ['GITHUB_RUN_ATTEMPT']}. "
+          "The required check validates their original results.", flush=True)
+    return True
 
 
 def make_plan(selected, limits, identity):
@@ -109,6 +114,9 @@ def produce(root, pair, run, attempt):
     old, current = (plan.Tree(root, oid) for oid in pair)
     changed = plan.changed_paths(root, *pair)
     selected = plan.impact(current, old, changed, repo=os.environ["GITHUB_REPOSITORY"])
+    if selected["suites"]:
+        inventory = plan.execution_inventory(current)
+        selected["suites"] = [unit for suite in selected["suites"] for unit in inventory[suite]]
     # Reserve one slot for each nonempty executor before sharing the Actions matrix.
     non_browser = sum(bool(selected[kind]) for kind in KINDS if kind != "browser_tests")
     browsers = min(len(selected["browser_tests"]), plan.tool_browser_shards(current.toml("site.toml")),

@@ -984,7 +984,7 @@
       "mode": "100644"
     },
     "tools/ci/file_shards.py": {
-      "sha256": "24059e7b6e45847d1e5362ea14a608a1603c925c68920ca0115f20ba092fa468",
+      "sha256": "c010f589588d941166f69564c2190b54ea7a4300dcf32742b84bdf6496237a16",
       "mode": "100644"
     },
     "tools/ci/films.py": {
@@ -1468,7 +1468,7 @@
       "mode": "100644"
     },
     "tools/tests/test_file_shards.py": {
-      "sha256": "9b1fa603c86e13500973852ed97bbfb384925da9f463262cc38afaedce08eee6",
+      "sha256": "490cf321cd944d82a47b7d0e22693ea7960114a1e46c7d89b1aa9af6cee224c0",
       "mode": "100644"
     },
     "tools/tests/test_film.py": {
