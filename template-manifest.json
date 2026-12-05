@@ -484,7 +484,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "a11a1b22397b0107681c78d775a3d7d91e1202f88cf91cd3076398fcd56d8c7a",
+      "sha256": "694c6df86d2f04608fa2cfc634bb68d3e64fc1728ad21b4ecd0c68d4c4298b90",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -508,7 +508,7 @@
       "mode": "100644"
     },
     "docs/UPGRADING.md": {
-      "sha256": "001ddde55fc45a20a135547bc7eaaa719cd0b7d733f6b33b8147efff3a1e5c1f",
+      "sha256": "6e5268ed5bf77762c6440872612085b1dd57f077697d368b7805b1be93abb789",
       "mode": "100644"
     },
     "docs/VERIFICATION.md": {

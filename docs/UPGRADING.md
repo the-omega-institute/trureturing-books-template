@@ -114,6 +114,20 @@ git 历史指 `HEAD` 可达的全部提交，包括以合并提交（merge commi
 
 若清单因模板、工具或共享运行时改动而覆盖大部分或全部浏览器套件，不要在本地串行执行；停止并交给 CI 的并行矩阵验证。完整本地测试只能在用户明确要求时运行。
 
+### 跨 v1.36 升级时，registration 报旧基线缺少输入
+
+v1.36 引入的原生检查会分别读取升级前后的配置。如果 registration 报 `E_EVIDENCE_UNRESOLVED`，先看错误指向哪个端点。以下步骤适用于 `base: endpoint requires enabled selected-tests coverage or a complete closure`，路径为 `/config/input_closure/coverage`。这表示默认分支在升级前没有登记检查所需的输入。保留失败运行和它标出的基线提交。
+
+1. 从书库当前默认分支另开一个升级 PR，先安装上游预登记输入的完整提交。该提交在模板中标为 1.35.1，位于正式标签 `v1.35.1` 之后。先预览，再应用。[预登记输入的上游 PR](https://github.com/the-omega-institute/trureturing-books-template/pull/319)
+
+   ```sh
+   ./tbook template update --layer upstream --to a9a76ccfdaaf0e1e1549adf3485f41c484cef1bb --dry-run
+   ./tbook template update --layer upstream --to a9a76ccfdaaf0e1e1549adf3485f41c484cef1bb
+   ```
+
+2. 按本节的冲突处理步骤保留书库身份、自有文件登记和独立模板层。用该提交随附的工作流验证中间 PR，检查通过后合入默认分支，记下实际落地的 SHA。
+3. 从包含该 SHA 的默认分支新建目标版本的升级分支，按本节运行 `./tbook template update --layer upstream --to v1.37.0`（换成所需发行标签）。在新 PR 的原生检查记录中核对基线包含中间更新，检查所选的 setup、book、publication 单元及汇总结果，通过后合入。[启用原生检查的上游 PR](https://github.com/the-omega-institute/trureturing-books-template/pull/326)
+
 ### 配置工具浏览器分片
 
 在书库自己的 `site.toml` 中设置分片上限。例如，最多派发三个工具浏览器作业：
