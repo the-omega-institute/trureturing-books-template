@@ -256,11 +256,9 @@ def pr_check_owns_tests(root, base, repo):
                 or manifest.files[workflow] != template.file_entry(root / workflow)):
             return False
         parents = plan.git(root, "rev-list", "--parents", "-n", "1", "HEAD").decode().split()
-        # An opened PR can precede GitHub recording its merge SHA in the payload.
-        # In that case the event must identify both parents of the tested revision.
-        event_merge = pr["merge_commit_sha"]
-        if (parents != [revision, base, pr["head"]["sha"]]
-                or (pr["base"]["sha"] != base if event_merge is None else event_merge != revision)
+        # GitHub can report an empty or previous merge_commit_sha in the PR payload.
+        # Bind the actual workflow revision and both event parents to the checked-out tree.
+        if (parents != [revision, base, pr["head"]["sha"]] or base != pr["base"]["sha"]
                 or plan.git(root, "diff", "--name-only", base, revision, "--", workflow, ".chrono-harness/pr-policy.json")
                 or plan.git(root, "status", "--porcelain", "-z", "--untracked-files=normal")):
             return False

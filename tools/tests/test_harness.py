@@ -288,8 +288,9 @@ git() {
             policy.parent.mkdir()
             policy.write_text('{"required_checks":["Check"]}')
             event = root / "event"
-            event.write_text(json.dumps({"pull_request": {"merge_commit_sha": merge, "base": {"repo": {"full_name": repo}},
-                                                         "head": {"sha": head, "repo": {"full_name": "fork/books"}}}}))
+            pr = {"base": {"sha": base, "repo": {"full_name": repo}},
+                  "head": {"sha": head, "repo": {"full_name": "fork/books"}}}
+            event.write_text(json.dumps({"pull_request": pr}))
             env = {"CHRONO_CHECK_SOURCE": "ci", "GITHUB_EVENT_NAME": "pull_request", "GITHUB_REPOSITORY": repo,
                    "GITHUB_EVENT_PATH": str(event), "CHRONO_WORKFLOW_REVISION": merge}
             parents = f"{merge} {base} {head}".encode()
@@ -313,25 +314,18 @@ git() {
                     else:
                         command.assert_called_once_with(root, base, merge, repo, ["./tbook", "test", "--base", base])
 
-            check_action(True, [parents, b"", b""])
-            payload = json.loads(event.read_text())
-            pr = payload["pull_request"]
-            pr["merge_commit_sha"] = None
-            pr["base"]["sha"] = base
-            event.write_text(json.dumps(payload))
-            check_action(True, [parents, b"", b""])
+            for reported_merge in (merge, None, "d" * 40):
+                pr["merge_commit_sha"] = reported_merge
+                event.write_text(json.dumps({"pull_request": pr}))
+                check_action(True, [parents, b"", b""])
             pr["base"]["sha"] = head
-            event.write_text(json.dumps(payload))
+            event.write_text(json.dumps({"pull_request": pr}))
+            check_action(False, [parents])
+            del pr["base"]["sha"]
+            event.write_text(json.dumps({"pull_request": pr}))
             check_action(False, [parents])
             pr["base"]["sha"] = base
-            del pr["merge_commit_sha"]
-            event.write_text(json.dumps(payload))
-            check_action(False, [parents])
-            pr["merge_commit_sha"] = ""
-            event.write_text(json.dumps(payload))
-            check_action(False, [parents])
-            pr["merge_commit_sha"] = merge
-            event.write_text(json.dumps(payload))
+            event.write_text(json.dumps({"pull_request": pr}))
             check_action(False, [parents, b"", b""], platform="darwin")
             check_action(False, [b"wrong parents"])
             check_action(False, [parents], CHRONO_WORKFLOW_REVISION=head)
