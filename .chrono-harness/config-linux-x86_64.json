@@ -70,6 +70,7 @@
       "GITHUB_EVENT_NAME",
       "GITHUB_EVENT_PATH",
       "CHRONO_WORKFLOW_REVISION",
+      "GITHUB_WORKFLOW_REF",
       "GITHUB_REPOSITORY",
       "PANDOC",
       "TBOOK_PYTHON",
@@ -158,7 +159,7 @@
         "id": "installed-ci",
         "location": ".chrono-harness/bin/chrono-ci",
         "presence": "present",
-        "sha256": "9449a26f426afa1e6e28d8ccb22dce255978294a02fa9621dfc7502c67047bd0"
+        "sha256": "943a0e2050f784224e70d3552f145fc9ba0232588340723e2ff2c452dca88923"
       },
       {
         "id": "installed-judge-ci",
@@ -758,6 +759,7 @@
           "environment:GITHUB_EVENT_NAME",
           "environment:GITHUB_EVENT_PATH",
           "environment:CHRONO_WORKFLOW_REVISION",
+          "environment:GITHUB_WORKFLOW_REF",
           "environment:GITHUB_REPOSITORY",
           "environment:PANDOC",
           "environment:TBOOK_PYTHON",
@@ -792,6 +794,7 @@
           "environment:GITHUB_EVENT_NAME",
           "environment:GITHUB_EVENT_PATH",
           "environment:CHRONO_WORKFLOW_REVISION",
+          "environment:GITHUB_WORKFLOW_REF",
           "environment:GITHUB_REPOSITORY",
           "environment:CHRONO_CI_DETECTION",
           "environment:CHRONO_CI_NEEDS",
@@ -1590,7 +1593,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-ci 0.1.19"
+      "expected_version": "chrono-ci 0.1.20"
     },
     {
       "id": "verus",
