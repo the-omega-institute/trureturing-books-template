@@ -484,7 +484,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "a11a1b22397b0107681c78d775a3d7d91e1202f88cf91cd3076398fcd56d8c7a",
+      "sha256": "3a124802cdb7c62927a9aca023edb7e01be7fbd9a34971aa3adae3d8ece06526",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -1396,7 +1396,7 @@
       "mode": "100644"
     },
     "tools/tests/test_ci_book_exports.py": {
-      "sha256": "1db3c4bc6a9fa5126b603e5effcc0e29cd9172d3a0ee8874d3abb80de7527c1c",
+      "sha256": "f01518dfd5dd8e275be465c59ef55d5fda44201e1e254d4fefe689b8f51c3f45",
       "mode": "100644"
     },
     "tools/tests/test_ci_cache_store.py": {
