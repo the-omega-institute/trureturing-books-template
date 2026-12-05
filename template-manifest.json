@@ -1,7 +1,7 @@
 {
   "schema": "trureturing-books.template-manifest.v1",
   "template": "trureturing-books-template",
-  "version": "1.37.1",
+  "version": "1.37.2",
   "files": {
     ".chrono-harness/.gitignore": {
       "sha256": "dd4c1cc5a0ee9c56d696e84976634b38a9a50383af3dfad575d544bc5071ff24",
@@ -36,11 +36,11 @@
       "mode": "100644"
     },
     ".chrono-harness/config-linux-x86_64.json": {
-      "sha256": "8025c5215ded0bcc61320cf42670caaa8bb160fdc69d577b3e9276110109cbc5",
+      "sha256": "0985db8075a1438e3f3762354502c249a605f83415307ef824a90c26b841c0a9",
       "mode": "100644"
     },
     ".chrono-harness/config-macos-aarch64.json": {
-      "sha256": "5e5cb3c17bffb99fb18cc180eb87fddc58307933622982eaa753dbd1f74c5bff",
+      "sha256": "e229ec8269559351f727a66c5924ca830e4d25baa6176ce24777c81b5a64d301",
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
@@ -328,7 +328,7 @@
       "mode": "100644"
     },
     ".config/mise/conf.d/chrono-harness.toml": {
-      "sha256": "c63a11032f809d0585c8c3fec8896b5254904aa0cfbe64643a8f3b1d7911eb77",
+      "sha256": "6305000869cfd2967ed0ac2bf0f5c4dfc0fffce090b0d04bce046ef0aacf8a27",
       "mode": "100644"
     },
     ".config/mise/conf.d/selected-chrono-harness.toml": {
@@ -376,7 +376,7 @@
       "mode": "100644"
     },
     ".github/actions/harness-tools/action.yml": {
-      "sha256": "1362c0bd5f5ad768bc67f2cce19cc653e27968280f64999eba8e51204b76317c",
+      "sha256": "5427ad7919eec37e41e599a4adf5b713791958414dcb09c04157cb19250b02a4",
       "mode": "100644"
     },
     ".github/actions/resolve-lock/action.yml": {
@@ -484,7 +484,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "99b919a68f2608e6edde5c4eb8e5199da246be79850139a6ac3b0ea0101b75dc",
+      "sha256": "89066bb88ff803524683338f32c96fe1aa0a864281059c7b870d7acb0688858e",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
