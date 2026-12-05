@@ -317,6 +317,44 @@ class PostBuildSelectionTest(unittest.TestCase):
                 self.assertTrue(selected["exports"])
 
 
+class HarnessToolsActionTest(unittest.TestCase):
+    def test_install_change_selects_its_tests_and_explicit_book_readers(self):
+        import json
+        from types import SimpleNamespace
+
+        action = ".github/actions/harness-tools/action.yml"
+        reader = "books/demo/viz/tests/reader.test.mjs"
+        files = {
+            "books/demo/book.toml": "", reader: "", "books/demo/viz/tests/other.test.mjs": "",
+            "books/demo/films/demo/film.json": "{}",
+            "books/demo/viz/tests/dependencies.json": json.dumps({
+                "schema": planner.DEPENDENCIES, "suites": {"reader.test.mjs": [action], "other.test.mjs": []},
+            }),
+            "tools/tests/test_harness.py": "class FilemapTests(TestCase): pass",
+            "tools/tests/test_other.py": "class UnrelatedTest(TestCase): pass",
+            action: "",
+        }
+        tree = SimpleNamespace(files=set(files), _blob_ids=files, read=files.__getitem__,
+                               json=lambda p: json.loads(files[p]), toml=lambda p: {})
+        selected = planner.impact(tree, tree, [action], repo="owner/books")
+        self.assertEqual(selected["unit_tests"], ["test_harness.FilemapTests"])
+        self.assertEqual(selected["suites"], [reader])
+        self.assertFalse(selected["exports"])
+        self.assertFalse(selected["films"])
+        self.assertFalse(selected["site"])
+
+    def test_coverage_keeps_publication_setup_and_excludes_the_judge_installer(self):
+        from types import SimpleNamespace
+
+        def signature(action, oid):
+            entry = f"100644 blob {oid}\t.github/actions/{action}/action.yml\0".encode()
+            with mock.patch.object(planner, "git", return_value=entry):
+                return planner.signature(SimpleNamespace(root="tree", sha="head"), "runtime")
+
+        self.assertEqual(signature("harness-tools", "a" * 40), signature("harness-tools", "b" * 40))
+        self.assertNotEqual(signature("setup", "a" * 40), signature("setup", "b" * 40))
+
+
 class FilmShardsTest(unittest.TestCase):
     def test_every_film_of_every_book_runs_once_even_with_empty_shards(self):
         for size in (0, 1, 3, 8, 19):

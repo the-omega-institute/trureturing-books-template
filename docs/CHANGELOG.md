@@ -2,6 +2,10 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
+## [Unreleased]
+
+- 更新 Harness 安装 Action 时，出版 CI 选择直接读取它的检查和显式登记的书籍套件，已有出版环境的覆盖记录可继续复用。
+
 ## [1.37.2] - 2026-12-06
 
 - 书库适配器与原生文件判官 chrono-judge-ci 0.1.23 均接受完整、仅登记的历史漏登修复，原有登记行保留在原分片，并保留原基线的边与漏登证据；正文、模式、非文件政策变更及不完整补登仍拒绝。
