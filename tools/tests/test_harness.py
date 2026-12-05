@@ -295,13 +295,16 @@ git() {
                    "GITHUB_EVENT_PATH": str(event), "CHRONO_WORKFLOW_REVISION": merge}
             parents = f"{merge} {base} {head}".encode()
 
-            def check_action(delegated, git_outputs=(), platform="linux", **changes):
+            def check_action(delegated, git_outputs=(), platform="linux", ancestor=False, **changes):
                 with (patch.dict(os.environ, {**env, **changes}, clear=True), patch.object(check, "ROOT", root),
-                      patch.object(check.os, "chdir"), patch.object(check.plan, "git", side_effect=[merge.encode(), *git_outputs]),
+                      patch.object(check.os, "chdir"), patch.object(check.plan, "ancestor", return_value=ancestor) as ancestry,
+                      patch.object(check.plan, "git", side_effect=[merge.encode(), *git_outputs]),
                       patch.object(check.sys, "argv", ["harness-check", "--base", base, "--head", merge, "--book-action", "test"]),
                       patch.object(check.sys, "platform", platform), patch.object(check, "fixed_book_command") as command,
                       patch.object(check.subprocess, "run") as native, patch("builtins.print") as output):
                     check.main()
+                    if ancestor:
+                        ancestry.assert_called_once_with(root, pr["base"]["sha"], base)
                     if platform == "darwin":
                         command.assert_not_called()
                         native.assert_called_once()
@@ -318,8 +321,9 @@ git() {
                 pr["merge_commit_sha"] = reported_merge
                 event.write_text(json.dumps({"pull_request": pr}))
                 check_action(True, [parents, b"", b""])
-            pr["base"]["sha"] = head
+            pr["base"]["sha"] = "e" * 40
             event.write_text(json.dumps({"pull_request": pr}))
+            check_action(True, [parents, b"", b""], ancestor=True)
             check_action(False, [parents])
             del pr["base"]["sha"]
             event.write_text(json.dumps({"pull_request": pr}))

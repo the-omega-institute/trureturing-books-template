@@ -5,6 +5,7 @@ import ast
 import fnmatch
 import json
 import os
+import re
 from pathlib import Path, PurePosixPath
 import subprocess
 import sys
@@ -257,8 +258,11 @@ def pr_check_owns_tests(root, base, repo):
             return False
         parents = plan.git(root, "rev-list", "--parents", "-n", "1", "HEAD").decode().split()
         # GitHub can report an empty or previous merge_commit_sha in the PR payload.
-        # Bind the actual workflow revision and both event parents to the checked-out tree.
-        if (parents != [revision, base, pr["head"]["sha"]] or base != pr["base"]["sha"]
+        # The CI planner checks the actual merge parents if the target branch advanced.
+        event_base = pr["base"]["sha"]
+        if (parents != [revision, base, pr["head"]["sha"]]
+                or not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", event_base)
+                or (event_base != base and not plan.ancestor(root, event_base, base))
                 or plan.git(root, "diff", "--name-only", base, revision, "--", workflow, ".chrono-harness/pr-policy.json")
                 or plan.git(root, "status", "--porcelain", "-z", "--untracked-files=normal")):
             return False
