@@ -2,7 +2,7 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
-## [Unreleased]
+## [1.37.3] - 2026-12-05
 
 - 更新 Harness 安装 Action 时，出版 CI 选择直接读取它的检查和显式登记的书籍套件，已有出版环境的覆盖记录可继续复用。
 - 普通 PR 的 Linux 原生文件检查在启动出版运行时前核对合并提交和必需的 `Check`。两者匹配时，由 `Check` 执行该次所选的 Python 单测、浏览器回归、可视化套件和模板层清单校验，省去文件检查中重复的一轮。推送、手动检查、本地选测和 macOS 验证保留原执行路径。
