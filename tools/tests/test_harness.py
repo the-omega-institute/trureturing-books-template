@@ -20,6 +20,7 @@ class Tree:
                                       "execution_plans": {"test:tbook": {}, "test:template-manifest": {}}}}
         self.files = {check.REGISTRY, *files}
         self.file_modes = dict.fromkeys(self.files, "100644")
+        self.objects = dict.fromkeys(self.files, "fixed-blob")
 
     def json(self, path):
         return self.data[path]
@@ -434,6 +435,65 @@ mise() { printf '%s\n' "$*"; }
                 with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, page):
                     check.selection(old, new, changes)
             run.assert_not_called()
+
+    def test_forward_registration_repair_keeps_edges_and_seeds_both_added_rows(self):
+        profile = ".chrono-harness/ci/check.json"
+        source = ".chrono-harness/filemap.publication.json"
+        en, zh = "books/title/en/appendix.md", "books/title/zh/appendix.md"
+        old = Tree([row(profile), row(source)], profile, source, en, zh)
+        new = Tree([row(profile), row(source)], profile, source, en, zh)
+        old.data[source] = {"files": []}
+        new.data[source] = {"files": [row(en), row(zh)]}
+        def execute(argv, *, input, **kwargs):
+            query = json.loads(input)
+            if argv == ["chrono-judge-registration", "filemap-view-v1"]:
+                docs = query["documents"]
+                return subprocess.CompletedProcess(argv, 0, stdout=json.dumps({
+                    "filemap": {**docs[check.REGISTRY], "files": docs[check.REGISTRY]["files"] + docs[source]["files"]},
+                    "file_origins": {p: {"path": source, "pointer": "/files/0"} for p in (en, zh)}}))
+            self.assertEqual(argv, ["chrono-judge-filemap", "closure-v1"])
+            self.assertEqual({seed["id"] for seed in query["seeds"]}, {source, en, zh})
+            self.assertEqual(query["base"], check.edges({r["path"]: r for r in old.data[check.REGISTRY]["files"]}))
+            for path in (en, zh):
+                self.assertIn({"from": "file:" + path, **row(path)["edges"][0]}, query["candidate"])
+            self.assertTrue(kwargs["check"])
+            return subprocess.CompletedProcess(argv, 0, stdout='{"selected_tests":["test:tbook"]}')
+        with patch.object(check.subprocess, "run", side_effect=execute) as run:
+            result = check.selection(old, new, [source])
+        self.assertEqual(run.call_count, 3)
+        self.assertEqual(result["selected_tests"], ["test:tbook"])
+        self.assertEqual(result["forward_file_registration"]["original_unregistered_files"], [en, zh])
+
+    def test_forward_registration_rejects_incomplete_or_noninventory_repairs(self):
+        profile = ".chrono-harness/ci/check.json"
+        en, zh = "missing.en.md", "missing.zh.md"
+        def inputs():
+            old = Tree([row(profile)], profile, en, zh)
+            new = Tree([row(profile), row(en), row(zh)], profile, en, zh)
+            return old, new
+        for case in ("incomplete", "row-edit", "metadata", "content", "add", "delete", "mode", "symlink", "identity", "oid-content", "missing-oid"):
+            old, new = inputs()
+            before = {r["path"]: r for r in old.data[check.REGISTRY]["files"]}
+            after = {r["path"]: r for r in new.data[check.REGISTRY]["files"]}
+            changed = {check.REGISTRY}
+            if case == "incomplete": del after[zh]
+            if case == "row-edit": after[profile] = row(profile, "test:template-manifest")
+            if case == "metadata": new.data[check.REGISTRY]["execution_plans"]["test:extra"] = {}
+            if case == "content": changed.add(en)
+            if case == "add": new.files.add("added")
+            if case == "delete": new.files.remove(zh)
+            if case == "mode": new.file_modes[profile] = "100755"
+            if case == "symlink": old.file_modes[en] = new.file_modes[en] = "120000"
+            if case == "identity": del new.objects
+            if case == "oid-content": new.objects[en] = "different-blob"
+            if case == "missing-oid": del new.objects[en]
+            with self.subTest(case=case), self.assertRaisesRegex(ValueError, "unregistered path in base: missing.en.md"):
+                check.forward_registration(old, new, before, after, changed)
+        old, new = inputs()
+        new.data[check.REGISTRY]["files"] = old.data[check.REGISTRY]["files"]
+        with patch.object(check.subprocess, "run") as run, self.assertRaisesRegex(ValueError, "unregistered path in candidate"):
+            check.selection(old, new, [check.REGISTRY])
+        run.assert_not_called()
 
     def test_native_baseline_requires_registration_but_legacy_adoption_accepts_partial_map(self):
         profile = ".chrono-harness/ci/check.json"
