@@ -1,15 +1,13 @@
-# chrono-ci: owned github-job-gating/v1
-name: "check"
+name: Template file checks
 on:
   push:
-    branches: ["dev","main"]
+    branches: [dev, main]
   pull_request:
-    branches: ["dev","main"]
+    branches: [dev, main]
   workflow_dispatch:
     inputs:
       base:
         description: Full base commit OID (omit only with initial)
-        required: false
         type: string
       candidate:
         description: Full candidate commit OID
@@ -17,249 +15,135 @@ on:
         type: string
       initial:
         description: Explicit parentless initial inventory
-        required: true
         default: false
+        required: true
         type: boolean
+
 permissions:
   contents: read
   actions: read
+
 concurrency:
-  group: "chrono-ci:.github/workflows/file-checks.yml:${{ github.event_name }}:${{ github.event.pull_request.number || github.run_id }}"
+  group: book-file-checks-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  detect:
-    if: ${{ github.event.deleted != true && !(github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.created == true)) }}
-    name: Detect registered DELTA
-    runs-on: "ubuntu-24.04"
-    timeout-minutes: 45
+  native:
+    if: github.event.deleted != true
+    name: Native file checks
+    uses: ./.github/workflows/native-file-checks.yml
+
+  plan:
+    name: Select standalone book tests
+    if: github.event.deleted != true && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
     outputs:
-      detection: ${{ steps.detect.outputs.detection }}
-      unit_book: ${{ steps.detect.outputs.unit_book }}
-      unit_publication: ${{ steps.detect.outputs.unit_publication }}
-      unit_setup: ${{ steps.detect.outputs.unit_setup }}
+      active: ${{ steps.plan.outputs.active }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      attempt: ${{ steps.plan.outputs.attempt }}
+      digest: ${{ steps.plan.outputs.digest }}
     steps:
-      - name: Acquire declared detector source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@v7
         with:
-          ref: ${{ github.sha }}
-          fetch-depth: 2
-          filter: blob:none
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            .chrono-harness/
-            .github/workflows/file-checks.yml
-            .config/mise/conf.d/
-          persist-credentials: true
-      - name: Bootstrap registered detector tools
-        shell: bash
-        run: |
-          'sh' '.chrono-harness/ci/bootstrap.sh'
-      - name: Detect required units from fixed Git endpoints
-        id: detect
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CHRONO_WORKFLOW_REVISION: ${{ github.workflow_sha }}
-        run: |
-          '.chrono-harness/bin/chrono-ci' detect --host-root . --config '.chrono-harness/ci/github.json' --github-output "$GITHUB_OUTPUT"
-      - name: Preserve detector evidence
-        if: ${{ always() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: chrono-detector-evidence-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ".chrono-harness/state/detection/"
-          if-no-files-found: error
-          include-hidden-files: true
-          retention-days: 1
-  unit_book:
-    outputs:
-      production: ${{ steps.production.outputs.production }}
-    name: "Book checks"
-    needs: detect
-    if: ${{ needs.detect.outputs.unit_book == 'true' }}
-    runs-on: "ubuntu-24.04"
-    timeout-minutes: 45
-    steps:
-      - name: Check out exact candidate
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.inputs.candidate || github.sha }}
           fetch-depth: 0
-          filter: blob:none
-          persist-credentials: true
-      - name: Bootstrap registered tools
-        shell: bash
-        run: |
-          'sh' '-ec' 'python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt && . .chrono-harness/ci/bootstrap.sh'
-      - name: Canonical harness check
-        shell: bash
+          persist-credentials: false
+      - id: plan
         env:
-          CHRONO_CHECK_SOURCE: ci
-          CHRONO_CI_DETECTION: ${{ needs.detect.outputs.detection }}
           CHRONO_WORKFLOW_REVISION: ${{ github.workflow_sha }}
-        run: |
-          '.chrono-harness/bin/chrono-harness' 'check' '--unit' 'book'
-      - name: Bind original unit artifact production
-        id: production
+          PYTHONPATH: tools
         shell: bash
         run: |
-          '.chrono-harness/bin/chrono-ci' production --host-root . --config '.chrono-harness/ci/github.json' --unit 'book' --github-output "$GITHUB_OUTPUT"
-      - name: Preserve actual check evidence
-        if: ${{ always() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+          if [[ -f tools/ci/file_shards.py ]]; then
+            python3 -m ci.file_shards plan --file "$RUNNER_TEMP/plan.json"
+          else
+            echo 'active=false' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@v7
+        if: steps.plan.outputs.active == 'true'
         with:
-          name: chrono-unit-book-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ".chrono-harness/state/book/"
+          name: book-plan-${{ steps.plan.outputs.attempt }}
+          path: ${{ runner.temp }}/plan.json
           if-no-files-found: error
           retention-days: 1
-          include-hidden-files: true
-  unit_publication:
-    outputs:
-      production: ${{ steps.production.outputs.production }}
-    name: "Publication checks"
-    needs: detect
-    if: ${{ needs.detect.outputs.unit_publication == 'true' }}
-    runs-on: "ubuntu-24.04"
-    timeout-minutes: 45
+
+  shard:
+    name: Book test shard (${{ matrix.shard }})
+    needs: plan
+    if: needs.plan.outputs.active == 'true'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
-      - name: Check out exact candidate
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@v7
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.inputs.candidate || github.sha }}
           fetch-depth: 0
-          filter: blob:none
-          persist-credentials: true
-      - name: Bootstrap registered tools
-        shell: bash
-        run: |
-          'sh' '-ec' 'python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt && . .chrono-harness/ci/bootstrap.sh'
-      - name: Canonical harness check
-        shell: bash
-        env:
-          CHRONO_CHECK_SOURCE: ci
-          CHRONO_CI_DETECTION: ${{ needs.detect.outputs.detection }}
-          CHRONO_WORKFLOW_REVISION: ${{ github.workflow_sha }}
-        run: |
-          '.chrono-harness/bin/chrono-harness' 'check' '--unit' 'publication'
-      - name: Bind original unit artifact production
-        id: production
-        shell: bash
-        run: |
-          '.chrono-harness/bin/chrono-ci' production --host-root . --config '.chrono-harness/ci/github.json' --unit 'publication' --github-output "$GITHUB_OUTPUT"
-      - name: Preserve actual check evidence
-        if: ${{ always() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
         with:
-          name: chrono-unit-publication-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ".chrono-harness/state/publication/"
+          name: book-plan-${{ needs.plan.outputs.attempt }}
+          path: ${{ runner.temp }}/book-plan
+      - uses: ./.github/actions/setup
+        with:
+          browsers: ${{ matrix.browser && 'true' || 'false' }}
+          fonts: 'false'
+          mdbook: 'false'
+      - name: Execute assigned book tests
+        env:
+          PYTHONPATH: tools
+          PLAN_DIGEST: ${{ needs.plan.outputs.digest }}
+          SHARD: ${{ matrix.shard }}
+        run: python3 -m ci.file_shards run --file "$RUNNER_TEMP/book-plan/plan.json" --shard "$SHARD" --directory "$RUNNER_TEMP/book-results"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: book-shard-${{ needs.plan.outputs.attempt }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/book-results
           if-no-files-found: error
+          overwrite: true
           retention-days: 1
-          include-hidden-files: true
-  unit_setup:
-    outputs:
-      production: ${{ steps.production.outputs.production }}
-    name: "Template setup proof"
-    needs: detect
-    if: ${{ needs.detect.outputs.unit_setup == 'true' }}
-    runs-on: "ubuntu-24.04"
-    timeout-minutes: 45
+
+  check:
+    name: check
+    needs: [native, plan, shard]
+    if: always() && github.event.deleted != true
+    runs-on: ubuntu-24.04
     steps:
-      - name: Check out exact candidate
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 0
-          filter: blob:none
-          persist-credentials: true
-      - name: Bootstrap registered tools
-        shell: bash
-        run: |
-          'sh' '-ec' 'python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt && . .chrono-harness/ci/bootstrap.sh'
-      - name: Canonical harness check
-        shell: bash
+      - name: Require native result and assigned shard jobs
         env:
-          CHRONO_CHECK_SOURCE: ci
-          CHRONO_CI_DETECTION: ${{ needs.detect.outputs.detection }}
-          CHRONO_WORKFLOW_REVISION: ${{ github.workflow_sha }}
-        run: |
-          '.chrono-harness/bin/chrono-harness' 'check' '--unit' 'setup'
-      - name: Bind original unit artifact production
-        id: production
+          NATIVE: ${{ needs.native.result }}
+          PLAN: ${{ needs.plan.result }}
+          ACTIVE: ${{ needs.plan.outputs.active }}
+          SHARDS: ${{ needs.shard.result }}
         shell: bash
         run: |
-          '.chrono-harness/bin/chrono-ci' production --host-root . --config '.chrono-harness/ci/github.json' --unit 'setup' --github-output "$GITHUB_OUTPUT"
-      - name: Preserve actual check evidence
-        if: ${{ always() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+          [[ "$NATIVE" == success ]]
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            [[ "$PLAN" == skipped && "$SHARDS" == skipped ]]
+          else
+            [[ "$PLAN" == success ]]
+            case "$ACTIVE:$SHARDS" in true:success|false:skipped) ;; *) exit 1 ;; esac
+          fi
+      - uses: actions/checkout@v7
+        if: needs.plan.outputs.active == 'true'
         with:
-          name: chrono-unit-setup-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ".chrono-harness/state/setup/"
-          if-no-files-found: error
-          retention-days: 1
-          include-hidden-files: true
-  aggregate:
-    name: "check"
-    needs: ["detect","unit_book","unit_publication","unit_setup"]
-    if: ${{ always() && needs.detect.result != 'skipped' }}
-    runs-on: "ubuntu-24.04"
-    timeout-minutes: 45
-    steps:
-      - name: Check out exact candidate
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+          ref: ${{ github.event.inputs.candidate || github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        if: needs.plan.outputs.active == 'true'
         with:
-          ref: ${{ github.sha }}
-          fetch-depth: 0
-          filter: blob:none
-          persist-credentials: true
-      - name: Bootstrap registered tools
-        shell: bash
-        run: |
-          'sh' '-ec' 'python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt && . .chrono-harness/ci/bootstrap.sh'
-      - name: Canonical harness check
-        shell: bash
+          name: book-plan-${{ needs.plan.outputs.attempt }}
+          path: ${{ runner.temp }}/book-plan
+      - uses: actions/download-artifact@v8
+        if: needs.plan.outputs.active == 'true'
+        with:
+          pattern: book-shard-${{ needs.plan.outputs.attempt }}-*
+          path: ${{ runner.temp }}/book-reports
+      - name: Verify each planned result on the fixed inputs
+        if: needs.plan.outputs.active == 'true'
         env:
-          CHRONO_CHECK_SOURCE: ci
-          CHRONO_CI_DETECTION: ${{ needs.detect.outputs.detection }}
-          CHRONO_CI_NEEDS: ${{ toJSON(needs) }}
-          CHRONO_WORKFLOW_REVISION: ${{ github.workflow_sha }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          '.chrono-harness/bin/chrono-harness' 'check' '--collect'
-      - name: Preserve actual check evidence
-        if: ${{ always() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: chrono-collection-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ".chrono-harness/state/collection/"
-          if-no-files-found: error
-          include-hidden-files: true
-  standalone:
-    if: ${{ github.event.deleted != true && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.created == true)) }}
-    runs-on: "ubuntu-24.04"
-    timeout-minutes: 45
-    steps:
-      - name: Check out exact candidate
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ inputs.candidate || github.sha }}
-          fetch-depth: 0
-          persist-credentials: true
-      - name: Bootstrap registered tools
-        shell: bash
-        run: |
-          'sh' '-ec' 'python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt && . .chrono-harness/ci/bootstrap.sh'
-      - name: Canonical harness check
-        shell: bash
-        env:
-          CHRONO_CHECK_SOURCE: ci
-          CHRONO_WORKFLOW_REVISION: ${{ github.workflow_sha }}
-        run: |
-          '.chrono-harness/bin/chrono-harness' 'check'
-      - name: Preserve actual check evidence
-        if: ${{ always() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: chrono-standalone-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ".chrono-harness/state/collection/"
-          if-no-files-found: error
-          include-hidden-files: true
+          PYTHONPATH: tools
+          PLAN_DIGEST: ${{ needs.plan.outputs.digest }}
+        run: python3 -m ci.file_shards collect --file "$RUNNER_TEMP/book-plan/plan.json" --directory "$RUNNER_TEMP/book-reports"

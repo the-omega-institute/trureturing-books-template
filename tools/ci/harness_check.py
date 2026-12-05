@@ -10,7 +10,7 @@ import tempfile
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
-from ci import plan, testing
+from ci import file_shards, plan, testing
 from tbook import template
 
 ROOT = TOOLS.parent
@@ -228,7 +228,7 @@ def main():
         repo = template._origin_repo(ROOT)
         if args.book_action == "test":
             # The fixed Linux runtime receives only Git objects and command arguments.
-            if testing.pr_check_owns_tests(ROOT, args.base, repo):
+            if testing.pr_check_owns_tests(ROOT, args.base, repo) or file_shards.owns(ROOT, args.base, repo):
                 return
             command = ["./tbook", "test", "--base", args.base]
         elif args.book_action == "inspect":
