@@ -26,7 +26,8 @@ RUNTIME_KEYS = ("ACTIONS_RUNTIME_TOKEN", "ACTIONS_CACHE_URL", "ACTIONS_RESULTS_U
 class ExportFixture:
     """Distinct source/data identities, with mocks only at the command boundary."""
     def __init__(self, parent, *, materialized=True):
-        self.root, self.out = Path(parent) / "trusted", Path(parent) / "report"
+        parent = Path(parent).resolve()
+        self.root, self.out = parent / "trusted", parent / "report"
         self.candidate = self.out.with_name(self.out.name + "-candidate")
         self.root.mkdir()
         self.out.mkdir()
