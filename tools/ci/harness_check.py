@@ -48,7 +48,7 @@ def filemap_view(tree, siblings, *, reserved):
     return json.loads(result.stdout)
 
 
-def registry(tree, *, required, endpoint="candidate"):
+def registry(tree, *, required, endpoint="candidate", defer_missing=False):
     if REGISTRY not in tree.files:
         if required:
             raise ValueError(f"missing {REGISTRY}")
@@ -75,7 +75,7 @@ def registry(tree, *, required, endpoint="candidate"):
         rows[path] = row
     if required:
         missing_rows = tree.files - rows.keys()
-        if missing_rows:
+        if missing_rows and not defer_missing:
             raise ValueError(f"{REGISTRY}: unregistered path in {endpoint}: {min(missing_rows)}")
         missing_files = rows.keys() - tree.files
         if missing_files:
@@ -99,11 +99,54 @@ def edges(rows):
     return [{"from": "file:" + path, **edge} for path, row in rows.items() for edge in row["edges"]]
 
 
+def forward_registration(old, current, before, after, changed):
+    """Admit only complete missing-row repairs; retain the actual historical rows."""
+    missing = old.files - before.keys()
+    if not missing:
+        return set()
+    original = f"{REGISTRY}: unregistered path in base: {min(missing)}"
+    def reject(reason):
+        raise ValueError(f"{original}; forward registration denied: {reason}")
+    if old.files != current.files:
+        reject("tracked path set changed")
+    if any(path != REGISTRY and not sibling(path) for path in changed):
+        reject("non-FILEMAP bytes changed")
+    old_objects = getattr(old, "objects", None)
+    new_objects = getattr(current, "objects", None)
+    if old_objects is None or new_objects is None:
+        reject("repair requires fixed Git object identities")
+    if any(not old_objects.get(path) or old_objects.get(path) != new_objects.get(path)
+           for path in old.files if path != REGISTRY and not sibling(path)):
+        reject("non-FILEMAP Git object changed or is unknown")
+    if old.file_modes != current.file_modes:
+        reject("file modes changed")
+    if any(old.file_modes.get(path) not in {"100644", "100755"} for path in missing):
+        reject("missing historical file is not regular")
+    if any(after.get(path) != row for path, row in before.items()):
+        reject("existing file row changed or was removed")
+    if after.keys() - before.keys() != missing or after.keys() != current.files:
+        reject("candidate does not cover exactly the missing file rows")
+    for path in sorted(p for p in old.files if p == REGISTRY or sibling(p)):
+        metadata = lambda tree: {k: v for k, v in tree.json(path).items() if k != "files"}
+        if metadata(old) != metadata(current):
+            reject("non-file FILEMAP declaration changed")
+    return missing
+
+
 def selection(old, current, changed):
     # Releases before native file checks shipped a partial (or no) base registry.
+    native_base = ".chrono-harness/ci/check.json" in old.files
     before, old_sources, old_reservations, old_reserved = registry(
-        old, required=".chrono-harness/ci/check.json" in old.files, endpoint="base")
-    after, new_sources, new_reservations, new_reserved = registry(current, required=True)
+        old, required=native_base, endpoint="base", defer_missing=native_base)
+    try:
+        after, new_sources, new_reservations, new_reserved = registry(current, required=True)
+    except ValueError as error:
+        missing = old.files - before.keys() if native_base else set()
+        if missing:
+            raise ValueError(f"{REGISTRY}: unregistered path in base: {min(missing)}; "
+                             f"candidate validation failed: {error}") from error
+        raise
+    repaired = forward_registration(old, current, before, after, changed) if native_base else set()
     paths = set(changed)
     changed_reserved_paths = paths & (old_reserved | new_reserved)
     if changed_reserved_paths and old_reservations != new_reservations:
@@ -115,7 +158,11 @@ def selection(old, current, changed):
              "seeds": [{"id": p, "node": "file:" + p, "reference": p, "reason": "changed"} for p in sorted(paths)]}
     run = subprocess.run(["chrono-judge-filemap", "closure-v1"], input=json.dumps(query),
                          stdout=subprocess.PIPE, text=True, check=True)
-    return json.loads(run.stdout)
+    result = json.loads(run.stdout)
+    if repaired:
+        result["forward_file_registration"] = {"original_unregistered_files": sorted(repaired),
+                                               "inventory_only": True, "candidate_inventory_complete": True}
+    return result
 
 
 def fixed_book_command(root, base, candidate, repo, command):

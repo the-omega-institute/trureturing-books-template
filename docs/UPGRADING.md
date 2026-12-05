@@ -48,6 +48,8 @@ The template owns the root FILEMAP. Put project rows in one or more sibling `fil
 
 For an existing installation, compare the root to the installed template version and move project additions to the sibling file. Keep the local copy and the updater’s `.template-new` for conflicts on shared rows. Reconcile each row under one owner, then run `mise run harness-check --list`. Later template upgrades leave your project fragment in place.
 
+原生检查的历史基线漏登文件时，普通正文或工具变更仍报错。仅补登记的候选可以增加恰好覆盖所有漏登普通文件的行：固定 Git 两端的路径集合、模式、非 FILEMAP 文件对象、所有已有文件行和非文件登记均须保持不变，候选清单仍须完整。适配器保留原基线漏登清单，并通过原基线和候选的真实边为补登路径选测；不为历史基线虚构登记。补登修复须先提交，再按两个固定提交核对；缺少 Git 对象身份的工作树不获此恢复准入，普通有效基线的本地检查不变。此恢复不接受正文、工具、政策或不完整补登，原生判官的对应能力仍须通过正常发行和宿主升级接入。
+
 ### 随书程序和验证操作
 
 书库可以在同一个 `filemap.*.json` 分片登记复算程序、验证它的操作和负责运行该测试的单元。这份分片和书库自己的证明源码由书库维护。模板升级会保留它们。
