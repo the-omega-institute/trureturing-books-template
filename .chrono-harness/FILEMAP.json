@@ -559,6 +559,11 @@
       "to": "operation:prepare.check.local"
     },
     {
+      "from": "environment:GITHUB_WORKFLOW_REF",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
       "from": "environment:GITHUB_REPOSITORY",
       "kind": "runtime-input",
       "to": "operation:prepare.check.local"
@@ -960,6 +965,11 @@
     },
     {
       "from": "environment:CHRONO_WORKFLOW_REVISION",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.ci"
+    },
+    {
+      "from": "environment:GITHUB_WORKFLOW_REF",
       "kind": "runtime-input",
       "to": "operation:prepare.check.ci"
     },
