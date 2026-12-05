@@ -1,7 +1,7 @@
 {
   "schema": "trureturing-books.template-manifest.v1",
   "template": "trureturing-books-template",
-  "version": "1.37.2",
+  "version": "1.37.3",
   "files": {
     ".chrono-harness/.gitignore": {
       "sha256": "dd4c1cc5a0ee9c56d696e84976634b38a9a50383af3dfad575d544bc5071ff24",
@@ -488,7 +488,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "1f48c855e2254cdacc0a926c6917751242fc9bf02d16f6ae6e025aa629df9d24",
+      "sha256": "0f474f74c83a485b38612ba3e8b31e7fdc212f05341a207e8055114b8cbb3036",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -1032,7 +1032,7 @@
       "mode": "100644"
     },
     "tools/ci/testing.py": {
-      "sha256": "75c17a7fd5d57b94b933ba50595835fe9b834231cb363d323b64da5687b4472a",
+      "sha256": "3159af83f5f558618987433c949197f26ca53924303e16a70b60939727644f4e",
       "mode": "100644"
     },
     "tools/ci/tool_releases.py": {
@@ -1492,7 +1492,7 @@
       "mode": "100644"
     },
     "tools/tests/test_harness.py": {
-      "sha256": "c44cfdea92d74d7d98b7719921718b6a3bdec2379aa8690cbef7bc465bda04d9",
+      "sha256": "eab269bc4977560e89ae27144b74fa323287408b319dde308faa24cbf9d52431",
       "mode": "100644"
     },
     "tools/tests/test_heading_checks.py": {
