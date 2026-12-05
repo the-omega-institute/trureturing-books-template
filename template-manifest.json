@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "174f3cb2f25162268851af221f88e187193b1012719bac296e8a7333e77589f7",
+      "sha256": "b07fa062d38c495cffcd2f72d4ec57e0f4c63e45e755bbe61988cbb0dc56b4e8",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -468,7 +468,7 @@
       "mode": "120000"
     },
     "CLAUDE.md": {
-      "sha256": "fda36c080d5447f35afb6a300ac70eaca3327e244ea426a7a6c18ed23e32c206",
+      "sha256": "20345f1f25ebc34a7f8b0f36c3edc63de8d88a131667eee4c617e25693293575",
       "mode": "100644"
     },
     "CONTRIBUTING.md": {
@@ -480,11 +480,11 @@
       "mode": "100644"
     },
     "docs/AUTHORING.md": {
-      "sha256": "88b774008b55777b08960dc34e360add613eb76ffb3f626dded4133f10e1ffcb",
+      "sha256": "0fd576f082bed86789b57a38516a23716d9cbbd5d9c44e553e044b25268e0bab",
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "a3655977c2fba24eacb6c552ee27a2cb11aee7c50f269469e4448f19eb2b8393",
+      "sha256": "a11a1b22397b0107681c78d775a3d7d91e1202f88cf91cd3076398fcd56d8c7a",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {

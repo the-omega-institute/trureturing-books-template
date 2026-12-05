@@ -2,6 +2,10 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
+## [Unreleased]
+
+- 书稿统一采用标准学术引注，保留形式化请求链接，禁止引用普通 Issue 或记录工作流水。新增形式化可直接在 trureturing 完成，也可在 trureturing-requests 登记。
+
 ## [1.37.1] - 2026-12-04
 
 - PDF 导出修复了 TeX 双中括号 `\llbracket` 与 `\rrbracket` 的排印。
