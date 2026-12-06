@@ -82,7 +82,7 @@ RESOURCE_INPUTS = {
 }
 
 
-def python_inputs(tree, source):
+def python_inputs(tree, source, *, import_dir=None):
     """Follow repository imports in both production code and reusable test fixtures."""
     if not hasattr(tree, "_python_edges"):
         tree._python_edges = {}
@@ -92,8 +92,9 @@ def python_inputs(tree, source):
         if p in seen or p not in tree.files or not p.endswith(".py"):
             continue
         seen.add(p)
-        if p in tree._python_edges:
-            pending.extend(tree._python_edges[p] - seen)
+        cache_key = (p, import_dir)
+        if cache_key in tree._python_edges:
+            pending.extend(tree._python_edges[cache_key] - seen)
             continue
         edges = set()
         parsed = ast.parse(tree.read(p), filename=p)
@@ -107,11 +108,12 @@ def python_inputs(tree, source):
                 base = "/".join(x for x in (prefix, (node.module or "").replace(".", "/")) if x)
                 modules = [base, *(base + "/" + a.name for a in node.names)]
             for module in modules:
-                for stem in (module, "tools/" + module, "tools/tests/" + module):
+                roots = ("", "tools/", "tools/tests/") if import_dir is None else (import_dir + "/",)
+                for stem in (root + module for root in roots):
                     for candidate in (stem + ".py", stem + "/__init__.py"):
                         if candidate in tree.files:
                             edges.add(candidate)
-        tree._python_edges[p] = edges
+        tree._python_edges[cache_key] = edges
         pending.extend(edges - seen)
     return seen
 
