@@ -58,14 +58,14 @@ def java_home() -> Path:
     raise ValueError('the selected Java runtime did not report java.home')
 
 
-def installed_path(name: str, jdk: Path | None = None) -> Path:
+def installed_path(name: str, prefix: Path, jdk: Path | None = None) -> Path:
     if name.startswith('java:'):
         if jdk is None:
             raise ValueError('the selected Java runtime is unknown')
         return jdk / name.removeprefix('java:')
     if name.startswith('mise:'):
         return Path(os.environ.get('MISE_DATA_DIR') or Path.home() / '.local/share/mise') / name.removeprefix('mise:')
-    return Path(name)
+    return prefix / name
 
 
 def font_paths() -> set[Path]:
@@ -93,7 +93,7 @@ def font_paths() -> set[Path]:
     return paths
 
 
-def verify_selected(*, python_tests, browser_tests: bool, node_tests: bool) -> None:
+def verify_selected(prefix: Path, *, python_tests, browser_tests: bool, node_tests: bool) -> None:
     if not any((python_tests, browser_tests, node_tests)):
         return
     manifest = json.loads((HERE / 'macos-book-runtime.json').read_text())
@@ -147,18 +147,18 @@ def verify_selected(*, python_tests, browser_tests: bool, node_tests: bool) -> N
             path = shutil.which(name)
             actual = str(Path(path).resolve()) if path else None
             if wanted:
-                wanted = str(installed_path(wanted).resolve())
+                wanted = str(installed_path(wanted, prefix).resolve())
             if actual != wanted:
                 raise ValueError(f'{name} resolves to {actual}, expected {wanted}')
         for name, value in manifest['files'].items():
-            path = installed_path(name, jdk)
+            path = installed_path(name, prefix, jdk)
             expected(path, file_digest(path).hex(), value)
         for name, value in manifest['trees'].items():
-            path = installed_path(name, jdk)
+            path = installed_path(name, prefix, jdk)
             expected(path, tree_digest(path), value)
 
 
-def selected_python(default: Path, system: str) -> Path | None:
+def selected_python(default: Path, system: Path) -> Path | None:
     """Return the verified book interpreter. Pure selectors can run in an empty environment."""
     requested = os.environ.get('TBOOK_PYTHON')
     resolved = shutil.which(requested) if requested else str(default)
@@ -167,7 +167,7 @@ def selected_python(default: Path, system: str) -> Path | None:
     executable = Path(resolved).absolute()
     if not executable.is_file() and not requested:
         return None
-    if executable.resolve() != Path(system):
+    if executable.resolve() != system:
         raise ValueError(f'selected book Python {executable} differs from {system}')
     environment = executable.parent.parent
     config = environment / 'pyvenv.cfg'
