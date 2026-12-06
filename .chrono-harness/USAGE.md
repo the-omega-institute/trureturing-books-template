@@ -24,7 +24,7 @@ Linux 与 macOS 的配置按操作登记已核实的工具、运行时和未决�
 
 在书库工作区运行 `mise run harness-check --list` 可查看变更路径、FILEMAP 依赖和选中的测试。默认范围从 `origin/main` 分支点到工作区，包含未提交文件，可用 `--base <ref>` 指定基线。运行 `mise run harness-check` 可按所选范围执行书库测试，以及模板仓的托管清单和 setup 脚本投影检查。
 
-在已登记来源的固定提交上，用 `.chrono-harness/bin/chrono-harness check` 运行原生判官。CI 使用同一入口，通过 `--unit setup`、`--unit book` 或 `--unit publication` 执行所选单元。对应的 `.chrono-harness/state/<单元>/check.json` 记录实际基线、候选提交、判官状态和测试结果。平台配置按操作系统与架构选择，检查会核对登记的工具版本和所需输入。普通 macOS 书库操作沿用 `./tbook` 选择的 Python（至少 3.11），并在标准错误中报告实际版本与路径。原生证明的精确重放按其工具登记验证解释器与运行库。[平台配置](config.json)
+在已登记来源的固定提交上，普通书稿的原生检查运行 `.chrono-harness/bin/chrono-harness check --unit book`。两个平台均直接运行书库登记的 Python 入口。需要按全部登记输入检查本机时，运行 `.chrono-harness/bin/chrono-harness check`。CI 使用同一入口，通过 `--unit setup`、`--unit book` 或 `--unit publication` 执行所选单元。对应的 `.chrono-harness/state/<单元>/check.json` 记录实际基线、候选提交、判官状态和测试结果。平台配置按操作系统与架构选择，检查会核对登记的工具版本和所需输入。普通 macOS 书库操作沿用 `./tbook` 选择的 Python（至少 3.11），并在标准错误中报告实际版本与路径。原生证明的精确重放按其工具登记验证解释器与运行库。[平台配置](config.json)
 
 CI 在 PR 合并候选和实际默认分支的 push 上运行 Linux 安装、宿主绑定和 FILEMAP 检查。首次安装、安装输入变化和手动恢复会额外验证 macOS arm64；模板发布标签复用同一提交的默认分支安装结果。Linux 原生文件检查在启动出版运行时前，核对 PR 合并树的两个父提交、工作区、已安装的 CI 工作流和已登记的必需检查。核对通过后，同一合并提交的必需 `Check` 选择并执行 Python 单元测试、浏览器回归、可视化套件和模板层清单校验。文件检查的其他登记操作照常执行。推送、手动文件检查、本地运行、macOS 验证及无法确认归属的 PR 由原入口执行所选测试。
 
