@@ -77,28 +77,40 @@ class ProofRuntimeTests(unittest.TestCase):
         run = runtime["run"]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
-            interpreter = "Cellar/python@3.15/3.15.2/bin/python3"
-            library = "Cellar/sqlite/3.54.1/lib/libsqlite3.dylib"
-            contents = {interpreter: b"python", library: b"sqlite"}
+            # Exercise the shipped template-manifest selection. Only replace file
+            # contents, Apple-owned system files and the OS observations in this test.
+            original = run.__globals__["HERE"] / "macos-runtime.json"
+            manifest = json.loads(original.read_text())
+            selected = manifest["operations"]["template-manifest"]
+            programs = manifest["programs"]
+            interpreter = programs["python3"]
+            library = next(name for name in selected["files"] if Path(name).name.startswith("libsqlite3."))
+            system_files = {name for name in selected["files"]
+                            if name.startswith(("/bin/", "/usr/lib/", "/System/Library/"))}
+            contents = {name: name.encode() for name in selected["files"] if name not in system_files}
             module = b"enum source"
-            stdlib_hash = hashlib.sha256(b"enum.py\0" + hashlib.sha256(module).digest()).hexdigest()
-            manifest = {"operations": {"template-manifest": {"programs": ["python3"], "files": list(contents)}},
-                        "programs": {"python3": interpreter}, "dyld_shared_cache": "apple-15",
-                        "stdlib": {"path": "lib/stdlib", "sha256": stdlib_hash},
-                        "files": {name: hashlib.sha256(data).hexdigest() for name, data in contents.items()}}
+            manifest["stdlib"]["sha256"] = hashlib.sha256(b"enum.py\0" + hashlib.sha256(module).digest()).hexdigest()
+            manifest["files"].update({name: hashlib.sha256(data).hexdigest() for name, data in contents.items()})
             (root / "macos-runtime.json").write_text(json.dumps(manifest))
+            original_digest = runtime["digest"]
+
+            def digest(path):
+                return manifest["files"][str(path)] if str(path) in system_files else original_digest(path)
+
             for prefix in (root / "one", root / "two with spaces"):
                 for name, data in contents.items():
-                    (prefix / name).parent.mkdir(parents=True)
+                    self.assertFalse(Path(name).is_absolute(), name)
+                    (prefix / name).parent.mkdir(parents=True, exist_ok=True)
                     (prefix / name).write_bytes(data)
-                stdlib = prefix / "lib/stdlib"
-                stdlib.mkdir(parents=True)
+                self.assertFalse(Path(manifest["stdlib"]["path"]).is_absolute())
+                stdlib = prefix / manifest["stdlib"]["path"]
+                stdlib.mkdir(parents=True, exist_ok=True)
                 (stdlib / "enum.py").write_bytes(module)
-                with (patch.dict(run.__globals__, HERE=root, shared_cache=lambda: "apple-15"),
+                with (patch.dict(run.__globals__, HERE=root, digest=digest, shared_cache=lambda: manifest["dyld_shared_cache"]),
                       patch("sys.executable", str(prefix / interpreter)),
                       patch("sysconfig.get_path", return_value=str(stdlib)),
                       patch("sysconfig.get_config_var", return_value=str(prefix / "opt/python@3.15/Frameworks")),
-                      patch("shutil.which", return_value=str(prefix / interpreter)),
+                      patch("shutil.which", side_effect=lambda name: str(prefix / programs[name])),
                       patch("venv.EnvBuilder.create"), patch("subprocess.run") as command):
                     command.return_value.returncode = 17
                     self.assertEqual(run("template-manifest", ["inspect-book"]), 17)
@@ -116,11 +128,11 @@ class ProofRuntimeTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "different Homebrew installation"):
                             run("template-manifest", ["inspect-book"])
                     (stdlib / "enum.py").write_bytes(b"changed")
-                    with self.assertRaisesRegex(ValueError, "stdlib.*expected SHA-256"):
+                    with self.assertRaisesRegex(ValueError, "python3.*expected SHA-256"):
                         run("template-manifest", ["inspect-book"])
                     (stdlib / "enum.py").write_bytes(module)
                     (prefix / library).write_bytes(b"changed")
-                    with self.assertRaisesRegex(ValueError, "libsqlite3.dylib.*expected SHA-256"):
+                    with self.assertRaisesRegex(ValueError, "libsqlite3.*dylib.*expected SHA-256"):
                         run("template-manifest", ["inspect-book"])
                     command.assert_not_called()
 
