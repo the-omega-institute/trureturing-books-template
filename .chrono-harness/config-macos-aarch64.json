@@ -74,6 +74,7 @@
       "GITHUB_REPOSITORY",
       "PANDOC",
       "TBOOK_PYTHON",
+      "TBOOK_REPLAY_PYTHON_SHA256",
       "JAVA_HOME",
       "PLAYWRIGHT_BROWSERS_PATH",
       "PW_CHROMIUM_PATH",
@@ -1256,10 +1257,10 @@
         "sha256": "cbdc89d258f93cc9f18abbdaa3a938b3d7cbc2fcd4167c8dda0718d979f84997"
       },
       {
-        "id": "macos-publication-runtime",
-        "location": ".chrono-harness/verification/macos-runtime.json",
+        "id": "proof-python-runtime",
+        "location": ".chrono-harness/verification/proof-python.py",
         "presence": "present",
-        "sha256": "a207da3237647716e328671d115a85ed1fd8913a9c3afeb9e2470215c02bc57c"
+        "sha256": "9412d0e01367916a83cde94c67211259e834f6d9f749785230d5c46592cbd071"
       }
     ],
     "credential_environment": [
@@ -1850,27 +1851,36 @@
         ]
       },
       {
-        "id": "copier-install-macos-runtime",
+        "id": "copier-install-python-runtime",
         "consumer": "test:copier-install",
-        "kind": "verified-native-publication-runtime",
+        "kind": "selected-python-proof-runtime",
         "inputs": [
-          "input:macos-publication-runtime"
+          "input:proof-python-runtime",
+          "environment:PATH",
+          "environment:TBOOK_PYTHON",
+          "environment:TBOOK_REPLAY_PYTHON_SHA256"
         ]
       },
       {
-        "id": "harness-projections-macos-runtime",
+        "id": "harness-projections-python-runtime",
         "consumer": "test:harness-projections",
-        "kind": "verified-native-publication-runtime",
+        "kind": "selected-python-proof-runtime",
         "inputs": [
-          "input:macos-publication-runtime"
+          "input:proof-python-runtime",
+          "environment:PATH",
+          "environment:TBOOK_PYTHON",
+          "environment:TBOOK_REPLAY_PYTHON_SHA256"
         ]
       },
       {
-        "id": "filemap-inventory-macos-runtime",
+        "id": "filemap-inventory-python-runtime",
         "consumer": "test:filemap-inventory",
-        "kind": "verified-native-publication-runtime",
+        "kind": "selected-python-proof-runtime",
         "inputs": [
-          "input:macos-publication-runtime"
+          "input:proof-python-runtime",
+          "environment:PATH",
+          "environment:TBOOK_PYTHON",
+          "environment:TBOOK_REPLAY_PYTHON_SHA256"
         ]
       }
     ],
@@ -2171,9 +2181,9 @@
           "domain": "execution-environment",
           "state": "bound",
           "bindings": [
-            "copier-install-macos-runtime"
+            "copier-install-python-runtime"
           ],
-          "reason": "The selected native operation verifies Apple, Python and its process dependencies before execution."
+          "reason": "The selected interpreter, loaded CPython image and standard library are identified in the operation receipt. An explicit Python replay compares this identity before running the command. System-wide runtime equivalence is unestablished."
         },
         {
           "consumer": "test:template-manifest",
@@ -2199,18 +2209,18 @@
           "domain": "execution-environment",
           "state": "bound",
           "bindings": [
-            "harness-projections-macos-runtime"
+            "harness-projections-python-runtime"
           ],
-          "reason": "The selected native operation verifies Apple, Python and its process dependencies before execution."
+          "reason": "The selected interpreter, loaded CPython image and standard library are identified in the operation receipt. An explicit Python replay compares this identity before running the command. System-wide runtime equivalence is unestablished."
         },
         {
           "consumer": "test:filemap-inventory",
           "domain": "execution-environment",
           "state": "bound",
           "bindings": [
-            "filemap-inventory-macos-runtime"
+            "filemap-inventory-python-runtime"
           ],
-          "reason": "The selected native operation verifies Apple, Python and its process dependencies before execution."
+          "reason": "The selected interpreter, loaded CPython image and standard library are identified in the operation receipt. An explicit Python replay compares this identity before running the command. System-wide runtime equivalence is unestablished."
         },
         {
           "consumer": "test:copier-install",

@@ -437,12 +437,7 @@
     {"path": "tools/tests/viz_solid_program_harness.mjs", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "trureturing.lock.json", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
     {"path": ".chrono-harness/verification/proof-runtime.sh", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}, {"kind": "test-execution", "to": "test:filemap-inventory"}, {"kind": "test-execution", "to": "test:harness-projections"}, {"kind": "test-execution", "to": "test:setup-proof"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
-    {"path": ".chrono-harness/verification/ubuntu-proof-runtime.json", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}, {"kind": "test-execution", "to": "test:filemap-inventory"}, {"kind": "test-execution", "to": "test:harness-projections"}, {"kind": "test-execution", "to": "test:setup-proof"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/verification/macos-book-runtime.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
-    {"path": ".chrono-harness/verification/macos-runtime.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}, {"kind": "test-execution", "to": "test:filemap-inventory"}, {"kind": "test-execution", "to": "test:harness-projections"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
-    {"path": ".chrono-harness/verification/macos-book-runtime.json", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/verification/macos-runtime.json", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}, {"kind": "test-execution", "to": "test:filemap-inventory"}, {"kind": "test-execution", "to": "test:harness-projections"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/verification/ubuntu-proof-runtime.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}, {"kind": "test-execution", "to": "test:filemap-inventory"}, {"kind": "test-execution", "to": "test:harness-projections"}, {"kind": "test-execution", "to": "test:setup-proof"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
+    {"path": ".chrono-harness/verification/proof-python.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}, {"kind": "test-execution", "to": "test:filemap-inventory"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
     {"path": ".chrono-harness/verification/check-copier.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
     {"path": ".chrono-harness/verification/copier-requirements.txt", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "data", "roots": []}},
     {"path": ".chrono-harness/verification/copier/.chrono-harness/ci/bootstrap.sh", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
@@ -474,6 +469,14 @@
     {"path": ".chrono-harness/verification/copier_install.rs", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}}
   ],
   "project_edges": [
+    {"from": "environment:PATH", "kind": "test-execution", "to": "test:copier-install"},
+    {"from": "environment:PATH", "kind": "test-execution", "to": "test:filemap-inventory"},
+    {"from": "environment:PATH", "kind": "test-execution", "to": "test:harness-projections"},
+    {"from": "environment:TBOOK_PYTHON", "kind": "test-execution", "to": "test:filemap-inventory"},
+    {"from": "environment:TBOOK_PYTHON", "kind": "test-execution", "to": "test:harness-projections"},
+    {"from": "environment:TBOOK_REPLAY_PYTHON_SHA256", "kind": "test-execution", "to": "test:copier-install"},
+    {"from": "environment:TBOOK_REPLAY_PYTHON_SHA256", "kind": "test-execution", "to": "test:filemap-inventory"},
+    {"from": "environment:TBOOK_REPLAY_PYTHON_SHA256", "kind": "test-execution", "to": "test:harness-projections"},
     {
       "from": "project:book-tools",
       "kind": "test-execution",
@@ -1254,24 +1257,19 @@
           {"from": "tool:python3", "kind": "test-execution", "to": "test:tbook"},
           {"from": "tool:python3", "kind": "test-execution", "to": "test:template-manifest"},
           {
-            "from": "input:ubuntu-native-proof-runtime",
+            "from": "input:proof-python-runtime",
             "kind": "test-execution",
             "to": "test:copier-install"
           },
           {
-            "from": "input:ubuntu-native-proof-runtime",
+            "from": "input:proof-python-runtime",
             "kind": "test-execution",
             "to": "test:filemap-inventory"
           },
           {
-            "from": "input:ubuntu-native-proof-runtime",
+            "from": "input:proof-python-runtime",
             "kind": "test-execution",
             "to": "test:harness-projections"
-          },
-          {
-            "from": "input:ubuntu-native-proof-runtime",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
           },
           {
             "from": "input:installed-verus",
@@ -1974,9 +1972,9 @@
         "config": ".chrono-harness/config-macos-aarch64.json",
         "edges": [
           {"from": "environment:PW_CHROMIUM_PATH", "kind": "test-execution", "to": "test:tbook"},
-          {"from": "input:macos-publication-runtime", "kind": "test-execution", "to": "test:copier-install"},
-          {"from": "input:macos-publication-runtime", "kind": "test-execution", "to": "test:filemap-inventory"},
-          {"from": "input:macos-publication-runtime", "kind": "test-execution", "to": "test:harness-projections"},
+          {"from": "input:proof-python-runtime", "kind": "test-execution", "to": "test:copier-install"},
+          {"from": "input:proof-python-runtime", "kind": "test-execution", "to": "test:filemap-inventory"},
+          {"from": "input:proof-python-runtime", "kind": "test-execution", "to": "test:harness-projections"},
           {
             "from": "file:template.toml",
             "kind": "runtime-input",

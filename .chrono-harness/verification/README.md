@@ -54,3 +54,20 @@ render, then checks the book-only manifest refresh and the head passed to
 boundary checks. The registered verification operation creates a fresh Python environment and installs the wheels pinned in `copier-requirements.txt`. Pip checks the SHA-256 of every wheel before the installer replay.
 The replay creates its render and executables in one temporary directory and
 removes it on exit.
+
+
+## Native proof environments
+
+The registered proof operations run with the tools selected by the project environment.
+Verus, the Rust toolchain and platform linker inputs use the native registrations.
+Copier verifies the pinned wheels and compares its rendered output with the checkout.
+Ordinary book operations use the dependencies selected by the book action.
+
+For each Python proof, the retained operation stderr records the running Python version,
+resolved executable, loaded CPython image, standard library and their combined SHA-256.
+To compare that Python input with an earlier run, set `TBOOK_REPLAY_PYTHON_SHA256` to
+the value in its original receipt before invoking the same check. On a mismatch the proof
+command does not start. The fingerprint covers the interpreter, its runtime image and
+the names and bytes of standard-library files used by the isolated virtual environment.
+Toolchain, SDK, wheel and project input evidence remains with its respective verifier.
+The Python receipt makes no assertion about other system libraries or fonts.

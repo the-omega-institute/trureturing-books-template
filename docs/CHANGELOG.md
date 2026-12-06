@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 - 书库开发者可以用 mise 的 `books` 环境安装和切换 Python 与 Node。默认请求跟随 Python 3.12 和 Node 22 系列的补丁版本。
+- 原生证明从执行环境选择 Python。提供上次操作回执中的 Python 指纹可重放并核对解释器、实际加载的 CPython 和标准库。书库升级不再分发采集机器的字体、Homebrew 或 Ubuntu 路径清单。
 
 ## [1.38.5] - 2026-12-06
 
