@@ -1248,24 +1248,19 @@
           {"from": "tool:python3", "kind": "test-execution", "to": "test:tbook"},
           {"from": "tool:python3", "kind": "test-execution", "to": "test:template-manifest"},
           {
-            "from": "input:ubuntu-native-proof-runtime",
+            "from": "input:proof-python-runtime",
             "kind": "test-execution",
             "to": "test:copier-install"
           },
           {
-            "from": "input:ubuntu-native-proof-runtime",
+            "from": "input:proof-python-runtime",
             "kind": "test-execution",
             "to": "test:filemap-inventory"
           },
           {
-            "from": "input:ubuntu-native-proof-runtime",
+            "from": "input:proof-python-runtime",
             "kind": "test-execution",
             "to": "test:harness-projections"
-          },
-          {
-            "from": "input:ubuntu-native-proof-runtime",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
           },
           {
             "from": "input:installed-verus",
@@ -1968,9 +1963,9 @@
         "config": ".chrono-harness/config-macos-aarch64.json",
         "edges": [
           {"from": "environment:PW_CHROMIUM_PATH", "kind": "test-execution", "to": "test:tbook"},
-          {"from": "input:macos-publication-runtime", "kind": "test-execution", "to": "test:copier-install"},
-          {"from": "input:macos-publication-runtime", "kind": "test-execution", "to": "test:filemap-inventory"},
-          {"from": "input:macos-publication-runtime", "kind": "test-execution", "to": "test:harness-projections"},
+          {"from": "input:proof-python-runtime", "kind": "test-execution", "to": "test:copier-install"},
+          {"from": "input:proof-python-runtime", "kind": "test-execution", "to": "test:filemap-inventory"},
+          {"from": "input:proof-python-runtime", "kind": "test-execution", "to": "test:harness-projections"},
           {
             "from": "file:template.toml",
             "kind": "runtime-input",
