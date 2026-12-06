@@ -41,6 +41,16 @@ class BrowserShardTests(unittest.TestCase):
 
 
 class PlanOutputBudgetTest(unittest.TestCase):
+    def test_verify_requires_successful_plan_with_output(self):
+        for job, reason in (({"result": "cancelled", "outputs": {}}, "expected success, got cancelled"),
+                            ({"result": "failure"}, "expected success, got failure"),
+                            ({"result": "success", "outputs": {}}, "successful job returned no plan output")):
+            with self.subTest(job=job), mock.patch.object(sys, "argv", ["plan.py", "--verify"]), \
+                    mock.patch.object(Path, "read_text", return_value=json.dumps({"plan": job})) as read, \
+                    self.assertRaisesRegex(SystemExit, reason):
+                planner.main()
+            read.assert_called_once_with(encoding="utf-8")
+
     setUp = fixtures.AffectedPlanTest.setUp
     git = fixtures.AffectedPlanTest.git
     write = fixtures.AffectedPlanTest.write

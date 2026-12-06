@@ -1508,7 +1508,14 @@ def main():
     if args.verify:
         results = json.loads(args.needs_file.read_text(encoding="utf-8"))
         # Use the plan from this exact needs fanout; do not maintain a second copy.
-        result = json.loads(results["plan"]["outputs"]["plan"])
+        plan_job = results.get("plan", {})
+        status = plan_job.get("result", "missing")
+        if status != "success":
+            sys.exit(f"plan: expected success, got {status}")
+        output = plan_job.get("outputs", {}).get("plan")
+        if not output:
+            sys.exit("plan: successful job returned no plan output")
+        result = json.loads(output)
         verify_results(result, results, pages=args.workflow == "pages", pages_enabled=os.environ.get("PAGES_ENABLED") == "true")
         reports = viz_budget.read_shard_reports(result, Path("viz-reports"))
         check_attempt = os.environ.get("GITHUB_RUN_ATTEMPT")

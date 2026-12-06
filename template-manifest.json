@@ -392,7 +392,7 @@
       "mode": "100644"
     },
     ".github/workflows/ci.yml": {
-      "sha256": "0b4152ab461d14c746f2574c80893836dc5b112f5aab7e9691737289ee8aec72",
+      "sha256": "f5e58fc20e9254d8cec3d10462b0250dbed4c4164ec668a084fdc05c8e35ea5a",
       "mode": "100644"
     },
     ".github/workflows/dependabot-auto-merge.yml": {
@@ -996,7 +996,7 @@
       "mode": "100644"
     },
     "tools/ci/plan.py": {
-      "sha256": "f5e4b5f9c98d2352d06bc6f93541ecbe09e009ce767dacc8af8297a04324b8ba",
+      "sha256": "256f051db7e3846c4932cbbb753708dfc2376901dec3799f0e116ce193633481",
       "mode": "100644"
     },
     "tools/ci/pr_conventions.py": {
@@ -1408,7 +1408,7 @@
       "mode": "100644"
     },
     "tools/tests/test_ci_transport.py": {
-      "sha256": "290ffccba725431260d5400e9b99f6f9f8489f0641e6bd2634154f2b56efef9c",
+      "sha256": "363f2cdf0a99a5357ef0885d6ac2d98e96bdabcbe40c52c989755bb12950c1c9",
       "mode": "100644"
     },
     "tools/tests/test_ci_viz_budget.py": {
