@@ -1,3 +1,6 @@
+[env]
+CHRONO_INSTRUCTIONS_LOCALE = "en"
+
 # Resolve and verify the selected tools before task execution installs anything.
 [settings.task]
 run_auto_install = false
@@ -59,7 +62,7 @@ linux-x64 = { url = "https://github.com/chrono-harness/chrono-harness-inputs/rel
 macos-arm64 = { url = "https://github.com/chrono-harness/chrono-harness-inputs/releases/download/v0.1.16/chrono-inputs-macos-aarch64", checksum = "sha256:5a45991f00ec5193d004bd6ced1a0aea5ea827fc661a4b39bd75b96654016e11" }
 
 [tools."http:chrono-instructions"]
-version = "0.1.14"
+version = "0.1.15"
 bin = "chrono-instructions"
 [tools."http:chrono-instructions".platforms]
 linux-x64 = { url = "https://github.com/chrono-harness/chrono-harness-instructions/releases/download/v0.1.14/chrono-instructions-linux-x86_64", checksum = "sha256:2196fadf3e7f9cba78fd136b0bf3758b4729444a354536bdc34b5e3a0f6bab6f" }

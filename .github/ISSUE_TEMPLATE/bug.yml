@@ -1,37 +1,37 @@
-name: 缺陷报告
-description: 报告工具、构建、交互或发布错误。
+name: Report a bug
+description: Report an error in the tools, builds, interactions or publication.
 labels: [bug]
 title: "fix: "
 body:
   - type: input
     id: location
     attributes:
-      label: 影响位置
-      description: 文件路径、页面链接、命令或输出格式。
+      label: Where did you see the problem?
+      description: Give the file path, page link, command or output format.
     validations:
       required: true
   - type: textarea
     id: reproduce
     attributes:
-      label: 复现步骤与当前结果
-      description: 给出最小输入、执行步骤及必要日志。
+      label: Steps to reproduce and observed result
+      description: Include the smallest input that reproduces the issue, the steps and relevant logs.
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: 期望结果与验收项
-      description: 在方框后填写预期结果，每项单独一行。
+      label: Expected result and acceptance criteria
+      description: List one observable result per checkbox.
       value: '- [ ] '
     validations:
       required: true
   - type: textarea
     id: environment
     attributes:
-      label: 环境与版本
-      description: 仓库提交、模板版本、系统或浏览器；工具链问题可附 ./tbook doctor 输出。
+      label: Environment and versions
+      description: Include the commit, template version, operating system or browser. For toolchain issues, include the output of ./tbook doctor.
   - type: textarea
     id: related
     attributes:
-      label: 关联事项
-      description: 已搜索的相关问题、上下游 Issue/PR 完整链接及补充材料。
+      label: Related work
+      description: Link related issues and pull requests you found in this or other repositories and include any supporting material.

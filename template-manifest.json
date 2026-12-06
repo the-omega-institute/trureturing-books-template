@@ -1,18 +1,18 @@
 {
   "schema": "trureturing-books.template-manifest.v1",
   "template": "trureturing-books-template",
-  "version": "1.38.8",
+  "version": "1.38.9",
   "files": {
     ".chrono-harness/.gitignore": {
       "sha256": "dd4c1cc5a0ee9c56d696e84976634b38a9a50383af3dfad575d544bc5071ff24",
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "13c6dfb3524b5d0a6e3f5abbf8a2bbee01810f7d66bbbbcf8e68fa386198da8c",
+      "sha256": "ede9241b63b5d2419338fb413620ec640c95dd690822c24b95bc4015b3bd26d7",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
-      "sha256": "0730a6f2b7f2d76fcd0f95b22c9dfa377987389be5ee01467bb1bf8e41ab29c6",
+      "sha256": "982e77b2639bb013909ab9334c6873278f2291fcd6348b1050bd583eb7663298",
       "mode": "100644"
     },
     ".chrono-harness/check-template-host.sh": {
@@ -76,7 +76,7 @@
       "mode": "100755"
     },
     ".chrono-harness/template-answers.yml": {
-      "sha256": "4bdf6b9361f491428101bbd8d3c69c9ff3c630ef1bc4da69f3a9bec17a8b2163",
+      "sha256": "60df0fb7281d1603311f2096c8265f612481d4787e26c303090eb1ce5ff93e35",
       "mode": "100644"
     },
     ".chrono-harness/verification/README.md": {
@@ -308,7 +308,7 @@
       "mode": "100644"
     },
     ".config/mise/conf.d/chrono-harness.toml": {
-      "sha256": "a6cc0cf928b1b2814c496a0adcfabece33125276ef6268210f4acde27ba49243",
+      "sha256": "a45ca9111b2920c949b0ee8b5d77f590e7ecba1d448de78dcc9b033982c7ed95",
       "mode": "100644"
     },
     ".config/mise/conf.d/selected-chrono-harness.toml": {
@@ -328,27 +328,27 @@
       "mode": "100644"
     },
     ".github/ISSUE_TEMPLATE/bug.yml": {
-      "sha256": "9adf94339df150b1fcb2b5210d91a5b6524805658c548f197fc2083e070a06dd",
+      "sha256": "fa8ae4f1b295b36576d9f65867e099bae79a203d77d32be69b6f83e9360012a4",
       "mode": "100644"
     },
     ".github/ISSUE_TEMPLATE/config.yml": {
-      "sha256": "e4c374ab829596448debf9a69d2ee9f0c2a69e25c8f71e5612a589147914c4bc",
+      "sha256": "2ce7ae5764c69c890e99f6edaa1a08cfd8152a4c7fb9bb9e54aa4a323bb0d80a",
       "mode": "100644"
     },
     ".github/ISSUE_TEMPLATE/content.yml": {
-      "sha256": "b045d021e3dcb64fc3e600565e8c35a9a87cd24bb593c4d4d930f54cd4b9a410",
+      "sha256": "2b6ed4e4c7df310eefa86114c01af6ee57e19ab8039126120ae69202eb37c9fc",
       "mode": "100644"
     },
     ".github/ISSUE_TEMPLATE/documentation.yml": {
-      "sha256": "71bae2c86d1b3acf78a1bcbd7ef9a70325e5d1a5eb8ac1a16647854f0d0b5bc1",
+      "sha256": "2c0dc5530734d1c9d7b7c7c726aa24537ab4fdff3847360848dd2fc4f3986972",
       "mode": "100644"
     },
     ".github/ISSUE_TEMPLATE/enhancement.yml": {
-      "sha256": "133014f9fa852f3aa60de8c52f1face31cf0fe578f395ddc69b3413973836de3",
+      "sha256": "431f368a25614b452b25bcd0f88f1b1f13277c425985075b6742630531a7653e",
       "mode": "100644"
     },
     ".github/ISSUE_TEMPLATE/question.yml": {
-      "sha256": "0df92a3ed99ea0ec75d16f31dcbc5c7faac279481fd75cebc7184eefa9acb84c",
+      "sha256": "6bd5e9db6e96d42ec5a475c4241a242d906fd5e5f81cd577b4c70babc2152248",
       "mode": "100644"
     },
     ".github/actions/build-cache/action.yml": {
@@ -376,7 +376,7 @@
       "mode": "100644"
     },
     ".github/pull_request_template.md": {
-      "sha256": "de796bca9c0f87fe37b5ce13face3f6edb8be5e6c0a299627e2b3e13702f5cf6",
+      "sha256": "8235651ad30d9933514b1e493c86ad72020828afbd4f18a1d1e91546cb89a5e3",
       "mode": "100644"
     },
     ".github/roadmap.cjs": {
@@ -404,7 +404,7 @@
       "mode": "100644"
     },
     ".github/workflows/issue-roadmap.yml": {
-      "sha256": "0fd27cf52a2aca6d9d80e0507e0475d58c8b654337140293e4d32ad652b6457e",
+      "sha256": "a9b0991d11b35639de80a59f444d4535036914cd76c84d3467c68bb85a7080af",
       "mode": "100644"
     },
     ".github/workflows/lean-verify.yml": {
@@ -428,7 +428,7 @@
       "mode": "100644"
     },
     ".github/workflows/stable-dependencies.yml": {
-      "sha256": "1760006aaa22efb9cfe1504d4f7c43de9150024a9bb8b45f450d3f50a03eb88b",
+      "sha256": "67e4f4a88360ef774afb784e0a6b7391aa5c22075161db861c333755e7aeb0ff",
       "mode": "100644"
     },
     ".github/workflows/template-release.yml": {
@@ -456,7 +456,7 @@
       "mode": "120000"
     },
     "CLAUDE.md": {
-      "sha256": "e93e28aa9d4fb7b853edaeb51ef353e19a9e5b25e7738847057bf2e46f8007b0",
+      "sha256": "b9fd88b19be0c52d9567332dfcfba372928405e3ea0abfba5af525d3b352d444",
       "mode": "100644"
     },
     "CONTRIBUTING.md": {
@@ -472,7 +472,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "47ca5358551f0b5bd3b66a78216609c7b239e2eb34418444829322214f48538a",
+      "sha256": "ca5bbbf085c0b68633ed01e63aa53c403a4c2ac67d78f39aa7bed3b9183682de",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {

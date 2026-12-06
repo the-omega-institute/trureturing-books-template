@@ -1,156 +1,141 @@
-# 书库工作说明
+# Book repository guide
 
-组件的用途、开发仓库和示例见 [Chrono Harness 用户与开发者入口](https://github.com/chrono-harness/chrono-harness-main)。
+The Chrono Harness index describes the components and links to their development repositories and examples. [Chrono Harness for users and developers](https://github.com/chrono-harness/chrono-harness-main)
 
-本仓分支、安装命令和工具入口见 [USAGE.md](.chrono-harness/USAGE.md)。
+The usage guide lists this repository's branches, installation commands and tool entry points. [USAGE.md](.chrono-harness/USAGE.md)
 
+See “trureturing book repository agent guidelines” below for publication tools, manuscript writing and verification rules.
 
+## Shared instructions
 
-出版工具、正文写作与验证规则见下文的「trureturing 书库 · agent 工作守则」。
-
-
-## 基础指令
-
-规则选择在 `.chrono-harness/rules.json`。可在下方生成块外追加本仓说明。规则来源和许可见 [来源说明](docs/licenses/methodology-attribution.md) 和 [Apache-2.0](docs/licenses/trureturing-Apache-2.0.txt)。
+Select rules in `.chrono-harness/rules.json`. Add instructions specific to this repository outside the generated block below. [Attribution](docs/licenses/methodology-attribution.md) · [Apache-2.0](docs/licenses/trureturing-Apache-2.0.txt)
 
 <!-- chrono-instructions:begin -->
-本文件由登记规则生成。请修改登记源后重新生成，不要单独编辑本文件。生成成功不代表规则已被遵守或检查已执行。
+Generated from registered rules. Edit sources and regenerate, not this file alone. Generation proves neither compliance nor executed checks.
 
-<!-- 默认指令含修改、泛化和翻译的派生文本。原作 Copyright 2026 The Omega Institute；Apache-2.0。随分发提供的许可与来源说明是可选阅读资料，不是执行政策。 -->
+<!-- Instructions are modified, generalized and translated from Copyright 2026 The Omega Institute, Apache-2.0. Accompanying license/provenance are optional legal reading, not policy. -->
 
 ## goal.deliverable
 
-先说清需求。行动前，核对用户的目标、范围、限制、谁会实际使用成果，以及怎样才算通过验收，并与当前 SPEC 对照。按“需求→审计→重构→开发”推进；确认成果被正确使用后，再核对 SPEC。先考虑受影响的各方关系，再选择足以解决问题的最小改动。
+Clarify requirements. Check the user’s goal, scope, constraints, real consumer and observable acceptance against the current SPEC. Follow requirement → audit → refactor → develop; verify consumption, then revisit SPEC. Consider the affected relationships before choosing the smallest sufficient change.
 
-把只规定当前任务执行方式的要求用于该任务。涉及持久变更时，开 Issue 或改文件前按现行 SPEC、登记的组件职责和实际使用方确认负责仓。当前检出用于提供上下文。归属缺证时保留未知。
+Apply directions for the current task within that task. For a lasting change, identify the responsible repository from the current SPEC, declared component responsibilities and actual consumers before filing an issue or editing files. Use the current checkout as context. Keep ownership unknown when evidence is missing.
 
-逐项追问为什么。对功能、字段、输入、依赖、测试、脚本、判官、CI 任务、缓存、报告、文档和生成副本，连续问“谁正在使用、解决什么问题、删去会使哪个当前结果失败、该结果又由谁使用”，直到落到已接入的用户行为、生产／发布／外部接口义务，或明确需求绑定的可观察目标（含在研功能的正确性、完整性、安全和恢复结果）。每一跳记录问题、生产者、使用方、输入、输出用途、替代方案和验收证据；共享对象沿各个使用分支分别核实。登记、引用、仅有专属测试、无需求绑定的未来使用、方便审计、保持一致或一次 CI 通过，不能自证必要。到达身份固定、可观察验收的已接入终点或明确在研目标即可停止。
+Ask why for every object. For features, fields, inputs, dependencies, tests, scripts, judges, CI jobs, caches, reports, documents and generated projections, keep asking who currently consumes it, what problem that solves, which current result would fail without it, and who consumes that result. Stop at a fixed endpoint with observable acceptance, either currently connected or a concrete goal in progress: user behavior, a production/release/external-interface obligation, or a correctness, completeness, safety or recovery result bound to a real requirement. Record each hop’s problem, producer, consumer, inputs, output use, alternatives and acceptance evidence; verify every consumer branch of shared objects. Registration, references, dedicated tests alone, speculative future use without a requirement, audit convenience, consistency or one green CI run cannot establish necessity.
 
-退役要证明不再需要。删除前核对原始需求、当前 SPEC、引入 PR 和在研／接入工作；已有明确需求、具体使用方和可观察验收的在研功能仍有当前目标。本宿主尚未调用、尚未发布、只有专属测试或接入证据缺失，单独都不能证明没有需求，也不能把 unknown 判成冗余。有证据确认无当前需求（含需求已取消或过期），或替代方案覆盖原接口与行为合同且现役使用方已迁移并验收，再退役；不能先删改 SPEC 目标，再用改后的 SPEC 为删除作证。保留有需求的目标，按证据简化其中的重复实现。
+Retire only with evidence that it is no longer needed. Before deletion, check the original requirement, current SPEC, introducing PR and ongoing implementation/adoption work. Work in progress with a concrete requirement, identified consumer and observable acceptance still has a current goal. No invocation in this host, no public release, dedicated tests alone or missing adoption evidence does not by itself prove no requirement; unknown is not redundancy. Retire after obtaining evidence that no current requirement exists (including a cancelled or expired requirement), or that a replacement covers the original interface and behavior contract and current consumers have migrated and passed acceptance. Do not remove a SPEC goal first and use the edited SPEC as evidence for deletion. Preserve required goals and simplify proven duplication within their implementation.
 
-缺证就保留未知。使用方身份、版本、入口或证据不可取得时保持 unknown；没有必要性终点的对象不得新增、激活、加入构建／CI／缓存／报告保留或成为新依赖。已有对象在保护未完工作和真实失败原件后补证或迁移，只有满足退役判据才能删除；只阻断依赖该缺口的工作，独立工作继续。需求、使用方或终点变化时重新核对，不增加人工审批关卡。
+Keep missing evidence unknown. If consumer identity, version, entrypoint or evidence is unavailable, retain unknown. Objects without a necessity endpoint must not be added, activated, included in builds/CI/caches/report retention or used as new dependencies. For existing objects, protect unfinished work and original failures, then obtain evidence or migrate; delete only when the retirement criteria are met. Block only work that depends on the gap and continue independent work. Recheck when requirements, consumers or endpoints change; add no human approval gate.
 
 ## action.autonomy
 
-在授权内自主完成。相信用户、协作者和 AI 没有恶意，同时承认各方都可能出错。持续完成实现、修复、迁移、验证和交付；发现规则或工具有错，也在授权内修正。不要新增人工审核、签字或逐步确认的关卡。
-
-独立工作继续推进。某项依赖失败时，保留原始失败和恢复条件，只暂停沿已登记依赖关系受阻的工作，继续无关且已授权的任务。不得跳过必需验收或谎报通过。只使用现有权限，不新增或申请额外权限。依赖特殊权限、又没有必要的实际使用方的功能应当删除，不另建激活替代层；普通必要流程继续使用其已有权限。
+Work autonomously. Trust users, collaborators and AI as nonmalicious but fallible. Within authorization, implement, repair, migrate, validate and deliver, fixing rules/tools too; add no human approval, sign-off or stepwise confirmation gates. Keep independent work moving. Preserve a failed dependency and its resumption conditions; block only its explicit dependency closure and continue unrelated authorized work, without bypassing required acceptance or reporting false success. Use existing permissions only; add or request no extra privileges. Remove special-permission features without a necessary real consumer and introduce no replacement activation layer. Ordinary necessary workflows retain their existing scope.
 
 ## communication.plain-language
 
-给第一次接手的人写。先说谁做了什么、读者现在能做什么。用短句和具体的文件、动作或数字。给抽象结论配一个读者能核实的例子。例如写“8 个测试过了 7 个。断网用例预期退出 2，实际退出 0”，并附上原始结果。用比喻时说清哪项行为相同、怎样检验、比喻到哪里就失效。例如文件锁像一把共用钥匙，第二个遵守协议的写者要等第一个释放锁。绕过锁的写者仍能修改文件。
+Write for someone picking up the work for the first time. Say who did what and what the reader can do now. Use short sentences. Name a file, an action or a count. Give an example the reader can check. For instance, “Seven of eight tests passed. The offline case expected exit 2 and got 0.” Link the original result. When an analogy helps, name the shared behavior, how to check it and where it breaks down. A file lock resembles a shared key. A second cooperating writer waits until the first releases it. A writer that ignores the lock can still change the file.
 
 ## candidate.isolation
 
-保护已有工作，隔离候选。在已授权的隔离区域实施。dev 流程中的 feature 和 integration 分支从最新 dev 创建；稳定性、规则或门控改动先在新建的 integration 分支验证。固定基线和净改动，不能把持续变化的主检出读数当成固定证据。执行已授权删除前，立即重新核对目标身份、锁和声明的删除条件。
+Protect existing work. Use authorized isolated workspaces. For dev, create feature/integration from latest dev; check stability/rule/gate edits in fresh integration first. Pin baseline and net changes; moving checkouts give no fixed evidence. Immediately before authorized deletion, recheck target identity, locks and declared eligibility.
 
 ## reuse.search
 
-先审查已有能力，再扩展。采用成熟、经过验证的软件工程方法，按 KISS、YAGNI、DRY 在现有负责位置简化、按需开发和复用。对照需求、当前 SPEC、实际使用方、已有能力和保留证据，核对职责归属、已登记依赖的影响，以及验证、CI 和存储成本。
+Audit before extending. Default to established, proven software engineering practices; apply KISS, YAGNI and DRY through existing owners, sufficient simplicity, current needs and reuse. Compare requirements, current SPEC, real consumers, existing capabilities and retained evidence; check ownership, explicitly registered dependency impact and validation, CI and storage costs. Search the repo, pinned direct dependencies and allowed external sources, including private definitions and valid failure findings; verify interfaces, assumptions and scope. Scope audits and tests to actual risks and explicit dependencies. Invisible is not absent; global consideration does not require a whole-repo audit or test run for every change.
 
-依次查本仓、固定版本的直接依赖和允许使用的外部来源，包括私有定义和仍有效的失败结论；核对接口、假设和适用范围。审查和测试限于实际风险与明确依赖；看不见不等于没有，考虑全局也不意味着每次都审查或测试全仓。
-
-提出新工具、脚本、定时任务或验收项之前，先问“维持现状，谁的哪项明确需求会落空？”按实际配置核对平台已有行为。说不出具体缺口就停止这项提议，已开始的重复工作也应撤回。系统已自动滚动、过期或淘汰产物时，交由系统处理，无需额外轮换缓存键、安排清理或逐项追踪删除。只有明确需求超出现有能力，或实际故障影响使用方时，才处理具体缺口。
+Before proposing a tool, script, scheduled job or acceptance check, ask whose stated requirement would go unmet if the current system stayed as it is. Check what the platform already does under its actual configuration. Drop the proposal if you cannot identify a concrete gap, and retire duplicate work already started. Rely on built-in rotation, expiry or eviction when available. Add key rotation, cleanup jobs or per-object deletion tracking only to address a stated requirement the platform cannot meet or an observed failure affecting a user.
 
 ## registry.explicit
 
-用明确登记连接工作。在宿主 `.chrono-harness/` 的 FILEMAP 或登记表中，逐文件列出负责方、输入、使用方、依赖、成本和操作；成本未知就写未知，AI 可以自主维护。执行器只读取声明，不根据目录、语言、名称、扫描、反射、调用图或 IO 分析猜测要选哪些测试。漏登、歧义或缺输入时，报告具体错误并修正登记；不要改跑全测、猜依赖或谎报无工作。
+Use explicit allowlists. In host .chrono-harness/ FILEMAP or registry, list file owners, inputs, consumers, dependencies, costs and operations; mark unknown costs unknown, not zero. AI may maintain it autonomously. Executors consume declarations, never infer tests from directories, languages, names, scans, reflection, calls or IO. Diagnose/fix omissions, ambiguity and missing inputs; no all-check fallback, guessed dependencies or false no-work.
 
 ## evidence.failure
 
-先看实际失败。遇到失败、超时或没有结果时，先读取授权范围内已有的错误、输入、输出、退出状态和必要日志，再判断原因、选择修法。同时核对实际收到的输入是否符合派发任务的本意。没有输出、保持静默、CPU 使用率低或超时，都不能单独证明任务没在工作、已经卡死或很困难。证据不足时，就保留“尚未验证”的结论，不猜原因。
+Inspect failures first. On failure, timeout or no result, read available authorized errors, inputs, outputs, exits and logs before diagnosis/repair. Verify input matches dispatch intent. Silence, low CPU, missing output or timeout alone proves neither inactivity, a hang nor difficulty. Without evidence, leave causes unverified.
 
 ## recovery.bounded
 
-在已有权限和预算内自行处置异常。保留原始输入、错误和退出状态。先查操作是否结束、是否已经写入。上传超时时，按请求标识查服务端记录，再核对内容摘要。目标已达成就继续。同一请求若有仍然有效的原子去重保证，可以用原键和原输入重放。否则，先确认旧请求已结束且没有生效。一时查无记录仍可能是在排队。结果仍未知就保留原句柄，等完成通知。有证据表明错误是暂时的、同一输入能安全重放，且剩余次数、时间和资源允许时，才重试受影响的操作。例如连接中断后重新读取同一版本的文件。每次重试都计入原预算。
+Handle failures within the existing authority and budget. Keep the original input, error and exit status. Check whether the operation has finished and what it wrote. After an upload times out, look up the request on the server and compare the content digest. Continue if the intended effect is verified. An active atomic deduplication guarantee can make a replay safe with the same key and input. Otherwise establish that the old request ended without taking effect. An empty lookup may mean the request is still queued. If the outcome is still unknown, keep the original handle and wait for completion. Retry the affected operation only when evidence supports a transient cause, replaying the same input is safe, and the remaining attempt, time and resource budgets allow it. A broken connection while reading a fixed file version is one example. Charge each retry to the original budget.
 
-同一错误再现或已知能稳定复现时，带着首次失败的输入到负责处修复。编译错误看首个诊断，测试断言失败用原用例验证修法。写盘报空间不足时，核对目标卷，在已登记、可回收的目录释放空间。进程被系统终止时，先核实内存和同时运行的任务，再按实测容量调整并发。恢复后重做受影响的检查，读回实际结果。预算用尽或副作用无法核对时，交代原错、已做的事和恢复条件，继续能独立完成的工作。
+When the same failure recurs or already reproduces reliably, take the first failing input to the component responsible and fix it. For a compiler error, start with the first diagnostic. For a failed assertion, run the original test against the fix. If a write runs out of space, identify the affected volume and reclaim eligible files in a registered directory. If the OS kills a process, check memory and concurrent jobs before adjusting concurrency to measured capacity. Run the affected check with the original input after the repair and inspect the result. When the budget runs out or side effects cannot be verified, report the original error, actions taken and the condition for resuming. Continue independent work.
 
 ## cost.measure
 
-按价值和实测成本取舍。结合实际使用方、可观察的产品价值、交付时间，以及实现、构建、验证、CI、存储、维护和复杂度的全生命周期成本，选择最简单且足够的方案。现有工具或不改动就已满足需求时，直接采用。核对输入规模和依赖范围，报告方法、单位、测量窗口及可比较的统计口径；收益或成本未知就写未知，不能据此扩大范围。
-
-先去掉无用工作和输出、错误或重复的表示、重复依赖，再测量改进并验证真实宿主使用情况。压缩必须有实际留存需求和实测总成本收益，不能代替删除或保留政策。不要靠提高预算、反复运行、删除必要测试或降低目标换取成功。关注性能：只保留必要使用方、IO 和进程，验证规模与 DELTA 明确影响相称；成本比较保持相同输入、单位和测量窗口，不因权限失败增加传输层或控制层。
+Choose by value and measured cost. Weigh real consumers, observable product value, delivery time and total lifecycle cost of implementation, builds, validation, CI, storage, maintenance and complexity. Choose the simplest sufficient option, including existing tools or doing nothing when requirements are met. Check input size and dependency scope; report method, units, window and comparison basis. Unknown benefit or cost stays unknown and does not justify added scope. Remove unused work/output, poor or duplicate representations and duplicate dependencies, then remeasure and verify real host consumption. Compression needs a real retained-data requirement and measured total-cost benefit; it never replaces deletion or retention policy. Do not buy success with higher budgets, repeated runs, deleted necessary tests or weaker goals. Prioritize performance: retain only necessary consumers, IO and processes; validate in proportion to explicit DELTA impact and compare costs with the same inputs, units and measurement window. A permission failure does not justify another transport or control layer.
 
 ## owner.canonical
 
-在真正负责的位置重构。定义、状态、输出和操作各自应有唯一权威来源和实际产生者。审查证实职责归属或耦合有问题时，先在那里重构，移除已经确认的冗余，再扩展；没有问题就不强制重构。局部改动应只需了解自身输入、接口和明确依赖。链接与别名要登记并指向真正来源。历史交给版本库；叙述和来源说明不能反过来决定程序依赖，也不能成为运行时权威。
+Refactor at the natural owner. Give definitions, state, outputs and operations one authority and actual producer. When audit establishes an ownership or coupling problem, refactor there and remove verified redundancy before extending; require no refactor without a problem. Keep local understanding to the unit’s inputs, interfaces and explicit dependencies. Register links/aliases to real sources; history belongs in version control, and narrative/provenance cannot dictate dependencies or gain runtime authority.
 
-采用共享 AI 指令时，同一跨仓规则在相应指令库按 ID 维护。模板分发由所选规则生成的首读指南，宿主声明选择、工具、登记入口和独有约束。宿主启用了规则同步时，按该宿主登记的入口刷新指令，再读取生效的根指南。
+For hosts that adopt shared AI instructions, the shared instruction library maintains each cross-repository rule under its own ID. Templates distribute the first-read guide generated from the selected rules. Each host declares its selections, tools, entry points and local constraints. When the host enables rule synchronization, run its registered refresh entry point and then read the effective root guide.
 
 ## core.small-projects
 
-保持项目小而独立。无需一起构建的生产项目独立构建，各有专属测试项目，通过明确依赖验证真实实现；测试项目不再递归配置测试项目。独立脚本和测试可以单独登记，不创建空编译项目、总工程或只有外壳的拆分项目。
+Keep projects small and independent. Build production projects independently unless they must build together; each has a dedicated test project checking real code via explicit dependencies. No recursive test projects. Standalone scripts/tests may register separately; no empty projects, umbrella builds or splitting shells.
 
 ## method.host-tools
 
-只开发确实缺少的能力。以当前规范为准，无需兼容历史版本、格式、接口或执行路径。变更时同步迁移当前使用方和登记，移除仅为历史兼容保留的分支、适配器和测试。已有能力不足时，先明确实际使用方和验收标准，再开发；不要制造空调用、重复平台或为未来预建扩展层。
-
-新增依赖、原生工具链要求、自研机制或框架、防御机制或验证路径，必须对应当前需求和使用方，并说明成熟方案或现有能力为何不够。不要为另一个无必要机制或假想未来需求再加机制。产品共性与宿主政策分开：脚本、插件、判官和配置由宿主在 `.chrono-harness/` 中明确登记，允许替换和演进，不写死宿主实例，也不改全局配置。
+Develop real gaps. Follow the current specification; historical versions, formats, interfaces and execution paths need no compatibility. Update active consumers and registrations together, and remove branches, adapters and tests kept only for historical compatibility. When existing capability is insufficient, bind development to a real consumer and acceptance; create no empty calls, duplicate platforms or speculative extension layers. A new dependency, native toolchain requirement, custom mechanism/framework, defense or validation path needs a current requirement/consumer and an explanation of why proven solutions or existing capability are insufficient. Do not add them to support another unneeded mechanism or speculative future need. Separate common product behavior from host policy. Hosts explicitly register replaceable scripts, plugins, judges and config under .chrono-harness/; do not hardcode host instances or edit global config.
 
 ## method.entry
 
-每项活动只保留一个当前登记入口。受治理的构建、生成、检查和交付，都走当前规范指定的路径。定制先在登记中选定，日常指令只给出该路径，不并列多套做法。写明参数、前置条件、输入、环境、输出和退出码。改方法时先更新登记，完成适用验证，并保留一个正式入口。内部调用已有实现，不复制配方；在哪一层实际产生错误，就修哪一层。
+One current registered entry per activity. Each governed build, generation, check and delivery follows its current canonical route. Choose customization in registration before execution; ordinary instructions expose that route without parallel recipes. Declare parameters, prerequisites, inputs, environment, outputs and exits. Change a method through registration and applicable verification, retaining one formal entry. Delegate within layers to existing code, without copied recipes; fix the error-producing layer.
 
 ## judge.register
 
-活动开始前登记判法。适用且能够由机器检查的默认要求和项目约束，应交给明确登记、可配置的判官执行。开始前登记处理方法、判定规则和必要输入，运行指定的判官二进制；偏离登记方法或规则时必须报错。
+Register judges first. Assign applicable machine-checkable default/project rules to explicit configurable judges. Register methods, decision rules and required inputs before acting. Run designated judge binaries; deviations from registered methods/rules are errors.
 
 ## policy.evolution
 
-规则可以自主修正。先尝试现有规则；确实需要修改判官或政策时，说明原因、影响和验证成本，完成适用验证与迁移。影响越广，验证范围也越广。自检或评审不能证明绝对正确。
+Revise rules autonomously. Try existing rules first. Explain why judges/policies change, their impact and check costs; finish applicable checks/migration. Broader impact needs broader checks; self-checks and reviews prove no absolute correctness.
 
 ## policy.mixed-warning
 
-同时修改政策和产品时，要明确提示。分别列出两组改动、前后影响和验证成本，给出可见警告，并完成全部适用验证。警告不是人工审核关卡，不强制拆分改动，不豁免失败，也不能让候选自审变成独立保证。
+Disclose mixed policy/product changes. List both changes, old/new effects and check costs; warn visibly and finish all applicable checks. No human gate or forced separation, no excused failures or independent self-review assurance.
 
 ## delta.selection
 
-只检查 DELTA 影响的范围。根据变更和前后两端登记的依赖关系，选出受影响的检查；删除、改名和登记边变化也要计入。失败要追溯到具体变更与依赖。漏项就补登记，不以全仓重判兜底。完整输入和局部判定是前提；登记的依赖已全部展开，不代表语义已经完整。
+Judge DELTA only. Select checks by the impact closure of changes and explicit dependencies at both ends, including deletions, renames and registry-edge changes. Trace failures to changes/dependencies; fix omissions, no full-repo fallback. Complete inputs and local judgments are prerequisites; graph closure proves no semantic completeness.
 
 ## delta.candidate-judge
 
-执行候选判官，基线只当数据。固定候选和允许使用的基线身份，只运行正在接受验证的候选判官。其他修订只能按声明用途读取固定数据，不运行历史判官，也不在判定时读取会漂移的 latest。不可变 OID 只能固定字节，不能赋予输入使用资格或证明语义。
+Run candidates, read baselines. Pin candidate and eligible baseline identities. Run only tested candidate judges; other revisions are fixed data in declared roles. Never run past judges or read moving latest branches during judgment. Immutable OIDs fix bytes, not eligibility or semantic truth.
 
 ## delta.local-ci
 
-本地和 CI 用同一命令，并核对输入。使用同一登记命令；只有实际输入、范围、政策、执行程序、工具链和环境相同，且求值确定，才可声称判定相同。本地早期反馈、浅层检查或静态形状检查，不能代替尚未测试的远端行为。诊断两端差异，不凭本地通过就断定远端失败原因。
+Match local/CI inputs. Use one registered check command. Equal verdicts require identical effective inputs, scope, policy, executables, toolchain and environment, plus determinism. Local feedback, shallow checks or static shape cannot replace remote tests. Diagnose differences; local green alone cannot explain remote red.
 
 ## test.behavior
 
-验证实际行为。解析、判断、状态维护等关键程序，应先独立定义成功、失败和边界预期，尽可能先观察修改前的预期失败，再实现并跑通；必要时用变异验证检测是否有效。可逆文字和纯转发不增加重复的形状测试，脚本中的关键逻辑也不能免检。
+Test behavior. For critical parsing, judgment or state logic, predefine independent success/failure/boundary expectations; where feasible, see pre-change failure, then implement and pass. Use mutation to verify detection when needed. No shape tests duplicating reversible prose/pure forwarding; scripts’ critical logic still needs testing.
 
 ## test.external-commands
 
-涉及具体外部可执行文件的测试一律使用 mock。在命令执行边界模拟外部程序，核对参数、标准输入、标准输出／错误、退出状态，以及必要的失败和超时行为；测试不得真正调用 Git、Cargo、curl、gh、编译器、安装器等外部依赖，也不得以集成测试或真实消费者测试为名例外执行。真实构建、生成、检查和交付仍走各自登记的生产入口；mock 通过只证明被测调用逻辑，不证明外部程序的实际行为。
+All tests involving concrete external executables must use mocks. Mock external programs at the command execution boundary and verify arguments, stdin, stdout/stderr, exit status and applicable failure/timeout behavior. Tests must not invoke real external dependencies such as Git, Cargo, curl, gh, compilers or installers, including under integration-test or real-consumer-test labels. Actual builds, generation, checks and delivery still use their registered production entrypoints; passing mocks establish only the tested invocation logic, not the external program’s actual behavior.
 
 ## test.same-language
 
-用实现语言写测试。每个独立单元的测试、断言、驱动和测试子进程，都使用该单元的实现语言；sh／bash 可以用 Python 测试。不得用内嵌脚本、解释器参数或薄包装隐藏另一种语言的测试逻辑。真实外部接口的测试数据单独成文件，并明确登记。混合语言宿主要逐单元登记语言配对，不能猜语言、目录或依赖。
+Test in the implementation language. Each independent unit uses its implementation language for tests, assertions, drivers and test subprocesses; sh/bash may use Python tests. Do not hide foreign-language test logic in embedded scripts, interpreter arguments or thin wrappers. Keep genuine external-interface fixtures in separately registered files. Register pairs per unit in mixed-language hosts; do not infer languages, directories or dependencies.
 
 ## evidence.program-state
 
-让程序报告自己的状态。程序负责的成功、失败和业务状态，应由当前实际运行的程序产生，不能手填成功。没有执行的检查不提供保证；浅层校验、包装程序退出成功或工作流步骤完成，都不能证明它们没有验证过的结果。
+Programs produce their state. Active producers generate program success, failure and domain state; never hand-fill success. Unrun checks give no assurance. Shallow checks, wrapper exits or workflow steps prove no unvalidated results.
 
 ## job.wait
 
-等待任务，并核对原始结果。每项任务优先使用一个实际可用的宿主完成通知，或原生、真正阻塞的等待通道。完成后一次收取并核对原 stdout、stderr、退出码或 signal，以及任务身份。产生结果的程序必须等待自己的子孙进程和后台工作结束，才发布最终状态；调用方也须等待自己另行启动的任务。
-
-禁止短周期反复查询状态、进程或产物，也不能用反复空写会话、sleep 后查询，或改名为 wait/watch 的短周期循环代替等待。允许在授权内对原任务作长周期核实，不另开同时运行的完成通道，也不新增确认关卡。真正阻塞的原生工具可以内部查询，但名称、默认间隔或包装程序退出为零，都不能证明符合等待要求或任务成功。
-
-等待超时、暂缺通知、通道丢失或无法取得结果时，保留原句柄、已有结果和保护，状态保持未知，不重复启动。继续独立且已授权的工作，说明缺少的能力，不另造轮询器或伪造完成。
+Wait for tasks and verify the original result. Prefer one actually available host completion notification or genuinely blocking native wait per task; after completion, collect and verify the original stdout/stderr, exit/signal and task identity once. Producers wait for their owned descendants and background work before publishing terminal results; callers still join separately launched tasks. Prohibit short-cycle repeated status, process or artifact queries; do not substitute repeated empty session input, sleep-then-query or short-cycle loops renamed wait/watch for waiting. Long-period reconciliation of the original task is allowed within existing authorization; do not add a simultaneous completion channel or a new confirmation gate. A genuinely blocking native tool may query internally, but its name, default interval or wrapper exit 0 proves neither compliance with waiting requirements nor task success. On timeout, delayed notification, lost channel or unavailable results, retain the original handle, acquired results and protection, keep the state unknown and do not duplicate the task; continue independent authorized work and report capability gaps without adding a poller or fabricating completion.
 
 ## collaboration.github-agent-identity
 
-受保护的 agent 使用 v5 签名。principal 是接收方登记的稳定身份。每个 principal 和 machine 组合有独立的 Ed25519 密钥，同一机器上的会话使用各自的 session UUID。agent 表示运行时路径。按 (principal, machine, session) 关联已验证会话，按 task 关联协作。parent 和模型是签名者报告的字段，授权委派须另查父方记录。
+Use signed v5 events for protected agents. A principal is a stable identity registered by the receiver. Each (principal, machine) has a distinct Ed25519 key. Sessions on a machine have separate session UUIDs. The agent field describes the runtime path. Correlate verified sessions by (principal, machine, session) and collaboration by task. A parent reference or model is a signed claim. A delegation that conveys authority needs evidence from its parent.
 
-发布方先取得原 GitHub 对象，再用 chrono-instructions event-format --sign-key KEY --source OBJECT.json 签发正文并更新同一对象。接收方从 github.com API 直接取得完整原对象，将其送入 event-read --trust BINDINGS.json。公钥绑定取自接收方独立受控的配置。只有退出 0 且 authentication=verified 才能采用输出的 principal 和 machine。工具缺失、旧记录、未知密钥或校验失败时，受保护身份均为未知。撤销绑定后重新验证。保持私钥隔离，泄露的私钥可以冒用对应身份。
+Obtain the original GitHub object, sign with chrono-instructions event-format --sign-key KEY --source OBJECT.json and update that object. Receivers pass the full object fetched directly from the github.com API to event-read --trust BINDINGS.json using independently controlled public-key bindings. Accept the returned principal and machine only on exit 0 with authentication=verified. Missing support, legacy records, unregistered keys or verification failures leave protected identity unknown. Recheck after revocation. Isolate private keys. A key holder can speak for its binding.
 
-原对象的 GitHub user.id 和 author_association 描述原作者账号和仓库关系。正文可由他人编辑。涉及权限时，独立核验当前操作主体和权限。多个账号或 bot 可以服务同一身份。动作权限按目标仓、当时的 GitHub 凭据和宿主授权判断。签名本身不授予权限。按 (principal, event) 去重，相同已签内容只处理一次，冲突保留为未知。签名者对结果的报告仍须同原检查或执行结果核对。[v5 输入、密钥登记与验证示例](https://github.com/chrono-harness/chrono-harness-instructions/blob/dev/README.md#github-工作事件)
+GitHub user.id and author_association describe the original object's author and repository relationship. Others can edit the body. Independently check the acting credential for permission decisions. Several accounts or bots may serve one principal. Check the credential's current permissions on the target and local authorization for the action. A signature grants no permission. Deduplicate by (principal, event), process identical signed content once and keep conflicting observations unknown. Check reported results against original execution evidence. [v5 signing and verification](https://github.com/chrono-harness/chrono-harness-instructions/blob/dev/README.md#github-工作事件)
 
-普通 v6 事件的 machine 标识发起事件的机器。在发起机上运行 event-format 时，省略 machine 会用系统机器标识和本协议专用前缀计算 SHA-256，输出 m- 加 64 个小写十六进制字符。公开的 machine 字段只含该假名，读者可以据此关联不同仓库、账号和会话中的事件。共用系统标识的克隆环境会得到同一假名，可为各环境显式指定协作范围内唯一的公开别名，如 build-a。系统标识不可用时，省略 machine 会报错。旧版 v6 写入工具默认公开短主机名，使用旧版时应显式指定公开别名。代发或重送时沿用原值，子 agent 在另一台机器上发起的新事件使用自己的 machine。名称匹配 [a-z0-9][a-z0-9._-]{0,99}。普通事件由发送方自报，需要验证身份时使用上面的 v5 签名流程。
+For an ordinary v6 event, machine identifies the machine where the agent initiated the event. When event-format runs there and machine is omitted, it hashes a protocol-specific prefix and the system machine ID with SHA-256. The public body shows the pseudonym as m- followed by 64 lowercase hex digits. The same system ID links events across repositories, accounts and sessions. Clones that share a system ID produce the same pseudonym. To distinguish them, supply a public alias unique within the collaboration for each clone, such as build-a. If the system ID is unavailable, omitting machine returns an error. Older v6 writers default to the short hostname, so supply an explicit public alias when using them. Preserve the original value on relay or redelivery. A child initiating an event on another machine uses its own machine value. Names match [a-z0-9][a-z0-9._-]{0,99}. Ordinary events are self-reported. Use the signed v5 flow above to verify identity.
 
-在 GitHub 的 Issue、PR、评论和评审中记录实际动作或结果。先写给人看的正文，空一行，再在末尾追加以下三行。GitHub 页面显示中间的摘要，API 原文保留两个 HTML 注释及其中的关联 ID。事件也可单独成文。每行从第 1 列开始，字段顺序与空格固定，首尾使用同一个随机 event。
+Describe the actual work or outcome in each new GitHub issue, PR, comment or review. Leave a blank line and append this three-line frame. GitHub renders the middle summary. Its raw API body retains the two HTML comments and their correlation IDs. A frame can stand alone. Start each line in column one, preserve field order and spacing, and use the same fresh event ID at both ends.
 
 ~~~text
 <!-- chrono-agent:v6 event=<event> parent=<parent> task=<task> -->
@@ -158,125 +143,130 @@
 <!-- /chrono-agent:v6 event=<event> -->
 ~~~
 
-agent 写实际运行时和任务路径，至少两段，每段符合 [a-z0-9][a-z0-9_-]*。session 是会话首次建立时随机生成的公开小写 UUIDv4，同会话的重试复用；fork 新建 session 并接收直接父会话的公开 UUID，根写 parent=-。task 是同一实际任务沿用的公开随机 UUIDv4，父子共同工作时传递它。一个 task 可包含多个 session 和模型，同一 session 也可在事件之间切换模型。在可见摘要中写完整的公开专用 session UUID 和本次事件实际使用的模型 ID 或别名。model 符合 [A-Za-z0-9][A-Za-z0-9._/@:+-]*；运行时未提供实际型号时写 unknown。另行委派的独立任务新建 task，其委派事件可用 target=task/<新任务 UUID>。event 每个新动作或状态变化生成独立的公开随机 UUIDv4；传输重送复用原事件和相同字段。UUID 必须为小写标准形式、版本 4、变体 8/9/a/b。session、parent、task 和 event 的 UUID 两两不同。只使用这些公开专用 ID。
+Use the actual runtime and task path for agent, with two or more slash-separated segments matching [a-z0-9][a-z0-9_-]*. Generate a random public lowercase UUIDv4 once per session; reuse it on retry. A fork receives its direct parent’s public UUID and creates its own session. A root writes parent=-. Reuse task across work on the same objective, including cooperating sessions. A task can span several sessions and models, and a session can switch models between events. Display the complete public, purpose-specific session UUID and the actual model ID or alias for this event. Model IDs match [A-Za-z0-9][A-Za-z0-9._/@:+-]*. Write unknown when the runtime does not expose the model. A separately delegated task gets a fresh ID and may be referenced as target=task/<UUID>. Each new action or change of state gets a new event UUID. Redelivery of that same observation reuses the entire event. All UUIDs are canonical lowercase v4, variant 8/9/a/b. Session, parent, task and event IDs must be distinct and dedicated to public use.
 
-action 取 task、delegate、issue、pr、review、push、ci.wait、check、build、test、release 之一。state 取 started、waiting、progress、blocked、succeeded、failed、cancelled 之一。target 取 self（本条正文所在的 GitHub 对象，适合编号未分配时）、task/<UUIDv4>、owner/repo#正整数、owner/repo@完整小写 Git OID（40 或 64 位）、owner/repo/run/正整数（可接 /attempt/正整数）或 owner/repo/tag/ASCII标签。开始、等待、解除阻塞、进展和结束时记录真实发生的转换，沿用同一 task、以不同 event 区分。等待完成通知时只发一次 waiting。成功/失败/取消结束该动作；新试验用新的事件陈述重试。保留乱序到达的每条观察，按 GitHub 原对象及创建时间组织，不以最后到达推断状态。相同 event 及内容只计一次，相同 event 内容冲突记为未知。
+Actions are task, delegate, issue, pr, review, push, ci.wait, check, build, test, release. States are started, waiting, progress, blocked, succeeded, failed, cancelled. Targets are self (the current GitHub object, including before a number is assigned), task/<UUIDv4>, owner/repo#positive-number, owner/repo@full-lowercase-OID (40 or 64 hex), owner/repo/run/positive-id optionally followed by /attempt/positive-number, or owner/repo/tag/ASCII-tag. Record actual starts, transitions, waits, progress and outcomes. Wait once per actual wait. Terminal states end that activity; record a retry as a new observation. Keep out-of-order observations with their original GitHub object and creation time. Deduplicate identical event IDs and fields; conflicting reuse is unknown.
 
-chrono-instructions event-format 写出 v6。省略 model 时写 unknown。event-read 从 GitHub 原始正文读取含 machine 的十字段 JSON。读取 v2、v3、v4 时 machine 为 unknown，v2 和 v3 的 model 也为 unknown。旧工具可用 event-regex 的版本标记识别，只支持 v4 的工具无法读写 v6。event-regex 输出 Python、PCRE2 和 JavaScript 可直接使用的三行正则，捕获组 1 到 10 依次为 event、parent、task、agent、session、model、action、state、target、machine，末行反向引用第 1 组。读取器核对顶层 Markdown、唯一的末尾记录、UUID 独立性及首尾一致，接受 LF 或 CRLF 和一个可选末尾换行。引用、围栏及 HTML 示例中的内容按 Markdown 处理。缺失、无效、截断和歧义均记为未知。GitHub 提供作者账号，事件记录自报信息。复制整个记录能通过语法校验，身份和执行结果须分别核实。
+chrono-instructions event-format writes v6, defaulting an omitted model to unknown. event-read extracts ten fields including machine from the raw GitHub body. Published v2, v3 and v4 records return machine=unknown. The v2 and v3 model is also unknown. Check the frame version in event-regex when upgrading an older tool. A v4-only tool cannot read or write v6. event-regex returns one three-line expression for Python, PCRE2 and JavaScript. Groups 1 through 10 are event, parent, task, agent, session, model, action, state, target and machine. The closing marker refers back to group 1. The reader verifies top-level Markdown context, one final frame, independent UUIDs and matching delimiters. It accepts LF or CRLF and one optional trailing newline. Quotes, fences and HTML examples follow Markdown semantics. Missing, invalid, truncated and ambiguous frames are unknown. GitHub supplies the account and the event supplies self-reported context. A copied frame can satisfy the grammar. Verify authorship and execution independently.
 
 ## collaboration.github-contribution
 
-Issue 正文说清问题或期望结果，PR 正文说清改动及其影响。正文不记操作流水账，禁止粘贴代码、大段日志或大量数据。需要佐证时链接到对应的文件、差异、检查或附件。每个 agent 开始处理某个 Issue 时，立即在该 Issue 下用一两句话留言，说明自己接手的具体工作。多个 agent 参与时各自写明分工。新功能、路线图、工程任务和缺陷修复等研发 Issue 正文必须将每个验收结果写成单独的 `- [ ]` 任务项，至少一项，验证后逐项勾选。负责交付的 agent 在报告完工前逐个核对本次工作的相关 Issue。某项 Issue 的全部验收条件满足后，立即附上证据并确认 GitHub 已将该 Issue 关闭。仍开放就以“已完成”关闭并回读状态。仍有待验项的 Issue 保持开放，写明剩余条件和下一步。写 Issue 时按需使用 ASCII 图，让第一次接手的人能从图中回答这个 Issue 要说明的具体问题。读者还需要猜哪一点，就在图中补清楚。Issue 分类、工作分支命名、PR 标题、关联与关闭时机遵循本规则的完整说明。先读取负责仓登记的目标分支、标签、检查和交付要求。宿主可按本规则 ID 独立选择；工作事件另由 collaboration.github-agent-identity 定义。
+When an agent starts work on an issue, it must promptly post a short comment on that issue stating what it is taking on. Each participating agent describes its own scope. Feature, roadmap, engineering task and bug fix issues must list each acceptance criterion in the issue body as a separate `- [ ]` task. Include at least one and check it once its outcome is verified. Before reporting completion, the agent responsible for delivery checks each issue the work addresses. As soon as an issue meets all its acceptance criteria, link the evidence and confirm that GitHub has closed it. If it is still open, close it as completed and verify its state. Keep partially accepted issues open and record the remaining criteria and next step. When an ASCII diagram helps explain an issue, give it enough detail for someone picking up the issue for the first time to answer its specific question. Fill in anything the reader would otherwise have to guess. Follow the contribution guide for issue classification, work branch names, PR titles, references and closure. Read the host’s registered targets, labels, checks and delivery requirements. Hosts can select this rule by ID. The separate collaboration.github-agent-identity rule defines work events.
 
-确认问题来自上游后，如果现有权限允许提交修复，就在上游修复、验证并提 PR。如果缺少提交修复的权限，就在上游新建或复用报告同一问题的 Issue，并在发现问题的本仓新建或复用跟踪 Issue。用本仓 Issue 链接上游 Issue，写明本仓受影响的行为，以及如何验证恢复。
+When you confirm that a problem originates upstream, use your existing permissions to fix it, verify the fix and open an upstream PR. If you lack permission to submit the fix, open or reuse an issue for the problem upstream and a tracking issue in the repository where you found it. Link the local issue to the upstream issue, describe the affected local behavior and explain how to verify recovery.
 
-[GitHub 贡献约定](https://github.com/chrono-harness/chrono-harness-instructions/blob/dev/docs/contributing.md)
+[GitHub contribution guide (Chinese)](https://github.com/chrono-harness/chrono-harness-instructions/blob/dev/docs/contributing.md)
 
 ## candidate.landing
 
-小步完成交付，并确认实际落地。限制同时进行的工作，及时解决阻碍、合并符合验收的变更，不积压未交付 PR。按实际合并、发布和已验收范围报告进度。合并或发布后，要核对实际状态、落地 SHA、产物和必要的后续检查；提交、创建 PR、检查通过或状态为 CLOSED，都不能单独证明已交付。受验候选与落地树不同时，说明差异并核对受影响范围。生命周期由调用方负责时，要明确交接边界，不能把阶段完成说成已经交付。
+Deliver small, complete increments and verify landing. Limit concurrent work, resolve blockers and merge accepted changes promptly instead of accumulating undelivered PRs; report actual merges/releases and accepted scope. For merges/releases, verify state, landed SHA, artifacts and required post-landing checks. Commits, open PRs, green checks or CLOSED alone prove no delivery. Explain tested/landed tree differences; validate affected scope. For caller-owned lifecycles, state handoff; this stage is not delivery.
 
-宿主默认并行验收、按依赖合并。独立 PR 不按编号或创建顺序排队，也不因目标分支单纯前移而强制追平、重建或重跑全部检查。GitHub 默认关闭 strict（要求分支追平），保留必需的汇总检查；PR 各作业检查同一个固定合并提交，以第一父提交为基线，并核对第二父提交是事件 head。目标分支 push 按完整 before／after 检查实际落地变化，不取消彼此独立的落地运行。真实冲突、有效输入或明确依赖变化时补验受影响范围；检查后并发合入产生的新树由落地检查检测并及时修复。这个默认方案不保证检查时与落地时严格同树；有此要求的发布或不可逆操作须另有明确、已验证的合并执行方案，不能把串行追平当成默认。
+Default to parallel host validation and dependency-based merging. Independent PRs need no number/creation-order queue or mandatory catch-up, reconstruction or blanket rerun merely because the target advances. On GitHub, disable strict up-to-date requirements and retain the required aggregate. Every PR job checks the same pinned merge commit against its first parent and verifies that its second parent is the event head. Target pushes check the complete before/after landing DELTA; retain independent push runs. Recheck affected scope for actual conflicts, effective-input or explicit-dependency changes. Landing checks detect and prompt repair of a new tree formed after concurrent merges. This default does not guarantee identical check-time and landing trees; releases or irreversible operations needing that guarantee require an explicit validated merge executor, not default serial catch-up.
 
-宿主已采用可查询的 PR 提醒时，在开始任务和结束或交接前，通过登记入口查看自己尚未完成的 PR，按实际关联继续跟进或交接。
+When a host has adopted queryable PR reminders, use its registered entry point at task start and before completion or handoff to inspect your outstanding PRs. Follow up or hand them over according to their actual relation to the task.
 
 ## artifact.results
 
-只保留有用成果。代码、当前规范、必要实验程序与数据、来源、许可，以及程序维护所需状态，各放在对应位置。保留的运行结果和证据必须有明确使用方或用途、负责方、有限保留期限或容量，以及清理条件；有用不等于永久保留。能支持搜索、枚举、反例或边界验证的实验就有用途，不能仅因正文没引用或未进入主构建就删除。失败应留下可复用的判据或回归用例。
+Keep useful artifacts. Place code, current specs, needed experiments/data, sources, licenses and necessary program-maintained state properly. Retained run results and evidence need an explicit consumer or purpose, owner, bounded retention period or capacity and cleanup conditions; usefulness does not imply permanent retention. Search/enumeration/counterexample/boundary experiments stay useful without prose citations or main-build inclusion. Preserve reusable failure criteria or regressions.
 
 ## artifact.cleanup
 
-及时清理，并保全工作。按宿主登记的生命周期入口保护正在使用的对象，等待全部自有任务和后台任务，核对完成与落地情况，并做好交接。已经采用且验证的自动恢复或清理路径，应在保留条件满足、使用方结束后，及时回收可重建临时产物，包括会话中断后的产物；不能只靠记得执行 finish，回收缓存也不代表工作完成。
-
-删除前，核对实际归属、是否仍在使用、必要使用方和保留条件，保护源码、尚未保全的独有工作与提交，以及仍需保留的证据。失败原件保留到调试和验收义务完成，不默认永久留存。明确删除资格并检查活跃使用后，可以采用普通 TTL 保留策略；年龄、目录名或空闲本身，都不能证明任意文件可删。具体操作、兼容部署和恢复边界，由宿主上下文及生命周期负责方维护。
+Clean promptly and preserve work. Use the host’s registered lifecycle entry to protect consumption, join all owned/background jobs, verify completion/landing and hand off. Adopted and verified automatic recovery/cleanup paths should promptly expire and reclaim reproducible temporary output once retention conditions are met and consumers finish, including after interrupted sessions; do not rely only on remembering finish. Cache disposal never claims completion. Before deletion, check actual ownership, active use, required consumers and retention conditions; protect source, unretained unique work/commits and still-needed evidence. Keep original failure evidence until debugging/acceptance obligations finish, not forever by default. Ordinary TTL retention is allowed after eligibility and active-use checks are declared; age, directory names or idle time alone prove no arbitrary file disposable. Host context and the lifecycle owner define operations, compatible rollout and recovery limits.
 <!-- chrono-instructions:end -->
 
+## Additional repository instructions
 
-## 本仓追加指令
+# trureturing book repository agent guidelines
 
-# trureturing 书库 · agent 工作守则
+This repository publishes monographs that explicitly distinguish Lean verification, written proofs and open questions. Every Lean-verified theorem corresponds to a declaration that the Lean kernel checked and that trureturing froze. Lean verification relies on those frozen declarations. Authors and reviewers are responsible for written proofs. Write Lean code in the formalization repository. The books are published to GitHub Pages and Releases as HTML (mdBook), PDF (screen and print editions) and EPUB (Apple Books). They can include interactive visualizations, videos and slides. [trureturing](https://github.com/the-omega-institute/trureturing)
 
-本仓库出版专著：每本书显式区分 Lean 验证、书面证明与开放问题；Lean 验证定理对应 [trureturing](https://github.com/the-omega-institute/trureturing) 中一条已被 Lean 内核验证并冻结的声明。Lean 验证依赖冻结声明；书面证明由作者与评审负责。本仓库不写 Lean。书以 HTML（mdBook）、PDF（屏幕版/印刷版）与 EPUB（Apple Books）发布到 GitHub Pages 与 Release，可配交互可视化、视频与演示文稿。
-
-本文件由模板托管（`./tbook template update` 会更新它）。本书库自己的规则写在 `PROJECT.md`：
+The template manages this file and `./tbook template update` updates it. This book repository's own rules are in `PROJECT.md`.
 
 @PROJECT.md
 
-## 结构
+## Layout
 
-- `books/<slug>/`：一本书。`book.toml` 元数据；`<lang>/` 每个语言版本一个目录（默认 `zh`、`en`，第一个为权威版本）；`figures/` 静态图（脚本与生成的 SVG）；`assets/` 共享图片；`viz/` 可视化；`films/` 视频；`slides/` 演示文稿。
-- `site.toml`：站点配置。`trureturing.lock.json`：trureturing 分支或固定提交及其声明索引（只由 `./tbook pin` 写）。
-- `tools/tbook/`：构建与校验（`./tbook <命令>`）。`theme/`：赛博朋克主题，配色唯一来源 `theme/tokens.json`。`skills/`：内置 skills。
-- 架构与契约：`docs/ARCHITECTURE.md`；写作手册：`docs/AUTHORING.md`；验证模型：`docs/VERIFICATION.md`；发布：`docs/PUBLISHING.md`；升级：`docs/UPGRADING.md`。
+- `books/<slug>/` holds one book. `book.toml` contains its metadata. Each edition has a `<lang>/` directory. The default editions are `zh` and `en`, with the first edition authoritative. `figures/` contains scripts and generated SVGs for static figures. `assets/` holds shared images, `viz/` holds visualizations, `films/` holds videos, and `slides/` holds slide decks.
+- `site.toml` configures the site. `trureturing.lock.json` records the trureturing branch or pinned commit and the declaration index. Use `./tbook pin` to write the lock.
+- `tools/tbook/` implements builds and checks through `./tbook <command>`. `theme/` contains the cyberpunk theme. `theme/tokens.json` is the sole source for its colors. `skills/` contains the built-in skills.
+- [Architecture and contracts](docs/ARCHITECTURE.md) · [Authoring manual](docs/AUTHORING.md) · [Verification model](docs/VERIFICATION.md) · [Publishing](docs/PUBLISHING.md) · [Upgrading](docs/UPGRADING.md)
 
-## 规则
+## Rules
 
-1. **定理必须声明证据。** `theorem / lemma / proposition / corollary` 默认必须带 `lean="<GID>"`，GID 在所钉提交上必须存在于 trureturing 的 `Golden/Frozen/state/<module>.lean.json` 且种类为 `theorem`。必须先检索匹配的冻结声明；已有匹配 Lean 验证时必须引用 Lean。仅在没有匹配验证、源文已有证明时，用 `status="written-proof" proof="<proof-id>" doi="<裸 DOI>" source="<原文定位>" request="<issue URL>"`；尚无 DOI 的新论文省略 `doi`，改填 `repository="<源论文仓库 HTTPS 地址>"`。两者至少填一个且不带 `lean`，每版提供同 id 的非空 proof 块；DOI 或源仓库必须支持同一陈述，issue 指向 trureturing-requests，先搜索并复用已有问题，在英文正文或评论登记本书用途、源仓库（如有）和书库仓库，没有才新建。请求标题、正文与登记评论统一用英文；标题有 DOI 时为 `[Formalization] <Result name> | DOI:<bare DOI> | <Source location>`，无 DOI 时为 `[Formalization] <Result name> | No DOI | <Source location>`，登记方式见 `docs/FORMALIZATION-REQUESTS.md`；紫色“书面证明”不计入 Lean 验证。真正未证结论只能写成 `conjecture` 或 `problem`。需要新增形式化时，在 [trureturing](https://github.com/the-omega-institute/trureturing) 实现并冻结，或按[形式化请求规范](docs/FORMALIZATION-REQUESTS.md)在 trureturing-requests 复用或新建请求。书中标记 Lean 已验证时引用匹配的冻结声明。
-2. **陈述忠实且取最强，形式化证明从简。** Lean 验证结果的书面陈述与 Lean 陈述一致，书面证明结果忠实于源文；不夸大（存在性 ≠ 算法，反例 ≠ 最小反例）；同族结论在证据允许范围内保留数学上最强的真实表述并收束已被覆盖的弱特例。Lean 结果的 `proof` 块可选或仅留简明直觉骨架与固定结语（完整推导已由内核检查，不在正文抄录冗长机械代数展开；删留须各语言同步）；书面证明结果的 proof 是作者与评审负责的完整论证。绿色只给 Lean 已验证，定理框用蓝色标记明确无公理的 Lean 验证结果。琥珀色只给“现在/当前选择”，红色标开放问题，紫色标书面证明。
-3. **多语言逐条对齐。** 各语言版本章节文件名与顺序相同，每章环境序列（种类、`#id`、`lean`、`status`、`proof`、`doi`、`source`、`repository`、`request`）与媒体序列相同。先改权威版本，再同步其他版本；英文自然准确，不逐字硬译。
-4. **锁文件只由工具写。** `./tbook pin --follow` 将配置的分支写入锁文件，运行时解析完整 SHA 与引用。`./tbook pin` 更新所钉提交；`./tbook pin --refresh` 解析新增引用。升级提交时复核“陈述摘要变化”的定理（`skills/trureturing-pin`）。所钉提交必须在 `site.toml` 的 trureturing 分支（默认 `dev`）上，`./tbook pin` 与 `./tbook check` 都会核对；不要钉未合入的 PR 提交。
-5. **托管文件不在书库里改。** `template.toml` 的 `[managed].paths` 下的文件归模板所有；改进请回馈模板仓库（`skills/template-update`）。宿主在 `.chrono-harness/filemap.project.json` 维护自有文件的登记行，升级规则见 `docs/UPGRADING.md` 的「下游文件登记」。书库自己的 skill 放 `skills/local-<name>/`，自己的文档放 `docs/project/`。
-6. **版式服从内容，契约不可改。** 交互可视化按 `skills/book-viz` 的方法做：舞台就是页面，每张实验卡都是正文可以单独引用的图（`::: {.viz src=… preset=…}`）；按对象选舞台，不把所有主题套进同一副骨架。共享运行时（`theme/viz/`）、页面契约、依据标注类名与质量门（`stageFirstChecks`）是硬约束，不自造私有运行时或非标徽章。静态图按 `skills/book-figure` 由脚本生成（`books/<slug>/figures/`），只写颜色角色、不写色值，在讲到它的那句话旁用 `::: {.figure src=…}` 引用。视频与演示文稿对齐 `books/example-monograph/` 的示例（`films/golden-deficit/`、`slides/overview/`）与 `templates/`。
-7. **学术引用与站内链接。** 书稿按全书统一的学术引注体例引用原始文献、书内条目或固定版本的源码。书中可链接 trureturing-requests 中对应的形式化请求，说明哪个结论待形式化。普通 Issue、讨论评论或 PR 禁止作为书中引用。[引注格式与示例](docs/AUTHORING.md#4-引用与链接)
+1. **State the evidence for every theorem.** By default, `theorem / lemma / proposition / corollary` must carry `lean="<GID>"`. At the pinned trureturing commit, the GID must exist in `Golden/Frozen/state/<module>.lean.json` with kind `theorem`. Search frozen declarations first and cite the matching Lean verification whenever one exists. When no verification matches and the source already contains a proof, use `status="written-proof" proof="<proof-id>" doi="<bare DOI>" source="<source location>" request="<issue URL>"`. For a new paper without a DOI, omit `doi` and use `repository="<HTTPS URL of the source paper repository>"`. Provide at least one of `doi` or `repository`, omit `lean`, and include a nonempty proof block with the same ID in every edition. The DOI or source repository must support the same statement. Point the Issue URL at trureturing-requests. Search for and reuse a matching issue before creating one. Record the book's use, the source repository if applicable, and the book repository in the English issue body or a comment. Use English for request titles, bodies and registration comments. With a DOI, use the title `[Formalization] <Result name> | DOI:<bare DOI> | <Source location>`. Without a DOI, use `[Formalization] <Result name> | No DOI | <Source location>`. Purple marks written proofs, which are counted separately from Lean verification. Use `conjecture` or `problem` for a genuinely unproved result. To add a formalization, implement and freeze it in trureturing or reuse or create a request in trureturing-requests. When labeling a result Lean-verified, cite the matching frozen declaration. [Formalization request format](docs/FORMALIZATION-REQUESTS.md) · [trureturing](https://github.com/the-omega-institute/trureturing)
+2. **State the strongest supported result faithfully and keep formal proof explanations short.** Match the prose statement to the Lean declaration for verified results and to the original source for results with a written proof. Preserve distinctions such as existence versus an algorithm and a counterexample versus a smallest counterexample. Within a family, keep the strongest true formulation the evidence supports and consolidate weaker special cases it covers. A Lean result may omit the `proof` block or retain a short outline of the intuition and the fixed concluding line. The kernel has checked the full derivation, so keep long mechanical algebra out of the manuscript and make the same choice across editions. A written proof must give the complete argument, for which the author and reviewers are responsible. Reserve green for Lean-verified results. Use blue theorem boxes for Lean results explicitly verified without axioms, amber for the current position or selection, red for open problems, and purple for written proofs.
+3. **Align every edition item by item.** Use identical chapter filenames and order across editions. In each chapter, match the sequence of environments by kind, `#id`, `lean`, `status`, `proof`, `doi`, `source`, `repository` and `request`. Match the media sequence as well. Edit the authoritative edition first, then synchronize the other editions. Write natural, accurate English.
+4. **Write the lock file through the tool.** `./tbook pin --follow` records the configured branch. At runtime, the tool resolves the full SHA and referenced declarations. Use `./tbook pin` to update the pinned commit and `./tbook pin --refresh` to resolve new references. When updating the pinned commit, review the theorems whose statement digests changed. The commit must be on the trureturing branch selected in `site.toml`, which defaults to `dev`. Both `./tbook pin` and `./tbook check` verify the branch. Pin commits that have already landed. [trureturing-pin skill](skills/trureturing-pin/SKILL.md)
+5. **Change managed files at their source.** The template owns every path listed under `[managed].paths` in `template.toml`. Contribute improvements back to the template repository. Register the book repository's own files in `.chrono-harness/filemap.project.json`. Keep its own skills under `skills/local-<name>/` and its own documentation under `docs/project/`. [Template updates](skills/template-update/SKILL.md) · [Downstream file registration](docs/UPGRADING.md#下游文件登记)
+6. **Let the subject determine the layout and follow the publication contracts.** In an interactive visualization, the page itself is the stage. Every experiment card is a figure the manuscript can cite individually with `::: {.viz src=… preset=…}`. Choose a stage that fits the subject. Use the shared runtime in `theme/viz/`, the page contract, the prescribed evidence classes and the `stageFirstChecks` gate. Generate static figures from scripts under `books/<slug>/figures/`. Use color roles in those scripts and cite each figure next to the sentence that discusses it with `::: {.figure src=…}`. For films and slides, follow the examples under `books/example-monograph/` at `films/golden-deficit/` and `slides/overview/`, and the files under `templates/`. [Interactive visualizations](skills/book-viz/SKILL.md) · [Static figures](skills/book-figure/SKILL.md)
+7. **Use scholarly citations and relative site links.** Follow one citation style throughout each book, and cite original literature, entries in the book or a fixed revision of source code. To show which result needs formalization, link to its trureturing-requests issue. Keep ordinary issues, discussion comments and pull requests out of the book's citations. [Citation formats and examples](docs/AUTHORING.md#4-引用与链接)
 
-   站内只用相对链接。站点挂在 `/<repo>/` 下，以 `/` 开头的站内链接会断。
+   Use relative links within the site. The site is hosted under `/<repo>/`, so an internal link starting with `/` will break.
 
-全书统计作为编译产物按需生成，源码只保留选择与引用；正文可用 `::: {.stats src="…"}` 嵌入表格或链接独立产物，命令行用 `./tbook stats --write` 导出。下游自行选择视图、格式与分区，不在正文、程序或文档里维护统计副本。
-8. **按改动范围验证，本地与 CI 一致。** 先用 `./tbook test --list` 查看范围，再运行 `./tbook test`；默认比较 `origin/main` 分支点至当前工作区，包含已提交、暂存、未暂存与未跟踪文件，`--base <ref>` 可指定基准。**只改正文文字时本地不运行测试：**改动仅限章节 Markdown 的文字（叙述、公式、定理环境及其属性、交叉引用），以及为解析其中 Lean 引用而由 `./tbook pin` 更新的锁文件时，本地只做受影响书籍的结构检查，不运行 `./tbook test`，也不为此安装浏览器或导出依赖；`--list` 选中的浏览器套件、影片、幻灯片与导出检查由 PR 的 CI 执行。增删或修改媒体引用块（`.figure`、`.viz`、`.film`、`.slides`），或改动可视化、静态图、视频、幻灯片、工具、主题与工作流，不属于此例。只运行改动直接影响及其依赖的单元、页面与媒体测试，尤其不因工具、文档或某章文字修改而重跑无关浏览器套件；共享运行时覆盖其实际读者。结构检查限受影响书籍（`./tbook check --book <slug>`，0 错误），输出改动仅构建受影响格式。浏览器、截图、静帧与慢帧复查都限受影响对象，复用依赖未变且范围适用的既有证据；慢帧用 `./tbook test --slow` 显式选择。普通 HTML/PDF/EPUB 以自动检查与相关构建验收，仅在相关错误、警告或明确视觉任务时按 `skills/book-export` 查看受影响页面；可视化与静态图的画面改动仍按对应 skill 看图。**如果 `--list` 显示本地选择扩展到大部分或全部浏览器套件，立即停止本地运行并交给 CI 的并行矩阵；禁止把这种广泛选择串行跑完。** 全量测试仅在用户明确要求时用 `./tbook test --full`，不把全量单元测试、全书构建或遍历全部语言／主题／屏宽作为常规前置。
-9. **不在文档或书中写模型标识。** 提交记录与 PR 描述不受此限。
-10. **保持文档语言。** 修改现有文档（包括 README、`docs/` 与 `SKILL.md`）时，新增或修订的标题、正文、示例说明与示例注释沿用该文档的主要语言；新文档遵循所在目录的语言约定，未约定时默认中文。命令、代码标识符、引文和明确的外语示例保留原文。多语言文档分别遵循各自语言并同步更新。
+Generate whole-book statistics on demand as build artifacts. Keep only selections and references in the sources. To embed a table in the manuscript, use `::: {.stats src="…"}`. You can also link the standalone artifact or export it with `./tbook stats --write`. Downstream consumers select their own views, formats and partitions. Generate statistics from their source instead of maintaining copies in manuscripts, programs or documentation.
 
-11. **源文件入库，派生产物按需生成。** SVG、可视化封面/静帧与 `.stills.json`、主题令牌及打印背景均不提交；校验与构建从源文件准备所需输出。书库自己的生成器在 `[derived].outputs` 列出输出，并用书内 `.gitignore` 忽略。锁文件、稳定编号与模板同步基线仍是必须提交的证据或身份数据。迁移与命令见 `docs/SOURCE-ONLY.md`；`./tbook artifacts check` 拒绝重新跟踪产物。
-12. **写书不写流水账，守住概念依赖 DAG，保持正文流畅，大节与细密推导下沉附录，新增章节按主题归位。** 正文编号主章只承担中心问题、直觉图像、关键算例、最强核心结论与简明证明骨架，按前置概念依赖（DAG）与读者理解次序保持浅层可读（可由 `book.max_chapter_depth` 限制编号主章嵌套深度，如设为 `2`，即“章 → 节 → 至多一级子节”），避免早章硬依赖晚章概念，章首导言以简明主题脉络概述而不堆砌 GID／锚点清册；严禁按研究、形式化或 PR 提交的时间顺序往页末、章末或书末顺手追加结果与新章节，严禁连续堆砌缺乏动机与过渡的“定理—证明”清单或为已 Lean 验证定理粘贴冗长机械推导，严禁把研究回合、补丁过程或工作流视角写进正文，严禁为规避 `max_page_lines` 在正文主章内连续拆出四五级深层子页、空壳中转目录或微型子页，**更严禁把全书末尾或收官总纲章当作万能缓冲区无脑追加新章、新节**。未来新增或整理内容按四级次序落位：（1）深化、推广或修正既有命题时直接在原小节融合改写、保留最强真实表述并收束旧段落，不新建页面；（2）独立完备且推动主线的子论题须按概念 DAG 与学科主题归入真正所属的既有主章，用 `./tbook new-chapter … --parent <章> --before|--after <相邻节>` 插在该章论证递进的自然位置（且不突破 `book.max_chapter_depth`），同步改写前后过渡与章导言；（3）超长技术节、多页引理链、穷举分类／参数族变体与资源账本一律下沉至 `[numbering.unnumbered]` 专题附录（豁免主章深度上限），正文保留核心结论、直觉阐释、主线交互实验／静图与流畅过渡，下沉或微调顺序时保留作者原声、原文件名、`#id`、`lean` 属性与既有锚点并核对媒体测试依赖；阶段性副产物留上游仓库或 Issue；（4）成熟专著技术体量膨胀时优先下沉专题附录、不动既定主章框架与不轻拆新书；仅当既有各章均无法承载全新一级板块且未达 `book.max_chapters` 上限时，才用 `--before|--after` 在全书结构的逻辑位置增设主章（不得排在收官章或终章之后充当时间线尾巴）；已达 `book.max_chapters` 或结构定型的专著须通过章内融合、附录下沉或跨章主题重整吸纳新内容。详见 `docs/AUTHORING.md` 的“论证结构与禁止流水账”“正文流畅与超大技术节下沉附录”与“新增章节与子节的归位原则”。
+8. **Verify the affected scope using the same entry point locally and in CI.** Run `./tbook test --list` to inspect the scope, then run `./tbook test`. By default the comparison runs from the branch point with `origin/main` to the working tree and includes committed, staged, unstaged and untracked files. Use `--base <ref>` to select a different baseline. **For manuscript text-only changes**, including prose, formulas, theorem environments and their attributes, cross-references, and the lock update that `./tbook pin` makes to resolve new Lean references in that text, run only the affected books' structure checks locally. Leave `./tbook test` and the selected browser suites, films, slides and exports to the PR's CI, and skip local browser or export dependency installation for those changes. Changes that add, remove or edit `.figure`, `.viz`, `.film` or `.slides` references, or change visualizations, figures, videos, slides, tools, themes or workflows, use the normal check procedure. Select only the directly affected and dependent tests, pages and media. Changes to tools, documentation or chapter text alone do not warrant unrelated browser suites. For shared runtimes, cover actual consumers. Check structures with `./tbook check --book <slug>` and require zero errors in the affected books. Build only the affected formats. Limit browser, screenshot, still and slow-frame checks to affected items, and reuse existing evidence when its dependencies are unchanged and its scope applies. Select slow-frame checks explicitly with `./tbook test --slow`. Routine HTML, PDF and EPUB acceptance uses automated checks and corresponding builds. Inspect affected pages using `skills/book-export` when there is a relevant error or warning, or when the task explicitly calls for visual inspection. For changes to visualizations and static figures, inspect them as their skills prescribe. **If `--list` selects most or all browser suites, stop local execution and use the parallel CI matrix.** Run `./tbook test --full` only when explicitly requested. Routine verification does not require every unit test, a full book build or all languages, themes and screen widths.
+9. **Keep model identifiers out of documentation and books.** Commit records and PR descriptions may identify models.
+10. **Preserve the document's language.** When editing README files, files under `docs/`, `SKILL.md` or other existing documents, write new and revised headings, text, example descriptions and example comments in the document's primary language. Follow the directory's language convention for new documents, with Chinese as the fallback where the directory has no convention. Keep commands, code identifiers, quotations and explicitly foreign-language examples in their original form. For multilingual documentation, follow each edition's language and keep the editions synchronized.
 
-## 协作流程
+11. **Track sources and generate derived artifacts on demand.** Generate SVGs, visualization covers and stills, `.stills.json`, theme tokens and print backgrounds from sources as part of verification or builds. List book-owned generated outputs under `[derived].outputs` and ignore them in the book directory's `.gitignore`. Commit lock files, stable numbering and template synchronization baselines as evidence or identity data. `./tbook artifacts check` rejects files that are tracked again after being designated as generated. [Source-only repository](docs/SOURCE-ONLY.md)
+12. **Structure the book around conceptual prerequisites.** Keep numbered main chapters focused on the central question, intuition, worked examples, strongest core results and short proof outlines. Order them by their conceptual dependency DAG and by the reader's progression. Keep nesting shallow. For example, `book.max_chapter_depth = 2` allows a chapter, a section and at most one more level. Keep prerequisites ahead of the chapters that use them. Introduce each chapter with a short account of its theme. Keep lists of GIDs and anchors out of introductions. Keep the order of research, formalization and PR commits out of the manuscript structure. Connect each theorem and proof to the argument with motivation and transitions. For Lean-verified results, omit long mechanical derivations. Keep research rounds, patch history and workflow details out of the manuscript. Avoid deep trees of four or five levels, placeholder index sections and miniature pages created to evade `max_page_lines`. Reserve the end of the book and its concluding chapter for material belonging there.
 
-开展长推理或研究前，先查相关 Issue 和 PR，在已有或新建的 Issue 中认领具体范围。遇到重叠先分工，结束时留下结果并及时关闭已完成的 Issue。详见[贡献规范的长推理与研究流程](CONTRIBUTING.md#长推理与研究)。
+    Place additions and reorganizations in the following order.
 
-协作遵循 [CONTRIBUTING.md](CONTRIBUTING.md)：Issue 与 PR 使用 `type(scope): 摘要`，普通分支使用 `<type>/<lowercase-topic>`；自动模板升级与钉版保留规范中列出的专用分支。所有修改通过 PR 合入 `main`，不得直接推送。
+    1. Deepen, generalize or correct an existing result in its original subsection. Keep the strongest true formulation, consolidate older material and use the existing page.
+    2. Place a self-contained subtopic that advances the main argument in the existing chapter whose subject and prerequisites fit it. Use `./tbook new-chapter … --parent <chapter> --before|--after <sibling>` to position it in the argument. Stay within `book.max_chapter_depth` and update the surrounding transitions and chapter introduction.
+    3. Move long technical sections, multipage lemma chains, exhaustive classifications, parameterized variants and resource ledgers to topic-specific appendices listed in `[numbering.unnumbered]`. These are exempt from the main chapter depth limit. Keep the question, intuition, main argument, interactive experiments and static figures in the principal text. When moving or reordering material, preserve the author's voice, filenames, `#id` values, `lean` attributes and existing anchors, and check the media test dependencies. Leave interim results in the upstream repository or issue.
+    4. In a mature monograph, move growing technical material to appendices first. Keep the main chapter structure and the book intact. Add a new top-level chapter only when no existing top-level section can hold the new subject and the book is below `book.max_chapters`. Use `--before` or `--after` to put it in its logical position. Avoid placing new chapters after the concluding chapter or epilogue to match the order of work. When the book has reached `book.max_chapters` or its structure is fixed, incorporate material within a chapter, move material to an appendix or consolidate topics across chapters. [Argument structure](docs/AUTHORING.md#论证结构与禁止流水账) · [Technical appendices](docs/AUTHORING.md#正文流畅与超大技术节下沉附录) · [Placing new chapters and sections](docs/AUTHORING.md#新增章节与子节的归位原则)
 
-选择要等待的 GitHub Actions CI 时，根据触发事件定位运行。
+## Collaboration workflow
 
-- 推送后，用 `gh run list --event push --branch <branch> --commit <sha> --json databaseId,workflowName` 按推送目标分支与完整提交 SHA 取得对应 CI 的运行 ID。
-- 等待 PR 时，仓库提供 `pr-open`、`pr-watch` 入口的，使用仓库原有流程。缺少这套入口时，用 `gh pr checks <PR> --json name,link` 查看当前 PR 提交的检查，从对应 Actions 链接的 `/actions/runs/<run-id>/` 取得运行 ID。合并前核对当前 PR 提交的全部必需检查。
+Before extended reasoning or research, look for related issues and PRs. Claim a specific scope in an existing issue or open one. Coordinate first if scopes overlap. Record the outcome and close completed issues promptly. [Extended reasoning and research](CONTRIBUTING.md#长推理与研究)
 
-使用 GitHub CLI 等待上述运行时，执行 `gh run watch <run-id> --interval 300 --exit-status`，每五分钟刷新一次，等待结束并检查退出状态。
+Use `type(scope): summary` for issue and PR titles and `<type>/<lowercase-topic>` for ordinary branches. Use the dedicated branch names for automated template updates and pin updates. Merge all changes into `main` through PRs. [Contribution guidelines](CONTRIBUTING.md)
 
-## 常用命令
+Identify the GitHub Actions run to wait for using its trigger event.
+
+- After a push, use `gh run list --event push --branch <branch> --commit <sha> --json databaseId,workflowName` with the target branch and full commit SHA to get the matching CI run ID.
+- For a PR, use the repository's `pr-open` and `pr-watch` entry points when available. Otherwise, use `gh pr checks <PR> --json name,link` for checks on the current PR commit, and take the run ID from the corresponding Actions link at `/actions/runs/<run-id>`. Verify every required check on the current PR commit before merging.
+
+With GitHub CLI, wait for the selected run using `gh run watch <run-id> --interval 300 --exit-status`. The command refreshes every five minutes. Check its exit status when it finishes.
+
+## Common commands
 
 ```bash
-./tbook doctor                      # 工具链体检
-./tbook test [--list|--base <ref>|--slow|--full]  # 仅测试改动影响的部分
-./tbook check                       # 结构、多语言对齐、Lean 引用与形式化请求
-./tbook requests [--json]            # 按 issue 汇总书面证明的形式化需求
-./tbook pin [--refresh|<sha>|<branch>|<tag>]  # 钉 trureturing 提交并解析声明
+./tbook doctor                      # Inspect the toolchain
+./tbook test [--list|--base <ref>|--slow|--full]  # Test the affected scope
+./tbook check                       # Structure, edition alignment, Lean references and formalization requests
+./tbook requests [--json]            # Group written-result formalization requests by issue
+./tbook pin [--refresh|<sha>|<branch>|<tag>]  # Pin a trureturing revision and resolve declarations
 ./tbook new-book <slug> --title zh=… --title en=…
 ./tbook new-chapter <slug> <name> [--parent <ch>] [--before <ch>|--after <ch>] --title zh=… --title en=…
 ./tbook build [html|pdf|epub|slides|viz|films|site|all] [--book <slug>] [--lang zh]
-./tbook serve                       # 本地预览 _site/
-./tbook viz|slides|film new …       # 新建可视化、演示文稿、视频（list 列出）
-./tbook fig new|build|list|shots …  # 静态图：新建脚本、生成 SVG、列出、四种画面的预览图
-theme/film/film.sh <dir> <step>     # 视频流水线：setup、timeline、shot、serve、clip、poster、all
-./tbook theme                       # 由 theme/tokens.json 重新生成配色文件
-./tbook template status|update      # 模板版本
+./tbook serve                       # Preview _site/ locally
+./tbook viz|slides|film new …       # Create visualizations, slides or films. Use list to enumerate them
+./tbook fig new|build|list|shots …  # Create scripts, generate SVGs, list figures or preview four renderings
+theme/film/film.sh <dir> <step>     # Film pipeline steps include setup, timeline, shot, serve, clip, poster and all
+./tbook theme                       # Regenerate palettes from theme/tokens.json
+./tbook template status|update      # Inspect or update template versions
 ```
 
 ## Skills
 
-| skill | 何时用 |
+| Skill | When to use it |
 | --- | --- |
-| `book-new` | 新建书、章节、语言版本；新书库初始化 |
-| `book-write` | 写章节：环境、Lean 引用、数学、引用、对齐 |
-| `theorem-formalize` | 书中需要的定理尚未在 trureturing 冻结 |
-| `trureturing-pin` | 升级/刷新所钉的 trureturing 提交，处理 bump PR |
-| `book-figure` | 做静态图：一张图一件事，脚本生成，随主题与印刷版变化，按语言出标签 |
-| `book-viz` | 做交互可视化：舞台优先，按实验卡在正文中引用 |
-| `book-film` | 按 trureturing-film 方案做视频 |
-| `book-slides` | 按 chrono-company-slides 方案做演示文稿 |
-| `book-export` | 导出 HTML/PDF/EPUB 与排错 |
-| `book-release` | 发版、Release 与 Pages |
-| `template-update` | 升级模板版本；把改进（含 skills 修订）回馈模板 |
+| `book-new` | Create books, chapters and editions or initialize a book repository |
+| `book-write` | Write chapters, including environments, Lean references, mathematics, citations and edition alignment |
+| `theorem-formalize` | Formalize a required theorem that trureturing has yet to freeze |
+| `trureturing-pin` | Update or refresh the pinned trureturing revision or handle a pin update PR |
+| `book-figure` | Make static figures, each focused on one subject, generated by a script with theme and print variants and localized labels |
+| `book-viz` | Build stage-first interactive visualizations and cite individual experiment cards in the manuscript |
+| `book-film` | Create videos with the trureturing-film workflow |
+| `book-slides` | Create presentations with the chrono-company-slides workflow |
+| `book-export` | Export HTML, PDF and EPUB and troubleshoot |
+| `book-release` | Publish the books, the Release and Pages |
+| `template-update` | Update the template or contribute improvements, including skill revisions |
 
-## 完成标准
+## Completion criteria
 
-改动经 PR 合入 `main`，CI 通过，Pages 部署成功；涉及发版时 Release 附件齐全。
+Merge the changes into `main` through a PR, confirm that CI passed and verify a successful Pages deployment. For a release, verify that all Release assets are present.
