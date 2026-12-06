@@ -2677,19 +2677,7 @@
       "tracked": false
     },
     {
-      "path": "theme/generated/tokens.css",
-      "owner": "publication",
-      "kind": "build-output",
-      "tracked": false
-    },
-    {
-      "path": "theme/generated/tokens.mjs",
-      "owner": "publication",
-      "kind": "build-output",
-      "tracked": false
-    },
-    {
-      "path": "theme/generated/tokens.typ",
+      "path": "theme/generated/",
       "owner": "publication",
       "kind": "build-output",
       "tracked": false

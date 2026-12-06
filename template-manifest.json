@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "8798d79efa0de96e0232a05bbf40bb70f52e07c6316814efd52e7487bbdf26c2",
+      "sha256": "13c6dfb3524b5d0a6e3f5abbf8a2bbee01810f7d66bbbbcf8e68fa386198da8c",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -28,7 +28,7 @@
       "mode": "100644"
     },
     ".chrono-harness/ci/check.json": {
-      "sha256": "c9a9107cf4b01e4e4bfa0c1c8d336cb08e34cdc683d5be8f0c55aa3c2c85c803",
+      "sha256": "892517ab42964951414291855db5dc2edacdf9a20a124ad4149249d7df7d3cc9",
       "mode": "100644"
     },
     ".chrono-harness/ci/github.json": {
@@ -36,11 +36,11 @@
       "mode": "100644"
     },
     ".chrono-harness/config-linux-x86_64.json": {
-      "sha256": "66632c7fb97003d180200943c6d03944a863f8bfc44abe4d563f45fce6d29b73",
+      "sha256": "55b9ece9b2b24069f80b7a3b0691daa0e6c7f9dc162c77255512c431eebdcb1e",
       "mode": "100644"
     },
     ".chrono-harness/config-macos-aarch64.json": {
-      "sha256": "ddcc9237f927a086cb093543ca11cdf8e4d0ef891139bcc3d7fc3e7c241661c3",
+      "sha256": "b056bf5ae5f2ab9233745869697bd5c2072ecd674d5b23db99c35cabdde3365f",
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
@@ -456,7 +456,7 @@
       "mode": "120000"
     },
     "CLAUDE.md": {
-      "sha256": "20345f1f25ebc34a7f8b0f36c3edc63de8d88a131667eee4c617e25693293575",
+      "sha256": "e93e28aa9d4fb7b853edaeb51ef353e19a9e5b25e7738847057bf2e46f8007b0",
       "mode": "100644"
     },
     "CONTRIBUTING.md": {
@@ -468,11 +468,11 @@
       "mode": "100644"
     },
     "docs/AUTHORING.md": {
-      "sha256": "0fd576f082bed86789b57a38516a23716d9cbbd5d9c44e553e044b25268e0bab",
+      "sha256": "1dd466ba66d942287ad4acc7f3064b025cb6be2136f795a7c0779f29055f9181",
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "bf7904ea294e6a4c2fb5c514e9b6e49f54c8d91ead973f55826deab16a6ae6bd",
+      "sha256": "0bb6e34e6e85801feee8af65f17ce55f2c6b326c88980c25e9dc0347318ef3e3",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -536,7 +536,7 @@
       "mode": "100644"
     },
     "skills/book-new/SKILL.md": {
-      "sha256": "a8a217aa34cd26c65977d4d3b134be26101f8d910345bfd310022e47a3f97a0a",
+      "sha256": "739b0756941cd4326db3fe311c1efce70aafe7cd0ba1ad6d8817c13835f06dfe",
       "mode": "100644"
     },
     "skills/book-release/SKILL.md": {
@@ -552,7 +552,7 @@
       "mode": "100644"
     },
     "skills/book-write/SKILL.md": {
-      "sha256": "bf5fdc1201aeeada54043f2cbbdc23c9a45604696e3fb1627cc6644dacfbb77d",
+      "sha256": "02cd2d4a204dd765b9a48dda1de65c4398eaf043b23ea9cf58e228dbee8a4059",
       "mode": "100644"
     },
     "skills/template-update/SKILL.md": {
@@ -560,7 +560,7 @@
       "mode": "100644"
     },
     "skills/theorem-formalize/SKILL.md": {
-      "sha256": "bdf40ec59984ceb00ffce398e9ec33e8525ea0b89a88492e7f5794995fa12133",
+      "sha256": "dff8ab6c209cf572839f34c070e7d0b6fa0e97b798bd5623b3d7e9f442a81095",
       "mode": "100644"
     },
     "skills/trureturing-pin/SKILL.md": {
