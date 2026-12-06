@@ -2383,18 +2383,20 @@
       "program": "python3",
       "resolution": "PATH-once",
       "version_argv": [
-        "--version"
+        "-c",
+        "import sys; sys.exit('Python 3.11 or later required') if sys.version_info < (3, 11) else print('Python >=3.11')"
       ],
-      "expected_version": "Python 3.15.2"
+      "expected_version": "Python >=3.11"
     },
     {
       "id": "node",
       "program": "node",
       "resolution": "PATH-once",
       "version_argv": [
-        "--version"
+        "-e",
+        "const [major, minor] = process.versions.node.split('.').map(Number); if (major < 22 || (major === 22 && minor < 12)) process.exit(1); console.log('Node.js >=22.12')"
       ],
-      "expected_version": "v22.23.5"
+      "expected_version": "Node.js >=22.12"
     }
   ],
   "semantic_fields": [],
@@ -2700,14 +2702,14 @@
       "book": {
         "tests": [
           "test:tbook",
-          "test:template-manifest",
-          "test:filemap-inventory"
+          "test:template-manifest"
         ],
         "report_path": ".chrono-harness/state/book/check.json"
       },
       "publication": {
         "tests": [
-          "test:harness-projections"
+          "test:harness-projections",
+          "test:filemap-inventory"
         ],
         "report_path": ".chrono-harness/state/publication/check.json"
       }

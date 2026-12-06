@@ -28,7 +28,7 @@
       "mode": "100644"
     },
     ".chrono-harness/ci/check.json": {
-      "sha256": "bf7884c61589f6f9b4828a49e9f5bc56e5124da60d60459a02b3937bac0cda7f",
+      "sha256": "c9a9107cf4b01e4e4bfa0c1c8d336cb08e34cdc683d5be8f0c55aa3c2c85c803",
       "mode": "100644"
     },
     ".chrono-harness/ci/github.json": {
@@ -36,11 +36,11 @@
       "mode": "100644"
     },
     ".chrono-harness/config-linux-x86_64.json": {
-      "sha256": "1c9eb4de96cde66ca7e082d8968d5e9da3baffcb1740a16ba4c90ab0c58795f8",
+      "sha256": "cdfba16811c498688e3d2d300d5c7d7682b82f7762c375af985a47651b5a330e",
       "mode": "100644"
     },
     ".chrono-harness/config-macos-aarch64.json": {
-      "sha256": "c015d183fe3a3ea2ffb915d50846416fbfd8cbc8a120a85e65e207121af1db15",
+      "sha256": "00934b4f08db08068c93292a4f6b3d853e60e99d27e4eb5bd859e628e93b69ea",
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
