@@ -1,0 +1,55 @@
+name: Replay the selected Python after relocating its installed release
+on:
+  push:
+    branches: [ci/376-proof-inputs]
+permissions:
+  contents: read
+jobs:
+  replay:
+    strategy:
+      matrix:
+        image: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: dcdf3bd7a7f9f9ad6550b07f473da37cadf91f2b
+          persist-credentials: false
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
+        with:
+          version: 2026.11.12
+          install: false
+          cache: false
+      - name: Replay across physical prefixes and reject a modified standard library
+        shell: bash
+        run: |
+          set -euo pipefail
+          mise trust
+          mise install python@3.13
+          source_dir=$(mise where python@3.13)
+          for prefix in "$RUNNER_TEMP/first" "$RUNNER_TEMP/second physical prefix"; do
+            mkdir "$prefix"
+            cp -a "$source_dir/." "$prefix/"
+          done
+          proof() {
+            sh .chrono-harness/verification/proof-runtime.sh filemap-inventory -ec '"$TBOOK_PYTHON" -c "import sys; print(sys.base_prefix)"'
+          }
+          first="$RUNNER_TEMP/first"
+          second="$RUNNER_TEMP/second physical prefix"
+          export TBOOK_PYTHON="$first/bin/python3"
+          proof > "$RUNNER_TEMP/first.out" 2> "$RUNNER_TEMP/first.identity" || { cat "$RUNNER_TEMP/first.identity"; exit 1; }
+          cat "$RUNNER_TEMP/first.identity"
+          grep -Fx "$first" "$RUNNER_TEMP/first.out"
+          export TBOOK_REPLAY_PYTHON_SHA256=$(sed -n 's/^.*TBOOK_REPLAY_PYTHON_SHA256=//p' "$RUNNER_TEMP/first.identity")
+          test "${#TBOOK_REPLAY_PYTHON_SHA256}" -eq 64
+          export TBOOK_PYTHON="$second/bin/python3"
+          proof > "$RUNNER_TEMP/second.out" 2> "$RUNNER_TEMP/second.identity" || { cat "$RUNNER_TEMP/second.identity"; exit 1; }
+          cat "$RUNNER_TEMP/second.identity"
+          grep -Fx "$second" "$RUNNER_TEMP/second.out"
+          library=$("$TBOOK_PYTHON" -I -S -c 'import sysconfig;print(sysconfig.get_path("stdlib"))')
+          case "$library" in "$second/"*) ;; *) exit 1 ;; esac
+          echo 'changed' > "$library/registered-drift-example.txt"
+          if proof > "$RUNNER_TEMP/negative.out" 2> "$RUNNER_TEMP/negative.identity"; then exit 1; fi
+          test ! -s "$RUNNER_TEMP/negative.out"
+          cat "$RUNNER_TEMP/negative.identity"
+          grep -F 'Python replay expected SHA-256' "$RUNNER_TEMP/negative.identity"
