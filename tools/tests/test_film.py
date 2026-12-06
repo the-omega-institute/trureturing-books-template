@@ -1420,7 +1420,8 @@ class PipelineTest(unittest.TestCase):
                 self.assertIn(["Noto Sans SC", 700], data["fonts"])
                 self.assertTrue(any((d / "out" / "fonts" / "noto-sans-sc").iterdir()))
             with self.assertRaises(SystemExit):  # --strict refuses provisional timing
-                with redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO()):
+                with mock.patch.object(film, "_lock", return_value=fake_lock()), \
+                        redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO()):
                     self.build.build(d, strict=True)
         finally:
             shutil.rmtree(tmp)
