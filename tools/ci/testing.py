@@ -297,21 +297,6 @@ def local(args):
         if browser:
             subprocess.run(["./node_modules/.bin/playwright", "install", "--with-deps", "chromium"],
                            cwd=root, check=True)
-    ordinary_book = os.environ.pop("TBOOK_NATIVE_BOOK_CHECK", None) == "1"
-    if ordinary_book and (selected["unit_tests"] or browser_tests):
-        policy = json.loads((root / ".chrono-harness/verification/macos-book-runtime.json").read_text())
-        if browser_tests or set(selected["unit_tests"]) - set(policy["stdlib_only"]):
-            from importlib import metadata
-            for line in (root / "requirements.txt").read_text().splitlines():
-                requirement = line.partition("#")[0].strip()
-                if requirement:
-                    name, version = requirement.split("==")
-                    try:
-                        actual = metadata.version(name)
-                    except metadata.PackageNotFoundError:
-                        actual = "missing"
-                    if actual != version:
-                        raise ValueError(f"{sys.executable} needs {requirement}, found {actual}")
     prefix = os.environ.pop("TBOOK_MACOS_RUNTIME_PREFIX", None)
     if sys.platform == "darwin" and prefix:
         import runpy

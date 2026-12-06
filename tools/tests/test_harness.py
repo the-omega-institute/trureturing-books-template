@@ -35,6 +35,15 @@ def row(path, target="test:tbook"):
 
 
 class ProofRuntimeTests(unittest.TestCase):
+    def test_tbook_requires_the_documented_minimum_python_before_loading_the_cli(self):
+        import tbook
+        with patch.object(tbook.sys, "version_info", (3, 10, 19)):
+            with self.assertRaisesRegex(SystemExit, "requires Python 3.11 or newer"):
+                tbook.require_python()
+        for version in ((3, 11, 0), (3, 13, 1)):
+            with self.subTest(version=version), patch.object(tbook.sys, "version_info", version):
+                tbook.require_python()
+
     def test_apple_node_suite_verifies_only_the_browser_and_node_inputs(self):
         module = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/macos-book-runtime.py"))
         verify = module["verify_selected"]

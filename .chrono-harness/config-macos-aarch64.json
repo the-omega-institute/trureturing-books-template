@@ -1258,12 +1258,6 @@
         "location": ".chrono-harness/verification/macos-runtime.json",
         "presence": "present",
         "sha256": "a207da3237647716e328671d115a85ed1fd8913a9c3afeb9e2470215c02bc57c"
-      },
-      {
-        "id": "macos-book-runtime",
-        "location": ".chrono-harness/verification/macos-book-runtime.json",
-        "presence": "present",
-        "sha256": "9b78073c02f4cd1ec1099bab155bfb7d657c89945d1f1e7511ec60585561c9cc"
       }
     ],
     "credential_environment": [
@@ -1518,7 +1512,8 @@
           "environment:PLAYWRIGHT_BROWSERS_PATH",
           "tool:git",
           "environment:GITHUB_REPOSITORY",
-          "environment:PATH"
+          "environment:PATH",
+          "environment:PW_CHROMIUM_PATH"
         ]
       },
       {
@@ -1875,15 +1870,6 @@
         "inputs": [
           "input:macos-publication-runtime"
         ]
-      },
-      {
-        "id": "tbook-book-macos-runtime",
-        "consumer": "test:tbook",
-        "kind": "selected-book-package-requirements",
-        "inputs": [
-          "input:macos-book-runtime",
-          "environment:PW_CHROMIUM_PATH"
-        ]
       }
     ],
     "scope": "selected-tests",
@@ -2174,9 +2160,9 @@
           "domain": "execution-environment",
           "state": "bound",
           "bindings": [
-            "tbook-book-macos-runtime"
+            "tbook-runtime"
           ],
-          "reason": "The ordinary book command checks compatible Python and the locked package versions needed by the selected tests, then runs the selected checks. Runtime content replay belongs to proof operations."
+          "reason": "The check uses tbook’s Python capability requirement, the selected environment, and the actual unit, browser and Node suite results. Exact runtime replay is performed by the proof operations."
         },
         {
           "consumer": "test:copier-install",

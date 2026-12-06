@@ -1973,7 +1973,6 @@
         "config": ".chrono-harness/config-macos-aarch64.json",
         "edges": [
           {"from": "environment:PW_CHROMIUM_PATH", "kind": "test-execution", "to": "test:tbook"},
-          {"from": "input:macos-book-runtime", "kind": "test-execution", "to": "test:tbook"},
           {"from": "input:macos-publication-runtime", "kind": "test-execution", "to": "test:copier-install"},
           {"from": "input:macos-publication-runtime", "kind": "test-execution", "to": "test:filemap-inventory"},
           {"from": "input:macos-publication-runtime", "kind": "test-execution", "to": "test:harness-projections"},
