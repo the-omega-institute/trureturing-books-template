@@ -1450,8 +1450,6 @@
           "tool:sh",
           "environment:RUSTUP_HOME",
           "environment:RUSTUP_TOOLCHAIN",
-          "tool:mise",
-          "input:installed-mise",
           "input:proof-sh",
           "input:proof-dirname",
           "input:proof-mktemp",
@@ -1880,6 +1878,15 @@
           "environment:TBOOK_PYTHON",
           "environment:TBOOK_REPLAY_PYTHON_SHA256"
         ]
+      },
+      {
+        "id": "setup-mise",
+        "consumer": "script:setup",
+        "kind": "installed-setup-tool",
+        "inputs": [
+          "tool:mise",
+          "input:installed-mise"
+        ]
       }
     ],
     "scope": "selected-tests",
@@ -1990,6 +1997,12 @@
             "copier-install-toolchain",
             "execution-environment",
             "copier-installer-wheels"
+          ]
+        },
+        {
+          "consumer": "script:setup",
+          "domains": [
+            "setup-mise"
           ]
         }
       ],
@@ -2228,6 +2241,15 @@
             "copier-installer-wheels"
           ],
           "reason": "Pip verifies each permitted binary distribution against the registered lock."
+        },
+        {
+          "consumer": "script:setup",
+          "domain": "setup-mise",
+          "state": "bound",
+          "bindings": [
+            "setup-mise"
+          ],
+          "reason": "install.template-setup runs the registered mise executable."
         }
       ]
     }

@@ -503,6 +503,16 @@
       "to": "test:copier-install"
     },
     {
+      "from": "tool:mise",
+      "kind": "runtime-input",
+      "to": "script:setup"
+    },
+    {
+      "from": "input:installed-mise",
+      "kind": "runtime-input",
+      "to": "script:setup"
+    },
+    {
       "from": "script:setup",
       "kind": "test-execution",
       "to": "test:setup-proof"
@@ -2292,16 +2302,6 @@
             "from": "input:copier-replay-wheels",
             "kind": "test-execution",
             "to": "test:copier-install"
-          },
-          {
-            "from": "tool:mise",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:installed-mise",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
           },
           {
             "from": "input:proof-sh",
