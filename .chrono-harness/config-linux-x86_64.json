@@ -74,6 +74,7 @@
       "GITHUB_REPOSITORY",
       "PANDOC",
       "TBOOK_PYTHON",
+      "TBOOK_REPLAY_PYTHON_SHA256",
       "JAVA_HOME",
       "PLAYWRIGHT_BROWSERS_PATH",
       "RUSTUP_TOOLCHAIN",
@@ -644,10 +645,10 @@
         "sha256": "56c3c20b4d2af566b77eb6db555c8ede2ee2b3499a345b0ce058267c8cbd2211"
       },
       {
-        "id": "ubuntu-native-proof-runtime",
-        "location": ".chrono-harness/verification/ubuntu-proof-runtime.json",
+        "id": "proof-python-runtime",
+        "location": ".chrono-harness/verification/proof-python.py",
         "presence": "present",
-        "sha256": "ba46b9a27795ca26f1593698061a640e2656acd54ff640a0f92763333a5708f4"
+        "sha256": "9412d0e01367916a83cde94c67211259e834f6d9f749785230d5c46592cbd071"
       }
     ],
     "credential_environment": [
@@ -1104,35 +1105,36 @@
         ]
       },
       {
-        "id": "copier-install-ubuntu-runtime",
+        "id": "copier-install-python-runtime",
         "consumer": "test:copier-install",
-        "kind": "verified-native-proof-runtime",
+        "kind": "selected-python-proof-runtime",
         "inputs": [
-          "input:ubuntu-native-proof-runtime"
+          "input:proof-python-runtime",
+          "environment:PATH",
+          "environment:TBOOK_PYTHON",
+          "environment:TBOOK_REPLAY_PYTHON_SHA256"
         ]
       },
       {
-        "id": "setup-proof-ubuntu-runtime",
-        "consumer": "test:setup-proof",
-        "kind": "verified-native-proof-runtime",
-        "inputs": [
-          "input:ubuntu-native-proof-runtime"
-        ]
-      },
-      {
-        "id": "harness-projections-ubuntu-runtime",
+        "id": "harness-projections-python-runtime",
         "consumer": "test:harness-projections",
-        "kind": "verified-native-proof-runtime",
+        "kind": "selected-python-proof-runtime",
         "inputs": [
-          "input:ubuntu-native-proof-runtime"
+          "input:proof-python-runtime",
+          "environment:PATH",
+          "environment:TBOOK_PYTHON",
+          "environment:TBOOK_REPLAY_PYTHON_SHA256"
         ]
       },
       {
-        "id": "filemap-inventory-ubuntu-runtime",
+        "id": "filemap-inventory-python-runtime",
         "consumer": "test:filemap-inventory",
-        "kind": "verified-native-proof-runtime",
+        "kind": "selected-python-proof-runtime",
         "inputs": [
-          "input:ubuntu-native-proof-runtime"
+          "input:proof-python-runtime",
+          "environment:PATH",
+          "environment:TBOOK_PYTHON",
+          "environment:TBOOK_REPLAY_PYTHON_SHA256"
         ]
       }
     ],
@@ -1433,9 +1435,9 @@
           "domain": "execution-environment",
           "state": "bound",
           "bindings": [
-            "copier-install-ubuntu-runtime"
+            "copier-install-python-runtime"
           ],
-          "reason": "Ubuntu package and Rust component contents checked by the selected native proof operation"
+          "reason": "The selected interpreter, loaded CPython image and standard library are identified in the operation receipt. An explicit Python replay compares this identity before running the command. System-wide runtime equivalence is unestablished."
         },
         {
           "consumer": "test:template-manifest",
@@ -1451,27 +1453,28 @@
           "domain": "execution-environment",
           "state": "bound",
           "bindings": [
-            "setup-proof-ubuntu-runtime"
+            "setup-proof-toolchain",
+            "setup-proof-linux-link"
           ],
-          "reason": "Ubuntu package and Rust component contents checked by the selected native proof operation"
+          "reason": "The setup proof executes the registered Verus compiler, Rust toolchain, Linux linker and shell tools."
         },
         {
           "consumer": "test:harness-projections",
           "domain": "execution-environment",
           "state": "bound",
           "bindings": [
-            "harness-projections-ubuntu-runtime"
+            "harness-projections-python-runtime"
           ],
-          "reason": "Ubuntu package and Rust component contents checked by the selected native proof operation"
+          "reason": "The selected interpreter, loaded CPython image and standard library are identified in the operation receipt. An explicit Python replay compares this identity before running the command. System-wide runtime equivalence is unestablished."
         },
         {
           "consumer": "test:filemap-inventory",
           "domain": "execution-environment",
           "state": "bound",
           "bindings": [
-            "filemap-inventory-ubuntu-runtime"
+            "filemap-inventory-python-runtime"
           ],
-          "reason": "Ubuntu package and Rust component contents checked by the selected native proof operation"
+          "reason": "The selected interpreter, loaded CPython image and standard library are identified in the operation receipt. An explicit Python replay compares this identity before running the command. System-wide runtime equivalence is unestablished."
         },
         {
           "consumer": "test:copier-install",
