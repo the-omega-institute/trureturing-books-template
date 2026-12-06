@@ -2392,7 +2392,7 @@
       "resolution": "PATH-once",
       "version_argv": [
         "-c",
-        "import sys; sys.exit('Python 3.11 or later required') if sys.version_info < (3, 11) else print('Python >=3.11')"
+        "import sys\nif sys.version_info < (3, 11):\n    sys.exit(f'Python >=3.11 required, found {sys.version.split()[0]} at {sys.executable}')\nprint('Python >=3.11')"
       ],
       "expected_version": "Python >=3.11"
     },
@@ -2402,7 +2402,7 @@
       "resolution": "PATH-once",
       "version_argv": [
         "-e",
-        "const [major, minor] = process.versions.node.split('.').map(Number); if (major < 22 || (major === 22 && minor < 12)) process.exit(1); console.log('Node.js >=22.12')"
+        "const [major, minor] = process.versions.node.split('.').map(Number);\nif (major < 22 || (major === 22 && minor < 12)) {\n  console.error('Node.js >=22.12 required, found ' + process.version + ' at ' + process.execPath);\n  process.exit(1);\n}\nconsole.log('Node.js >=22.12');"
       ],
       "expected_version": "Node.js >=22.12"
     }
