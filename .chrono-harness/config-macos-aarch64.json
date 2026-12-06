@@ -101,7 +101,7 @@
         "id": "installed-registration",
         "location": ".chrono-harness/bin/chrono-judge-registration",
         "presence": "present",
-        "sha256": "98bf5794d83f5dd00c465080879182c008e974e6f5699175f27919e8236e4e68"
+        "sha256": "07569bfaba2200f724def5b53423816247db249829963b7efeaa7214e5ae0400"
       },
       {
         "id": "installed-filemap",
@@ -167,7 +167,7 @@
         "id": "installed-judge-ci",
         "location": ".chrono-harness/bin/chrono-judge-ci",
         "presence": "present",
-        "sha256": "508aa199b58ae61c20cf4f551b8ea4d5b05eda2727088a7410855b52768e1551"
+        "sha256": "b140887092c92645752c23ccd7291020d7d6909616ff532808f025f8e80ce912"
       },
       {
         "id": "verus",
@@ -2291,7 +2291,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-judge-registration 0.1.38"
+      "expected_version": "chrono-judge-registration 0.1.39"
     },
     {
       "id": "chrono-judge-mixed",
@@ -2327,7 +2327,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-judge-ci 0.1.23"
+      "expected_version": "chrono-judge-ci 0.1.24"
     },
     {
       "id": "chrono-harness",
