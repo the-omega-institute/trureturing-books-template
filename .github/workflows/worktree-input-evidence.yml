@@ -121,7 +121,7 @@ jobs:
           import sys, pathlib, hashlib, json
           sel=sys.argv[1]
           req=dict(schema='chrono-check-input-request/v1', host_root=str(pathlib.Path.cwd().resolve()), source='local')
-          for key,path in [('host_config','.chrono-harness/config.json'),('effective_config','.chrono-harness/config-macos-aarch64.json'),('profile','.chrono-harness/ci/check.json')]:
+          for key,path in [('host_config','.chrono-harness/config.json'),('effective_config','.chrono-harness/config-macos-aarch64.json'),('profile','.chrono-harness/config.json')]:
               req[key]=path
               req[key+'_sha256']=hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
           req['selection']=dict(kind='unit', unit=sel) if sel!='collect' else dict(kind='collect')
