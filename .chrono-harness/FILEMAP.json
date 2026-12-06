@@ -468,6 +468,14 @@
     {"path": ".chrono-harness/verification/copier_install.rs", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}}
   ],
   "project_edges": [
+    {"from": "environment:PATH", "kind": "test-execution", "to": "test:copier-install"},
+    {"from": "environment:PATH", "kind": "test-execution", "to": "test:filemap-inventory"},
+    {"from": "environment:PATH", "kind": "test-execution", "to": "test:harness-projections"},
+    {"from": "environment:TBOOK_PYTHON", "kind": "test-execution", "to": "test:filemap-inventory"},
+    {"from": "environment:TBOOK_PYTHON", "kind": "test-execution", "to": "test:harness-projections"},
+    {"from": "environment:TBOOK_REPLAY_PYTHON_SHA256", "kind": "test-execution", "to": "test:copier-install"},
+    {"from": "environment:TBOOK_REPLAY_PYTHON_SHA256", "kind": "test-execution", "to": "test:filemap-inventory"},
+    {"from": "environment:TBOOK_REPLAY_PYTHON_SHA256", "kind": "test-execution", "to": "test:harness-projections"},
     {
       "from": "project:book-tools",
       "kind": "test-execution",
