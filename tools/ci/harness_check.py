@@ -11,7 +11,7 @@ import tempfile
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
-from tbook import require_python
+from tbook import PY_MIN, require_python
 require_python()
 
 from ci import file_shards, plan, testing
@@ -212,6 +212,7 @@ def fixed_book_command(root, base, candidate, repo, command):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version="tbook harness-check 1")
     parser.add_argument("--base", default="origin/main")
     parser.add_argument("--book-action", choices=("test", "inspect", "node-suite"),
                         help="run the selected registered publication operation at the fixed candidate")
@@ -220,6 +221,9 @@ def main():
     parser.add_argument("--list", action="store_true")
     parser.add_argument("--ci", action="store_true", help="book units run in the existing CI matrix")
     args = parser.parse_args()
+    if args.book_action:
+        minimum = ".".join(map(str, PY_MIN))
+        print(f"Book check Python {sys.version.split()[0]} at {sys.executable} (requires >= {minimum})", file=sys.stderr)
     os.chdir(ROOT)
     if args.book_action:
         if not args.head or args.ci or args.list:
