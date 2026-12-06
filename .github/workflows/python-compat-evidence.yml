@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: d8a6e0ec39f8a20d837c4ce8f14f78062a54bf3c
+          ref: ee412448a4def7cfc786b769fa3a0358715529b1
           fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -62,3 +62,11 @@ jobs:
           cmp "$RUNNER_TEMP/cases-1" "$RUNNER_TEMP/cases-2"
           wc -l "$RUNNER_TEMP/cases-1"
           shasum -a 256 "$RUNNER_TEMP/manifest-1.json" "$RUNNER_TEMP/selection-1.json"
+
+          /usr/bin/python3 -c 'import sys; print(sys.version); assert sys.version_info[:2] < (3, 11)'
+          if TBOOK_PYTHON=/usr/bin/python3 ./tbook template list --json 2> "$RUNNER_TEMP/unsupported.stderr"; then exit 1; fi
+          grep -F 'requires Python 3.11 or newer' "$RUNNER_TEMP/unsupported.stderr"
+          echo 'malformed configuration [' >> template.toml
+          if mise run harness-check --book-action inspect --head "$head" --base "$base" 2> "$RUNNER_TEMP/malformed.stderr"; then exit 1; fi
+          cat "$RUNNER_TEMP/malformed.stderr"
+          grep -E 'template.toml|TOMLDecodeError' "$RUNNER_TEMP/malformed.stderr"
