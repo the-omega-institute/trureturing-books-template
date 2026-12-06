@@ -11,7 +11,7 @@ import unittest
 from unittest import mock
 
 from tbook import config, film, paths, viz
-from test_film import fake_lock, temp_book
+from test_film import GID3, fake_lock, temp_book
 from test_viz import fake_book
 
 
@@ -102,11 +102,22 @@ class PinSources(unittest.TestCase):
                 self.assert_film_updates(f, lock, created, source)
 
     def assert_film_updates(self, f, lock, created, source):
-        for commit in ("a" * 40, "b" * 40):
+        f.meta["lean"] = [GID3]
+        frames = film.engine_data(f)
+        site = dataclasses.replace(config.load_site(), film_release_only=False)
+        for commit, line in (("a" * 40, 21), ("b" * 40, 39)):
             lock.commit = commit
-            data = film.engine_data(f)
+            lock.declarations[GID3]["line"] = line
+            data = film.engine_data(f, player=True)
             self.assertEqual(data["film"]["publication_commit"], commit)
             self.assertEqual(data["pin"]["commit"], commit)
+            self.assertIn(f"/blob/{commit}/", data["lean"][0]["url"])
+            self.assertTrue(data["lean"][0]["url"].endswith(f"#L{line}"))
+            self.assertEqual(film.engine_data(f), frames)
+            with mock.patch.object(film, "films", return_value=[f]):
+                entry = film.published_registry(site, f.book, lock)["films"][0]
+            self.assertEqual(entry["publication_commit"], commit)
+            self.assertIn(f"/blob/{commit}/", entry["lean"][0]["href"])
             self.assertEqual(created[0].read_bytes(), source)
         f.meta["subject_commit"] = "0123456789abcdef"
         self.assertEqual(film.engine_data(f)["film"]["subject_commit"], "0123456789abcdef")

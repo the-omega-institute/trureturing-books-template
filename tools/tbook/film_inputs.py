@@ -9,6 +9,18 @@ network/filesystem reads performed by custom scripts.
 ENGINE_LANGUAGES = ("zh", "en")
 
 
+def render_declaration(declaration: dict) -> dict:
+    """Fields available to film scenes. Source locations belong to publication."""
+    return {key: declaration.get(key, "") for key in ("name", "kind", "statement_id", "signature")}
+
+
+def audio_files(where):
+    """Inputs of the narrated MP3 and its timing, shared by CI and the cache."""
+    return (f"{where}/script.json", "theme/film/film.sh", "theme/film/common.py",
+            "theme/film/tts.py", "theme/film/music.py", "theme/film/mix.py",
+            "theme/film/requirements.txt", "tools/tbook/film.py")
+
+
 def video_files(where, *, theme="theme/film", tokens="theme/generated/tokens.mjs", implementation="tools/tbook/film.py"):
     return (
         (where + "/", (f"/{where}/poster.jpg", f"/{where}/README.md", f"/{where}/out/")),

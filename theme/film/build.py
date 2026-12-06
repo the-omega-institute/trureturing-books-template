@@ -32,10 +32,15 @@ import re
 import shutil
 import sys
 from pathlib import Path
+from typing import NoReturn
 
-from common import ROOT, HERE, fail, film_dir_arg, load, out_dir, timeline, tfilm
+if __name__ == "__main__":
+    from common import tfilm
+else:
+    from tbook import film as tfilm
 
-TOKENS_MJS = ROOT / "theme" / "generated" / "tokens.mjs"
+HERE = Path(__file__).resolve().parent
+TOKENS_MJS = HERE.parent / "generated" / "tokens.mjs"
 # (npm package under @fontsource, CSS family, weights): tools/tbook/film.py, which also checks the packages are
 # present before a build renders, and keys the build on their versions in package-lock.json.
 FONT_PLAN = tfilm.FONT_PLAN
@@ -44,6 +49,10 @@ font_package = tfilm.font_package
 SCREEN_TO_FILM = {"ok": "green", "warn": "red", "violet": "vio", "amber": "gold", "cyan": "cyan",
                   "magenta": "mag", "blue": "blue", "orange": "orange", "dim": "dim"}
 FACE_RE = re.compile(r"@font-face\s*\{(?P<body>[^}]*)\}", re.S)
+
+
+def fail(message: str) -> NoReturn:
+    raise tfilm.FilmError(message)
 
 
 def film_tokens() -> dict:
@@ -184,6 +193,8 @@ def solid_assets(film, out: Path) -> dict | None:
 
 
 def build(film_dir: Path, *, strict: bool = False, player: bool = False) -> Path:
+    from common import load, out_dir, timeline
+
     film = load(film_dir)
     issues = tfilm.check_film(film, tfilm._lock())
     for i in issues:
@@ -193,9 +204,31 @@ def build(film_dir: Path, *, strict: bool = False, player: bool = False) -> Path
     phrase_check(film, strict=strict, quiet=True)  # check_film printed them as warnings
     out = out_dir(film_dir)
     tl, provisional = timeline(film, allow_provisional=not strict)
+    return assemble(film, out, tl, provisional=provisional, strict=strict, player=player)
+
+
+def build_player(film: tfilm.Film, out: Path, timing: Path) -> Path:
+    """Assemble the site player from verified audio timing and current evidence."""
+    phrase_check(film, strict=True, quiet=True)
+    try:
+        tl = json.loads(timing.read_text(encoding="utf-8"))
+        stale = tfilm.timeline_matches(tl, film.script)
+    except (OSError, ValueError, AttributeError, TypeError) as exc:
+        fail(f"{film.id}: cannot read the audio timeline: {exc}")
+    if stale:
+        fail(f"{film.id}: the audio timeline differs from the script: {stale}")
+    if tl.get("provisional") or not isinstance(tl.get("duration"), (int, float)) or tl["duration"] <= 0:
+        fail(f"{film.id}: the audio timeline needs measured timing")
+    page = assemble(film, out, tl, provisional=False, strict=True, player=True)
+    (out / "chapters.ffmeta").unlink(missing_ok=True)
+    return page
+
+
+def assemble(film: tfilm.Film, out: Path, tl: dict, *, provisional: bool, strict: bool, player: bool) -> Path:
+    film_dir = film.dir
     if provisional:
         (out / "timeline.provisional.json").write_text(json.dumps(tl, ensure_ascii=False, indent=1), encoding="utf-8")
-    data = tfilm.engine_data(film)
+    data = tfilm.engine_data(film, player=player)
     data["timeline"] = tl
     marks = write_chapters(film, tl, out)
     if marks:
@@ -240,6 +273,18 @@ window.ready = boot().then(() => {
                 fail("theme/film/site/player.html: the <audio> element the chapters track attaches to has changed")
             stage = stage.replace(audio, audio.replace(
                 "</audio>", '<track kind="chapters" src="chapters.vtt" srclang="en" label="Chapters" default></audio>'))
+        pin = data["pin"]
+        if pin["commit"]:
+            esc = tfilm.esc
+            source = f'https://github.com/{esc(pin["repo"])}/commit/{esc(pin["commit"])}'
+            citations = [f'<li><a href="{esc(r["url"])}" target="_blank" rel="noopener">{esc(r["label"])}</a></li>'
+                         for r in data["lean"] if r["url"]]
+            evidence = (
+                '<details id="evidence"><summary>Lean · 形式化依据</summary>'
+                f'<a href="{source}" target="_blank" rel="noopener">{esc(pin["commit"][:12])}</a>'
+                + ("<ul>" + "".join(citations) + "</ul>" if citations else "") + "</details>"
+            )
+            stage = stage.replace("</main>", evidence + "</main>")
         head = ('<meta name="viewport" content="width=device-width, initial-scale=1">'
                 '<link rel="stylesheet" href="../assets/tokens.css">'
                 '<link rel="stylesheet" href="../assets/player.css">')
@@ -284,6 +329,8 @@ def write_chapters(film, tl: dict, out: Path) -> list[dict]:
 
 def chapters_only(film_dir: Path) -> None:
     """``build.py <film> --chapters``: only the chapter files, timed by the measured timeline (mux.sh runs it)."""
+    from common import load, out_dir, timeline
+
     film = load(film_dir)
     if film.script is None:
         fail(f"{film.id}: script.json is unreadable")
@@ -295,6 +342,8 @@ def chapters_only(film_dir: Path) -> None:
 
 def write_provisional(film_dir: Path) -> Path:
     """out/timeline.provisional.json from script.json alone (preview timing before TTS)."""
+    from common import load, out_dir
+
     film = load(film_dir)
     if film.script is None:
         fail(f"{film.id}: script.json is unreadable")
@@ -309,6 +358,8 @@ def write_provisional(film_dir: Path) -> Path:
 
 
 def main(argv: list[str]) -> int:
+    from common import film_dir_arg
+
     film_dir = film_dir_arg([a for a in argv if not a.startswith("--")])
     if "--timeline-only" in argv:
         write_provisional(film_dir)
@@ -321,4 +372,8 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1:]))
+    try:
+        raise SystemExit(main(sys.argv[1:]))
+    except tfilm.FilmError as exc:
+        print(f"film: {exc}", file=sys.stderr)
+        raise SystemExit(1)

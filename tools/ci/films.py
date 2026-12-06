@@ -11,6 +11,7 @@ import argparse
 import json
 import os
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -70,7 +71,7 @@ def matrix(items: dict[tuple[str, str], film.Film], limit: int) -> dict:
                         for i, names in enumerate(balanced(weights, count))]}
 
 
-def build_one(site: config.Site, item: film.Film, *, release: bool = False) -> str:
+def build_one(site: config.Site, item: film.Film, *, release: bool = False, verify_player: bool = False) -> str:
     """Use the ordinary film unit and renderer; scheduling must not invalidate rendered videos."""
     unit = film.release_unit(site, item) if release else film.video_unit(site, item)
     canvas = site.film_release_only and not release
@@ -81,11 +82,16 @@ def build_one(site: config.Site, item: film.Film, *, release: bool = False) -> s
             raise film.FilmError("the film toolchain is incomplete: " + "; ".join(missing))
         print(f"film {unit.name}: rendering (key {unit.key[:12]})", flush=True)
         if canvas:
-            film.render_videos(item, unit.outputs[0], canvas=True)
+            film.render_audio(item, unit.outputs[0])
         else:
             film.render_videos(item, unit.outputs[0])
 
-    return buildcache.run(unit, render, repo=site.repo or None)
+    status = buildcache.run(unit, render, repo=site.repo or None)
+    if canvas and verify_player:
+        with tempfile.TemporaryDirectory(prefix="tbook-player-") as scratch:
+            if not film.host_player(item, Path(scratch)):
+                raise film.FilmError("the player needs both the built audio and its timeline")
+    return status
 
 
 def main() -> int:
@@ -120,6 +126,7 @@ def main() -> int:
         print("\n".join("/".join(key) for key in selected))
         return 0
     failures = []
+    verify_player = os.environ.get("GITHUB_EVENT_NAME") == "pull_request"
     for book in books:
         keys = [key for key in selected if key[0] == book.slug]
         if not keys:
@@ -130,7 +137,7 @@ def main() -> int:
             continue
         for key in keys:
             try:
-                build_one(site, items[key], release=args.release)
+                build_one(site, items[key], release=args.release, verify_player=verify_player)
             except Exception as exc:
                 failures.append(f"{'/'.join(key)}: {exc}")
     for failure in failures:

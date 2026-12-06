@@ -67,7 +67,7 @@ def plan(film: tfilm.Film) -> dict:
 
 
 def out_dir(film_dir: Path) -> Path:
-    out = film_dir / "out"
+    out = Path(os.environ.get("FILM_OUT") or film_dir / "out")
     out.mkdir(parents=True, exist_ok=True)
     return out
 
@@ -91,7 +91,7 @@ def timeline(film: tfilm.Film, *, allow_provisional: bool = True) -> tuple[dict,
     """(timeline, provisional). out/timeline.json from tts.py when it matches script.json, else a provisional one."""
     if film.script is None:
         fail(f"{film.dir}/script.json is unreadable")
-    path = film.dir / "out" / "timeline.json"
+    path = out_dir(film.dir) / "timeline.json"
     if path.is_file():
         tl = json.loads(path.read_text(encoding="utf-8"))
         stale = tfilm.timeline_matches(tl, film.script)
