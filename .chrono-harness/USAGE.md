@@ -18,7 +18,7 @@ Linux 与 macOS 的配置按操作登记已核实的工具、运行时和未决�
 
 ## 书库开发环境
 
-在书库根目录运行 `mise -E books install python node`，再通过 `mise -E books exec -- ./tbook doctor` 检查当前环境。mise 从开发环境配置选择 Python 3.12.x 和 Node 22.x，并沿用各自的安装目录。要用另一个支持的 Python，例如 3.13，可运行 `mise -E books exec python@3.13 -- ./tbook template list --json`。已有项目虚拟环境时，`./tbook` 优先使用 `.venv/bin/python`，也可通过 `TBOOK_PYTHON` 明确选择解释器。
+在书库根目录运行 `mise -E books exec python node -- ./tbook doctor` 可按需安装书库的 Python 和 Node，并检查当前环境。mise 从开发环境配置选择 Python 3.12.x 和 Node 22.x，并沿用各自的安装目录。要用另一个支持的 Python，例如 3.13，可运行 `mise -E books exec python@3.13 -- ./tbook template list --json`。已有项目虚拟环境时，`./tbook` 优先使用 `.venv/bin/python`，也可通过 `TBOOK_PYTHON` 明确选择解释器。
 
 ## 从改动到下游采用
 
