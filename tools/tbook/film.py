@@ -83,6 +83,7 @@ module for the provisional timeline, the engine data and what to encode for the 
 from __future__ import annotations
 
 import html
+import importlib.util
 import json
 import os
 import posixpath
@@ -90,6 +91,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
@@ -1055,11 +1057,8 @@ def cited_label(g: lean.Gid, name: str) -> str:
     return name if namespace == module[:len(namespace)] else g.text
 
 
-def lean_refs(gids: list[str], lock: lean.Lock | None) -> list[dict]:
-    """{gid, name, label, short, kind, url, line, statement_id, signature} for each cited GID, resolved by the
-    whole GID (module and name): ``name`` is the full Lean name, ``label`` what the film and its page show
-    (:func:`cited_label`), ``short`` the last component of the cited name. Look a citation up by ``gid``: two
-    cited declarations may share a short name."""
+def lean_refs(gids: list[str], lock: lean.Lock | None, *, source_links: bool = True) -> list[dict]:
+    """Resolve citations by GID. Publication also includes their current source locations."""
     out = []
     for gid in gids:
         try:
@@ -1067,18 +1066,18 @@ def lean_refs(gids: list[str], lock: lean.Lock | None) -> list[dict]:
         except lean.LeanError:
             continue
         res = lock.get(gid) if lock else None
-        name = res.name if res else f"{g.lean_module}.{g.name}"
-        out.append({
+        fields = film_inputs.render_declaration(vars(res) if res else {"name": f"{g.lean_module}.{g.name}"})
+        name = fields["name"]
+        citation = {
             "gid": gid,
-            "name": name,
+            **fields,
             "label": cited_label(g, name),
             "short": g.parts[-1] if g.parts else name.rsplit(".", 1)[-1],
-            "kind": res.kind if res else "",
-            "url": lock.source_url(gid) if lock else "",
-            "line": res.line if res else 0,
-            "statement_id": res.statement_id if res else "",
-            "signature": res.signature if res else "",
-        })
+        }
+        if source_links:
+            citation["url"] = lock.source_url(gid) if lock else ""
+            citation["line"] = res.line if res else 0
+        out.append(citation)
     return out
 
 
@@ -1137,8 +1136,8 @@ def engine_strings(lock: lean.Lock | None = None) -> dict[str, dict[str, str]]:
     return out
 
 
-def engine_data(film: Film) -> dict:
-    """Everything the engine reads besides the timeline (``window.DATA``): film, book, Lean citations, strings."""
+def engine_data(film: Film, *, player: bool = False) -> dict:
+    """Frame inputs, with current publication links and commit for the live player."""
     meta = film.meta or {}
     lock = _lock()
     book = film.book
@@ -1148,7 +1147,7 @@ def engine_data(film: Film) -> dict:
     for sc in (film.script or {}).get("scenes") or []:
         if isinstance(sc, dict) and isinstance(sc.get("id"), str):
             names[sc["id"]] = str(sc.get("name") or sc["id"].replace("_", "-").upper())
-    return {
+    data = {
         "film": {
             "id": film.id,
             "number": "",  # legacy scene scripts may still read this; films have no serial
@@ -1158,7 +1157,6 @@ def engine_data(film: Film) -> dict:
             "fps": fps,
             "subtitles": list(meta.get("subtitles") or ["zh", "en"]),
             "subject_commit": meta.get("subject_commit", ""),
-            "publication_commit": lock.commit if lock else "",
         },
         "book": {
             "slug": book.slug,
@@ -1167,11 +1165,14 @@ def engine_data(film: Film) -> dict:
             "title": {lang: config.pick(book.title, lang, book.languages) for lang in ("zh", "en")},
             "subtitle": {lang: config.pick(book.subtitle, lang, book.languages) for lang in ("zh", "en")},
         },
-        "lean": lean_refs(film.lean, lock),
-        "pin": {"repo": lock.repo, "commit": lock.commit} if lock else {"repo": "", "commit": ""},
+        "lean": lean_refs(film.lean, lock, source_links=player),
         "names": names,
         "strings": engine_strings(lock),
     }
+    if player:
+        data["film"]["publication_commit"] = lock.commit if lock else ""
+        data["pin"] = {"repo": lock.repo, "commit": lock.commit} if lock else {"repo": "", "commit": ""}
+    return data
 
 
 # --------------------------------------------------------------------------- embeds
@@ -1543,6 +1544,28 @@ def host_videos(film: Film, dest: Path) -> bool:
     return True
 
 
+def host_player(film: Film, dest: Path) -> bool:
+    """Publish the player with current evidence and the matching cached audio."""
+    src = audio_dir(film)
+    if not all((src / name).is_file() for name in AUDIO_OUTPUTS):
+        return False
+    dest.mkdir(parents=True, exist_ok=True)
+    _player_builder()(film, dest, src / "timeline.json")
+    _place(src / "audio.mp3", dest / "audio.mp3")
+    return True
+
+
+@lru_cache(maxsize=1)
+def _player_builder():
+    source = THEME_FILM / "build.py"
+    spec = importlib.util.spec_from_file_location("tbook_film_builder", source)
+    if spec is None or spec.loader is None:
+        raise FilmError(f"cannot load {paths.rel(source)}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.build_player
+
+
 def build(site, book, out_dir: Path, *, videos: bool = True) -> dict[str, str]:
     """Publish the book's films page, posters and videos into ``out_dir`` (``_site/<slug>/films/``).
 
@@ -1576,9 +1599,7 @@ def build(site, book, out_dir: Path, *, videos: bool = True) -> dict[str, str]:
             (out_dir / film.id).mkdir(parents=True, exist_ok=True)
             shutil.copyfile(film.poster, out_dir / film.id / POSTER)
         if site.film_release_only:
-            src = player_dir(film)
-            if (src / "player.html").is_file() and (src / "audio.mp3").is_file():
-                shutil.copytree(src, out_dir / film.id, dirs_exist_ok=True)
+            if film.meta is not None and host_player(film, out_dir / film.id):
                 built.add(film.id)
         elif film.meta is not None and host_videos(film, out_dir / film.id):
             built.add(film.id)
@@ -1669,7 +1690,7 @@ def _npm_packages() -> dict[str, list[str]]:
 
 
 def video_unit(site: config.Site, film: Film) -> buildcache.Unit:
-    """The build unit of a film's videos (target ``films``, outputs ``build/films/<slug>/<name>/``).
+    """The build unit for the audio on a live site, or the film's rendered videos.
 
     Its key covers what the videos depend on: the film's files (not ``out/``, the committed poster or its
     README; film.json is one, so listing another output renders again), ``theme/film/`` (not the films page
@@ -1685,6 +1706,11 @@ def video_unit(site: config.Site, film: Film) -> buildcache.Unit:
     ``scripts`` lists are inputs too; a film without solid shots does not depend on three.js.
     """
     where = paths.rel(film.dir)
+    if site.film_release_only:
+        inputs = (buildcache.Inputs()
+                  .files(*(paths.ROOT / source for source in film_inputs.audio_files(where)))
+                  .text("kokoro", KOKORO_RELEASE))
+        return buildcache.Unit("films", f"{film.book.slug}/{film.id}", inputs, [audio_dir(film)])
     inputs = buildcache.Inputs()
     for source, exclude in film_inputs.video_files(where, theme=paths.rel(THEME_FILM),
             tokens=paths.rel(paths.GENERATED / "tokens.mjs"), implementation=paths.rel(paths.TOOLS / "tbook" / "film.py")):
@@ -1697,15 +1723,14 @@ def video_unit(site: config.Site, film: Film) -> buildcache.Unit:
     for source, exclude in film_inputs.extra_files([paths.rel(p) for p in scripts], film.solid,
             core=paths.rel(SOLID_CORE), vendor=paths.rel(SOLID_VENDOR)):
         inputs.files(paths.ROOT / source, exclude=exclude)
-    dest = film.build_dir
-    if site.film_release_only:
-        inputs.text("playback", "canvas-audio").files(THEME_FILM / "site/player.html")
-        dest = player_dir(film)
-    return buildcache.Unit("films", f"{film.book.slug}/{film.id}", inputs, [dest])
+    return buildcache.Unit("films", f"{film.book.slug}/{film.id}", inputs, [film.build_dir])
 
 
-def player_dir(film: Film) -> Path:
-    return paths.BUILD / "film-players" / film.book.slug / film.id
+AUDIO_OUTPUTS = ("audio.mp3", "timeline.json")
+
+
+def audio_dir(film: Film) -> Path:
+    return paths.BUILD / "film-audio" / film.book.slug / film.id
 
 
 def release_name(film: Film, key: str) -> str:
@@ -1780,28 +1805,52 @@ def toolchain_missing(*, canvas: bool = False) -> list[str]:
     absent = [f for f in KOKORO_FILES if not (model_dir() / f).is_file()]
     if absent:
         missing.append(f"the Kokoro model ({', '.join(absent)} in {model_dir()}; theme/film/setup.sh)")
-    fonts = [pkg for pkg, _, _ in FONT_PLAN if font_package(pkg) is None]
-    if fonts:
-        missing.append(f"the fonts @fontsource/{{{','.join(fonts)}}} (npm ci, or theme/film/setup.sh)")
+    if not canvas:
+        fonts = [pkg for pkg, _, _ in FONT_PLAN if font_package(pkg) is None]
+        if fonts:
+            missing.append(f"the fonts @fontsource/{{{','.join(fonts)}}} (npm ci, or theme/film/setup.sh)")
     return missing
 
 
-def render_videos(film: Film, dest: Path, *, canvas: bool = False) -> None:
+def render_audio(film: Film, dest: Path) -> None:
+    """Render the audio and timeline together in an isolated directory."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".audio-", dir=dest.parent) as scratch:
+        work = Path(scratch) / "work"
+        _run_film(film, ["audio"], output=work)
+        missing = [name for name in AUDIO_OUTPUTS if not (work / name).is_file()]
+        if missing:
+            raise FilmError(f"{film.book.slug}/{film.id}: audio build did not write {', '.join(missing)}")
+        result = Path(scratch) / "result"
+        result.mkdir()
+        for name in AUDIO_OUTPUTS:
+            (work / name).rename(result / name)
+        shutil.rmtree(dest, ignore_errors=True)
+        result.rename(dest)
+
+
+def _run_film(film: Film, steps: list[str], *, output: Path | None = None) -> None:
+    env = dict(os.environ, FILM_STRICT="1", PYTHON=film_python())
+    env.pop("FILM_OUTPUTS", None)
+    env.pop("FILM_OUT", None)
+    if output is not None:
+        env["FILM_OUT"] = str(output)
+    if ffmpeg := ffmpeg_path():
+        env["FFMPEG"] = ffmpeg
+    r = subprocess.run([str(THEME_FILM / "film.sh"), str(film.dir), *steps], cwd=paths.ROOT, env=env)
+    if r.returncode != 0:
+        raise FilmError(f"{film.book.slug}/{film.id}: theme/film/film.sh {steps[0]} exited with {r.returncode} (see above)")
+
+
+def render_videos(film: Film, dest: Path) -> None:
     """Render the film with ``theme/film/film.sh <dir> all <output key>…`` (``FILM_STRICT=1``: narrated timing
     only) in its ``out/`` and copy the videos into ``dest``. The keys are the outputs film.json lists
     (:meth:`Film.videos`), passed explicitly; the pipeline encodes only what they need (:func:`render_plan`:
     no 1080p master without a 1080p video, no music-only mix without a music-only video). Writes no
     committed file: the cover goes to ``out/``, the committed ``poster.jpg`` is only written by the
     ``poster`` step, by hand."""
-    env = dict(os.environ, FILM_STRICT="1", PYTHON=film_python())
-    env.pop("FILM_OUTPUTS", None)
-    if ffmpeg_path():
-        env["FFMPEG"] = ffmpeg_path()
-    steps = ["player"] if canvas else ["all", *film.videos()]
-    r = subprocess.run([str(THEME_FILM / "film.sh"), str(film.dir), *steps], cwd=paths.ROOT, env=env)
-    if r.returncode != 0:
-        raise FilmError(f"{film.book.slug}/{film.id}: theme/film/film.sh {steps[0]} exited with {r.returncode} (see above)")
-    names = ["audio.mp3", "player.html"] if canvas else list(film.videos().values())
+    _run_film(film, ["all", *film.videos()])
+    names = list(film.videos().values())
     missing = [n for n in names if not (film.out / n).is_file()]
     if missing:
         raise FilmError(f"{film.book.slug}/{film.id}: the render did not write out/{', out/'.join(missing)}")
@@ -1811,12 +1860,6 @@ def render_videos(film: Film, dest: Path, *, canvas: bool = False) -> None:
     tmp.mkdir(parents=True)
     for n in names:
         shutil.copy2(film.out / n, tmp / n)
-    if canvas:
-        shutil.copytree(film.out / "fonts", tmp / "fonts")
-        if film.solid:
-            shutil.copytree(film.out / "solid", tmp / "solid")
-        if (film.out / "chapters.vtt").is_file():
-            shutil.copy2(film.out / "chapters.vtt", tmp / "chapters.vtt")
     shutil.rmtree(dest, ignore_errors=True)
     tmp.rename(dest)
     try:
@@ -1882,8 +1925,8 @@ def build_videos(site: config.Site, book: config.Book, *, mode: str | None = Non
                 raise _NotRendered(why)
             print(f"  film {label}: rendering (key {unit.key[:12]})", flush=True)
             if site.film_release_only:
-                render_videos(film, unit.outputs[0], canvas=True)
-                expected = ("audio.mp3", "player.html")
+                render_audio(film, unit.outputs[0])
+                expected = AUDIO_OUTPUTS
             else:
                 render_videos(film, unit.outputs[0])
                 expected = film.videos().values()

@@ -712,6 +712,21 @@ class VideoUnitTest(unittest.TestCase):
             # Without film_release_only the build renders the MP4 itself: one unit, as before.
             self.assertEqual([u.key for u in film.units(plain, self.sb.book)], [mp4.key])
 
+    def test_live_audio_key_tracks_the_script_and_ignores_visual_evidence(self):
+        site = dataclasses.replace(self.sb.site, film_release_only=True)
+        lock = fake_lock()
+        with mock.patch.object(film, "_lock", return_value=lock):
+            original = self.sb.key(site)
+            lock.commit = "b" * 40
+            lock.declarations[GID3]["statement_id"] = "sha256:revised"
+            (self.sb.dir / "scenes.js").write_text("// scene changed\n", encoding="utf-8")
+            self.assertEqual(self.sb.key(site), original)
+            script_path = self.sb.dir / "script.json"
+            script = json.loads(script_path.read_text(encoding="utf-8"))
+            script["music"] = {**script.get("music", {}), "bpm": 85}
+            script_path.write_text(json.dumps(script), encoding="utf-8")
+            self.assertNotEqual(self.sb.key(site), original)
+
     def test_unrelated_changes_keep_the_key(self):
         key = self.sb.key()
         (self.sb.book.dir / "zh" / "ch01.md").write_text("# 第一章\n\n新的一段。\n", encoding="utf-8")
@@ -737,14 +752,18 @@ class VideoUnitTest(unittest.TestCase):
         (self.sb.dir / "data" / "extra.json").write_text("[1]", encoding="utf-8")
         key3 = self.sb.key()
         self.assertNotEqual(key3, key2)
-        # the lock: the HUD draws the pinned commit and the cited declarations' statement digests
+        # Rendered evidence follows the cited declaration, independent of its source URL.
         moved = fake_lock()
         moved.commit = "c" * 40
         with mock.patch.object(film, "_lock", return_value=moved):
             key4 = self.sb.key()
             moved.commit = "b" * 40
+            moved.declarations[GID3]["line"] += 5
+            moved.declarations[GIDDEF]["statement_id"] = "unrelated"
+            self.assertEqual(self.sb.key(), key4)
+            moved.declarations[GID3]["statement_id"] = "cited"
             self.assertNotEqual(self.sb.key(), key4)
-        self.assertNotEqual(key4, key3)
+        self.assertEqual(key4, key3)
         # the book's title is drawn on the end card
         toml = self.sb.book.dir / "book.toml"
         toml.write_text(toml.read_text(encoding="utf-8").replace("Test Book", "Other Book"), encoding="utf-8")
@@ -785,7 +804,7 @@ class BuildVideosTest(unittest.TestCase):
                 (dest / name).write_bytes(f"{key} #{len(self.renders)}".encode())
 
         for patch in (mock.patch.object(film, "render_videos", side_effect=fake_render),
-                      mock.patch.object(film, "toolchain_missing", side_effect=lambda: list(self.missing))):
+                      mock.patch.object(film, "toolchain_missing", side_effect=lambda **_: list(self.missing))):
             patch.start()
             self.addCleanup(patch.stop)
         self.out_dir = self.sb.film().build_dir
@@ -934,6 +953,53 @@ class BuildVideosTest(unittest.TestCase):
         self.assertEqual(reg["videos"], {"narrated_720p": f"{f.id}/{f.output('narrated_720p')}",
                                          "cover": f"{f.id}/{f.output('cover')}"})
         self.assertFalse({"release_tag", "published_tag"} & set(reg))
+
+    def test_pin_change_republishes_player_links_and_restores_the_same_audio(self):
+        from ci import films as ci_films
+
+        site_config = dataclasses.replace(self.sb.site, film_release_only=True)
+        item = self.sb.film()
+        lock = fake_lock()
+        out = self.sb.root / "site" / "films"
+        package = self.sb.root / "node_modules" / "media-chrome"
+        (package / "dist/iife").mkdir(parents=True)
+        (package / "dist/iife/index.js").write_text("", encoding="utf-8")
+        (package / "LICENSE").write_text("", encoding="utf-8")
+
+        def fake_audio(f, dest):
+            timing = film.provisional_timeline(f.script)
+            del timing["provisional"]
+            dest.mkdir(parents=True)
+            (dest / "audio.mp3").write_bytes(b"audio")
+            (dest / "timeline.json").write_text(json.dumps(timing), encoding="utf-8")
+
+        film._player_builder.cache_clear()
+        self.addCleanup(film._player_builder.cache_clear)
+        with mock.patch.object(film, "_lock", return_value=lock), \
+                mock.patch.object(film, "render_audio", side_effect=fake_audio) as audio, \
+                mock.patch.object(film, "font_package", return_value=package), \
+                mock.patch.object(film, "js_syntax_errors", return_value={}), \
+                mock.patch.object(film, "_release_urls", return_value={}), \
+                mock.patch.object(film, "host_player", wraps=film.host_player) as host, \
+                redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            self.assertEqual(ci_films.build_one(site_config, item, verify_player=True), "built")
+            self.assertEqual(film.build(site_config, self.sb.book, out), {item.id: "cached"})
+            self.assertIn(f'href="{lock.source_url(GID3)}"', (out / item.id / "player.html").read_text())
+            first_key = self.sb.key(site_config)
+            lock.commit = "b" * 40
+            lock.declarations[GID3]["line"] = 31
+            lock.declarations[GID3]["statement_id"] = "sha256:new"
+            self.assertEqual(film.build(site_config, self.sb.book, out), {item.id: "cached"})
+        self.assertEqual(self.sb.key(site_config), first_key)
+        audio.assert_called_once()
+        self.assertEqual(host.call_count, 3)
+        html = (out / item.id / "player.html").read_text(encoding="utf-8")
+        self.assertIn(f'href="{lock.source_url(GID3)}"', html)
+        self.assertIn(f'href="https://github.com/{lock.repo}/commit/{lock.commit}"', html)
+        self.assertEqual((out / item.id / "audio.mp3").read_bytes(), b"audio")
+        self.assertFalse((out / item.id / "timeline.json").exists())
+        registry = json.loads((out / "films.json").read_text(encoding="utf-8"))
+        self.assertEqual(registry["trureturing"]["commit"], lock.commit)
 
     def test_publish_hosts_and_links_the_listed_optional_videos(self):
         shutil.rmtree(self.sb.dir)
@@ -1304,14 +1370,9 @@ class PipelineTest(unittest.TestCase):
     def setUpClass(cls):
         import importlib.util
 
-        # theme/film/build.py imports its sibling common.py; load it under a private name.
-        sys.path.insert(0, str(THEME_FILM))
-        try:
-            spec = importlib.util.spec_from_file_location("tbook_test_film_build", THEME_FILM / "build.py")
-            cls.build = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(cls.build)
-        finally:
-            sys.path.remove(str(THEME_FILM))
+        spec = importlib.util.spec_from_file_location("tbook_test_film_build", THEME_FILM / "build.py")
+        cls.build = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.build)
 
     def test_tokens_from_generated_mjs(self):
         tok = self.build.film_tokens()
@@ -1359,7 +1420,8 @@ class PipelineTest(unittest.TestCase):
                 self.assertIn(["Noto Sans SC", 700], data["fonts"])
                 self.assertTrue(any((d / "out" / "fonts" / "noto-sans-sc").iterdir()))
             with self.assertRaises(SystemExit):  # --strict refuses provisional timing
-                with redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO()):
+                with mock.patch.object(film, "_lock", return_value=fake_lock()), \
+                        redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO()):
                     self.build.build(d, strict=True)
         finally:
             shutil.rmtree(tmp)
@@ -1597,9 +1659,8 @@ class PhraseTest(unittest.TestCase):
         with mock.patch.object(film, "_lock", return_value=fake_lock()), redirect_stdout(io.StringIO()), \
                 redirect_stderr(err):
             build.build(d)  # a warning only
-            with self.assertRaises(SystemExit):
+            with self.assertRaisesRegex(film.FilmError, "timing phrase"):
                 build.build(d, strict=True)
-        self.assertIn("timing phrase(s) of scenes.js are not in script.json (FILM_STRICT=1)", err.getvalue())
         # the timeline step reports it too, and fails under FILM_STRICT=1
         import subprocess
 

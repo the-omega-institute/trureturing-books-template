@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import sys
 
-from common import fail, film_dir_arg, load, plan
+from common import fail, film_dir_arg, load, out_dir, plan
 
 SR = 48000
 
@@ -28,7 +28,7 @@ def main(argv: list[str]) -> int:
         fail(f"{exc.name} is not installed; run theme/film/setup.sh")
     film_dir = film_dir_arg([a for a in argv if not a.startswith("--")])
     music_only = plan(load(film_dir))["music"]
-    out = film_dir / "out"
+    out = out_dir(film_dir)
     if not (out / "music_bed.wav").is_file():
         fail("out/music_bed.wav is missing; run the music step first")
     bed, sr = sf.read(str(out / "music_bed.wav"), dtype="float64")

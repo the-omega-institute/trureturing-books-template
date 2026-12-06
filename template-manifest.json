@@ -1,14 +1,14 @@
 {
   "schema": "trureturing-books.template-manifest.v1",
   "template": "trureturing-books-template",
-  "version": "1.38.10",
+  "version": "1.38.11",
   "files": {
     ".chrono-harness/.gitignore": {
       "sha256": "dd4c1cc5a0ee9c56d696e84976634b38a9a50383af3dfad575d544bc5071ff24",
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "ede9241b63b5d2419338fb413620ec640c95dd690822c24b95bc4015b3bd26d7",
+      "sha256": "1b873afc8471adadd7376c0720a6563e6cabbb079d0cad5a8d4895257cd7bbad",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -264,7 +264,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
-      "sha256": "d68fba926252230b8074c6d892fe293fbff01bbb6de7a457cfe1df63ff232bc6",
+      "sha256": "8ab4eee3362445e8198261fd477b9a6e4ad627ab07dbcc7eb73b1269c8efb0d4",
       "mode": "100644"
     },
     ".chrono-harness/verification/markup.rs": {
@@ -464,7 +464,7 @@
       "mode": "100644"
     },
     "docs/ARCHITECTURE.md": {
-      "sha256": "2069a9e6d929fc83ca4a5793ba37ac1b388e57807ed23019df4ff9d34cf86c16",
+      "sha256": "b38f22acd2d9a5082c95e5e0071ac6be1990437cfa6bdd8bd0dd4ecf346de2b5",
       "mode": "100644"
     },
     "docs/AUTHORING.md": {
@@ -472,7 +472,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "2440109dff1ab4cb20118487058f2f6e9c523bf2f14e2c8bde1e08b0b64f3185",
+      "sha256": "865b27d1e896cc3b53b8ef973656ca76df6d5a3156cd96ca0b588194eb146b0f",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -488,7 +488,7 @@
       "mode": "100644"
     },
     "docs/PUBLISHING.md": {
-      "sha256": "4a9437935e82550668c26df872883911a2571d81b31494c0a198c99ee469a5e8",
+      "sha256": "8bbcef2fdde9fc931f6e8e1c775b49455d598f582de058616a53505830ae04c1",
       "mode": "100644"
     },
     "docs/SOURCE-ONLY.md": {
@@ -532,7 +532,7 @@
       "mode": "100644"
     },
     "skills/book-film/SKILL.md": {
-      "sha256": "3807f073ce7e79c68beab7facc29109c62b34c02711ae3e85cdb0021d0a02188",
+      "sha256": "ebd0754a751b9ea8c456e6e17886976ce875e698ed3e9305c4edd53c443ce34b",
       "mode": "100644"
     },
     "skills/book-new/SKILL.md": {
@@ -616,7 +616,7 @@
       "mode": "100644"
     },
     "templates/film/README.md": {
-      "sha256": "0ae6e4c769dba7431e47b88a639d56d40ad605318ed7c2848bf0ceb9a2249fff",
+      "sha256": "9e0bb5bc2bb8bc8c0957f7aba87847d92b6da44e398a0cc5366b816bd20bc2c9",
       "mode": "100644"
     },
     "templates/film/film.json": {
@@ -672,11 +672,11 @@
       "mode": "100644"
     },
     "theme/film/build.py": {
-      "sha256": "5223816fb8f17740970482f0d0cd0d8a094a6fc7b1672e3d9b0a3ec49a43fd6b",
+      "sha256": "4c496bb536465f3ab0fc2328c832067183e7c1fcebf47324516071c2954e0acb",
       "mode": "100644"
     },
     "theme/film/common.py": {
-      "sha256": "f1a2f2558aed9ca07f9c7fa5d81c829126e8fa2119aad98511bd2958d312581a",
+      "sha256": "7291570a90aa6bf4b56e063fbc59ffc2c583dfc1867ae420e90b47ae2fabaf76",
       "mode": "100644"
     },
     "theme/film/engine.js": {
@@ -684,7 +684,7 @@
       "mode": "100644"
     },
     "theme/film/film.sh": {
-      "sha256": "7a25cfc7caba0f0ae32eb8b75e305442b59cbe64ca0f1ac7453a5b85697c4d24",
+      "sha256": "b45129b4c0459f11507067fe2a63a4033dabb05b02497b9ea4793b68f72c8742",
       "mode": "100755"
     },
     "theme/film/lib.js": {
@@ -692,7 +692,7 @@
       "mode": "100644"
     },
     "theme/film/mix.py": {
-      "sha256": "0a327fcd713f97a9f6293cf3f3865b87f1e76f46350265c2e23c07ccc310a35c",
+      "sha256": "684c41e3c656f4b34a6c28c5ecd249e9ad0fd483b19b2f5214f1c1f60afbda19",
       "mode": "100644"
     },
     "theme/film/music.py": {
@@ -740,7 +740,7 @@
       "mode": "100644"
     },
     "theme/film/site/player.css": {
-      "sha256": "3bb5992919fdd664824b3674b195c345da74fa2c12a896e408ce7e84c817ff2d",
+      "sha256": "e3f8ba9e083a25f2d6cd723e53e6c0de6ed0b70815812b55d29f02f71391dcd4",
       "mode": "100644"
     },
     "theme/film/site/player.html": {
@@ -972,7 +972,7 @@
       "mode": "100644"
     },
     "tools/ci/films.py": {
-      "sha256": "4e9c31d7d9a75694f48ca2f8ecbdd508a06ad23df19c0f39e483304f0e0b874d",
+      "sha256": "4809f8463eb75aa3daa438c44742b47130868526460a754d2b4a9d09f0657d29",
       "mode": "100644"
     },
     "tools/ci/harness_accept.py": {
@@ -996,7 +996,7 @@
       "mode": "100644"
     },
     "tools/ci/plan.py": {
-      "sha256": "150bc8d315c14cc02bdfcf894eff894fb04552a403655b5911333e1f9b3600ee",
+      "sha256": "f5e4b5f9c98d2352d06bc6f93541ecbe09e009ce767dacc8af8297a04324b8ba",
       "mode": "100644"
     },
     "tools/ci/pr_conventions.py": {
@@ -1224,11 +1224,11 @@
       "mode": "100644"
     },
     "tools/tbook/film.py": {
-      "sha256": "b1ac38a4bd24a2701f7147f68658b1e38dc55ed5c4cdb664a346e27ecee8b1c3",
+      "sha256": "52487846bf57a3cec44161fa7b801b70ebafbd568cc016b37806f66975cb74fc",
       "mode": "100644"
     },
     "tools/tbook/film_inputs.py": {
-      "sha256": "8081a8c466e3982660232d3bf0c5c3d252ce75059cf9d5617be85422a1947eb0",
+      "sha256": "6f8b9e4c1bb11742b26035818d38a715001420ee14da91f9ee7f0a7bceaa8c54",
       "mode": "100644"
     },
     "tools/tbook/github.py": {
@@ -1396,7 +1396,7 @@
       "mode": "100644"
     },
     "tools/tests/test_ci_performance.py": {
-      "sha256": "aa8a213b27ff98cce6efd8f5074853b79c70cc56ce7e6097d682df082a70a6a2",
+      "sha256": "7dcadf084f1547c9104b939dbf0b28488b4b0ff20ca4ec479535f8d220219586",
       "mode": "100644"
     },
     "tools/tests/test_ci_stills.py": {
@@ -1456,7 +1456,7 @@
       "mode": "100644"
     },
     "tools/tests/test_film.py": {
-      "sha256": "3c6631a4a2177b7aac6c248f72e25526cf372ee0ae7506f77e2e533851c8ef9b",
+      "sha256": "733df1bf66968828d8b093ec3fc6f8d02a68259cd737df5d74e459c2e4338d48",
       "mode": "100644"
     },
     "tools/tests/test_film_solid.py": {
@@ -1536,7 +1536,7 @@
       "mode": "100644"
     },
     "tools/tests/test_pin_sources.py": {
-      "sha256": "cd3fbb91e3b95add8cd17d4185d24feb674cb36699054184302a4bc87e07f88c",
+      "sha256": "ff83385e5a23a437bb8b9142a256e0323443546db57aec67df39a04f716b9381",
       "mode": "100644"
     },
     "tools/tests/test_pr_conventions.py": {

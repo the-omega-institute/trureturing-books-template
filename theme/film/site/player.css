@@ -58,5 +58,14 @@ media-controller[mediahasplayed] #start { display: none; }
 #chapters .zh { opacity: .75; font-size: .92em; }
 #chapters button:hover, #chapters button:focus-visible { background: rgba(255, 255, 255, .08); outline: none; }
 #chapters li[aria-current] .time, #chapters li[aria-current] .en { color: var(--tr-sem-now); }
+#evidence {
+  position: absolute; top: .6em; right: .6em; z-index: 2;
+  max-width: min(25em, calc(100% - 1.2em)); max-height: 65%; overflow: auto; overflow-wrap: anywhere;
+  padding: .3em .6em; background: var(--tr-panel-solid); border: 1px solid var(--tr-panel-edge);
+  color: var(--tr-ink); font: .85rem/1.35 var(--tr-font-body);
+}
+#evidence summary { cursor: pointer; }
+#evidence a { color: var(--tr-cyan); }
+#evidence ul { margin: .35em 0; padding-inline-start: 1.3em; }
 @media (max-width: 480px) { media-volume-range { display: none; } }
 @media (max-width: 340px) { media-time-display { display: none; } }

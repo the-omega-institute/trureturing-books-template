@@ -40,6 +40,7 @@ theme/film/setup.sh                  # 每台机器一次：视频 venv（.cache
    - 长片（例如一本书一部、按部或卷分段）在每部或每卷的第一个场景写 `"chapter": {"en": "…", "zh": "…"}`（第一个场景必须开章）：播放器出现章节菜单，时间条按章分段，Release 的 MP4 带章节。规则见 README 的 script.json 一节。
 2. 写 `scenes.js`：每个场景 `SCENES.<id> = S => { … }`，用 `at(S, k, dur)` / `Q(S, k, '短语')` 与旁白对齐，用 `panel`、`chip`、`stamp`、`leanList`、`closingCard` 等绘制（见 README 的 scenes.js 一节）。
    - 实体镜头（见 README 的“实体镜头”）：`film.json` 加 `"solid": true`；场景里 `const sh = solid('key', { x, y, w, h, yaw, pitch, zoom })`，`sh.begin()` … `sh.surface/poly/glass/tube/line/arrow/ring/bead/fan(…)` … `sh.end(a)`，之后用 `sh.anchor(v)` 放二维标签（`hidden` 时变淡）。与可视化页面共用造型时，把造型写成 `viz/<id>/model.js`，页面在 `main.js` 前加载，`film.json` 写 `"scripts": ["viz/<id>/model.js"]`。每帧按 `S.u` 从头描述，不用时钟与随机数。
+   - 离线 MP4 的场景可用 `DATA.film.subject_commit` 显示真实制作版本。当前出版提交和源码链接由实时播放器和视频页提供。
    - 引用定理按完整 GID：`leanCite(gid)`；不要按 `short` 查（两条引用可能同短名）。`leanList` 与视频页显示的名字是 Lean 全名，命名空间会被读成别的模块时显示 GID。
    - `Q(S, k, '短语')` 的短语必须原样出现在第 k 句旁白里；`./tbook check` 与 `film.sh $F timeline` 会报出对不上的位置。
 3. 填 `film.json`：`title`/`title_zh`、`summary`/`summary_zh`、`publication_basis: "pinned"`（当前出版依据从锁文件解析；真实制作历史才另记 `subject_commit`）、`lean`（片中引用的 GID）、`outputs`（构建产出的文件：默认只有 `narrated_720p`——720p 旁白版，播放器播放它——与 `cover`；确实需要时再列出 `narrated`（1080p 旁白版）、`music_only`（1080p 纯配乐）、`music_only_720p`，列出 1080p 视频时 `resolution` 改为 `1920x1080@30`）。新 GID 后运行 `./tbook pin --refresh`（它收集视频引用的 GID）。
@@ -83,7 +84,7 @@ theme/film/setup.sh                  # 每台机器一次：视频 venv（.cache
 
 | 现象 | 处理 |
 | --- | --- |
-| `check` 警告 `subject_commit` 与所钉提交不同 | 复核片中陈述；若它记录真实制作历史则保留原值。当前出版用 `publication_basis: "pinned"`，构建自动随锁文件重新渲染 |
+| `check` 警告 `subject_commit` 与所钉提交不同 | 复核片中陈述；若它记录真实制作历史则保留原值。当前出版用 `publication_basis: "pinned"`，播放器跟随锁文件更新，MP4 按片中引用的证据与渲染输入生成 |
 | `check` 警告 `release_tag` / `published_tag` 不再使用 | 旧的逐片 Release 字段；删除即可，视频随站点构建 |
 | `check` 报 `outputs.narrated_720p is required` 或 `outputs.<键> is not an output` | `outputs` 必须列出 `narrated_720p` 与 `cover`，可选键只有 `narrated`、`music_only`、`music_only_720p`；文件名可取 `./tbook film new` 生成的默认名 |
 | 需要 1080p 或纯配乐版本 | 在 `outputs` 中列出 `narrated`、`music_only` 或 `music_only_720p`（1080p 时 `resolution` 改为 `1920x1080@30`）；视频重新渲染，站点只托管、链接所列文件。每分钟视频默认约 7 MB，列出全部输出时约 84 MB，注意 Pages 站点 1 GB 的上限 |
