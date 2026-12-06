@@ -35,6 +35,15 @@ def row(path, target="test:tbook"):
 
 
 class ProofRuntimeTests(unittest.TestCase):
+    def test_tbook_requires_the_documented_minimum_python_before_loading_the_cli(self):
+        import tbook
+        with patch.object(tbook.sys, "version_info", (3, 10, 19)):
+            with self.assertRaisesRegex(SystemExit, "requires Python 3.11 or newer"):
+                tbook.require_python()
+        for version in ((3, 11, 0), (3, 13, 1)):
+            with self.subTest(version=version), patch.object(tbook.sys, "version_info", version):
+                tbook.require_python()
+
     def test_apple_node_suite_verifies_only_the_browser_and_node_inputs(self):
         module = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/macos-book-runtime.py"))
         verify = module["verify_selected"]
@@ -374,9 +383,9 @@ git() {
                     if platform == "darwin":
                         command.assert_not_called()
                         native.assert_called_once()
-                        self.assertEqual(native.call_args.args[0][0], "python3")
-                        self.assertEqual(native.call_args.args[0][-6:], [".chrono-harness/verification/macos-runtime.py",
-                                                                         "book", "./tbook", "test", "--base", base])
+                        self.assertEqual(native.call_args.args[0], ["./tbook", "test", "--base", base])
+                        self.assertEqual(native.call_args.kwargs["env"]["TBOOK_NATIVE_BOOK_CHECK"], "1")
+                        self.assertNotIn("TBOOK_MACOS_RUNTIME_PREFIX", native.call_args.kwargs["env"])
                     elif delegated:
                         command.assert_not_called()
                         self.assertIn(f"{base}..{merge}", output.call_args.args[0])
@@ -769,6 +778,16 @@ class AcceptanceTests(unittest.TestCase):
 
 def inventory_observations():
     """Exercise the Python adapter for the decisions checked by the Verus proof."""
+    import tbook
+    for major, minor in ((2, 99), (3, 10), (3, 11), (3, 13), (4, 0)):
+        with patch.object(tbook.sys, "version_info", (major, minor)):
+            try:
+                tbook.require_python()
+            except SystemExit:
+                supported = False
+            else:
+                supported = True
+            print("python", f"{major}.{minor}", str(supported).lower())
     for required in (False, True):
         for extra_file in (False, True):
             for extra_row in (False, True):

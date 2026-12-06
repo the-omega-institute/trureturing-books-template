@@ -317,8 +317,8 @@
     {"path": "tools/node/viz-testkit.mjs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "tools/node/viz-thumbs.mjs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "tools/node/viz-validate.mjs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
-    {"path": "tools/tbook/__init__.py", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
-    {"path": "tools/tbook/__main__.py", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
+    {"path": "tools/tbook/__init__.py", "owner": "book-tools", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:filemap-inventory"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
+    {"path": "tools/tbook/__main__.py", "owner": "book-tools", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:filemap-inventory"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
     {"path": "tools/tbook/academic.py", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "tools/tbook/artifacts.py", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "tools/tbook/build.py", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
@@ -328,7 +328,7 @@
     {"path": "tools/tbook/config.py", "owner": "book-tools", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/publication_boundary.rs", "operation": "verify.publication-source"}]}},
     {"path": "tools/tbook/cover.py", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "tools/tbook/derived.py", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
-    {"path": "tools/tbook/doctor.py", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
+    {"path": "tools/tbook/doctor.py", "owner": "book-tools", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:filemap-inventory"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
     {"path": "tools/tbook/evidence.py", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "tools/tbook/figkit.py", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "tools/tbook/figure.py", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
@@ -1224,11 +1224,6 @@
       "to": "test:tbook"
     },
     {
-      "from": "tool:python3",
-      "kind": "test-execution",
-      "to": "test:tbook"
-    },
-    {
       "from": "environment:GITHUB_REPOSITORY",
       "kind": "test-execution",
       "to": "test:template-manifest"
@@ -1247,11 +1242,6 @@
       "from": "tool:mise",
       "kind": "test-execution",
       "to": "test:template-manifest"
-    },
-    {
-      "from": "tool:python3",
-      "kind": "test-execution",
-      "to": "test:template-manifest"
     }
   ],
   "configuration_edges": {
@@ -1260,6 +1250,8 @@
       {
         "config": ".chrono-harness/config-linux-x86_64.json",
         "edges": [
+          {"from": "tool:python3", "kind": "test-execution", "to": "test:tbook"},
+          {"from": "tool:python3", "kind": "test-execution", "to": "test:template-manifest"},
           {
             "from": "input:ubuntu-native-proof-runtime",
             "kind": "test-execution",
@@ -1981,14 +1973,9 @@
         "config": ".chrono-harness/config-macos-aarch64.json",
         "edges": [
           {"from": "environment:PW_CHROMIUM_PATH", "kind": "test-execution", "to": "test:tbook"},
-          {"from": "environment:PW_CHROMIUM_PATH", "kind": "test-execution", "to": "test:template-manifest"},
-          {"from": "input:macos-book-runtime", "kind": "test-execution", "to": "test:tbook"},
-          {"from": "input:macos-book-runtime", "kind": "test-execution", "to": "test:template-manifest"},
-          {"from": "input:macos-publication-runtime", "kind": "test-execution", "to": "test:tbook"},
           {"from": "input:macos-publication-runtime", "kind": "test-execution", "to": "test:copier-install"},
           {"from": "input:macos-publication-runtime", "kind": "test-execution", "to": "test:filemap-inventory"},
           {"from": "input:macos-publication-runtime", "kind": "test-execution", "to": "test:harness-projections"},
-          {"from": "input:macos-publication-runtime", "kind": "test-execution", "to": "test:template-manifest"},
           {
             "from": "file:template.toml",
             "kind": "runtime-input",
@@ -2305,27 +2292,12 @@
             "to": "test:tbook"
           },
           {
-            "from": "environment:PANDOC",
-            "kind": "test-execution",
-            "to": "test:template-manifest"
-          },
-          {
-            "from": "environment:PLAYWRIGHT_BROWSERS_PATH",
-            "kind": "test-execution",
-            "to": "test:template-manifest"
-          },
-          {
             "from": "environment:TBOOK_PYTHON",
             "kind": "test-execution",
             "to": "test:template-manifest"
           },
           {
             "from": "tool:bash",
-            "kind": "test-execution",
-            "to": "test:template-manifest"
-          },
-          {
-            "from": "tool:node",
             "kind": "test-execution",
             "to": "test:template-manifest"
           },

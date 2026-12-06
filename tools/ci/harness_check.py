@@ -10,6 +10,9 @@ import tempfile
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
+from tbook import require_python
+require_python()
+
 from ci import file_shards, plan, testing
 from tbook import template
 
@@ -243,10 +246,12 @@ def main():
         if sys.platform.startswith("linux"):
             fixed_book_command(ROOT, args.base, head, repo, command)
         elif sys.platform == "darwin":
-            role = {"inspect": "template-manifest", "test": "book", "node-suite": "node-suite"}[args.book_action]
-            subprocess.run(["python3", "-I", "-S", "-B", "-X", "pycache_prefix=/dev/null",
-                            ".chrono-harness/verification/macos-runtime.py", role, *command],
-                           cwd=ROOT, check=True)
+            # Ordinary book checks select Python through the same tbook launcher as authors.
+            # The native proof operations have their own registered replay entry.
+            env = dict(os.environ, TBOOK_NATIVE_BOOK_CHECK="1")
+            env.pop("TBOOK_MACOS_RUNTIME_PREFIX", None)
+            env.pop("TBOOK_MACOS_VERIFIED_WHEELS", None)
+            subprocess.run(command, cwd=ROOT, env=env, check=True)
         else:
             subprocess.run(command, cwd=ROOT, check=True)
         return
