@@ -100,7 +100,7 @@
         "id": "installed-registration",
         "location": ".chrono-harness/bin/chrono-judge-registration",
         "presence": "present",
-        "sha256": "82dd524b1458380344f3ad5300c2808439135413d4dfd5b6166125618452536f"
+        "sha256": "e4e0d41aad880978eaef639f5585d8c8943389733b271cf4058582baf311997c"
       },
       {
         "id": "installed-filemap",
@@ -142,7 +142,7 @@
         "id": "installed-inputs",
         "location": ".chrono-harness/bin/chrono-inputs",
         "presence": "present",
-        "sha256": "5d6c4a70d618b5b5615080398735c779b89db7add22b9e4fdd84d936b0c084da"
+        "sha256": "b714ee3aab20a44182bcef31115a4d3ca69488275d63962c76552055e9788b4d"
       },
       {
         "id": "installed-harness",
@@ -154,7 +154,7 @@
         "id": "installed-worktree",
         "location": ".chrono-harness/bin/chrono-worktree",
         "presence": "present",
-        "sha256": "0f04a8c043a481bdea991676fe9d3ea6fba281169f0924432c3b0261d9141b72"
+        "sha256": "482b68770ace675907d2c8aa3f97fc56b903835c30fb09204de20821b7521ca7"
       },
       {
         "id": "installed-ci",
@@ -1518,7 +1518,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "git version 2.56.1"
+      "expected_version": null
     },
     {
       "id": "mise",
@@ -1545,7 +1545,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-judge-registration 0.1.35"
+      "expected_version": "chrono-judge-registration 0.1.37"
     },
     {
       "id": "chrono-judge-mixed",
@@ -1609,7 +1609,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-worktree 0.1.25"
+      "expected_version": "chrono-worktree 0.1.26"
     },
     {
       "id": "chrono-ci",
@@ -1663,7 +1663,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-inputs 0.1.15"
+      "expected_version": "chrono-inputs 0.1.16"
     },
     {
       "id": "python3",

@@ -30,7 +30,7 @@ runs:
     - id: judge-projects
       uses: chrono-harness/chrono-harness-judge-projects@8ad483cff4f021813bfc7b1152a1d68acada4aae
     - id: judge-registration
-      uses: chrono-harness/chrono-harness-judge-registration@45229847d0a54820b39c86ac9276de55bf2d87d9
+      uses: chrono-harness/chrono-harness-judge-registration@24d27ffdc07aa885801d0b8244ed037f67a96165
     - id: judge-routes
       uses: chrono-harness/chrono-harness-judge-routes@27876a5fabef78037bc07ae7c6dd72d23b2cc76e
     - id: judge-workflow
@@ -40,7 +40,7 @@ runs:
     - id: test-git
       uses: chrono-harness/chrono-harness-test-git@6495eda35f54716677312bb216d23d3337afd615
     - id: worktree
-      uses: chrono-harness/chrono-harness-worktree@9a9819eed17aa16285e4c810a1d47c7832506621
+      uses: chrono-harness/chrono-harness-worktree@64b38b97d31e6389f8f4a6b81c957f7e7bb505e1
     - id: recipes
       shell: python
       env:
