@@ -186,6 +186,26 @@ class ProofRuntimeTests(unittest.TestCase):
                 runtime["verify"]("setup-proof", manifest)
 
 
+class XcodeRegistrationTests(unittest.TestCase):
+    def test_shipped_apple_inputs_follow_the_selected_xcode(self):
+        config = json.loads((check.ROOT / ".chrono-harness/config-macos-aarch64.json").read_text())
+        inputs = {entry["id"]: entry for entry in config["environment"]["inputs"]}
+        for name in ("clang", "ld"):
+            tool = inputs["apple-" + name]
+            self.assertIs(tool.get("xcrun_tool"), True, name)
+            self.assertEqual(tool["location"], name)
+
+        aliases = [entry for entry in inputs.values() if "sdk_alias" in entry]
+        self.assertTrue(aliases)
+        for entry in aliases:
+            alias = entry["sdk_alias"]
+            members = [entry["location"], alias["sdk_root"], alias["resolved"]]
+            members.extend(link["path"] for link in alias["links"])
+            for member in members:
+                with self.subTest(input=entry["id"], member=member):
+                    self.assertFalse(Path(member).is_absolute(), "the selected SDK supplies the installation root")
+
+
 class FilemapTests(unittest.TestCase):
     def test_fixed_book_suite_selects_the_recorded_image_and_both_git_identities(self):
         with tempfile.TemporaryDirectory() as directory:
