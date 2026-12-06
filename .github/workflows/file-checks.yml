@@ -89,7 +89,7 @@ jobs:
         with:
           browsers: ${{ matrix.browser && 'true' || 'false' }}
           fonts: 'false'
-          mdbook: 'false'
+          mdbook: ${{ matrix.mdbook && 'true' || 'false' }}
       - name: Execute assigned book tests
         env:
           PYTHONPATH: tools

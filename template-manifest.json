@@ -416,7 +416,7 @@
       "mode": "100644"
     },
     ".github/workflows/file-checks.yml": {
-      "sha256": "66afbefc082e8ce9bdb3844aafb6d85651802b53b51e078777f0c7e0898c83bf",
+      "sha256": "e81c92b1e1baf570a2a528e4b3fea0d29586080a5d42234f66713f121d09990d",
       "mode": "100644"
     },
     ".github/workflows/issue-roadmap.yml": {
@@ -488,7 +488,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "00f0123ede96b9021c55d541bbd3fd0ac94507f85eefd1dbaa25f86f0da7a0ca",
+      "sha256": "7220e281ca99100b3ca86f662463c627747e2ee05bd8752c1b7bc93e144f7f13",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -984,7 +984,7 @@
       "mode": "100644"
     },
     "tools/ci/file_shards.py": {
-      "sha256": "c010f589588d941166f69564c2190b54ea7a4300dcf32742b84bdf6496237a16",
+      "sha256": "179b6582eb24284069e0c7a5022fc261deb780673f00bd325f44e3087a2e170a",
       "mode": "100644"
     },
     "tools/ci/films.py": {
