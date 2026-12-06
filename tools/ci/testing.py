@@ -297,12 +297,6 @@ def local(args):
         if browser:
             subprocess.run(["./node_modules/.bin/playwright", "install", "--with-deps", "chromium"],
                            cwd=root, check=True)
-    prefix = os.environ.pop("TBOOK_MACOS_RUNTIME_PREFIX", None)
-    if sys.platform == "darwin" and prefix:
-        import runpy
-        runtime = runpy.run_path(str(root / ".chrono-harness/verification/macos-book-runtime.py"))
-        runtime["verify_selected"](Path(prefix), python_tests=selected["unit_tests"], browser_tests=bool(browser_tests),
-                                   node_tests=bool(suites))
     check_layer_manifests(root, selected["layer_manifests"])
     run_tests(selected["unit_tests"])
     run_tests(browser_tests, required=True)

@@ -249,8 +249,6 @@ def main():
             # Ordinary book checks select Python through the same tbook launcher as authors.
             # The native proof operations have their own registered replay entry.
             env = dict(os.environ, TBOOK_NATIVE_BOOK_CHECK="1")
-            env.pop("TBOOK_MACOS_RUNTIME_PREFIX", None)
-            env.pop("TBOOK_MACOS_VERIFIED_WHEELS", None)
             subprocess.run(command, cwd=ROOT, env=env, check=True)
         else:
             subprocess.run(command, cwd=ROOT, check=True)
