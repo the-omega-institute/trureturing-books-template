@@ -26,6 +26,7 @@ Adapted from trureturing-film films/*/build.py (Apache-2.0, the-omega-institute)
 from __future__ import annotations
 
 import bisect
+import importlib.util
 import json
 import os
 import re
@@ -34,12 +35,14 @@ import sys
 from pathlib import Path
 from typing import NoReturn
 
-if __name__ == "__main__":
-    from common import tfilm
-else:
-    from tbook import film as tfilm
-
 HERE = Path(__file__).resolve().parent
+common_spec = importlib.util.spec_from_file_location("tbook_film_common", HERE / "common.py")
+if common_spec is None or common_spec.loader is None:
+    raise ImportError(f"cannot load {HERE / 'common.py'}")
+common = importlib.util.module_from_spec(common_spec)
+common_spec.loader.exec_module(common)
+tfilm = common.tfilm
+
 TOKENS_MJS = HERE.parent / "generated" / "tokens.mjs"
 # (npm package under @fontsource, CSS family, weights): tools/tbook/film.py, which also checks the packages are
 # present before a build renders, and keys the build on their versions in package-lock.json.
@@ -193,17 +196,15 @@ def solid_assets(film, out: Path) -> dict | None:
 
 
 def build(film_dir: Path, *, strict: bool = False, player: bool = False) -> Path:
-    from common import load, out_dir, timeline
-
-    film = load(film_dir)
+    film = common.load(film_dir)
     issues = tfilm.check_film(film, tfilm._lock())
     for i in issues:
         print(i.format(), file=sys.stderr)
     if any(i.severity == "error" for i in issues):
         fail(f"{film.id}: fix the errors above first")
     phrase_check(film, strict=strict, quiet=True)  # check_film printed them as warnings
-    out = out_dir(film_dir)
-    tl, provisional = timeline(film, allow_provisional=not strict)
+    out = common.out_dir(film_dir)
+    tl, provisional = common.timeline(film, allow_provisional=not strict)
     return assemble(film, out, tl, provisional=provisional, strict=strict, player=player)
 
 
@@ -329,26 +330,22 @@ def write_chapters(film, tl: dict, out: Path) -> list[dict]:
 
 def chapters_only(film_dir: Path) -> None:
     """``build.py <film> --chapters``: only the chapter files, timed by the measured timeline (mux.sh runs it)."""
-    from common import load, out_dir, timeline
-
-    film = load(film_dir)
+    film = common.load(film_dir)
     if film.script is None:
         fail(f"{film.id}: script.json is unreadable")
-    tl, _ = timeline(film, allow_provisional=False)
-    marks = write_chapters(film, tl, out_dir(film_dir))
+    tl, _ = common.timeline(film, allow_provisional=False)
+    marks = write_chapters(film, tl, common.out_dir(film_dir))
     if marks:
         print(f"film: {len(marks)} chapter(s) → out/chapters.vtt, out/chapters.ffmeta")
 
 
 def write_provisional(film_dir: Path) -> Path:
     """out/timeline.provisional.json from script.json alone (preview timing before TTS)."""
-    from common import load, out_dir
-
-    film = load(film_dir)
+    film = common.load(film_dir)
     if film.script is None:
         fail(f"{film.id}: script.json is unreadable")
     tl = tfilm.provisional_timeline(film.script)
-    path = out_dir(film_dir) / "timeline.provisional.json"
+    path = common.out_dir(film_dir) / "timeline.provisional.json"
     path.write_text(json.dumps(tl, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"film: wrote {path} ({tfilm.format_duration(tl['duration'])} at {tfilm.WORDS_PER_SECOND} words/s)")
     for s in tl["scenes"]:
@@ -358,9 +355,7 @@ def write_provisional(film_dir: Path) -> Path:
 
 
 def main(argv: list[str]) -> int:
-    from common import film_dir_arg
-
-    film_dir = film_dir_arg([a for a in argv if not a.startswith("--")])
+    film_dir = common.film_dir_arg([a for a in argv if not a.startswith("--")])
     if "--timeline-only" in argv:
         write_provisional(film_dir)
         return 0

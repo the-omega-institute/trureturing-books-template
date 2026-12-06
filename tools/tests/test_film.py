@@ -1370,16 +1370,9 @@ class PipelineTest(unittest.TestCase):
     def setUpClass(cls):
         import importlib.util
 
-        # theme/film/build.py imports its sibling common.py; load it under a private name.
-        sys.path.insert(0, str(THEME_FILM))
-        try:
-            import common  # noqa: F401 - expose the script's sibling to its standalone entry points
-
-            spec = importlib.util.spec_from_file_location("tbook_test_film_build", THEME_FILM / "build.py")
-            cls.build = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(cls.build)
-        finally:
-            sys.path.remove(str(THEME_FILM))
+        spec = importlib.util.spec_from_file_location("tbook_test_film_build", THEME_FILM / "build.py")
+        cls.build = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.build)
 
     def test_tokens_from_generated_mjs(self):
         tok = self.build.film_tokens()

@@ -171,6 +171,15 @@ fn main() {
         ("tools/ci/run.py", include_bytes!("../../tools/ci/run.py").as_slice()),
         ("tools/tests/test_ci_transport.py", include_bytes!("../../tools/tests/test_ci_transport.py").as_slice()),
         ("tools/ci/plan.py", include_bytes!("../../tools/ci/plan.py").as_slice()),
+        ("theme/film/build.py", include_bytes!("../../theme/film/build.py").as_slice()),
+        ("theme/film/common.py", include_bytes!("../../theme/film/common.py").as_slice()),
+        ("theme/film/film.sh", include_bytes!("../../theme/film/film.sh").as_slice()),
+        ("theme/film/mix.py", include_bytes!("../../theme/film/mix.py").as_slice()),
+        ("tools/ci/films.py", include_bytes!("../../tools/ci/films.py").as_slice()),
+        ("tools/tbook/film.py", include_bytes!("../../tools/tbook/film.py").as_slice()),
+        ("tools/tbook/film_inputs.py", include_bytes!("../../tools/tbook/film_inputs.py").as_slice()),
+        ("tools/tests/test_film.py", include_bytes!("../../tools/tests/test_film.py").as_slice()),
+        ("tools/tests/test_pin_sources.py", include_bytes!("../../tools/tests/test_pin_sources.py").as_slice()),
         ("tools/tests/test_ci_performance.py", include_bytes!("../../tools/tests/test_ci_performance.py").as_slice()),
         ("tools/tbook/github.py", include_bytes!("../../tools/tbook/github.py").as_slice()),
         ("tools/tbook/lean.py", include_bytes!("../../tools/tbook/lean.py").as_slice()),
@@ -239,6 +248,8 @@ fn main() {
     assert_eq!(String::from_utf8(result.stdout).unwrap().lines().collect::<Vec<_>>(), expected);
     let impact = std::process::Command::new("python3")
         .args(["-B", "-m", "unittest", "test_ci_performance.AffectedPlanTest.test_collaboration_ownership_additions_do_not_select_publication_outputs",
+            "test_ci_performance.FilmLockImpactTest", "test_film.VideoUnitTest",
+            "test_pin_sources.PinSources.test_film_current_basis_does_not_rewrite_historical_provenance",
             "test_ci_performance.PostBuildSelectionTest", "test_ci_transport.BrowserShardTests", "test_file_shards", "test_ci_book_exports",
             "test_template.NoBooksTests.test_release_plan_skips_only_the_current_repository_layer_version",
             "test_verification.ExportRegressionWorkflowTests"])
