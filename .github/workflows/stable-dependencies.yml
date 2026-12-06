@@ -31,7 +31,7 @@ jobs:
         if: matrix.group == 'three'
         with:
           node-version: '22'
-      - uses: astral-sh/setup-uv@v8
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         if: matrix.group == 'harness-template'
       - name: Apply published releases
         env:

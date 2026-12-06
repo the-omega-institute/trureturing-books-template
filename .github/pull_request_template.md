@@ -1,21 +1,21 @@
-## 问题与结果
+## Problem and expected result
 
-<!-- 说明具体问题，以及合入后会出现的行为或内容变化。标题：type(scope): 摘要。 -->
+<!-- Describe the problem and what will change after merge. Use the title format type(scope): summary. -->
 
-## 改动范围
+## Scope
 
-<!-- 列出受影响的工具、书籍、章节、语言或媒体；注明托管文件的上游归属。 -->
+<!-- List the affected tools, books, chapters, languages or media. Identify the upstream owner of any managed files. -->
 
-## 关联事项
+## Related work
 
-<!-- 本仓库：Closes #123。跨仓库：Refs 完整 URL。没有 Issue 时说明原因。 -->
+<!-- Use Closes #123 for an issue in this repository or Refs with the full URL for work elsewhere. If there is no issue, explain why. -->
 
-## 验证
+## Verification
 
-<!-- 写实际命令和结果。先 ./tbook test --list，再运行所选测试；补充受影响的结构检查与构建。只改正文文字时写 ./tbook check 的结果，并注明所选测试由 CI 执行。 -->
+<!-- Report the commands you ran and their results. Preview the scope with ./tbook test --list, run the selected tests, and add any affected structure checks or builds. For chapter text-only changes, report ./tbook check results and record the selected tests left to CI. -->
 
-## 迁移与后续工作
+## Migration and follow-up
 
-<!-- 填写迁移方法、上下游同步状态或尚待完成的检查；没有时填写“无”。 -->
+<!-- Describe migration steps, upstream or downstream updates, and any pending checks. If none apply, write "None". -->
 
-书库贡献规范见仓库根目录的 `CONTRIBUTING.md`。[Chrono Harness 协作规范](https://github.com/chrono-harness/chrono-harness-instructions/blob/dev/docs/contributing.md)
+[Book contribution guidelines](../CONTRIBUTING.md) · [Chrono Harness contribution guidelines](https://github.com/chrono-harness/chrono-harness-instructions/blob/dev/docs/contributing.md)
