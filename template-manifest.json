@@ -996,7 +996,7 @@
       "mode": "100644"
     },
     "tools/ci/plan.py": {
-      "sha256": "bfc2655b512f9988ec994887a6b466f0bf19f51ef6fa171b5179f3ceb078066b",
+      "sha256": "7d95dc8637c58f86c5fedc6b976d490bd15b2486b6eed74873e191996c9ffd37",
       "mode": "100644"
     },
     "tools/ci/pr_conventions.py": {
@@ -1396,7 +1396,7 @@
       "mode": "100644"
     },
     "tools/tests/test_ci_performance.py": {
-      "sha256": "fc8efff5a3baeda9aeac522ef5df47e9a347ab17ac9dba7563d336e8cacc5d7b",
+      "sha256": "2aace1e909162eac301c7b44faa42bc70155ef54cc092c5a5231444534ebbe6e",
       "mode": "100644"
     },
     "tools/tests/test_ci_stills.py": {

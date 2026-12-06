@@ -481,6 +481,17 @@ class SourceAdmissionTests(unittest.TestCase):
         tree.json = lambda name: {"visualizations": [{"id": "renamed"}]}
         planner.check_source_admission(tree, [path])
 
+    def test_visualization_test_requires_a_real_card_or_an_import_from_its_suite(self):
+        directory = "books/one/viz/tests/"
+        test, helper, other = [directory + name for name in ("chart.test.mjs", "axes.mjs", "research.test.mjs")]
+        tree = self.tree(files=[helper, other], policy={"registered_visualizations": True}, contents={
+            "books/one/viz/visualizations.json": json.dumps({"visualizations": [{"id": "chart"}]}),
+            test: "import './axes.mjs';",
+        })
+        planner.check_source_admission(tree, [test, helper])
+        with self.assertRaisesRegex(ValueError, "no registered visualization suite"):
+            planner.check_source_admission(tree, [other])
+
     def test_cited_figure_and_imported_helper_are_admitted_and_orphan_programs_are_rejected(self):
         directory = "books/one/figures/"
         chart, helper, orphan = (directory + name for name in ("chart.py", "_axes.py", "verify_parallel.py"))

@@ -591,6 +591,17 @@ def host_path_matches(path, pattern):
     return path.match("/" + pattern)
 
 
+def registered_viz_tests(tree, slug):
+    if not hasattr(tree, "_registered_viz_tests"):
+        tree._registered_viz_tests = {}
+    if slug not in tree._registered_viz_tests:
+        prefix = f"books/{slug}/viz/tests/"
+        suites = [name for name in tree.files if name.startswith(prefix) and name.endswith(".test.mjs")
+                  and registry_entry(tree, slug, name[len(prefix):-len(".test.mjs")]) is not None]
+        tree._registered_viz_tests[slug] = imports(tree, *suites)
+    return tree._registered_viz_tests[slug]
+
+
 def check_source_admission(tree, changed):
     """Apply the host's publication boundary before selecting jobs or replaying coverage."""
     policy = tree.toml("site.toml").get("ci", {}).get("source_admission")
@@ -654,7 +665,10 @@ def check_source_admission(tree, changed):
                 problems.append(f"{name}: no published chapter cites a figure that uses this source")
         if registered_viz and name not in manifest_files:
             card = re.fullmatch(r"books/([^/]+)/viz/([^/]+)/.+", name)
-            if card and card[2] not in ("assets", "tests") and registry_entry(tree, card[1], card[2]) is None:
+            if card and card[2] == "tests" and name.endswith(".mjs"):
+                if name not in registered_viz_tests(tree, card[1]):
+                    problems.append(f"{name}: no registered visualization suite uses this test source")
+            elif card and card[2] not in ("assets", "tests") and registry_entry(tree, card[1], card[2]) is None:
                 problems.append(f"{name}: visualization {card[2]} is absent from the book's visualizations.json")
     if problems:
         raise ValueError("Publication source admission failed:\n" + "\n".join(problems))
