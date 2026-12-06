@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 45
     outputs:
       detection: ${{ steps.detect.outputs.detection }}
+      standalone: ${{ steps.detect.outputs.standalone }}
       unit_book: ${{ steps.detect.outputs.unit_book }}
       unit_publication: ${{ steps.detect.outputs.unit_publication }}
       unit_setup: ${{ steps.detect.outputs.unit_setup }}
@@ -202,12 +203,12 @@ jobs:
         shell: bash
         env:
           CHRONO_CHECK_SOURCE: ci
-          CHRONO_CI_DETECTION: ${{ needs.detect.outputs.detection }}
+          CHRONO_CI_DETECTION: ${{ needs.detect.outputs.standalone || needs.detect.outputs.detection }}
           CHRONO_CI_NEEDS: ${{ toJSON(needs) }}
           CHRONO_WORKFLOW_REVISION: ${{ github.workflow_sha }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          '.chrono-harness/bin/chrono-harness' 'check' '--collect'
+          '.chrono-harness/bin/chrono-harness' 'check' ${{ needs.detect.outputs.standalone == '' && '--collect' || '' }}
       - name: Preserve actual check evidence
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -235,6 +236,7 @@ jobs:
         shell: bash
         env:
           CHRONO_CHECK_SOURCE: ci
+          GH_TOKEN: ${{ github.token }}
           CHRONO_WORKFLOW_REVISION: ${{ github.workflow_sha }}
         run: |
           '.chrono-harness/bin/chrono-harness' 'check'
