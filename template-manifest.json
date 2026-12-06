@@ -1,7 +1,7 @@
 {
   "schema": "trureturing-books.template-manifest.v1",
   "template": "trureturing-books-template",
-  "version": "1.38.7",
+  "version": "1.38.8",
   "files": {
     ".chrono-harness/.gitignore": {
       "sha256": "dd4c1cc5a0ee9c56d696e84976634b38a9a50383af3dfad575d544bc5071ff24",
@@ -52,11 +52,11 @@
       "mode": "100644"
     },
     ".chrono-harness/judges-linux-x86_64.json": {
-      "sha256": "7483556926904d3af41fbf0405b1b285673ed6c31c93879a3e0f7235374904eb",
+      "sha256": "fdd5b04b75529b3639099fb0cc35ddab3de5f1b1e0e688036ab633353d182a32",
       "mode": "100644"
     },
     ".chrono-harness/judges-macos-aarch64.json": {
-      "sha256": "154671e6a7d933dd23dfe6ff842e204f589752562c7f2099a9e454b41c1365da",
+      "sha256": "f78b73008830057aa716ffddabfc9d6b31a66e97a4d00f35e5a645978b56a64c",
       "mode": "100644"
     },
     ".chrono-harness/pr-policy.json": {
@@ -472,7 +472,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "da6c57e7edb8975568a3147be5f8f76319507ba2fdef23306f0be844a7e3abc4",
+      "sha256": "7a7676bb287eb3e4662f5d040195fdd178a4f5da84043c420bf053525e0b1505",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
