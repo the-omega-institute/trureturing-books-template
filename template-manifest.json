@@ -8,11 +8,11 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "631aebbd973b2f77cea2b4b1ea9a58eb7baac31ec452289f4fbe3a59d4e4ee2e",
+      "sha256": "d6583a4200f7ef0beb83e25e822d5c33b113830e89e3eb2774e34f3d2ddd7098",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
-      "sha256": "7248fd09ce5b09be9b78aa879ff4d9203a81efdaec742160ff789ad521822a14",
+      "sha256": "c6189f03897c45641f0761532592e24578e80fe265cc96aca168a46a12f9b11d",
       "mode": "100644"
     },
     ".chrono-harness/check-template-host.sh": {
@@ -36,11 +36,11 @@
       "mode": "100644"
     },
     ".chrono-harness/config-linux-x86_64.json": {
-      "sha256": "297c43abaaed9bbb2bd5f9842ac1a2f3cea8058420b4a6be0de5ccb5abbc4399",
+      "sha256": "0f539ffd817d6e96702df53e240c2577758218522e3f9195b0dbf25d0a844f0d",
       "mode": "100644"
     },
     ".chrono-harness/config-macos-aarch64.json": {
-      "sha256": "5647a6c69c61d438432b7d3a026f2f1afe6b009c82122dae3cad7bc3b0fc3055",
+      "sha256": "3c564c053aeb8d349f596d8580b7f8bc032529de47d66e33ae693e5acf3f4046",
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
@@ -64,7 +64,7 @@
       "mode": "100644"
     },
     ".chrono-harness/projects.json": {
-      "sha256": "3d5ff134244d3207d459bf6bd75a97b2c9083549c5601b10fef177cf3df8cd5f",
+      "sha256": "d8d3881223b2bc28d774fe2eb7b362dd8a90d49bacdf9440132655f52fa0b042",
       "mode": "100644"
     },
     ".chrono-harness/rules.json": {

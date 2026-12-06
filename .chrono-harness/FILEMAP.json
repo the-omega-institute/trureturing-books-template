@@ -1012,16 +1012,6 @@
       "to": "operation:prepare.check.ci"
     },
     {
-      "from": "input:installed-mise",
-      "kind": "test-execution",
-      "to": "test:tbook"
-    },
-    {
-      "from": "input:installed-mise",
-      "kind": "test-execution",
-      "to": "test:template-manifest"
-    },
-    {
       "from": "tool:verus",
       "kind": "test-execution",
       "to": "test:setup-proof"
@@ -1222,7 +1212,7 @@
       "to": "test:tbook"
     },
     {
-      "from": "tool:mise",
+      "from": "tool:python3",
       "kind": "test-execution",
       "to": "test:tbook"
     },
@@ -1242,7 +1232,7 @@
       "to": "test:template-manifest"
     },
     {
-      "from": "tool:mise",
+      "from": "tool:python3",
       "kind": "test-execution",
       "to": "test:template-manifest"
     }
@@ -1253,8 +1243,6 @@
       {
         "config": ".chrono-harness/config-linux-x86_64.json",
         "edges": [
-          {"from": "tool:python3", "kind": "test-execution", "to": "test:tbook"},
-          {"from": "tool:python3", "kind": "test-execution", "to": "test:template-manifest"},
           {
             "from": "input:proof-python-runtime",
             "kind": "test-execution",

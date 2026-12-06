@@ -1507,8 +1507,6 @@
         "kind": "publication-test-tools",
         "inputs": [
           "tool:node",
-          "tool:mise",
-          "input:installed-mise",
           "tool:bash",
           "environment:TBOOK_PYTHON",
           "environment:PANDOC",
@@ -1516,7 +1514,8 @@
           "tool:git",
           "environment:GITHUB_REPOSITORY",
           "environment:PATH",
-          "environment:PW_CHROMIUM_PATH"
+          "environment:PW_CHROMIUM_PATH",
+          "tool:python3"
         ]
       },
       {
@@ -1526,11 +1525,10 @@
         "inputs": [
           "tool:bash",
           "environment:TBOOK_PYTHON",
-          "tool:mise",
-          "input:installed-mise",
           "tool:git",
           "environment:GITHUB_REPOSITORY",
-          "environment:PATH"
+          "environment:PATH",
+          "tool:python3"
         ]
       },
       {

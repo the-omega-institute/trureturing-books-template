@@ -890,8 +890,6 @@
         "kind": "fixed-book-command-launcher",
         "inputs": [
           "tool:git",
-          "tool:mise",
-          "input:installed-mise",
           "tool:python3",
           "environment:GITHUB_REPOSITORY",
           "environment:PATH",
@@ -904,8 +902,6 @@
         "kind": "fixed-book-command-launcher",
         "inputs": [
           "tool:git",
-          "tool:mise",
-          "input:installed-mise",
           "tool:python3",
           "environment:GITHUB_REPOSITORY",
           "environment:PATH",
