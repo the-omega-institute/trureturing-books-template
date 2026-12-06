@@ -585,6 +585,74 @@ def site_page_inputs(tree):
     return pages, script, remaining, books.get("hide", [])
 
 
+def host_path_matches(path, pattern):
+    if pattern.endswith("/**"):
+        return any(parent.match("/" + pattern[:-3]) for parent in path.parents)
+    return path.match("/" + pattern)
+
+
+def check_source_admission(tree, changed):
+    """Apply the host's publication boundary before selecting jobs or replaying coverage."""
+    policy = tree.toml("site.toml").get("ci", {}).get("source_admission")
+    if policy is None:
+        return
+    label = "site.toml [ci.source_admission]"
+    if not isinstance(policy, dict) or set(policy) - {"host_paths", "files_only_fragments", "registered_visualizations"}:
+        raise ValueError(f"{label}: unknown source admission option")
+    patterns = policy.get("host_paths")
+    if patterns is not None and (not isinstance(patterns, list) or
+            not all(isinstance(p, str) and p and not p.startswith("/") and ".." not in p.split("/") for p in patterns)):
+        raise ValueError(f"{label}.host_paths: expected a list of repository-relative paths or patterns")
+    registered_viz = policy.get("registered_visualizations", False)
+    if not isinstance(registered_viz, bool):
+        raise ValueError(f"{label}.registered_visualizations: expected a boolean")
+    files_only = policy.get("files_only_fragments", False)
+    if not isinstance(files_only, bool):
+        raise ValueError(f"{label}.files_only_fragments: expected a boolean")
+
+    # A changed contract or upstream inventory can reclassify existing paths.
+    policy_files = {"site.toml", template_metadata.TEMPLATE_TOML, template_metadata.MANIFEST_NAME}
+    scope = tree.files
+    if changed is not None and policy_files.isdisjoint(changed):
+        scope = tree.files.intersection(changed)
+    manifest_files = set()
+    registries = {".chrono-harness/FILEMAP.json", ".chrono-harness/projects.json"}
+    if patterns is not None or files_only and scope.intersection(registries):
+        manifest = template_metadata.Manifest.from_bytes(tree.read(template_metadata.MANIFEST_NAME).encode())
+        config = template_metadata.TemplateConfig.from_bytes(tree.read(template_metadata.TEMPLATE_TOML).encode())
+        manifest_files = {name for name in manifest.files if config.manages(name)}
+    # The base template also registers source fixtures owned by downstream Git trees.
+    # Accept a fixture as template-provided only when the installed registry bytes match.
+    root_registry = ".chrono-harness/FILEMAP.json"
+    if registered_viz and root_registry in manifest_files:
+        raw = tree.read(root_registry)
+        if hashlib.sha256(raw.encode()).hexdigest() == manifest.files[root_registry].sha256:
+            manifest_files.update(row["path"] for row in json.loads(raw)["files"])
+    problems = []
+    for name in sorted(scope):
+        path = PurePosixPath("/" + name)
+        if files_only and name in registries:
+            expected = manifest.files.get(name)
+            if expected is None or hashlib.sha256(tree.read(name).encode()).hexdigest() != expected.sha256:
+                problems.append(f"{name}: the files-only host requires the installed template's registration")
+        if files_only and path.parent == PurePosixPath("/.chrono-harness") and path.match("filemap.*.json"):
+            document = tree.json(name)
+            if not isinstance(document, dict):
+                raise ValueError(f"{name}: expected a FILEMAP fragment object")
+            for key in sorted(document.keys() - {"files"}):
+                problems.append(f"{name}: /{key} is outside this host's files-only FILEMAP policy")
+        if patterns is not None and name not in manifest_files:
+            # Match whole paths. A trailing /** also admits descendants at any depth.
+            if not any(host_path_matches(path, pattern) for pattern in patterns):
+                problems.append(f"{name}: outside the host publication paths in {label}")
+        if registered_viz and name not in manifest_files:
+            card = re.fullmatch(r"books/([^/]+)/viz/([^/]+)/.+", name)
+            if card and card[2] not in ("assets", "tests") and registry_entry(tree, card[1], card[2]) is None:
+                problems.append(f"{name}: visualization {card[2]} is absent from the book's visualizations.json")
+    if problems:
+        raise ValueError("Publication source admission failed:\n" + "\n".join(problems))
+
+
 def source_layer_manifests(current, previous, paths, repo, *, full):
     """Select the source manifests affected by their declared metadata or payload."""
     layers = {name for path in current.files if (name := template_metadata.layer_metadata_name(path))}
@@ -608,6 +676,7 @@ def source_layer_manifests(current, previous, paths, repo, *, full):
 
 def impact(current, previous, paths, *, full=False, template=False, repo=None):
     tool_browser_shards(current.toml("site.toml"))
+    check_source_admission(current, None if full else paths)
     template = template or (repo or "").lower() == template_metadata.DEFAULT_REPO
     now, old = inventory(current), inventory(previous) if previous else {}
     pages, hook, other_site, hide = site_page_inputs(current)

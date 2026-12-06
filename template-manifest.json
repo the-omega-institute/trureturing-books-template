@@ -472,7 +472,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "90453662aa075835db702537a3a01db2fdd73a97bac5a7c8cda3ee68645fe27e",
+      "sha256": "cc2d6e59d4e2022d9c81a851c89a02c6b60feb1f65c9f3baf378d67840147254",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -496,7 +496,7 @@
       "mode": "100644"
     },
     "docs/UPGRADING.md": {
-      "sha256": "1d81f79fddf38785a24784f1ebfe61d0548c3401f0005894466447cf81a98248",
+      "sha256": "71c965b4307f0812eee50d505fa77ce23e2d1bdea76782b59ded9301400003a9",
       "mode": "100644"
     },
     "docs/VERIFICATION.md": {
@@ -996,7 +996,7 @@
       "mode": "100644"
     },
     "tools/ci/plan.py": {
-      "sha256": "0e8e0224e09936a9c7bd316f02f28653c0a7ed8ad7b8ea8b357df9c6bfc059c4",
+      "sha256": "7e506d2085b6bbae1b01367d544e50373fbe75f82aabd1426976e2f7d40bb17d",
       "mode": "100644"
     },
     "tools/ci/pr_conventions.py": {
@@ -1404,7 +1404,7 @@
       "mode": "100644"
     },
     "tools/tests/test_ci_testing.py": {
-      "sha256": "f0acf9ec15c71e396e9a7929db3e513b67cce1d0e5ddb000a1f544be2b8f6071",
+      "sha256": "5e37afeb5eebc5cfacb526e50c270278273cdf8a2b5444a8a264946ce74588b2",
       "mode": "100644"
     },
     "tools/tests/test_ci_transport.py": {
