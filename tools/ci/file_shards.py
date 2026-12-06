@@ -173,7 +173,11 @@ def main():
         owned = supported(root, pair, os.environ["CHRONO_WORKFLOW_REVISION"])
         result = produce(root, pair, os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"]) if owned else None
         args.file.write_text(json.dumps(result), encoding="utf-8")
-        rows = [dict(shard=j["id"], browser=j["kind"] in ("browser_tests", "suites")) for j in result["jobs"]] if result else []
+        rows = [
+            dict(shard=job["id"], browser=job["kind"] in ("browser_tests", "suites"),
+                 mdbook=job["kind"] in ("unit_tests", "browser_tests"))
+            for job in result["jobs"]
+        ] if result else []
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
             print("active=" + str(bool(rows)).lower(), file=out)
             print("matrix=" + json.dumps({"include": rows}, separators=(",", ":")), file=out)
