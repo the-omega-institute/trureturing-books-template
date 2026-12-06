@@ -1,60 +1,55 @@
-name: Verify the registered macOS book runtime in two installations
+name: Verify the selected Xcode installation on the native book profile
 on:
   push:
     branches: [ci/367-macos-relocation]
 permissions:
   contents: read
 jobs:
-  python:
+  sdk:
     runs-on: macos-15
-    timeout-minutes: 15
+    timeout-minutes: 25
+    env:
+      RUSTUP_TOOLCHAIN: 1.100.0-aarch64-apple-darwin
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: c63568ab4a964e0e8b65cef54e3e5ec9f0adc8f6
+          ref: 668e3246dd6a65c79c243ddb865e45d816999192
           fetch-depth: 2
           persist-credentials: false
-      - name: Compare the original and relocated physical installations
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
+        with:
+          version: 2026.11.12
+          cache: false
+          install: false
+      - name: Install registered tools for the native platform
+        run: sh .chrono-harness/ci/bootstrap.sh
+      - name: Capture the same Xcode installation in two physical locations
         shell: bash
         run: |
           set -euo pipefail
+          export PATH="$PWD/.chrono-harness/bin:$PATH"
           head=$(git rev-parse HEAD)
-          base=$(git rev-parse HEAD^)
-          brew_root=$(brew --prefix)
-          test "$brew_root" = /opt/homebrew
-          export PATH="$brew_root/bin:$PATH"
-          sw_vers
-          type -p python3 git
-          python3 --version
-          git --version
-          probe() {
-            python3 -I -S -B -c 'import pathlib,sys,sysconfig; print(pathlib.Path(sys.executable).resolve(), pathlib.Path(sysconfig.get_path("stdlib")).resolve(), flush=True)'
-            python3 tools/ci/harness_check.py --book-action inspect --base "$base" --head "$head"
+          mkdir -p .chrono-harness/state/relocation
+          capture() {
+            /usr/bin/xcrun --no-cache --sdk macosx --show-sdk-path
+            /usr/bin/xcrun --no-cache --sdk macosx --find clang
+            /usr/bin/xcrun --no-cache --sdk macosx --find ld
+            chrono-inputs capture --host-root "$PWD" --config .chrono-harness/config.json --unit setup --commit "$head" --output ".chrono-harness/state/relocation/$1.json"
           }
-          probe > "$RUNNER_TEMP/original.stdout"
-          head -c 500 "$RUNNER_TEMP/original.stdout"
-          test -d "$brew_root" && test ! -L "$brew_root"
-          other="/opt/book runtime $GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          test ! -e "$other"
+          app=/Applications/Xcode_16.4.app
+          export DEVELOPER_DIR="$app/Contents/Developer"
+          capture original
+          other="/Applications/Book verification $GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.app"
+          test -d "$app" && test ! -L "$app" && test ! -e "$other"
           restore() {
-            if [ -L "$brew_root" ] && [ "$(readlink "$brew_root")" = "$other" ]; then sudo -n unlink "$brew_root"; fi
-            if [ ! -e "$brew_root" ] && [ -d "$other" ]; then sudo -n mv "$other" "$brew_root"; fi
+            if [ ! -e "$app" ] && [ -d "$other" ]; then sudo -n mv "$other" "$app"; fi
           }
           trap restore EXIT
-          sudo -n mv "$brew_root" "$other"
-          sudo -n ln -s "$other" "$brew_root"
-          export PATH="$other/bin:$PATH"
-          hash -r
-          probe > "$RUNNER_TEMP/relocated.stdout"
-          head -c 500 "$RUNNER_TEMP/relocated.stdout"
-          library=$(python3 -I -S -B -c 'from pathlib import Path; import sysconfig; print(Path(sysconfig.get_path("stdlib")).resolve())')
-          [[ "$library" == "$other/"* ]]
-          marker=$(mktemp "$library/book-drift.XXXXXXXX")
-          echo 'Content drift in the selected standard library' > "$marker"
-          if probe > "$RUNNER_TEMP/changed.stdout" 2> "$RUNNER_TEMP/changed.stderr"; then
-            echo 'Changed standard library unexpectedly passed the native book check.'
+          sudo -n mv "$app" "$other"
+          export DEVELOPER_DIR="$other/Contents/Developer"
+          if capture relocated 2> "$RUNNER_TEMP/relocated.stderr"; then
+            echo 'Fixed-prefix configuration unexpectedly accepted the moved SDK.'
             exit 1
           fi
-          cat "$RUNNER_TEMP/changed.stderr"
-          grep -F 'expected SHA-256' "$RUNNER_TEMP/changed.stderr"
-          rm "$marker"
+          cat "$RUNNER_TEMP/relocated.stderr"
+          grep -F 'selected SDK differs' "$RUNNER_TEMP/relocated.stderr"
