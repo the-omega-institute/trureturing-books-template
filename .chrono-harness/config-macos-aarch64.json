@@ -1258,12 +1258,6 @@
         "location": ".chrono-harness/verification/macos-runtime.json",
         "presence": "present",
         "sha256": "a207da3237647716e328671d115a85ed1fd8913a9c3afeb9e2470215c02bc57c"
-      },
-      {
-        "id": "macos-book-runtime",
-        "location": ".chrono-harness/verification/macos-book-runtime.json",
-        "presence": "present",
-        "sha256": "9b78073c02f4cd1ec1099bab155bfb7d657c89945d1f1e7511ec60585561c9cc"
       }
     ],
     "credential_environment": [
@@ -1509,7 +1503,6 @@
         "consumer": "test:tbook",
         "kind": "publication-test-tools",
         "inputs": [
-          "tool:python3",
           "tool:node",
           "tool:mise",
           "input:installed-mise",
@@ -1519,7 +1512,8 @@
           "environment:PLAYWRIGHT_BROWSERS_PATH",
           "tool:git",
           "environment:GITHUB_REPOSITORY",
-          "environment:PATH"
+          "environment:PATH",
+          "environment:PW_CHROMIUM_PATH"
         ]
       },
       {
@@ -1527,14 +1521,10 @@
         "consumer": "test:template-manifest",
         "kind": "publication-test-tools",
         "inputs": [
-          "tool:python3",
           "tool:bash",
           "environment:TBOOK_PYTHON",
-          "tool:node",
           "tool:mise",
           "input:installed-mise",
-          "environment:PANDOC",
-          "environment:PLAYWRIGHT_BROWSERS_PATH",
           "tool:git",
           "environment:GITHUB_REPOSITORY",
           "environment:PATH"
@@ -1866,14 +1856,6 @@
         ]
       },
       {
-        "id": "template-manifest-macos-runtime",
-        "consumer": "test:template-manifest",
-        "kind": "verified-native-publication-runtime",
-        "inputs": [
-          "input:macos-publication-runtime"
-        ]
-      },
-      {
         "id": "harness-projections-macos-runtime",
         "consumer": "test:harness-projections",
         "kind": "verified-native-publication-runtime",
@@ -1887,26 +1869,6 @@
         "kind": "verified-native-publication-runtime",
         "inputs": [
           "input:macos-publication-runtime"
-        ]
-      },
-      {
-        "id": "tbook-book-macos-runtime",
-        "consumer": "test:tbook",
-        "kind": "verified-selected-book-runtime",
-        "inputs": [
-          "input:macos-publication-runtime",
-          "input:macos-book-runtime",
-          "environment:PW_CHROMIUM_PATH"
-        ]
-      },
-      {
-        "id": "template-manifest-book-macos-runtime",
-        "consumer": "test:template-manifest",
-        "kind": "verified-selected-book-runtime",
-        "inputs": [
-          "input:macos-publication-runtime",
-          "input:macos-book-runtime",
-          "environment:PW_CHROMIUM_PATH"
         ]
       }
     ],
@@ -2009,7 +1971,6 @@
           "consumer": "test:template-manifest",
           "domains": [
             "template-manifest-runtime",
-            "template-manifest-inspection-runtime",
             "execution-environment"
           ]
         },
@@ -2199,9 +2160,9 @@
           "domain": "execution-environment",
           "state": "bound",
           "bindings": [
-            "tbook-book-macos-runtime"
+            "tbook-runtime"
           ],
-          "reason": "test.tbook validates each selected native book test against its registered runtime inputs."
+          "reason": "The check uses tbook’s Python capability requirement, the selected environment, and the actual unit, browser and Node suite results. Exact runtime replay is performed by the proof operations."
         },
         {
           "consumer": "test:copier-install",
@@ -2214,21 +2175,12 @@
         },
         {
           "consumer": "test:template-manifest",
-          "domain": "template-manifest-inspection-runtime",
-          "state": "bound",
-          "bindings": [
-            "template-manifest-macos-runtime"
-          ],
-          "reason": "inspect.installed-templates verifies Apple, the selected tools and its private Python environment before reading the template."
-        },
-        {
-          "consumer": "test:template-manifest",
           "domain": "execution-environment",
           "state": "bound",
           "bindings": [
-            "template-manifest-book-macos-runtime"
+            "template-manifest-runtime"
           ],
-          "reason": "test.tbook validates each selected native book test against its registered runtime inputs."
+          "reason": "The tbook launcher selects Python with TBOOK_PYTHON, the project venv or PATH. It checks its supported Python version and executes the selected manifest operation."
         },
         {
           "consumer": "test:setup-proof",

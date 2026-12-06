@@ -41,13 +41,12 @@ import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import paths
+from . import PY_MIN, paths
 
 CORE_TARGETS = ("check", "html", "pdf", "epub", "site")
 OPTIONAL_TARGETS = ("slides", "viz", "films", "lean-verify")
 MDBOOK_EXPECTED = (0, 5, 4)
 NODE_MIN = (22, 12)
-PY_MIN = (3, 11)
 NODE_PACKAGES = (
     ("katex", ("html",)),
     ("@slidev/cli", ("slides",)),

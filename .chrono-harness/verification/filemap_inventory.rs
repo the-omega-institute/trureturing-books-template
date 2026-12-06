@@ -100,6 +100,12 @@ fn release_allowed(cancelled: bool, verified: bool, built: bool, ci_passed: bool
     !cancelled && verified && built && (ci_passed || ci_skipped && prior_ci)
 }
 
+fn supported_python(major: u32, minor: u32) -> (supported: bool)
+    ensures supported == (major > 3 || (major == 3 && minor >= 11)),
+{
+    major > 3 || (major == 3 && minor >= 11)
+}
+
 fn expectations() {
     let accepted = inventory(true, false, false);
     assert(accepted is Accept);
@@ -160,6 +166,9 @@ fn main() {
         ("tools/tests/test_ci_book_exports.py", include_bytes!("../../tools/tests/test_ci_book_exports.py").as_slice()),
         ("tools/ci/file_shards.py", include_bytes!("../../tools/ci/file_shards.py").as_slice()),
         ("tools/tests/test_file_shards.py", include_bytes!("../../tools/tests/test_file_shards.py").as_slice()),
+        ("tools/tbook/__init__.py", include_bytes!("../../tools/tbook/__init__.py").as_slice()),
+        ("tools/tbook/__main__.py", include_bytes!("../../tools/tbook/__main__.py").as_slice()),
+        ("tools/tbook/doctor.py", include_bytes!("../../tools/tbook/doctor.py").as_slice()),
         ("tools/ci/harness_check.py", include_bytes!("../../tools/ci/harness_check.py").as_slice()),
         ("tools/ci/run.py", include_bytes!("../../tools/ci/run.py").as_slice()),
         ("tools/tests/test_ci_transport.py", include_bytes!("../../tools/tests/test_ci_transport.py").as_slice()),
@@ -176,6 +185,9 @@ fn main() {
         assert_eq!(std::fs::read(path).expect(path).as_slice(), compiled, "{path} changed since compilation");
     }
     let mut expected = Vec::new();
+    for (major, minor) in [(2, 99), (3, 10), (3, 11), (3, 13), (4, 0)] {
+        expected.push(format!("python {major}.{minor} {}", supported_python(major, minor)));
+    }
     for required in [false, true] {
         for extra_file in [false, true] {
             for extra_row in [false, true] {
