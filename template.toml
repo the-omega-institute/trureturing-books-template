@@ -47,6 +47,7 @@ paths = [
   # 旧发行的版本标记由更新器按清单移除。
   ".chrono-harness/upstream-version",
   ".chrono-harness/verification/",
+  ".config/mise/config.books.toml",
   ".config/mise/conf.d/.gitignore",
   ".config/mise/conf.d/books.toml",
   ".config/mise/conf.d/chrono-harness.toml",

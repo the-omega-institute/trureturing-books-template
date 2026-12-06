@@ -8,11 +8,11 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "aab07100ff585a18b6425dd46e8d8e440ee955850973e9e6b17062169ca84b76",
+      "sha256": "c6cea20d8b3adf2f059ec1043371b8aa0844fe013b834c3ca40fdef43dd709fe",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
-      "sha256": "7248fd09ce5b09be9b78aa879ff4d9203a81efdaec742160ff789ad521822a14",
+      "sha256": "d872fadc014fff1d10524775670aa60a7173c4001f18bf3dd4cd2d7b751234bc",
       "mode": "100644"
     },
     ".chrono-harness/check-template-host.sh": {
@@ -339,6 +339,10 @@
       "sha256": "93fbc0e7fde6dc3f434d5a9e600e7445a96e0b314e8b615534f7fe46ca72dadf",
       "mode": "100644"
     },
+    ".config/mise/config.books.toml": {
+      "sha256": "4ca2c3233ca7193cfdf5eed4d3467e8a2e4b47ec604848dbbb4eb2932f8a5748",
+      "mode": "100644"
+    },
     ".editorconfig": {
       "sha256": "85bccbd23a9070becfe1dc0dbb9ad7305fb2bb98f92f54cb9856d7d6eca4ebfe",
       "mode": "100644"
@@ -488,7 +492,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "0a37b1202afa9e5fe40d3eaef6e52af1d1f9e3d664343f5786a094268863fd4b",
+      "sha256": "16c092609ad8648297f88f9e8614a39385957aab7daad6b42454af6bd633b0ac",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -1012,7 +1016,7 @@
       "mode": "100644"
     },
     "tools/ci/plan.py": {
-      "sha256": "2d7dec9f60b6083846a82d0c746bb119aaa42f1d56c551a0188550e400aaaa62",
+      "sha256": "0e8e0224e09936a9c7bd316f02f28653c0a7ed8ad7b8ea8b357df9c6bfc059c4",
       "mode": "100644"
     },
     "tools/ci/pr_conventions.py": {
@@ -1224,7 +1228,7 @@
       "mode": "100644"
     },
     "tools/tbook/doctor.py": {
-      "sha256": "b9ac087a3fb683aaebf8b4fd90dc69f1ad222d356eef0f0474baa358d9df38c4",
+      "sha256": "32b2a26314d17faae708cc683fe5543c79b0d3dbe1bcaa60f70b00c8c0335461",
       "mode": "100644"
     },
     "tools/tbook/evidence.py": {
