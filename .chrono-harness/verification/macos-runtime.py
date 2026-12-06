@@ -10,6 +10,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import sysconfig
 import tempfile
 import venv
 
@@ -43,30 +44,54 @@ def shared_cache() -> str:
     return bytes(value).hex()
 
 
-def verify(role: str, manifest: dict) -> None:
+def verify(role: str, manifest: dict) -> Path:
+    # The registered executable is a member of a versioned Homebrew bottle.
+    # Anchor the other bottle members to this interpreter's actual installation.
+    interpreter = Path(sys.executable).resolve(strict=True)
+    member = Path(manifest['programs']['python3'])
+    if len(member.parts) < 4 or member.parts[0] != 'Cellar' or interpreter.parts[-len(member.parts):] != member.parts:
+        raise ValueError(f'running Python {interpreter} is not the registered {member}')
+    prefix = interpreter.parents[len(member.parts) - 1]
     selected = manifest['operations'][role]
     if shared_cache() != manifest['dyld_shared_cache']:
         raise ValueError('the loaded Apple dyld shared cache differs')
     for program in selected['programs']:
         actual = shutil.which(program)
-        expected = manifest['programs'][program]
-        if not actual or Path(actual).resolve() != Path(expected):
+        expected = prefix / manifest['programs'][program]
+        if not actual or Path(actual).resolve() != expected:
             raise ValueError(f'{program} resolves to {actual}, expected {expected}')
     for name in selected['files']:
         expected = manifest['files'][name]
-        actual = digest(Path(name))
+        path = prefix / name
+        actual = digest(path)
         if actual != expected:
-            raise ValueError(f'{name}: expected SHA-256 {expected}, got {actual}')
+            raise ValueError(f'{path}: expected SHA-256 {expected}, got {actual}')
     stdlib = manifest['stdlib']
-    actual = stdlib_digest(Path(stdlib['path']))
+    path = Path(sysconfig.get_path('stdlib')).resolve(strict=True)
+    if path != (prefix / stdlib['path']).resolve(strict=True):
+        raise ValueError(f'{interpreter} selected a different standard library at {path}')
+    actual = stdlib_digest(path)
     if actual != stdlib['sha256']:
-        raise ValueError(f'{stdlib["path"]}: expected SHA-256 {stdlib["sha256"]}, got {actual}')
+        raise ValueError(f'{path}: expected SHA-256 {stdlib["sha256"]}, got {actual}')
+    # These bottle builds also use absolute install names. Their build prefix
+    # must lead to this same installation so dyld cannot load a second copy.
+    framework = Path(sysconfig.get_config_var('PYTHONFRAMEWORKPREFIX') or '')
+    install_roots = (Path(*member.parts[:3]) / 'Frameworks', Path('opt', member.parts[1], 'Frameworks'))
+    for suffix in install_roots:
+        if framework.is_absolute() and framework.parts[-len(suffix.parts):] == suffix.parts:
+            build_prefix = framework.parents[len(suffix.parts) - 1]
+            if build_prefix.resolve(strict=True) == prefix:
+                break
+    else:
+        raise ValueError(f'{interpreter}: compiled framework at {framework} uses a different Homebrew installation')
+    print(f'{role}: Python {interpreter}, standard library {path}', file=sys.stderr)
+    return prefix
 
 
 def run(role: str, command: list[str]) -> int:
     manifest = json.loads((HERE / 'macos-runtime.json').read_text())
     book = role in ('book', 'node-suite')
-    verify('filemap-inventory' if book else role, manifest)
+    prefix = verify('filemap-inventory' if book else role, manifest)
     book_runtime = runpy.run_path(str(HERE / 'macos-book-runtime.py')) if book else {}
     # The proof and template readers use only the registered standard library.
     # An empty virtual environment keeps caller-installed startup hooks out of them.
@@ -80,12 +105,12 @@ def run(role: str, command: list[str]) -> int:
         for name in ('PYTHONHOME', 'PYTHONPATH', 'NODE_OPTIONS', 'NODE_PATH'):
             env.pop(name, None)
         if book:
-            env['TBOOK_MACOS_REGISTERED'] = '1'
+            env['TBOOK_MACOS_RUNTIME_PREFIX'] = str(prefix)
             env.pop('TBOOK_MACOS_VERIFIED_WHEELS', None)
             if role == 'node-suite':
-                book_runtime['verify_selected'](python_tests=(), browser_tests=False, node_tests=True)
+                book_runtime['verify_selected'](prefix, python_tests=(), browser_tests=False, node_tests=True)
             else:
-                python = book_runtime['selected_python'](Path('.venv/bin/python'), manifest['programs']['python3'])
+                python = book_runtime['selected_python'](Path('.venv/bin/python'), prefix / manifest['programs']['python3'])
                 if python:
                     env['TBOOK_PYTHON'] = str(python)
                     env['TBOOK_MACOS_VERIFIED_WHEELS'] = str(python)

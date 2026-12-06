@@ -1257,13 +1257,13 @@
         "id": "macos-publication-runtime",
         "location": ".chrono-harness/verification/macos-runtime.json",
         "presence": "present",
-        "sha256": "04d0581fbc87a841a9d588757565738e0b370f602f2d5467f9507c96317612e0"
+        "sha256": "a207da3237647716e328671d115a85ed1fd8913a9c3afeb9e2470215c02bc57c"
       },
       {
         "id": "macos-book-runtime",
         "location": ".chrono-harness/verification/macos-book-runtime.json",
         "presence": "present",
-        "sha256": "44888af9d08cf8fd45a735ba7b2e522d1919444c381098d8be61d016d1a23348"
+        "sha256": "9b78073c02f4cd1ec1099bab155bfb7d657c89945d1f1e7511ec60585561c9cc"
       }
     ],
     "credential_environment": [

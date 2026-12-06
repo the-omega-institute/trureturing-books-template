@@ -2,6 +2,10 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
+## [Unreleased]
+
+- macOS 原生检查从所选 Python 定位 Homebrew 安装前缀，核对同一发行物的程序、标准库与依赖摘要。使用不同前缀的已登记工具时，证明和书库检查均从本机解析实际路径。
+
 ## [1.38.4] - 2026-12-06
 
 - 原生文件检查收集各单元的执行报告时，分别核对平台直接登记的测试和 Registration 从书库 FILEMAP 分配的测试。书库可在 FILEMAP 登记自有测试，并按本次改动选择执行。
