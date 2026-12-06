@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 668e3246dd6a65c79c243ddb865e45d816999192
+          ref: 9b1bc49d928612b4b2d8790c4794ec27c7780cb3
           fetch-depth: 2
           persist-credentials: false
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
@@ -23,6 +23,46 @@ jobs:
           install: false
       - name: Install registered tools for the native platform
         run: sh .chrono-harness/ci/bootstrap.sh
+      - name: Bind the two published preview binaries at the fixed host commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, subprocess
+          from pathlib import Path
+          tools = [
+              ('chrono-harness-inputs', 'chrono-inputs', 'v0.1.15-alpha.1', '00d351e235d9bc42c9f400854d034c7a6a0e42d34cf136dbbad9564c5707bd38'),
+              ('chrono-harness-judge-registration', 'chrono-judge-registration', 'v0.1.35-alpha.1', '28c6f37a8d7c70342fa9aac175625ac734a0a6ac287ab7ab600f9cd2c134b3e5'),
+          ]
+          cfg_path = Path('.chrono-harness/config-macos-aarch64.json')
+          judges_path = Path('.chrono-harness/judges-macos-aarch64.json')
+          cfg = json.loads(cfg_path.read_text())
+          judges = json.loads(judges_path.read_text())
+          for repo, name, tag, expected in tools:
+              asset = f'{name}-macos-aarch64'
+              fetched = Path(os.environ['RUNNER_TEMP']) / asset
+              subprocess.run(['gh','release','download',tag,'-R',f'chrono-harness/{repo}','-p',asset,'-O',str(fetched)],check=True)
+              digest = hashlib.sha256(fetched.read_bytes()).hexdigest()
+              assert digest == expected, (asset,digest,expected)
+              fetched.chmod(0o755)
+              check = subprocess.check_output([str(fetched),'--version'],text=True).strip()
+              print(f'{repo} {tag} SHA-256 {digest}: {check}',flush=True)
+              link = Path('.chrono-harness/bin') / name
+              assert link.is_symlink()
+              link.unlink()
+              link.symlink_to(fetched)
+              binding = next(t for t in cfg['tools'] if t['id']==name)
+              binding['expected_version']=check
+              next(i for i in cfg['environment']['inputs'] if i['location']==str(link))['sha256']=digest
+              if name == 'chrono-judge-registration':
+                  next(j for j in judges['judges'] if j['id']=='registration').update(sha256=digest,version=check.split()[-1])
+          for p, data in [(cfg_path,cfg),(judges_path,judges)]:
+              p.write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n')
+          PY
+          git add .chrono-harness/config-macos-aarch64.json .chrono-harness/judges-macos-aarch64.json
+          git -c user.name='Book adoption check' -c user.email='fixture@localhost' commit -m 'Bind published SDK preview binaries in the isolated macOS acceptance checkout'
       - name: Capture the same Xcode installation in two physical locations
         shell: bash
         run: |
@@ -47,9 +87,91 @@ jobs:
           trap restore EXIT
           sudo -n mv "$app" "$other"
           export DEVELOPER_DIR="$other/Contents/Developer"
-          if capture relocated 2> "$RUNNER_TEMP/relocated.stderr"; then
-            echo 'Fixed-prefix configuration unexpectedly accepted the moved SDK.'
+          capture relocated
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          original, relocated = [json.loads(Path(f'.chrono-harness/state/relocation/{s}.json').read_text())['files'] for s in ('original','relocated')]
+          config = json.loads(Path('.chrono-harness/config-macos-aarch64.json').read_text())
+          rows = [r for r in config['environment']['inputs'] if r.get('sdk_alias') or r.get('xcrun_tool')]
+          for row in rows:
+              key = row['id']
+              left, right = original[key], relocated[key]
+              assert left['sha256'] == right['sha256'] == row['sha256'], key
+              if row.get('sdk_alias'):
+                  a, b = left['sdk_alias'], right['sdk_alias']
+                  assert a['sdk_root'] != b['sdk_root'], key
+                  assert Path(b['sdk_root']).is_relative_to(Path(__import__('os').environ['DEVELOPER_DIR'])), key
+                  assert left['length'] == right['length'], key
+          print(f'Checked both captures for all {len(rows)} registered SDK members and compiler tools.')
+          PY
+          # Keep the two Git endpoints distinct while selecting the same book inputs.
+          state=.chrono-harness/state/relocation
+          first=$(git rev-parse HEAD)
+          second=$(git -c user.name='Inputs acceptance' -c user.email='inputs@users.noreply.github.com' \
+            commit-tree "$first^{tree}" -p "$first" -m 'Exercise an empty DELTA with the relocated SDK')
+          test "$(git rev-parse "$first^{tree}")" = "$(git rev-parse "$second^{tree}")"
+          for side in base candidate; do
+            end="$first"
+            if [ "$side" = candidate ]; then end="$second"; fi
+            git checkout --detach "$end"
+            chrono-inputs capture-delta --host-root "$PWD" --config .chrono-harness/config.json \
+              --base "$first" --candidate "$second" --commit "$end" --output "$state/collection-$side.json"
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, hashlib
+          root = Path('.chrono-harness/state/relocation')
+          relocated = json.loads((root / 'relocated.json').read_bytes())
+          subject = next(meta for meta in relocated['files'].values() if 'sdk_alias' in meta)
+          subject['sdk_alias']['links'][-1]['target'] = 'different-member.tbd'
+          (root / 'substituted.json').write_text(json.dumps(relocated))
+          for label in ['relocated', 'substituted']:
+              sources = []
+              for item in [label, 'collection-base', 'collection-candidate']:
+                  source = root / (item + '.json')
+                  sources.append({'pair': {'path': str(source), 'sha256': hashlib.sha256(source.read_bytes()).hexdigest()}})
+              (root / (label + '-manifest.json')).write_text(json.dumps({'schema': 'chrono-input-composition/v1', 'sources': sources}))
+          PY
+          compose_inputs() {
+            chrono-inputs compose --host-root "$PWD" --config .chrono-harness/config.json \
+              --base "$first" --candidate "$second" --manifest "$state/$1-manifest.json" \
+              --output "$state/$1-pair.json" --receipt "$state/$1-receipt.json"
+          }
+          compose_inputs relocated
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          root = Path('.chrono-harness/state/relocation')
+          captured = json.loads((root/'relocated.json').read_bytes())
+          composed = json.loads((root/'relocated-pair.json').read_bytes())
+          receipt = json.loads((root/'relocated-receipt.json').read_bytes())
+          checked = [key for key, row in captured['files'].items() if 'sdk_alias' in row]
+          assert checked
+          for key in checked:
+              row = composed['base']['files'][key]
+              for field in ['sdk_alias','length','sha256']:
+                  assert row[field] == captured['files'][key][field], (key,field)
+          assert len(receipt['originals']) == 3
+          print(f'Composed {len(checked)} physical SDK observations from retained inputs.')
+          PY
+          if compose_inputs substituted 2> "$RUNNER_TEMP/altered-sdk-origin.stderr"; then
+            echo 'An SDK observation with a substituted link unexpectedly passed compose.'
             exit 1
           fi
-          cat "$RUNNER_TEMP/relocated.stderr"
-          grep -F 'selected SDK differs' "$RUNNER_TEMP/relocated.stderr"
+          grep -F 'SDK alias evidence differs from the fixed declaration' "$RUNNER_TEMP/altered-sdk-origin.stderr"
+          git checkout --detach "$first"
+          # Change a single required library in this disposable, relocated installation.
+          # A successful capture here would contradict the declared content constraint.
+          sdk=$(/usr/bin/xcrun --no-cache --sdk macosx --show-sdk-path)
+          endpoint=$(python3 -c 'import sys; from pathlib import Path; print((Path(sys.argv[1])/"usr/lib/libSystem.tbd").resolve(strict=True))' "$sdk")
+          [[ "$endpoint" == "$other/"* ]]
+          sudo -n cp -p "$endpoint" "$RUNNER_TEMP/original-library.tbd"
+          printf '\n# book SDK content drift fixture\n' | sudo -n tee -a "$endpoint" > /dev/null
+          if capture corrupted 2> "$RUNNER_TEMP/corrupted.stderr"; then
+            echo 'Changed SDK content unexpectedly passed capture'
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/corrupted.stderr"
+          grep -F 'SDK input digest differs' "$RUNNER_TEMP/corrupted.stderr"
+          sudo -n cp -p "$RUNNER_TEMP/original-library.tbd" "$endpoint"
