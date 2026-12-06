@@ -379,7 +379,7 @@ def film_lock_inputs(tree, film):
 
 def _harness_maintenance(path):
     return path.startswith(".chrono-harness/") or path in {
-        ".config/mise/conf.d/.gitignore", ".config/mise/conf.d/books.toml", ".config/mise/conf.d/chrono-harness.toml",
+        ".config/mise/config.books.toml", ".config/mise/conf.d/.gitignore", ".config/mise/conf.d/books.toml", ".config/mise/conf.d/chrono-harness.toml",
         ".config/mise/conf.d/selected-chrono-harness.toml", ".config/mise/conf.d/template-bootstrap.toml",
         ".github/dependabot.yml", ".github/roadmap.cjs", ".github/workflows/check.yml",
         ".github/workflows/file-checks.yml", ".github/workflows/native-file-checks.yml",
