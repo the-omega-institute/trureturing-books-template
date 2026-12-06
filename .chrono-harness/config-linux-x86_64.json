@@ -893,7 +893,8 @@
           "tool:python3",
           "environment:GITHUB_REPOSITORY",
           "environment:PATH",
-          "environment:TMPDIR"
+          "environment:TMPDIR",
+          "tool:book-check"
         ]
       },
       {
@@ -905,7 +906,8 @@
           "tool:python3",
           "environment:GITHUB_REPOSITORY",
           "environment:PATH",
-          "environment:TMPDIR"
+          "environment:TMPDIR",
+          "tool:book-check"
         ]
       },
       {
@@ -1691,6 +1693,15 @@
         "--version"
       ],
       "expected_version": "Docker version 28.0.4, build b8034c0"
+    },
+    {
+      "id": "book-check",
+      "program": "tools/ci/harness_check.py",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "tbook harness-check 1"
     }
   ],
   "semantic_fields": [],

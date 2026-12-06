@@ -513,6 +513,16 @@
       "to": "script:setup"
     },
     {
+      "from": "tool:book-check",
+      "kind": "test-execution",
+      "to": "test:tbook"
+    },
+    {
+      "from": "tool:book-check",
+      "kind": "test-execution",
+      "to": "test:template-manifest"
+    },
+    {
       "from": "script:setup",
       "kind": "test-execution",
       "to": "test:setup-proof"

@@ -1513,7 +1513,8 @@
           "environment:GITHUB_REPOSITORY",
           "environment:PATH",
           "environment:PW_CHROMIUM_PATH",
-          "tool:python3"
+          "tool:python3",
+          "tool:book-check"
         ]
       },
       {
@@ -1526,7 +1527,8 @@
           "tool:git",
           "environment:GITHUB_REPOSITORY",
           "environment:PATH",
-          "tool:python3"
+          "tool:python3",
+          "tool:book-check"
         ]
       },
       {
@@ -2427,6 +2429,15 @@
         "const [major, minor] = process.versions.node.split('.').map(Number);\nif (major < 22 || (major === 22 && minor < 12)) {\n  console.error('Node.js >=22.12 required, found ' + process.version + ' at ' + process.execPath);\n  process.exit(1);\n}\nconsole.log('Node.js >=22.12');"
       ],
       "expected_version": "Node.js >=22.12"
+    },
+    {
+      "id": "book-check",
+      "program": "tools/ci/harness_check.py",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "tbook harness-check 1"
     }
   ],
   "semantic_fields": [],

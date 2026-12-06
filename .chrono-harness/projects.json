@@ -105,9 +105,8 @@
       "actions": {
         "execute": {
           "operation": "test.tbook",
-          "tool": "python3",
+          "tool": "book-check",
           "argv": [
-            "tools/ci/harness_check.py",
             "--base",
             "{base}",
             "--head",
@@ -118,9 +117,8 @@
         },
         "manifest": {
           "operation": "inspect.installed-templates",
-          "tool": "python3",
+          "tool": "book-check",
           "argv": [
-            "tools/ci/harness_check.py",
             "--base",
             "{base}",
             "--head",

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Select host operations with Chrono FILEMAP and delegate book checks to tbook."""
 import argparse
 import json
