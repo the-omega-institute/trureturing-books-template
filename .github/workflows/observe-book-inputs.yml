@@ -1,0 +1,181 @@
+name: Check published local unit inputs on macOS
+on:
+  push:
+    branches: [ci/378-book-scope-initial]
+permissions:
+  contents: read
+jobs:
+  scope:
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      OBSERVE_GIT: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: b0ca0e7fbf30761a0aea9826a9c5920c32f93a5c
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
+        with:
+          version: 2026.11.12
+          cache: false
+          install: false
+      - name: Install registered tools for the native platform
+        run: sh .chrono-harness/ci/bootstrap.sh
+      - name: Prepare the book Python
+        shell: bash
+        run: |
+          set -eu
+          python3 -m venv "$RUNNER_TEMP/book-python"
+          "$RUNNER_TEMP/book-python/bin/python" -m pip --disable-pip-version-check install -q -r requirements.txt
+          echo "$RUNNER_TEMP/book-python/bin" >> "$GITHUB_PATH"
+      - name: Verify and bind the published binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_PINS: '[["chrono-inputs", "chrono-harness-inputs", "v0.1.16-alpha.1", "5a45991f00ec5193d004bd6ced1a0aea5ea827fc661a4b39bd75b96654016e11"], ["chrono-worktree", "chrono-harness-worktree", "v0.1.26-alpha.1", "f172c022b41bd0cff1ed605a49048dc904893d04fdd77001b701ac6c69c03186"], ["chrono-judge-registration", "chrono-harness-judge-registration", "v0.1.36-alpha.1", "0d1212d11f2815e0375f90fa284ac6d7844fa03c618aaca8c6585336695be993"]]'
+        shell: bash
+        run: |
+          python3 - <<'PYBIN'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+
+          platform = 'macos-aarch64'
+          config_path = Path('.chrono-harness/config-macos-aarch64.json')
+          judges_path = Path('.chrono-harness/judges-macos-aarch64.json')
+          config = json.loads(config_path.read_bytes())
+          judges = json.loads(judges_path.read_bytes())
+          for tool, repo, tag, expected in json.loads(os.environ['PREVIEW_PINS']):
+              asset = f'{tool}-{platform}'
+              directory = Path(os.environ['RUNNER_TEMP'])/'scoped-binaries'
+              directory.mkdir(exist_ok=True)
+              executable = directory/tool
+              subprocess.run(['gh','release','download',tag,'-R',f'chrono-harness/{repo}','-p',asset,'-O',str(executable)],check=True)
+              digest = hashlib.sha256(executable.read_bytes()).hexdigest()
+              assert digest == expected, (tool, digest, expected)
+              executable.chmod(0o755)
+              version = subprocess.check_output([str(executable),'--version'],text=True).strip()
+              print(tag, tool, version, digest, flush=True)
+              link = Path('.chrono-harness/bin')/tool
+              assert link.is_symlink(), link
+              link.unlink()
+              link.symlink_to(executable)
+              next(row for row in config['tools'] if row['id']==tool)['expected_version']=version
+              next(row for row in config['environment']['inputs'] if row['location']==str(link))['sha256']=digest
+              if tool == 'chrono-judge-registration':
+                  next(row for row in judges['judges'] if row['id']=='registration').update(sha256=digest,version=version.split()[-1])
+          if os.environ.get('OBSERVE_GIT')=='1':
+              next(row for row in config['tools'] if row['id']=='git')['expected_version']=None
+          for file, value in [(config_path, config),(judges_path, judges)]:
+              file.write_text(json.dumps(value,indent=2,ensure_ascii=False)+'\n')
+          PYBIN
+      - name: Run the native book unit, collect and reject the selected missing proof
+        shell: bash
+        run: |
+          set -euo pipefail
+          fixture="$RUNNER_TEMP/scope-adopter"
+          project="$GITHUB_WORKSPACE"
+          mirror="$RUNNER_TEMP/scope-base.git"
+          git config user.name 'Native book adoption'
+          git config user.email 'adoption@localhost'
+          ./tbook template manifest
+          git add .chrono-harness/config-macos-aarch64.json .chrono-harness/judges-macos-aarch64.json template-manifest.json
+          git commit -m 'Bind the selected native preview releases in the local book fixture'
+          baseline=$(git rev-parse HEAD)
+          git update-ref refs/heads/main "$baseline"
+          git clone --bare --no-local "$project" "$mirror"
+          git remote set-url origin "$mirror"
+          export PATH="$project/.chrono-harness/bin:$PATH"
+          export MISE_TRUSTED_CONFIG_PATHS="$RUNNER_TEMP:$GITHUB_WORKSPACE"
+          export CHRONO_CHECK_SOURCE=local
+          export TBOOK_PYTHON
+          TBOOK_PYTHON=$(command -v python3)
+          "$project/.chrono-harness/bin/chrono-worktree" start --host-root "$project" --config .chrono-harness/worktree.json --kind integration --name scope-ordinary-book --path "$fixture" > "$RUNNER_TEMP/scope-birth.json"
+          cd "$fixture"
+          mkdir -p .chrono-harness/bin
+          for program in "$project"/.chrono-harness/bin/*; do
+              # Leave Verus uninstalled for these checks.
+              [[ ${program##*/} == verus ]] || ln -s "$(realpath "$program")" ".chrono-harness/bin/${program##*/}"
+          done
+          export PATH="$PWD/.chrono-harness/bin:$PATH"
+          export RUSTUP_HOME="$RUNNER_TEMP/scope-missing-rust"
+          export RUSTUP_TOOLCHAIN=1.100.0-aarch64-apple-darwin
+          export DEVELOPER_DIR="$RUNNER_TEMP/scope-missing-xcode"
+          export SDKROOT="$DEVELOPER_DIR/no-sdk"
+          if xcrun --sdk macosx --show-sdk-path; then echo 'unexpected SDK' >&2; exit 1; fi
+          if rustup which --toolchain "$RUSTUP_TOOLCHAIN" rustc; then echo 'unexpected rustc' >&2; exit 1; fi
+          test ! -e .chrono-harness/bin/verus
+          printf '\nNative book scope acceptance.\n' >> books/example-monograph/en/README.md
+          git add books/example-monograph/en/README.md
+          git commit -m 'Edit an ordinary registered book page'
+          candidate=$(git rev-parse HEAD)
+          git --version
+          "$TBOOK_PYTHON" --version
+          .chrono-harness/bin/chrono-harness check --unit book 2>&1 | tee "$RUNNER_TEMP/scope-book.log"
+          context=.chrono-harness/state/local/context.json
+          pair=$(jq -er .retained_inputs "$context")
+          cp "$context" "$RUNNER_TEMP/scope-unit-context.json"
+          jq -ce '.base.files|keys' "$pair"
+          jq -ce '.candidate.files|keys' "$pair"
+          jq -e '.base.files,.candidate.files | (has("installed-registration") and (keys|any(test("^(rust|sdk|apple-|verus|installed-mise)"))|not))' "$pair" > /dev/null
+          .chrono-harness/bin/chrono-harness check --collect 2>&1 | tee "$RUNNER_TEMP/scope-collect.log"
+          cmp "$context" "$RUNNER_TEMP/scope-unit-context.json"
+          if [[ ${OBSERVE_GIT:-0} == 1 ]]; then
+              (
+                  initial_git=$(git --version)
+                  unset DEVELOPER_DIR SDKROOT
+                  git_dir="$RUNNER_TEMP/alternate-book-git"
+                  mkdir -p "$git_dir"
+                  ln -s /usr/bin/git "$git_dir/git"
+                  export PATH="$git_dir:$PATH"
+                  second_git=$(git --version)
+                  [[ "$initial_git" != "$second_git" ]]
+                  .chrono-harness/bin/chrono-harness check --unit book 2>&1 | tee "$RUNNER_TEMP/scope-alternate-git.log"
+                  CHECK_GIT_VERSION="$second_git" python3 - <<'PYGIT'
+          import hashlib,json,os,pathlib
+          version=os.environ['CHECK_GIT_VERSION']
+          expected=hashlib.sha256((version+'\n').encode()).hexdigest()
+          receipt=pathlib.Path('.chrono-harness/state/book/check.json')
+          def walk(value):
+              if isinstance(value,dict):
+                  if value.get('stdout_sha256')==expected and (value.get('argv') or [])[-1:]==['--version']:
+                      yield value
+                  for v in value.values(): yield from walk(v)
+              if isinstance(value,list):
+                  for v in value: yield from walk(v)
+          p=next(walk(json.loads(receipt.read_bytes())),None)
+          if p is None:
+              raise SystemExit('Missing retained Git --version receipt for '+version)
+          print('Retained Git version:',version,'stdout SHA-256:',p['stdout_sha256'])
+          PYGIT
+              )
+          fi
+          printf '\n// Native proof scope acceptance.\n' >> .chrono-harness/verification/filemap_inventory.rs
+          git add .chrono-harness/verification/filemap_inventory.rs
+          git commit -m 'Select the registered FILEMAP inventory proof'
+          if .chrono-harness/bin/chrono-harness check --unit publication > "$RUNNER_TEMP/scope-proof.log" 2>&1; then
+              echo 'missing proof tools unexpectedly accepted' >&2; exit 1
+          fi
+          python3 - "$RUNNER_TEMP/scope-proof.log" <<'PY'
+          import pathlib,re,sys
+          data=pathlib.Path(sys.argv[1]).read_text()
+          match=re.search(r'.{0,100}(?:E_INPUT_SDK|E_INPUT_PATH|E_SYSROOT|[Vv]erus|xcrun|rustc).{0,220}',data)
+          if not match:
+              raise SystemExit(data[:2200])
+          print('Selected proof rejected missing tool:',match[0])
+          PY
+      - name: Preserve the check diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: scope-adopter-diagnostics
+          path: |
+            ${{ runner.temp }}/scope-book.log
+            ${{ runner.temp }}/scope-collect.log
+            ${{ runner.temp }}/scope-proof.log
+            ${{ runner.temp }}/scope-alternate-git.log
+          retention-days: 1
+          if-no-files-found: ignore
