@@ -511,6 +511,13 @@ class SourceAdmissionTests(unittest.TestCase):
         planner.check_source_admission(tree, [self.fragment])
         planner.check_source_admission(tree, ["books/one/zh/ch.md"])
 
+    def test_recursive_publishing_paths_retain_the_required_extension(self):
+        tree = self.tree(files=["books/one/en/nested/notes.md", "books/one/en/nested/probe.py"],
+                         policy={"host_paths": ["books/*/en/**/*.md"]})
+        planner.check_source_admission(tree, ["books/one/en/nested/notes.md"])
+        with self.assertRaisesRegex(ValueError, "probe.py"):
+            planner.check_source_admission(tree, ["books/one/en/nested/probe.py"])
+
     def test_opt_in_and_delta(self):
         script = "renamed/foo.py"
         unrestricted = self.tree(files=[script], fragment={"files": [], "scripts": []})

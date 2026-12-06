@@ -586,8 +586,10 @@ def site_page_inputs(tree):
 
 
 def host_path_matches(path, pattern):
-    if pattern.endswith("/**"):
-        return any(parent.match("/" + pattern[:-3]) for parent in path.parents)
+    if pattern.endswith("/**") or "/**/" in pattern:
+        prefix, _, suffix = pattern.partition("/**")
+        return any(parent.match("/" + prefix) and
+                   (not suffix or path.relative_to(parent).match(suffix[1:])) for parent in path.parents)
     return path.match("/" + pattern)
 
 
