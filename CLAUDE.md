@@ -1,10 +1,14 @@
-# Books workspace guide
+# Book repository guide
 
-See the [Chrono Harness project index](https://github.com/chrono-harness/chrono-harness-main) for component documentation, repositories and examples. Setup and verification commands are in the [tool guide](.chrono-harness/USAGE.md).
+The Chrono Harness index describes the components and links to their development repositories and examples. [Chrono Harness for users and developers](https://github.com/chrono-harness/chrono-harness-main)
+
+The usage guide lists this repository's branches, installation commands and tool entry points. [USAGE.md](.chrono-harness/USAGE.md)
+
+See “trureturing book repository agent guidelines” below for publication tools, manuscript writing and verification rules.
 
 ## Shared instructions
 
-Select rules in `.chrono-harness/rules.json` and keep project instructions outside the generated block. See the [attribution](docs/licenses/methodology-attribution.md) and [license](docs/licenses/trureturing-Apache-2.0.txt).
+Select rules in `.chrono-harness/rules.json`. Add instructions specific to this repository outside the generated block below. [Attribution](docs/licenses/methodology-attribution.md) · [Apache-2.0](docs/licenses/trureturing-Apache-2.0.txt)
 
 <!-- chrono-instructions:begin -->
 Generated from registered rules. Edit sources and regenerate, not this file alone. Generation proves neither compliance nor executed checks.
@@ -170,55 +174,99 @@ Keep useful artifacts. Place code, current specs, needed experiments/data, sourc
 Clean promptly and preserve work. Use the host’s registered lifecycle entry to protect consumption, join all owned/background jobs, verify completion/landing and hand off. Adopted and verified automatic recovery/cleanup paths should promptly expire and reclaim reproducible temporary output once retention conditions are met and consumers finish, including after interrupted sessions; do not rely only on remembering finish. Cache disposal never claims completion. Before deletion, check actual ownership, active use, required consumers and retention conditions; protect source, unretained unique work/commits and still-needed evidence. Keep original failure evidence until debugging/acceptance obligations finish, not forever by default. Ordinary TTL retention is allowed after eligibility and active-use checks are declared; age, directory names or idle time alone prove no arbitrary file disposable. Host context and the lifecycle owner define operations, compatible rollout and recovery limits.
 <!-- chrono-instructions:end -->
 
-## Project instructions
+## Additional repository instructions
 
-The Books template publishes monographs as mdBook HTML, screen and print PDF, and EPUB. Books distinguish Lean-verified results, written proofs and open problems. A Lean-verified result cites a declaration checked by the Lean kernel and frozen in [trureturing](https://github.com/the-omega-institute/trureturing). This publication workflow takes frozen declarations as input. Authors and reviewers are responsible for written proofs.
+# trureturing book repository agent guidelines
 
-The Books template manages this guide. Repository-specific rules are in [PROJECT.md](PROJECT.md).
+This repository publishes monographs that explicitly distinguish Lean verification, written proofs and open questions. Every Lean-verified theorem corresponds to a declaration that the Lean kernel checked and that trureturing froze. Lean verification relies on those frozen declarations. Authors and reviewers are responsible for written proofs. Write Lean code in the formalization repository. The books are published to GitHub Pages and Releases as HTML (mdBook), PDF (screen and print editions) and EPUB (Apple Books). They can include interactive visualizations, videos and slides. [trureturing](https://github.com/the-omega-institute/trureturing)
+
+The template manages this file and `./tbook template update` updates it. This book repository's own rules are in `PROJECT.md`.
 
 @PROJECT.md
 
-### Layout
+## Layout
 
-- `books/<slug>/` holds `book.toml`, one directory per edition, static figure sources in `figures/`, shared images in `assets/`, and interactive views, films and slides in `viz/`, `films/` and `slides/`. The first edition is authoritative.
-- `site.toml` configures the site. `trureturing.lock.json` records the trureturing revision or tracked branch and the declarations in use.
-- `tools/tbook/` implements `./tbook`. The theme uses `theme/tokens.json` as its source of colors. Workflow guides are in `skills/`.
-- [Architecture](docs/ARCHITECTURE.md) · [Authoring](docs/AUTHORING.md) · [Verification](docs/VERIFICATION.md) · [Publishing](docs/PUBLISHING.md) · [Upgrading](docs/UPGRADING.md)
+- `books/<slug>/` holds one book. `book.toml` contains its metadata. Each edition has a `<lang>/` directory. The default editions are `zh` and `en`, with the first edition authoritative. `figures/` contains scripts and generated SVGs for static figures. `assets/` holds shared images, `viz/` holds visualizations, `films/` holds videos, and `slides/` holds slide decks.
+- `site.toml` configures the site. `trureturing.lock.json` records the trureturing branch or pinned commit and the declaration index. Use `./tbook pin` to write the lock.
+- `tools/tbook/` implements builds and checks through `./tbook <command>`. `theme/` contains the cyberpunk theme. `theme/tokens.json` is the sole source for its colors. `skills/` contains the built-in skills.
+- [Architecture and contracts](docs/ARCHITECTURE.md) · [Authoring manual](docs/AUTHORING.md) · [Verification model](docs/VERIFICATION.md) · [Publishing](docs/PUBLISHING.md) · [Upgrading](docs/UPGRADING.md)
 
-### Writing and verification
+## Rules
 
-1. **Declare the evidence for each result.** Every `theorem`, `lemma`, `proposition` and `corollary` needs a matching `lean="<GID>"` from a frozen declaration of kind `theorem` at the pinned revision. Search the frozen declarations first and use a match when available. If the source contains a proof and no frozen declaration matches, use `status="written-proof" proof="<proof-id>" source="<source location>" request="<issue URL>"` with `doi="<bare DOI>"` or, for a paper without a DOI, `repository="<source repository HTTPS URL>"`. Each edition needs a nonempty proof block with the given ID. The source must support the same statement. Reuse any matching issue in trureturing-requests and record the book’s use, book repository and source repository where applicable. Write formalization requests and their registration comments in English. A genuinely open result uses `conjecture` or `problem`. Add new formalizations in trureturing or use the [formalization request format](docs/FORMALIZATION-REQUESTS.md).
-2. **State the strongest supported result faithfully.** Preserve the hypotheses and conclusion of the cited Lean declaration or written source. Consolidate special cases already covered by a stronger result. For a Lean-verified result, omit mechanical derivations or give a short proof sketch consistently across editions. A written proof must give the complete argument. Green marks Lean verification, blue marks Lean results explicitly verified without axioms, purple marks written proofs, red marks open problems, and amber marks the current selection.
-3. **Align editions.** Keep chapter paths and order, the sequence of environments and their evidence attributes, and the media sequence identical across editions. Edit the authoritative edition first, then update the others. Write idiomatic English.
-4. **Use `./tbook pin` to write the lock.** With `--follow`, the lock records the configured branch and resolves its full commit when used. Use `./tbook pin` to update the pinned commit and `--refresh` for new references. Review statement digest changes. The pin must be on the configured trureturing branch, normally `dev`.
-5. **Change shared files in their source repository.** Use the sources in `template.toml` and `template.d/`. Keep local documentation in `docs/project/`, local skills in `skills/local-*/` and local file registrations in `.chrono-harness/filemap.project.json`. Follow the [upgrade guide](docs/UPGRADING.md).
-6. **Follow the media contracts.** Use `skills/book-viz` for standalone experiment cards, the shared runtime, evidence classes and `stageFirstChecks`. Cite cards with `::: {.viz src=… preset=…}`. Use `skills/book-figure` for generated static figures and cite them next to the relevant text with `::: {.figure src=…}`. Use color roles in figure sources. Follow the examples and templates for films and slides.
-7. **Use scholarly citations and relative site links.** Cite the original literature, entries in the book or a fixed revision of a source. For a formalization request, link to the exact trureturing-requests issue. Keep other issues, discussions and pull requests out of scholarly references. Use paths relative to each page so links work beneath `/<repo>/`. [Citation examples](docs/AUTHORING.md#4-引用与链接)
-8. **Generate statistics from book sources.** Embed a table with `::: {.stats src="…"}` or export an artifact with `./tbook stats --write`. Store the selection and references in the manuscript.
-9. **Verify the affected scope.** Run `./tbook test --list`, then `./tbook test` for the selected checks. The default baseline is the branch point with `origin/main`. Use `--base <ref>` to choose another. For chapter text-only edits, including mathematical environments and the lock refresh required by their references, run `./tbook check --book <slug>` locally and leave selected browser, slide, film and export tests to CI. Media reference edits use the normal selection. Build only affected formats and inspect changed visuals where their workflow calls for it. Leave broad browser selections to the parallel CI matrix. Use `--slow` for slow-frame checks and `--full` only when explicitly requested.
-10. **Preserve document language.** Follow the document’s primary language and coordinate edits across separate editions. Keep commands, code identifiers, quotations and explicit foreign-language examples in their original forms. Keep model identifiers out of books and documentation.
-11. **Track the sources of generated assets.** Generate figures, stills, theme tokens and backgrounds for the required build. List book-specific generated files in `[derived].outputs` and ignore them in the corresponding book. Track locks, numbering and template baselines. Use `./tbook artifacts check` to detect tracked outputs.
-12. **Organize chapters by conceptual prerequisites.** Give each chapter a focused introduction, intuition, examples, key results and a short proof outline. Place refinements where the original result appears. Put an independent topic in the chapter that supplies its prerequisites. Put long chains of lemmas, classifications or parameter families in a dedicated `[numbering.unnumbered]` appendix. When moving a result, preserve its filename, ID, Lean citation and anchors, and check the media dependencies. Keep research chronology and pull request history in version control or its issue tracker. Respect the book’s chapter and nesting limits. [Authoring guide](docs/AUTHORING.md)
+1. **State the evidence for every theorem.** By default, `theorem / lemma / proposition / corollary` must carry `lean="<GID>"`. At the pinned trureturing commit, the GID must exist in `Golden/Frozen/state/<module>.lean.json` with kind `theorem`. Search frozen declarations first and cite the matching Lean verification whenever one exists. When no verification matches and the source already contains a proof, use `status="written-proof" proof="<proof-id>" doi="<bare DOI>" source="<source location>" request="<issue URL>"`. For a new paper without a DOI, omit `doi` and use `repository="<HTTPS URL of the source paper repository>"`. Provide at least one of `doi` or `repository`, omit `lean`, and include a nonempty proof block with the same ID in every edition. The DOI or source repository must support the same statement. Point the Issue URL at trureturing-requests. Search for and reuse a matching issue before creating one. Record the book's use, the source repository if applicable, and the book repository in the English issue body or a comment. Use English for request titles, bodies and registration comments. With a DOI, use the title `[Formalization] <Result name> | DOI:<bare DOI> | <Source location>`. Without a DOI, use `[Formalization] <Result name> | No DOI | <Source location>`. Purple marks written proofs, which are counted separately from Lean verification. Use `conjecture` or `problem` for a genuinely unproved result. To add a formalization, implement and freeze it in trureturing or reuse or create a request in trureturing-requests. When labeling a result Lean-verified, cite the matching frozen declaration. [Formalization request format](docs/FORMALIZATION-REQUESTS.md) · [trureturing](https://github.com/the-omega-institute/trureturing)
+2. **State the strongest supported result faithfully and keep formal proof explanations short.** Match the prose statement to the Lean declaration for verified results and to the original source for results with a written proof. Preserve distinctions such as existence versus an algorithm and a counterexample versus a smallest counterexample. Within a family, keep the strongest true formulation the evidence supports and consolidate weaker special cases it covers. A Lean result may omit the `proof` block or retain a short outline of the intuition and the fixed concluding line. The kernel has checked the full derivation, so keep long mechanical algebra out of the manuscript and make the same choice across editions. A written proof must give the complete argument, for which the author and reviewers are responsible. Reserve green for Lean-verified results. Use blue theorem boxes for Lean results explicitly verified without axioms, amber for the current position or selection, red for open problems, and purple for written proofs.
+3. **Align every edition item by item.** Use identical chapter filenames and order across editions. In each chapter, match the sequence of environments by kind, `#id`, `lean`, `status`, `proof`, `doi`, `source`, `repository` and `request`. Match the media sequence as well. Edit the authoritative edition first, then synchronize the other editions. Write natural, accurate English.
+4. **Write the lock file through the tool.** `./tbook pin --follow` records the configured branch. At runtime, the tool resolves the full SHA and referenced declarations. Use `./tbook pin` to update the pinned commit and `./tbook pin --refresh` to resolve new references. When updating the pinned commit, review the theorems whose statement digests changed. The commit must be on the trureturing branch selected in `site.toml`, which defaults to `dev`. Both `./tbook pin` and `./tbook check` verify the branch. Pin commits that have already landed. [trureturing-pin skill](skills/trureturing-pin/SKILL.md)
+5. **Change managed files at their source.** The template owns every path listed under `[managed].paths` in `template.toml`. Contribute improvements back to the template repository. Register the book repository's own files in `.chrono-harness/filemap.project.json`. Keep its own skills under `skills/local-<name>/` and its own documentation under `docs/project/`. [Template updates](skills/template-update/SKILL.md) · [Downstream file registration](docs/UPGRADING.md#下游文件登记)
+6. **Let the subject determine the layout and follow the publication contracts.** In an interactive visualization, the page itself is the stage. Every experiment card is a figure the manuscript can cite individually with `::: {.viz src=… preset=…}`. Choose a stage that fits the subject. Use the shared runtime in `theme/viz/`, the page contract, the prescribed evidence classes and the `stageFirstChecks` gate. Generate static figures from scripts under `books/<slug>/figures/`. Use color roles in those scripts and cite each figure next to the sentence that discusses it with `::: {.figure src=…}`. For films and slides, follow the examples under `books/example-monograph/` at `films/golden-deficit/` and `slides/overview/`, and the files under `templates/`. [Interactive visualizations](skills/book-viz/SKILL.md) · [Static figures](skills/book-figure/SKILL.md)
+7. **Use scholarly citations and relative site links.** Follow one citation style throughout each book, and cite original literature, entries in the book or a fixed revision of source code. To show which result needs formalization, link to its trureturing-requests issue. Keep ordinary issues, discussion comments and pull requests out of the book's citations. [Citation formats and examples](docs/AUTHORING.md#4-引用与链接)
 
-### Collaboration
+   Use relative links within the site. The site is hosted under `/<repo>/`, so an internal link starting with `/` will break.
 
-Before extended research, search issues and pull requests, record the work and its expected result, and coordinate when scopes overlap. Follow the [contribution guidelines](CONTRIBUTING.md) for branch names, titles and acceptance. Merge changes to `main` through pull requests.
+Generate whole-book statistics on demand as build artifacts. Keep only selections and references in the sources. To embed a table in the manuscript, use `::: {.stats src="…"}`. You can also link the standalone artifact or export it with `./tbook stats --write`. Downstream consumers select their own views, formats and partitions. Generate statistics from their source instead of maintaining copies in manuscripts, programs or documentation.
 
-For push runs, identify the Actions run by workflow, branch and full commit SHA with `gh run list --event push --branch <branch> --commit <sha>`. For pull requests, use the registered `pr-open` and `pr-watch` commands where available. You can obtain the exact Actions run through `gh pr checks <PR>`. Use `gh run watch <run-id> --interval 300 --exit-status` and check its exit status.
+8. **Verify the affected scope using the same entry point locally and in CI.** Run `./tbook test --list` to inspect the scope, then run `./tbook test`. By default the comparison runs from the branch point with `origin/main` to the working tree and includes committed, staged, unstaged and untracked files. Use `--base <ref>` to select a different baseline. **For manuscript text-only changes**, including prose, formulas, theorem environments and their attributes, cross-references, and the lock update that `./tbook pin` makes to resolve new Lean references in that text, run only the affected books' structure checks locally. Leave `./tbook test` and the selected browser suites, films, slides and exports to the PR's CI, and skip local browser or export dependency installation for those changes. Changes that add, remove or edit `.figure`, `.viz`, `.film` or `.slides` references, or change visualizations, figures, videos, slides, tools, themes or workflows, use the normal check procedure. Select only the directly affected and dependent tests, pages and media. Changes to tools, documentation or chapter text alone do not warrant unrelated browser suites. For shared runtimes, cover actual consumers. Check structures with `./tbook check --book <slug>` and require zero errors in the affected books. Build only the affected formats. Limit browser, screenshot, still and slow-frame checks to affected items, and reuse existing evidence when its dependencies are unchanged and its scope applies. Select slow-frame checks explicitly with `./tbook test --slow`. Routine HTML, PDF and EPUB acceptance uses automated checks and corresponding builds. Inspect affected pages using `skills/book-export` when there is a relevant error or warning, or when the task explicitly calls for visual inspection. For changes to visualizations and static figures, inspect them as their skills prescribe. **If `--list` selects most or all browser suites, stop local execution and use the parallel CI matrix.** Run `./tbook test --full` only when explicitly requested. Routine verification does not require every unit test, a full book build or all languages, themes and screen widths.
+9. **Keep model identifiers out of documentation and books.** Commit records and PR descriptions may identify models.
+10. **Preserve the document's language.** When editing README files, files under `docs/`, `SKILL.md` or other existing documents, write new and revised headings, text, example descriptions and example comments in the document's primary language. Follow the directory's language convention for new documents, with Chinese as the fallback where the directory has no convention. Keep commands, code identifiers, quotations and explicitly foreign-language examples in their original form. For multilingual documentation, follow each edition's language and keep the editions synchronized.
 
-### Commands
+11. **Track sources and generate derived artifacts on demand.** Generate SVGs, visualization covers and stills, `.stills.json`, theme tokens and print backgrounds from sources as part of verification or builds. List book-owned generated outputs under `[derived].outputs` and ignore them in the book directory's `.gitignore`. Commit lock files, stable numbering and template synchronization baselines as evidence or identity data. `./tbook artifacts check` rejects files that are tracked again after being designated as generated. [Source-only repository](docs/SOURCE-ONLY.md)
+12. **Structure the book around conceptual prerequisites.** Keep numbered main chapters focused on the central question, intuition, worked examples, strongest core results and short proof outlines. Order them by their conceptual dependency DAG and by the reader's progression. Keep nesting shallow. For example, `book.max_chapter_depth = 2` allows a chapter, a section and at most one more level. Keep prerequisites ahead of the chapters that use them. Introduce each chapter with a short account of its theme. Keep lists of GIDs and anchors out of introductions. Keep the order of research, formalization and PR commits out of the manuscript structure. Connect each theorem and proof to the argument with motivation and transitions. For Lean-verified results, omit long mechanical derivations. Keep research rounds, patch history and workflow details out of the manuscript. Avoid deep trees of four or five levels, placeholder index sections and miniature pages created to evade `max_page_lines`. Reserve the end of the book and its concluding chapter for material belonging there.
 
-| Command | Purpose |
+    Place additions and reorganizations in the following order.
+
+    1. Deepen, generalize or correct an existing result in its original subsection. Keep the strongest true formulation, consolidate older material and use the existing page.
+    2. Place a self-contained subtopic that advances the main argument in the existing chapter whose subject and prerequisites fit it. Use `./tbook new-chapter … --parent <chapter> --before|--after <sibling>` to position it in the argument. Stay within `book.max_chapter_depth` and update the surrounding transitions and chapter introduction.
+    3. Move long technical sections, multipage lemma chains, exhaustive classifications, parameterized variants and resource ledgers to topic-specific appendices listed in `[numbering.unnumbered]`. These are exempt from the main chapter depth limit. Keep the question, intuition, main argument, interactive experiments and static figures in the principal text. When moving or reordering material, preserve the author's voice, filenames, `#id` values, `lean` attributes and existing anchors, and check the media test dependencies. Leave interim results in the upstream repository or issue.
+    4. In a mature monograph, move growing technical material to appendices first. Keep the main chapter structure and the book intact. Add a new top-level chapter only when no existing top-level section can hold the new subject and the book is below `book.max_chapters`. Use `--before` or `--after` to put it in its logical position. Avoid placing new chapters after the concluding chapter or epilogue to match the order of work. When the book has reached `book.max_chapters` or its structure is fixed, incorporate material within a chapter, move material to an appendix or consolidate topics across chapters. [Argument structure](docs/AUTHORING.md#论证结构与禁止流水账) · [Technical appendices](docs/AUTHORING.md#正文流畅与超大技术节下沉附录) · [Placing new chapters and sections](docs/AUTHORING.md#新增章节与子节的归位原则)
+
+## Collaboration workflow
+
+Before extended reasoning or research, look for related issues and PRs. Claim a specific scope in an existing issue or open one. Coordinate first if scopes overlap. Record the outcome and close completed issues promptly. [Extended reasoning and research](CONTRIBUTING.md#长推理与研究)
+
+Use `type(scope): summary` for issue and PR titles and `<type>/<lowercase-topic>` for ordinary branches. Use the dedicated branch names for automated template updates and pin updates. Merge all changes into `main` through PRs. [Contribution guidelines](CONTRIBUTING.md)
+
+Identify the GitHub Actions run to wait for using its trigger event.
+
+- After a push, use `gh run list --event push --branch <branch> --commit <sha> --json databaseId,workflowName` with the target branch and full commit SHA to get the matching CI run ID.
+- For a PR, use the repository's `pr-open` and `pr-watch` entry points when available. Otherwise, use `gh pr checks <PR> --json name,link` for checks on the current PR commit, and take the run ID from the corresponding Actions link at `/actions/runs/<run-id>`. Verify every required check on the current PR commit before merging.
+
+With GitHub CLI, wait for the selected run using `gh run watch <run-id> --interval 300 --exit-status`. The command refreshes every five minutes. Check its exit status when it finishes.
+
+## Common commands
+
+```bash
+./tbook doctor                      # Inspect the toolchain
+./tbook test [--list|--base <ref>|--slow|--full]  # Test the affected scope
+./tbook check                       # Structure, edition alignment, Lean references and formalization requests
+./tbook requests [--json]            # Group written-result formalization requests by issue
+./tbook pin [--refresh|<sha>|<branch>|<tag>]  # Pin a trureturing revision and resolve declarations
+./tbook new-book <slug> --title zh=… --title en=…
+./tbook new-chapter <slug> <name> [--parent <ch>] [--before <ch>|--after <ch>] --title zh=… --title en=…
+./tbook build [html|pdf|epub|slides|viz|films|site|all] [--book <slug>] [--lang zh]
+./tbook serve                       # Preview _site/ locally
+./tbook viz|slides|film new …       # Create visualizations, slides or films. Use list to enumerate them
+./tbook fig new|build|list|shots …  # Create scripts, generate SVGs, list figures or preview four renderings
+theme/film/film.sh <dir> <step>     # Film pipeline steps include setup, timeline, shot, serve, clip, poster and all
+./tbook theme                       # Regenerate palettes from theme/tokens.json
+./tbook template status|update      # Inspect or update template versions
+```
+
+## Skills
+
+| Skill | When to use it |
 | --- | --- |
-| `./tbook doctor` | Check the toolchain |
-| `./tbook test --list` | Preview affected tests |
-| `./tbook check` | Check structure, edition alignment, Lean references and formalization requests |
-| `./tbook requests --json` | Inventory written results by formalization request |
-| `./tbook pin --refresh` | Resolve new frozen declaration references |
-| `./tbook new-book <slug> --title en=…` | Create a book |
-| `./tbook new-chapter <slug> <name> --title en=…` | Create a chapter |
-| `./tbook build html --book <slug> --lang en` | Build the English HTML edition |
-| `./tbook serve` | Preview the site |
-| `./tbook template status` | Inspect installed template layers |
+| `book-new` | Create books, chapters and editions or initialize a book repository |
+| `book-write` | Write chapters, including environments, Lean references, mathematics, citations and edition alignment |
+| `theorem-formalize` | Formalize a required theorem that trureturing has yet to freeze |
+| `trureturing-pin` | Update or refresh the pinned trureturing revision or handle a pin update PR |
+| `book-figure` | Make static figures, each focused on one subject, generated by a script with theme and print variants and localized labels |
+| `book-viz` | Build stage-first interactive visualizations and cite individual experiment cards in the manuscript |
+| `book-film` | Create videos with the trureturing-film workflow |
+| `book-slides` | Create presentations with the chrono-company-slides workflow |
+| `book-export` | Export HTML, PDF and EPUB and troubleshoot |
+| `book-release` | Publish the books, the Release and Pages |
+| `template-update` | Update the template or contribute improvements, including skill revisions |
 
-The skills under `skills/` cover book and chapter creation, writing, Lean formalization, pinning, figures, interactive views, films, slides, export, releases and template upgrades. Verify the landed commit, CI and Pages deployment. For releases, verify the published assets.
+## Completion criteria
+
+Merge the changes into `main` through a PR, confirm that CI passed and verify a successful Pages deployment. For a release, verify that all Release assets are present.

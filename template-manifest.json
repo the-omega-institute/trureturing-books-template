@@ -12,7 +12,7 @@
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
-      "sha256": "3c0feaf25885a91b6228eae0b64d554b855d0008e349c848203acbb6b5bb169e",
+      "sha256": "982e77b2639bb013909ab9334c6873278f2291fcd6348b1050bd583eb7663298",
       "mode": "100644"
     },
     ".chrono-harness/check-template-host.sh": {
@@ -456,7 +456,7 @@
       "mode": "120000"
     },
     "CLAUDE.md": {
-      "sha256": "1df29b9cbb97d2a18a80c4204614e6d2a9c8d521419208b84249f2abe6e2669b",
+      "sha256": "b9fd88b19be0c52d9567332dfcfba372928405e3ea0abfba5af525d3b352d444",
       "mode": "100644"
     },
     "CONTRIBUTING.md": {
