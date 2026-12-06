@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "13912ec52a8371e4d627a76ad9c45f00aee846041fbe139e13e4bc0d3c863bc4",
+      "sha256": "c765ec94a266dcffa9e0196ae2d899f13c087930fea604f85eff59304af42798",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -264,7 +264,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
-      "sha256": "61866690bbe47f19f145afe5f6b05d930215dd1552e613ee67015ba3ec05b7e8",
+      "sha256": "1174190c86fa2b0d37dd831c5a480d2daec324f90d57c6b2318344bca6322906",
       "mode": "100644"
     },
     ".chrono-harness/verification/macos-book-runtime.json": {
@@ -1492,7 +1492,7 @@
       "mode": "100644"
     },
     "tools/tests/test_harness.py": {
-      "sha256": "5bf3fe3e217180afa8476d3f2136195b4c54734c82e81b0b3210d20d207a602b",
+      "sha256": "6dc875d8d39ad413f344652d38bd6b082fc4779b8b4bc9530f817ce0f42fcdc4",
       "mode": "100644"
     },
     "tools/tests/test_heading_checks.py": {

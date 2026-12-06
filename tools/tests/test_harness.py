@@ -758,6 +758,16 @@ class AcceptanceTests(unittest.TestCase):
 
 def inventory_observations():
     """Exercise the Python adapter for the decisions checked by the Verus proof."""
+    import tbook
+    for major, minor in ((2, 99), (3, 10), (3, 11), (3, 13), (4, 0)):
+        with patch.object(tbook.sys, "version_info", (major, minor)):
+            try:
+                tbook.require_python()
+            except SystemExit:
+                supported = False
+            else:
+                supported = True
+            print("python", f"{major}.{minor}", str(supported).lower())
     for required in (False, True):
         for extra_file in (False, True):
             for extra_row in (False, True):
