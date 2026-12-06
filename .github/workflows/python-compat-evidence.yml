@@ -1,0 +1,63 @@
+name: Exercise ordinary book operations under two Python releases
+on:
+  push:
+    branches: [ci/369-macos-compatibility]
+permissions:
+  contents: read
+jobs:
+  ordinary:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: d8a6e0ec39f8a20d837c4ce8f14f78062a54bf3c
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        id: lower
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        id: newer
+        with:
+          python-version: '3.13'
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
+        with:
+          version: 2026.11.12
+          install: false
+          cache: false
+      - name: Compare the real template inventory and selected test results
+        shell: bash
+        env:
+          LOWER: ${{ steps.lower.outputs.python-path }}
+          NEWER: ${{ steps.newer.outputs.python-path }}
+        run: |
+          set -euo pipefail
+          base=$(git rev-parse HEAD)
+          mise trust
+          # Use a genuine non-empty, deterministic test selection on the same Git endpoint for both runs.
+          echo >> tools/tests/test_stats.py
+          ./tbook template manifest
+          git add tools/tests/test_stats.py template-manifest.json
+          git -c user.name='Book adoption check' -c user.email='fixture@localhost' commit -m 'Select the shipped statistics tests for both interpreters'
+          head=$(git rev-parse HEAD)
+          n=0
+          for py in "$LOWER" "$NEWER"; do
+            n=$((n+1))
+            envroot="$RUNNER_TEMP/compatible Python $n"
+            "$py" -m venv "$envroot"
+            export TBOOK_PYTHON="$envroot/bin/python"
+            export PATH="$envroot/bin:$PATH"
+            "$TBOOK_PYTHON" -c 'import pathlib, sys; print(sys.version); print(pathlib.Path(sys.executable).resolve())'
+            "$TBOOK_PYTHON" -m pip install --disable-pip-version-check -r requirements.txt
+            mise run harness-check --book-action inspect --head "$head" --base "$base" > "$RUNNER_TEMP/manifest-$n.json"
+            ./tbook test --list --base "$base" > "$RUNNER_TEMP/selection-$n.json"
+            mise run harness-check --book-action test --head "$head" --base "$base" 2>&1 | tee "$RUNNER_TEMP/book-tests-$n"
+            grep -E '^test_.* \(test_stats\.' "$RUNNER_TEMP/book-tests-$n" > "$RUNNER_TEMP/cases-$n"
+          done
+          cmp "$RUNNER_TEMP/manifest-1.json" "$RUNNER_TEMP/manifest-2.json"
+          cmp "$RUNNER_TEMP/selection-1.json" "$RUNNER_TEMP/selection-2.json"
+          cmp "$RUNNER_TEMP/cases-1" "$RUNNER_TEMP/cases-2"
+          wc -l "$RUNNER_TEMP/cases-1"
+          shasum -a 256 "$RUNNER_TEMP/manifest-1.json" "$RUNNER_TEMP/selection-1.json"
