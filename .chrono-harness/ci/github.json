@@ -119,6 +119,7 @@
     }
   },
   "standalone_profile": ".chrono-harness/ci/check.json",
+  "generated_template_baseline": true,
   "reusable_caller": {
     "workflow": ".github/workflows/file-checks.yml",
     "job": "Native file checks"

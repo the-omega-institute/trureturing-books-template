@@ -10,7 +10,7 @@ runs:
     - id: cache
       uses: chrono-harness/chrono-harness-cache@a5b79db6b54872bcb9755b2a352f5766ee5fbe27
     - id: ci
-      uses: chrono-harness/chrono-harness-ci@62e6318c0091836188196684bef6d84b05cd441c
+      uses: chrono-harness/chrono-harness-ci@e6dc8c896d745eee5cd91b265906c8384f790c67
     - id: diagnostics
       uses: chrono-harness/chrono-harness-diagnostics@d4e99ea00dc68209104bf9bebbcd4d59a396554a
     - id: distribution
