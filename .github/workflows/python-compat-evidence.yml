@@ -36,6 +36,7 @@ jobs:
           set -euo pipefail
           base=$(git rev-parse HEAD)
           mise trust
+          npm ci --no-audit --no-fund
           # Use a genuine non-empty, deterministic test selection on the same Git endpoint for both runs.
           echo >> tools/tests/test_stats.py
           ./tbook template manifest
