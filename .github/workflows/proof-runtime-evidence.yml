@@ -1,0 +1,32 @@
+name: Check registered proof inputs on macOS
+on:
+  push:
+    branches: [ci/369-proof-runtime-evidence]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6b9b9a2123085c5da12f1d8847fb73307a29fa94
+          persist-credentials: false
+      - name: Verify the proof process starts only for matching content
+        shell: bash
+        run: |
+          set -euo pipefail
+          prefix=$(brew --prefix)
+          export PATH="$prefix/bin:$PATH"
+          run_proof() { sh .chrono-harness/verification/proof-runtime.sh filemap-inventory -c 'echo registered-child-ran'; }
+          run_proof | tee "$RUNNER_TEMP/positive"
+          grep -Fx registered-child-ran "$RUNNER_TEMP/positive"
+          stdlib=$(python3 -I -S -c 'import sysconfig; print(sysconfig.get_path("stdlib"))')
+          marker=$(mktemp "$stdlib/tbook-check-drift.XXXXXXXX")
+          trap 'rm -f "$marker"' EXIT
+          echo 'Changed runtime content' > "$marker"
+          if run_proof > "$RUNNER_TEMP/negative" 2> "$RUNNER_TEMP/reason"; then exit 1; fi
+          test ! -s "$RUNNER_TEMP/negative"
+          cat "$RUNNER_TEMP/reason"
+          grep -F 'filemap-inventory:' "$RUNNER_TEMP/reason" | grep -F 'expected SHA-256'
