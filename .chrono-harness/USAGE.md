@@ -16,6 +16,10 @@
 
 Linux 与 macOS 的配置按操作登记已核实的工具、运行时和未决输入。 macOS 的证明操作使用本次 Xcode 选择的 clang、ld 和 SDK。维护者可用 `DEVELOPER_DIR` 选择同一工具链的另一个安装目录。平台配置登记 SDK 名称、成员、链接与文件摘要，运行快照记录实际解析位置。
 
+## 书库开发环境
+
+在书库根目录运行 `mise -E books install python node`，再通过 `mise -E books exec -- ./tbook doctor` 检查当前环境。mise 从开发环境配置选择 Python 3.12.x 和 Node 22.x，并沿用各自的安装目录。要用另一个支持的 Python，例如 3.13，可运行 `mise -E books exec python@3.13 -- ./tbook template list --json`。已有项目虚拟环境时，`./tbook` 优先使用 `.venv/bin/python`，也可通过 `TBOOK_PYTHON` 明确选择解释器。
+
 ## 从改动到下游采用
 
 在书库工作区运行 `mise run harness-check --list` 可查看变更路径、FILEMAP 依赖和选中的测试。默认范围从 `origin/main` 分支点到工作区，包含未提交文件，可用 `--base <ref>` 指定基线。运行 `mise run harness-check` 可按所选范围执行书库测试，以及模板仓的托管清单和 setup 脚本投影检查。
