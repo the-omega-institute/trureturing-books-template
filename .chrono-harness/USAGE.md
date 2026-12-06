@@ -14,7 +14,7 @@
 
 首次设置读取当前检出的 `origin` 和默认分支。书库模板使用 Copier 9.19.1 从 [官方源](https://github.com/chrono-harness/chrono-harness-copier/tree/9ddce56f99b8fad7182ea9de779f69a10433c957) 更新共用文件。本模板选用简体中文，采用的标签和宿主选项存于 `.chrono-harness/template-answers.yml`。书库下游使用 `./tbook template update` 接收托管清单。[模板升级说明](../docs/UPGRADING.md)
 
-Linux 与 macOS 的配置按操作登记已核实的工具、运行时和未决输入。
+Linux 与 macOS 的配置按操作登记已核实的工具、运行时和未决输入。 macOS 的证明操作使用本次 Xcode 选择的 clang、ld 和 SDK。维护者可用 `DEVELOPER_DIR` 选择同一工具链的另一个安装目录。平台配置登记 SDK 名称、成员、链接与文件摘要，运行快照记录实际解析位置。
 
 ## 从改动到下游采用
 
