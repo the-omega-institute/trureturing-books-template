@@ -20,7 +20,7 @@ runs:
     - id: instructions
       uses: chrono-harness/chrono-harness-instructions@c7b0fa59d80c87d01e0b7ef41134d7775531d987
     - id: judge-ci
-      uses: chrono-harness/chrono-harness-judge-ci@184792c8894bcf904bbf8a8de908cbe29e7081f8
+      uses: chrono-harness/chrono-harness-judge-ci@e49edb2f8e758919bbc847bbdb8ba8b1ea24b91b
     - id: judge-cost
       uses: chrono-harness/chrono-harness-judge-cost@231362a510db34f73c5261991b944ba8f0640320
     - id: judge-filemap
@@ -30,7 +30,7 @@ runs:
     - id: judge-projects
       uses: chrono-harness/chrono-harness-judge-projects@8ad483cff4f021813bfc7b1152a1d68acada4aae
     - id: judge-registration
-      uses: chrono-harness/chrono-harness-judge-registration@e8ae7c703a248b20e64e9454ca6dbe555ca95de2
+      uses: chrono-harness/chrono-harness-judge-registration@3a3dafe390e022ac2ee8ce1738db2ed5715e16a5
     - id: judge-routes
       uses: chrono-harness/chrono-harness-judge-routes@27876a5fabef78037bc07ae7c6dd72d23b2cc76e
     - id: judge-workflow
