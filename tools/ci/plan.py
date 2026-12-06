@@ -597,12 +597,15 @@ def check_source_admission(tree, changed):
     if policy is None:
         return
     label = "site.toml [ci.source_admission]"
-    if not isinstance(policy, dict) or set(policy) - {"host_paths", "files_only_fragments", "registered_visualizations"}:
+    if not isinstance(policy, dict) or set(policy) - {"host_paths", "files_only_fragments", "registered_visualizations", "cited_figures"}:
         raise ValueError(f"{label}: unknown source admission option")
     patterns = policy.get("host_paths")
     if patterns is not None and (not isinstance(patterns, list) or
             not all(isinstance(p, str) and p and not p.startswith("/") and ".." not in p.split("/") for p in patterns)):
         raise ValueError(f"{label}.host_paths: expected a list of repository-relative paths or patterns")
+    cited_figures = policy.get("cited_figures", False)
+    if not isinstance(cited_figures, bool):
+        raise ValueError(f"{label}.cited_figures: expected a boolean")
     registered_viz = policy.get("registered_visualizations", False)
     if not isinstance(registered_viz, bool):
         raise ValueError(f"{label}.registered_visualizations: expected a boolean")
@@ -624,7 +627,7 @@ def check_source_admission(tree, changed):
     # The base template also registers source fixtures owned by downstream Git trees.
     # Accept a fixture as template-provided only when the installed registry bytes match.
     root_registry = ".chrono-harness/FILEMAP.json"
-    if registered_viz and root_registry in manifest_files:
+    if (registered_viz or cited_figures) and root_registry in manifest_files:
         raw = tree.read(root_registry)
         if hashlib.sha256(raw.encode()).hexdigest() == manifest.files[root_registry].sha256:
             manifest_files.update(row["path"] for row in json.loads(raw)["files"])
@@ -639,12 +642,16 @@ def check_source_admission(tree, changed):
             document = tree.json(name)
             if not isinstance(document, dict):
                 raise ValueError(f"{name}: expected a FILEMAP fragment object")
-            for key in sorted(document.keys() - {"files"}):
+            for key in sorted(document.keys() - {"files", "retirements"}):
                 problems.append(f"{name}: /{key} is outside this host's files-only FILEMAP policy")
         if patterns is not None and name not in manifest_files:
             # Match whole paths. A trailing /** also admits descendants at any depth.
             if not any(host_path_matches(path, pattern) for pattern in patterns):
                 problems.append(f"{name}: outside the host publication paths in {label}")
+        if cited_figures and name not in manifest_files:
+            figure = re.fullmatch(r"books/([^/]+)/figures/([^/]+)\.py", name)
+            if figure and name not in published_figure_sources(tree, figure[1]):
+                problems.append(f"{name}: no published chapter cites a figure that uses this source")
         if registered_viz and name not in manifest_files:
             card = re.fullmatch(r"books/([^/]+)/viz/([^/]+)/.+", name)
             if card and card[2] not in ("assets", "tests") and registry_entry(tree, card[1], card[2]) is None:
@@ -1052,10 +1059,9 @@ def impact(current, previous, paths, *, full=False, template=False, repo=None):
                 slides=sorted(slides), exports=exports, layer_manifests=layer_manifests, site=site, reasons=sorted(reasons))
 
 
-def published_still_cards(tree, slug):
-    """Project the publication parser onto the (preset, language) images it requests."""
-    from tbook import mdscan, model, summary, viz
-    cards = {}
+def published_media(tree, slug, kind):
+    """Read media from chapters listed in each edition's actual table of contents."""
+    from tbook import mdscan, model, summary
     root = f"books/{slug}/"
     langs = tree.toml(root + "book.toml").get("book", {}).get("editions") or tree.toml("site.toml").get("site", {}).get("languages") or ["zh", "en"]
     for lang in langs:
@@ -1066,13 +1072,37 @@ def published_still_cards(tree, slug):
         for chapter in summary.parse_summary(Path(name), text=tree.read(name)).chapters:
             if not chapter.path:
                 continue
-            for node in mdscan.walk(mdscan.parse_blocks(tree.read(str(PurePosixPath(prefix, chapter.path))))):
-                if isinstance(node, mdscan.Div) and model.kind_of(node) == "viz":
-                    preset = (node.attrs.get("preset") or "").strip()
-                    if viz.PRESET_RE.fullmatch(preset):
-                        ident = (node.attrs.get("src") or "").strip()
-                        cards.setdefault(ident, set()).add((lang, preset))
+            text = tree.read(str(PurePosixPath(prefix, chapter.path)))
+            if kind in text:
+                for node in mdscan.walk(mdscan.parse_blocks(text)):
+                    if isinstance(node, mdscan.Div) and model.kind_of(node) == kind:
+                        yield lang, node.attrs
+
+
+def published_still_cards(tree, slug):
+    """Project the publication parser onto the (preset, language) images it requests."""
+    from tbook import viz
+    cards = {}
+    for lang, attrs in published_media(tree, slug, "viz"):
+        preset = (attrs.get("preset") or "").strip()
+        if viz.PRESET_RE.fullmatch(preset):
+            ident = (attrs.get("src") or "").strip()
+            cards.setdefault(ident, set()).add((lang, preset))
     return cards
+
+
+def published_figure_sources(tree, slug):
+    if not hasattr(tree, "_published_figures"):
+        tree._published_figures = {}
+    if slug not in tree._published_figures:
+        directory = f"books/{slug}/figures"
+        sources = set()
+        for name in {attrs.get("src") for _, attrs in published_media(tree, slug, "figure")}:
+            if name and SLUG.fullmatch(name):
+                source = f"{directory}/{name}.py"
+                sources.update(testing.python_inputs(tree, source, import_dir=directory))
+        tree._published_figures[slug] = sources
+    return tree._published_figures[slug]
 
 
 def image_shards(tree, exports, *, previous=None, paths=(), full=False):

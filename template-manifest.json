@@ -496,7 +496,7 @@
       "mode": "100644"
     },
     "docs/UPGRADING.md": {
-      "sha256": "71c965b4307f0812eee50d505fa77ce23e2d1bdea76782b59ded9301400003a9",
+      "sha256": "1d94b15147877600a734556170296776695a63022cdd938baeb32602d691a789",
       "mode": "100644"
     },
     "docs/VERIFICATION.md": {
@@ -996,7 +996,7 @@
       "mode": "100644"
     },
     "tools/ci/plan.py": {
-      "sha256": "7e506d2085b6bbae1b01367d544e50373fbe75f82aabd1426976e2f7d40bb17d",
+      "sha256": "bfc2655b512f9988ec994887a6b466f0bf19f51ef6fa171b5179f3ceb078066b",
       "mode": "100644"
     },
     "tools/ci/pr_conventions.py": {
@@ -1016,7 +1016,7 @@
       "mode": "100644"
     },
     "tools/ci/testing.py": {
-      "sha256": "df46f7589fcf4e81f8aba6aa524da7bc50e001ae87c6e4b59381b12a8a7c5dc3",
+      "sha256": "03fc705797de427d579ddb1b0678e7ce9ffdef3f3f0cba9b5101d2a71566efdc",
       "mode": "100644"
     },
     "tools/ci/tool_releases.py": {
@@ -1396,7 +1396,7 @@
       "mode": "100644"
     },
     "tools/tests/test_ci_performance.py": {
-      "sha256": "8cfd2f629df94a1e8c457b73547c8f7131ac0f5937bccbaa2922931e49aa7dbb",
+      "sha256": "fc8efff5a3baeda9aeac522ef5df47e9a347ab17ac9dba7563d336e8cacc5d7b",
       "mode": "100644"
     },
     "tools/tests/test_ci_stills.py": {
@@ -1404,7 +1404,7 @@
       "mode": "100644"
     },
     "tools/tests/test_ci_testing.py": {
-      "sha256": "5e37afeb5eebc5cfacb526e50c270278273cdf8a2b5444a8a264946ce74588b2",
+      "sha256": "f0acf9ec15c71e396e9a7929db3e513b67cce1d0e5ddb000a1f544be2b8f6071",
       "mode": "100644"
     },
     "tools/tests/test_ci_transport.py": {
