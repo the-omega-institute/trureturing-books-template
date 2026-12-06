@@ -1,10 +1,10 @@
-a248e4c8870fc9fbf4f174b1f3badf24c1ea99e6afd3e39f7addebf15f3fe3a7  .chrono-harness/ci/bootstrap.sh
+d7e71afdb216eb009e57838a13ae3d4b4db20c7dfde36b32c9f60084731ba824  .chrono-harness/ci/bootstrap.sh
 a9d40dc67e53ac80a145dd68d0df42f09061e944b139f101f06f0aa0a8a03ff5  .chrono-harness/install-policy.sh
 098896620a83f7012fc33b3ebf599e02105e78fdf82ff8bc2c4afc69657b3624  .chrono-harness/install-target.sh
-7c4f889792a6321ab4cbb114841bb2e6185f1284ec9d8eb407899c1f38bd6a93  .chrono-harness/install-tools.sh
+95e2c9f6561b59d927870e1ccf93bfd6bf5e111d9f3a4cb177de140d27ceee0d  .chrono-harness/install-tools.sh
 2da9039a299e640b1e30d777417d30a4d8c76b973cbcae3b63a3290220c3628e  .chrono-harness/published-rules.en.json
 12fcaee51ea75c4ef33e05636dd2be8de0dfe760ba6b69b48a7e46d3af3b6a07  .chrono-harness/published-rules.json
-0fec6e668d41576b2ae313f9c343c18f71c406b1a7c8727c0dcdfaf410fb98e6  .config/mise/conf.d/chrono-harness.toml
+382fc1f09f0e95fa7aa9500e53d297015bd98d1367b4f7cd3302f028ec30d39f  .config/mise/conf.d/chrono-harness.toml
 c991e20bc06c367feca8ddf59256406d209bf28842aa01655941303314f16be1  .github/delivery_decisions.py
 e658d175ae45dd926038baeea0431ed0795d752c79d3413c1fd03dc0e9703ed0  .github/roadmap.cjs
 f6d1c5e3efce44183ba4ffdbb216119582f19b938efab8b7deec46f2b548c981  .github/workflows/issue-roadmap.yml
@@ -13,14 +13,14 @@ f6d1c5e3efce44183ba4ffdbb216119582f19b938efab8b7deec46f2b548c981  .github/workfl
 edb1f3f0a3f9307ef6eb7e12f2d0a9545af12ad1e131ed8039c772f853c420ad  locales/messages.yml
 b6663a951dd6a1dff933c31155a489ecdd09d46d6d83833e2c7245cedd063a70  registered-check.jinja
 dd0d942ed91e9e72c1a625589010d350cf87f893e85364fb88296287c71c528b  registered-config.jinja
-13bdc5efc47ad964da21d7f3427e361746bb6f5b391a1136e7241593b20a52e5  registered-judges.jinja
+c21409df748800d82d68ef1cb19e0f9916e05868bc5ec12281a602077edecc2c  registered-judges.jinja
 be16b739a0d7b3e6ff3fc91866e9a2f71f6346456cfc4844ef583264bf7c4906  release-tool-step.jinja
 cd67f7d25ab5557d8beee6227400aac582e5578bb3a00135746777383dc39e5f  render-adapter-directory.jinja
 68f342b8a3cd244c3c87da6ce97984517b8eab777e519c89a6519e05769292ff  render-selection.jinja
 d97c8cd3f019b1e287ef784abcb516564442607ff7b1d1b24a9f67143485abe6  render-tools.jinja
 c7e0d70826eb3fd674dc3c5bf9c67b430886e06f776bb3de52fce6485918395e  scaffold/.chrono-harness/{%include'render-adapter-directory.jinja'%}/host_adapters.rs.jinja
 031a1f8b4aea79f5449932bd132146bc29ae5b12bc0fd9541c5ac5a54c4a3126  scaffold/.chrono-harness/{%include'render-tools.jinja'%}.jinja
-ab53acaa2c58fc76a80db441c341e9e1ac7f2565fe9cfa87f4adacb57c6b5f7e  scaffold/.github/workflows/{% import 'render-selection.jinja' as policy %}{% if policy.enable_auto_merge[not not dependabot_updates, dependabot_auto_merge] %}dependabot-auto-merge.yml{% endif %}.jinja
+6974e9a8c93a9436d60a475c7a393e9238d01cda4ba28a822d780054d4ac8ed5  scaffold/.github/workflows/{% import 'render-selection.jinja' as policy %}{% if policy.enable_auto_merge[not not dependabot_updates, dependabot_auto_merge] %}dependabot-auto-merge.yml{% endif %}.jinja
 dde104edb7d723882327c491604d5536bbb9874b1ad2ef06b9cd5e9f55722e5a  scaffold/.github/workflows/{%if(manage_roadmap)%}issue-roadmap.yml{%endif%}.jinja
 e658d175ae45dd926038baeea0431ed0795d752c79d3413c1fd03dc0e9703ed0  scaffold/.github/{%if(manage_roadmap)%}roadmap.cjs{%endif%}
 5e0d5d89592935509c67f67ced0d2467d55912b586512cd5ad0894c429ec39ef  scaffold/.github/{%if(release_plan)%}release{%endif%}/plan.py
@@ -29,10 +29,10 @@ e658d175ae45dd926038baeea0431ed0795d752c79d3413c1fd03dc0e9703ed0  scaffold/.gith
 a3bc36a7f8dc63baaa316b483737a354fffbec454a9fd194abd73e4a6df485fb  scaffold/.github/{%if(release_plan)%}release{%endif%}/setup-component.yml
 fbe3c6cd58a2018995facdd61c220714c94cdb24706d1667fb109bb83dbeff52  selected-chrono-harness.toml.jinja
 1cbd89aea908605dc6b5191c0186244979335e405aa28a52a0d7b1fba1165b71  tests/check.sh
-0a66d32c4ecc8b03178ad2bf076e5e3a40ade230d862dff90060542034f64f85  tests/check_render.py
-a88aed57c64726acc9a0a6ea47bcfbf238d836d4eafbb42b1a873e897607fcd0  tests/test_install.py
+0e261726480fd985763c7a37491a85e909550195b1ab5c97ffc15659c5bbca19  tests/check_render.py
+641172542117587ce2760988fea3b2f3cb3083ba98275bc1e4367b791b6b51ad  tests/test_install.py
 d09cc09b8da3b4d9db17c8cfca1843c1e0dfc0d184ac34db6b74f0e861c93516  tests/test_release.py
-bb5906615211cd44d966b8380a3cd0bd0a0e34782411fa416c830946d078da0d  tool-catalog.jinja
+d3e7a2509ae253ae297cbe009ac1539b8ce8f19dc18466662fa6d18684cb42c4  tool-catalog.jinja
 58640e13aa4f8ca4c01310a0d37d1ff92a58599c5f86257d949c00e903237d7b  verification/delivery.rs
 2530e0aa76f4dc25eb672d28487f2c90bfcd27d933b7bcf3e079e4d8e7c2a85b  verification/install_selection.rs
 0d8a4c8bdbf92e85afeb727d4849bf51401636382cec1c0fdd6dfccbc2ea46ad  verification/install_target.rs

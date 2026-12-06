@@ -36,7 +36,7 @@ The file inventory proof checks the publication planner’s classification of th
 Both source templates run `test:copier-install` through the registered native check.
 The book layer distributes the registration and `.chrono-harness/verification/copier/`.
 That directory holds the compiler and render inputs from Copier commit
-`9ddce56f99b8fad7182ea9de779f69a10433c957`. The strict Verus operation verifies the complete
+`0b5037f2cf8ee42df59c5b2ea3994b7a18ebfaac`. The strict Verus operation verifies the complete
 installation crate. The delivery projection uses the bytes of the release’s
 symlink target at its public path. The replay verifies each pinned source digest, runs all five
 projections and compares their output with the published files. Explicit channel

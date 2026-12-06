@@ -66,7 +66,7 @@ check.assertIn("target-branch: release", (default_branch / dependabot).read_text
 merge_workflow = (default_branch / auto_merge).read_text()
 check.assertIn("github.event.pull_request.base.ref == github.event.repository.default_branch", merge_workflow)
 check.assertNotIn("branches:", merge_workflow)
-for fragment in ["pull_request_target:", "github.event.pull_request.user.login == 'dependabot[bot]'",
+for fragment in ["pull_request:", "github.event.pull_request.user.login == 'dependabot[bot]'",
                  "github.event.pull_request.head.repo.full_name == github.repository",
                  "!github.event.pull_request.head.repo.fork", "!github.event.pull_request.draft",
                  "contents: write", "pull-requests: write",
@@ -127,7 +127,7 @@ check.assertEqual(config["tasks"]["harness-check"]["run"], "python3 check.py")
 component_ci = full.parent / "component-ci"
 component_workflow = (component_ci / ".github/workflows/harness-check.yml").read_text()
 check.assertIn('uses: chrono-harness/chrono-harness-instructions@5be1e4d3869bc6541885f4fbb55cbb069c73a58d', component_workflow)
-check.assertIn('uses: chrono-harness/chrono-harness-ci@578cbc6de4e40a974c1685695cb974abfe2e550a', component_workflow)
+check.assertIn('uses: chrono-harness/chrono-harness-ci@499502d09a8b8bb5e675450e6b79bf6821980d52', component_workflow)
 check.assertNotIn('uses: chrono-harness/chrono-harness-pr@', component_workflow)
 action_tools = next(line.strip() for line in component_workflow.splitlines() if "ACTION_TOOLS:" in line)
 check.assertEqual(set(json.loads(action_tools.split(": ", 1)[1].strip("'"))), {
@@ -182,7 +182,11 @@ manifest_tools = tomllib.loads((full / manifest).read_text())["tools"]
 for platform, mise_platform in (("linux-x86_64", "linux-x64"), ("macos-aarch64", "macos-arm64")):
     path = entry["platforms"][platform]
     profile = json.loads((full / path).read_text())
-    judges = json.loads((full / profile["registries"]["judges"]).read_text())["judges"]
+    registry = json.loads((full / profile["registries"]["judges"]).read_text())
+    judges = registry["judges"]
+    check.assertEqual(registry["migration_validator"], "workflow")
+    validator = next(row for row in judges if row["id"] == registry["migration_validator"])
+    check.assertTrue({"routes", "projects"} <= set(validator["after"]))
     check.assertEqual({row["id"] for row in judges},
                       {"registration", "filemap", "projects", "routes", "cost", "mixed", "workflow"})
     inventory = json.loads((full / profile["canonical_check"]["initial_profile"]).read_text())
