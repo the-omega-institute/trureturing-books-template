@@ -28,7 +28,7 @@ description: 书里要写一条 trureturing 中尚未冻结的定理时使用：
 
 源文已有证明、只是尚无匹配 Lean 验证时，先按 `skills/book-write` 保留显式书面证明状态；有 DOI 时引用 DOI，没有 DOI 的新论文引用源论文仓库。
 按 `docs/FORMALIZATION-REQUESTS.md` 搜索并复用已有 issue，用英文正文或评论登记本书用途，标题也用英文，没有匹配项才新建；这不自动授权上游 Lean 工作；需要形式化且已获授权时才继续。冻结了陈述同一结果的声明后，
-在所有语言同步删掉 status、proof、doi、source 与 request 属性、添加 `lean` 并复核原书面论证。
+在所有语言同步删掉 status、proof、doi、source 与 request 属性、添加 `lean` 并复核原书面论证；既然完整形式化推导已由 Lean 内核检查，同步将过长的机械书面推导精简为数句直觉证明骨架（或各语言同步省略纯机械步骤），保留清晰思路与固定结语，不再把大段形式化计算留在主线正文。
 
 ### 1. 在 trureturing 中形式化
 
@@ -43,7 +43,7 @@ description: 书里要写一条 trureturing 中尚未冻结的定理时使用：
 
 1. `./tbook pin` —— 跟随 `site.toml` 中的分支（默认 `dev`）移到含新冻结状态片的提交；或 `./tbook pin <sha>` 钉到确切提交（完整或缩写 SHA）。该提交必须已在 `dev` 上：PR 尚未合入时，其 head 提交会被拒绝（trureturing 只在 `dev` 上执行冻结律）。
 2. 阅读 pin 报告：除了新增的 GID，若有“module statement digest changed”，按 `skills/trureturing-pin` 复核受影响的定理文字。
-3. 在章节中写 `::: {.theorem #thm-… lean="<GID>"}`，所有语言版本同步。
+3. 在章节中写 `::: {.theorem #thm-… lean="<GID>"}`，所有语言版本同步。按 `skills/book-write` 保留证据支持的最强真实表述并收束已被覆盖的弱特例；`proof` 块只留简明直觉骨架加固定结语（或双语同步省略机械推导），不把冗长代数展开或 Lean 策略步骤搬进正文。
 4. `./tbook check` 0 错误；提交时把 trureturing 的 PR 链接写进提交说明。
 
 ### 3. 定期深度验证

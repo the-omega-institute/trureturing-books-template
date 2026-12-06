@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "48ca7250cb4043386938f017fb495d67805d68e85341ddd0b5bc783c481a6bc0",
+      "sha256": "16f93e9b2c4229b92a21c0294914bf207ae16af7158f49bb37eb897a687e91c8",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -456,7 +456,7 @@
       "mode": "120000"
     },
     "CLAUDE.md": {
-      "sha256": "20345f1f25ebc34a7f8b0f36c3edc63de8d88a131667eee4c617e25693293575",
+      "sha256": "e93e28aa9d4fb7b853edaeb51ef353e19a9e5b25e7738847057bf2e46f8007b0",
       "mode": "100644"
     },
     "CONTRIBUTING.md": {
@@ -468,11 +468,11 @@
       "mode": "100644"
     },
     "docs/AUTHORING.md": {
-      "sha256": "0fd576f082bed86789b57a38516a23716d9cbbd5d9c44e553e044b25268e0bab",
+      "sha256": "1dd466ba66d942287ad4acc7f3064b025cb6be2136f795a7c0779f29055f9181",
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "bf7904ea294e6a4c2fb5c514e9b6e49f54c8d91ead973f55826deab16a6ae6bd",
+      "sha256": "0bb6e34e6e85801feee8af65f17ce55f2c6b326c88980c25e9dc0347318ef3e3",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -536,7 +536,7 @@
       "mode": "100644"
     },
     "skills/book-new/SKILL.md": {
-      "sha256": "a8a217aa34cd26c65977d4d3b134be26101f8d910345bfd310022e47a3f97a0a",
+      "sha256": "739b0756941cd4326db3fe311c1efce70aafe7cd0ba1ad6d8817c13835f06dfe",
       "mode": "100644"
     },
     "skills/book-release/SKILL.md": {
@@ -552,7 +552,7 @@
       "mode": "100644"
     },
     "skills/book-write/SKILL.md": {
-      "sha256": "bf5fdc1201aeeada54043f2cbbdc23c9a45604696e3fb1627cc6644dacfbb77d",
+      "sha256": "02cd2d4a204dd765b9a48dda1de65c4398eaf043b23ea9cf58e228dbee8a4059",
       "mode": "100644"
     },
     "skills/template-update/SKILL.md": {
@@ -560,7 +560,7 @@
       "mode": "100644"
     },
     "skills/theorem-formalize/SKILL.md": {
-      "sha256": "bdf40ec59984ceb00ffce398e9ec33e8525ea0b89a88492e7f5794995fa12133",
+      "sha256": "dff8ab6c209cf572839f34c070e7d0b6fa0e97b798bd5623b3d7e9f442a81095",
       "mode": "100644"
     },
     "skills/trureturing-pin/SKILL.md": {
