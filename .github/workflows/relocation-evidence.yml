@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 668e3246dd6a65c79c243ddb865e45d816999192
+          ref: c63568ab4a964e0e8b65cef54e3e5ec9f0adc8f6
           fetch-depth: 2
           persist-credentials: false
       - name: Compare the original and relocated physical installations
@@ -45,10 +45,16 @@ jobs:
           sudo -n ln -s "$other" "$brew_root"
           export PATH="$other/bin:$PATH"
           hash -r
-          if probe > "$RUNNER_TEMP/relocated.stdout" 2> "$RUNNER_TEMP/relocated.stderr"; then
-            echo 'Original implementation unexpectedly accepted the alternate installation.'
+          probe > "$RUNNER_TEMP/relocated.stdout"
+          head -c 500 "$RUNNER_TEMP/relocated.stdout"
+          library=$(python3 -I -S -B -c 'from pathlib import Path; import sysconfig; print(Path(sysconfig.get_path("stdlib")).resolve())')
+          [[ "$library" == "$other/"* ]]
+          marker=$(mktemp "$library/book-drift.XXXXXXXX")
+          echo 'Content drift in the selected standard library' > "$marker"
+          if probe > "$RUNNER_TEMP/changed.stdout" 2> "$RUNNER_TEMP/changed.stderr"; then
+            echo 'Changed standard library unexpectedly passed the native book check.'
             exit 1
           fi
-          cat "$RUNNER_TEMP/relocated.stderr"
-          head -c 500 "$RUNNER_TEMP/relocated.stdout"
-          grep -F 'resolves to' "$RUNNER_TEMP/relocated.stderr"
+          cat "$RUNNER_TEMP/changed.stderr"
+          grep -F 'expected SHA-256' "$RUNNER_TEMP/changed.stderr"
+          rm "$marker"
