@@ -44,146 +44,52 @@ class ProofRuntimeTests(unittest.TestCase):
             with self.subTest(version=version), patch.object(tbook.sys, "version_info", version):
                 tbook.require_python()
 
-    def test_apple_node_suite_verifies_only_the_browser_and_node_inputs(self):
-        module = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/macos-book-runtime.py"))
-        verify = module["verify_selected"]
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            folders = {"node_modules": root / "modules", "chromium": root / "cache/chromium"}
-            values = {}
-            for name, directory in folders.items():
-                directory.mkdir(parents=True)
-                (directory / "member").write_bytes(name.encode())
-                values[name] = hashlib.sha256(b"member\0F" + hashlib.sha256(name.encode()).digest()).hexdigest()
-            (root / "macos-book-runtime.json").write_text(json.dumps({
-                "npm": values["node_modules"], "browsers": {"chromium": values["chromium"], "full": "absent"},
-                "browser_programs": {"headless": "chromium/member", "full": "full/member"}, "fonts": {},
-                "stdlib_only": ["fixed.CodeTests"]}))
-            with patch.dict(verify.__globals__, HERE=root, font_paths=set), \
-                    patch.dict(os.environ, PLAYWRIGHT_BROWSERS_PATH=str(root / "cache"), PW_CHROMIUM_PATH=""), \
-                    patch.object(Path, "cwd", return_value=root):
-                with patch.dict(verify.__globals__, Path=lambda value: folders.get(value, Path(value))):
-                    verify(root, python_tests=(), browser_tests=False, node_tests=True)
-                    with patch.dict(os.environ, PW_CHROMIUM_PATH=str(root / "cache/full/member")):
-                        with self.assertRaisesRegex(ValueError, "missing installed directory.*full"):
-                            verify(root, python_tests=(), browser_tests=False, node_tests=True)
-                    local_cache = folders["node_modules"] / "playwright-core/.local-browsers"
-                    local_cache.mkdir(parents=True)
-                    (local_cache / "chromium").mkdir()
-                    (local_cache / "chromium/member").write_bytes(b"chromium")
-                    with patch.dict(os.environ, PLAYWRIGHT_BROWSERS_PATH="0"):
-                        verify(root, python_tests=(), browser_tests=False, node_tests=True)
-                        (local_cache / "chromium/member").write_bytes(b"changed")
-                        with self.assertRaisesRegex(ValueError, "chromium: expected SHA-256"):
-                            verify(root, python_tests=(), browser_tests=False, node_tests=True)
-                    (folders["node_modules"] / "member").write_bytes(b"damaged")
-                    with self.assertRaisesRegex(ValueError, "expected SHA-256"):
-                        verify(root, python_tests=(), browser_tests=False, node_tests=True)
-                    verify(root, python_tests=["fixed.CodeTests"], browser_tests=False, node_tests=False)
-
-    def test_apple_runtime_relocates_and_rejects_drift_before_running_command(self):
-        runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/macos-runtime.py"))
-        run = runtime["run"]
+    def test_proof_runtime_uses_the_selected_python_and_replays_across_installations(self):
+        module = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/proof-python.py"))
+        run = module["run"]
+        import io
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory).resolve()
-            # Exercise the shipped template-manifest selection. Only replace file
-            # contents, Apple-owned system files and the OS observations in this test.
-            original = run.__globals__["HERE"] / "macos-runtime.json"
-            manifest = json.loads(original.read_text())
-            selected = manifest["operations"]["template-manifest"]
-            programs = manifest["programs"]
-            interpreter = programs["python3"]
-            library = next(name for name in selected["files"] if Path(name).name.startswith("libsqlite3."))
-            system_files = {name for name in selected["files"]
-                            if name.startswith(("/bin/", "/usr/lib/", "/System/Library/"))}
-            contents = {name: name.encode() for name in selected["files"] if name not in system_files}
-            module = b"enum source"
-            manifest["stdlib"]["sha256"] = hashlib.sha256(b"enum.py\0" + hashlib.sha256(module).digest()).hexdigest()
-            manifest["files"].update({name: hashlib.sha256(data).hexdigest() for name, data in contents.items()})
-            (root / "macos-runtime.json").write_text(json.dumps(manifest))
-            original_digest = runtime["digest"]
-
-            def digest(path):
-                return manifest["files"][str(path)] if str(path) in system_files else original_digest(path)
-
-            for prefix in (root / "one", root / "two with spaces"):
-                for name, data in contents.items():
-                    self.assertFalse(Path(name).is_absolute(), name)
-                    (prefix / name).parent.mkdir(parents=True, exist_ok=True)
-                    (prefix / name).write_bytes(data)
-                self.assertFalse(Path(manifest["stdlib"]["path"]).is_absolute())
-                stdlib = prefix / manifest["stdlib"]["path"]
-                stdlib.mkdir(parents=True, exist_ok=True)
-                (stdlib / "enum.py").write_bytes(module)
-                with (patch.dict(run.__globals__, HERE=root, digest=digest, shared_cache=lambda: manifest["dyld_shared_cache"]),
-                      patch("sys.executable", str(prefix / interpreter)),
-                      patch("sysconfig.get_path", return_value=str(stdlib)),
-                      patch("sysconfig.get_config_var", return_value=str(prefix / "opt/python@3.15/Frameworks")),
-                      patch("shutil.which", side_effect=lambda name: str(prefix / programs[name])),
-                      patch("venv.EnvBuilder.create"), patch("subprocess.run") as command):
-                    command.return_value.returncode = 17
-                    self.assertEqual(run("template-manifest", ["inspect-book"]), 17)
-                    self.assertEqual(command.call_args.args, (["inspect-book"],))
-                    command.reset_mock()
-                    with patch("shutil.which", return_value=str(root / "other-python")):
-                        with self.assertRaisesRegex(ValueError, "python3 resolves to"):
-                            run("template-manifest", ["inspect-book"])
-                    build_alias = root / ("build-" + prefix.name)
-                    build_alias.symlink_to(prefix, target_is_directory=True)
-                    with patch("sysconfig.get_config_var", return_value=str(build_alias / "opt/python@3.15/Frameworks")):
-                        self.assertEqual(run("template-manifest", ["inspect-book"]), 17)
-                    command.reset_mock()
-                    with patch("sysconfig.get_config_var", return_value=str(root / "opt/python@3.15/Frameworks")):
-                        with self.assertRaisesRegex(ValueError, "different Homebrew installation"):
-                            run("template-manifest", ["inspect-book"])
-                    (stdlib / "enum.py").write_bytes(b"changed")
-                    with self.assertRaisesRegex(ValueError, "python3.*expected SHA-256"):
-                        run("template-manifest", ["inspect-book"])
-                    (stdlib / "enum.py").write_bytes(module)
-                    (prefix / library).write_bytes(b"changed")
-                    with self.assertRaisesRegex(ValueError, "libsqlite3.*dylib.*expected SHA-256"):
-                        run("template-manifest", ["inspect-book"])
-                    command.assert_not_called()
-
-    def test_book_venv_uses_the_verified_interpreter_under_each_prefix(self):
-        runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/macos-book-runtime.py"))
-        select = runtime["selected_python"]
-        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, TBOOK_PYTHON=""):
             root = Path(directory)
-            (root / "macos-book-runtime.json").write_text(json.dumps({"python": hashlib.sha256(b"").hexdigest()}))
-            for prefix in (root / "one", root / "two with spaces"):
-                system = prefix / "python"
-                prefix.mkdir()
-                system.touch()
-                env = prefix / ".venv"
-                (env / "bin").mkdir(parents=True)
-                (env / "pyvenv.cfg").write_text("include-system-site-packages = false\n")
-                python = env / "bin/python"
-                python.symlink_to(system)
-                (env / "lib/python3.15/site-packages").mkdir(parents=True)
-                with patch.dict(select.__globals__, HERE=root):
-                    self.assertEqual(select(python, system), python)
-                    with self.assertRaisesRegex(ValueError, "differs from"):
-                        select(python, root / "wrong-python")
+            expected = None
+            for prefix in (root / "first", root / "different prefix"):
+                stdlib = prefix / "stdlib"
+                stdlib.mkdir(parents=True)
+                binary = prefix / "python"
+                library = prefix / "libpython"
+                binary.write_bytes(b"selected interpreter")
+                library.write_bytes(b"loaded CPython")
+                member = stdlib / "enum.py"
+                member.write_bytes(b"contents")
+                with (patch("sys.executable", str(binary)), patch("sysconfig.get_path", return_value=str(stdlib)),
+                      patch.dict(run.__globals__, python_library=lambda: library),
+                      patch("venv.EnvBuilder.create"), patch("sys.stderr", new_callable=io.StringIO) as stderr,
+                      patch("subprocess.run", return_value=SimpleNamespace(returncode=0)) as child,
+                      patch.dict(os.environ, PATH=str(prefix), clear=True)):
+                    if expected:
+                        os.environ["TBOOK_REPLAY_PYTHON_SHA256"] = expected
+                    self.assertEqual(run("filemap-inventory", ["sh", "proof"]), 0)
+                    self.assertEqual(child.call_args.args[0], ["sh", "proof"])
+                    self.assertTrue(child.call_args.kwargs["env"]["TBOOK_PYTHON"].endswith("/bin/python"))
+                    actual = stderr.getvalue().split("TBOOK_REPLAY_PYTHON_SHA256=")[-1].strip()
+                    self.assertRegex(actual, "^[a-f0-9]{64}$")
+                    if expected:
+                        self.assertEqual(actual, expected)
+                        for path in (member, library, binary):
+                            original = path.read_bytes()
+                            path.write_bytes(original + b" drift")
+                            child.reset_mock()
+                            with self.assertRaisesRegex(ValueError, "expected SHA-256"):
+                                run("filemap-inventory", ["sh", "proof"])
+                            child.assert_not_called()
+                            path.write_bytes(original)
+                    expected = actual
 
-    def test_selected_rust_component_rejects_changed_installed_bytes(self):
-        runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/ubuntu-proof-runtime.py"))
-        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, RUSTUP_HOME=directory):
-            rustlib = Path(directory) / "toolchains/test-toolchain/lib/rustlib"
-            rustlib.mkdir(parents=True)
-            installed = rustlib / "libstd.rlib"
-            installed.write_bytes(b"original")
-            member = "lib/rustlib/libstd.rlib"
-            (rustlib / "manifest-rust-std-x86_64-unknown-linux-gnu").write_text("file:" + member + "\n")
-            expected = hashlib.sha256(member.encode() + b"\0" + hashlib.sha256(b"original").digest()).hexdigest()
-            manifest = {
-                "rust_toolchain": "test-toolchain", "rust": {"rust-std": expected},
-                "operations": {"setup-proof": {"programs": {}, "packages": [], "rust": ["rust-std"], "files": []}},
-            }
-            runtime["verify"]("setup-proof", manifest)
-            installed.write_bytes(b"Original")
-            with self.assertRaisesRegex(SystemExit, "setup-proof: rust-std: expected SHA-256"):
-                runtime["verify"]("setup-proof", manifest)
+    def test_proof_rejects_unsupported_interpreter_before_starting_child(self):
+        runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/proof-python.py"))
+        with patch("sys.version_info", (3, 10)), patch("subprocess.run") as child:
+            with self.assertRaisesRegex(ValueError, "requires Python 3.11"):
+                runtime["run"]("filemap-inventory", ["proof"])
+            child.assert_not_called()
 
 
 class XcodeRegistrationTests(unittest.TestCase):
@@ -385,7 +291,6 @@ git() {
                         native.assert_called_once()
                         self.assertEqual(native.call_args.args[0], ["./tbook", "test", "--base", base])
                         self.assertEqual(native.call_args.kwargs["env"]["TBOOK_NATIVE_BOOK_CHECK"], "1")
-                        self.assertNotIn("TBOOK_MACOS_RUNTIME_PREFIX", native.call_args.kwargs["env"])
                     elif delegated:
                         command.assert_not_called()
                         self.assertIn(f"{base}..{merge}", output.call_args.args[0])
