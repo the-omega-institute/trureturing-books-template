@@ -1,0 +1,54 @@
+name: Verify the registered macOS book runtime in two installations
+on:
+  push:
+    branches: [ci/367-macos-relocation]
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 668e3246dd6a65c79c243ddb865e45d816999192
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Compare the original and relocated physical installations
+        shell: bash
+        run: |
+          set -euo pipefail
+          head=$(git rev-parse HEAD)
+          base=$(git rev-parse HEAD^)
+          brew_root=$(brew --prefix)
+          test "$brew_root" = /opt/homebrew
+          export PATH="$brew_root/bin:$PATH"
+          sw_vers
+          type -p python3 git
+          python3 --version
+          git --version
+          probe() {
+            python3 -I -S -B -c 'import pathlib,sys,sysconfig; print(pathlib.Path(sys.executable).resolve(), pathlib.Path(sysconfig.get_path("stdlib")).resolve(), flush=True)'
+            python3 tools/ci/harness_check.py --book-action inspect --base "$base" --head "$head"
+          }
+          probe > "$RUNNER_TEMP/original.stdout"
+          head -c 500 "$RUNNER_TEMP/original.stdout"
+          test -d "$brew_root" && test ! -L "$brew_root"
+          other="/opt/book runtime $GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test ! -e "$other"
+          restore() {
+            if [ -L "$brew_root" ] && [ "$(readlink "$brew_root")" = "$other" ]; then sudo -n unlink "$brew_root"; fi
+            if [ ! -e "$brew_root" ] && [ -d "$other" ]; then sudo -n mv "$other" "$brew_root"; fi
+          }
+          trap restore EXIT
+          sudo -n mv "$brew_root" "$other"
+          sudo -n ln -s "$other" "$brew_root"
+          export PATH="$other/bin:$PATH"
+          hash -r
+          if probe > "$RUNNER_TEMP/relocated.stdout" 2> "$RUNNER_TEMP/relocated.stderr"; then
+            echo 'Original implementation unexpectedly accepted the alternate installation.'
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/relocated.stderr"
+          head -c 500 "$RUNNER_TEMP/relocated.stdout"
+          grep -F 'resolves to' "$RUNNER_TEMP/relocated.stderr"
