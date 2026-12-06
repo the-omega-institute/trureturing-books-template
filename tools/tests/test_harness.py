@@ -354,9 +354,9 @@ git() {
                     if platform == "darwin":
                         command.assert_not_called()
                         native.assert_called_once()
-                        self.assertEqual(native.call_args.args[0][0], "python3")
-                        self.assertEqual(native.call_args.args[0][-6:], [".chrono-harness/verification/macos-runtime.py",
-                                                                         "book", "./tbook", "test", "--base", base])
+                        self.assertEqual(native.call_args.args[0], ["./tbook", "test", "--base", base])
+                        self.assertEqual(native.call_args.kwargs["env"]["TBOOK_NATIVE_BOOK_CHECK"], "1")
+                        self.assertNotIn("TBOOK_MACOS_RUNTIME_PREFIX", native.call_args.kwargs["env"])
                     elif delegated:
                         command.assert_not_called()
                         self.assertIn(f"{base}..{merge}", output.call_args.args[0])
