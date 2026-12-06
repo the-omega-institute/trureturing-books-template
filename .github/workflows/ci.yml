@@ -806,7 +806,7 @@ jobs:
   check:
     name: Check
     needs: [plan, validate, browser, stills, build, viz, viz-slow, media, films]
-    if: always()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
