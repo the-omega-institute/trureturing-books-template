@@ -2,6 +2,10 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
+## [1.38.4] - 2026-12-06
+
+- 原生文件检查收集各单元的执行报告时，分别核对平台直接登记的测试和 Registration 从书库 FILEMAP 分配的测试。书库可在 FILEMAP 登记自有测试，并按本次改动选择执行。
+
 ## [1.38.3] - 2026-12-06
 
 - 大范围书库变更的原生文件检查按固定提交批量读取登记文件，判官复用请求中已核实的 Git 读取记录。Registration 的报告引用基线与候选的登记快照，收集时按原始文档核对。报告继续按 8 MiB 上限计量。
