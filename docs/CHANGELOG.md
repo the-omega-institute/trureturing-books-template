@@ -4,6 +4,7 @@
 
 ## [Unreleased]
 
+- 书库开发者可以用 mise 的 `books` 环境安装和切换 Python 与 Node。默认请求跟随 Python 3.12 和 Node 22 系列的补丁版本。
 - 原生证明从执行环境选择 Python。提供上次操作回执中的 Python 指纹可重放并核对解释器、实际加载的 CPython 和标准库。书库升级不再分发采集机器的字体、Homebrew 或 Ubuntu 路径清单。
 - 规范书籍写作与结构精简指引（`CLAUDE.md`、`docs/AUTHORING.md`、`skills/book-write`、`skills/book-new`、`skills/theorem-formalize`）：要求按概念依赖 DAG 组织与微调章节顺序并避免前向倒挂，同族命题保留证据支持的最强真实表述并收束已被覆盖的弱特例，对已由 Lean 内核检验的定理精简或省略机械形式推导而保持书面证明完整，禁止把章首导言写成 GID／锚点清册，并在结构精简或下沉附录前核对可视化测试依赖与唯一锁条目引用（源自 `trureturing-books` 书稿结构整理实践）。
 

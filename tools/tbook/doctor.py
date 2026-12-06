@@ -148,7 +148,7 @@ def check_python(report: Report) -> None:
     v = sys.version_info[:3]
     ok = v[:2] >= PY_MIN
     report.add(Check(f"Python {_fmt(v)}", ok, "" if ok else f"need ≥ {_fmt(PY_MIN)}",
-                     "install Python ≥ 3.11 (python.org, pyenv or your package manager)",
+                     "install Python ≥ 3.11 with mise -E books install python",
                      targets=CORE_TARGETS))
 
 
@@ -238,7 +238,7 @@ def check_mdbook(report: Report) -> None:
 
 def check_node(report: Report) -> None:
     node = shutil.which("node")
-    hint = "install Node ≥ 22.12 (https://nodejs.org or nvm install 22)"
+    hint = "install Node ≥ 22.12 with mise -E books install node"
     targets = ("html", "slides", "viz", "films")
     if not node:
         report.add(Check("Node.js", False, "node not on PATH", hint, targets=targets))
