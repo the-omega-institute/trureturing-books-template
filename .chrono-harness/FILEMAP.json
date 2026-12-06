@@ -91,13 +91,13 @@
     {"path": "README.md", "owner": "host", "surface": "documentation", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
     {"path": "books/example-monograph/assets/.gitkeep", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
     {"path": "books/example-monograph/book.toml", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "books/example-monograph/en/README.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "books/example-monograph/en/SUMMARY.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "books/example-monograph/en/appendix-a-zeckendorf.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "books/example-monograph/en/ch01-golden-deficit.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "books/example-monograph/en/ch02-refutation-observation.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "books/example-monograph/en/ch03-refinement-memory.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "books/example-monograph/en/ch04-golden-word.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
+    {"path": "books/example-monograph/en/README.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "books/example-monograph/en/SUMMARY.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "books/example-monograph/en/appendix-a-zeckendorf.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "books/example-monograph/en/ch01-golden-deficit.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "books/example-monograph/en/ch02-refutation-observation.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "books/example-monograph/en/ch03-refinement-memory.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "books/example-monograph/en/ch04-golden-word.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
     {"path": "books/example-monograph/figures/carry-rules.py", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
     {"path": "books/example-monograph/figures/factor-skeleton.py", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
     {"path": "books/example-monograph/figures/golden-rotation.py", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
@@ -109,8 +109,8 @@
     {"path": "books/example-monograph/films/golden-deficit/script.json", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
     {"path": "books/example-monograph/slides/overview-academic/deck.toml", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
     {"path": "books/example-monograph/slides/overview-academic/slides.tex", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "books/example-monograph/slides/overview/slides.en.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "books/example-monograph/slides/overview/slides.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
+    {"path": "books/example-monograph/slides/overview/slides.en.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "books/example-monograph/slides/overview/slides.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
     {"path": "books/example-monograph/viz/golden-carry/fig-plus.en.paper.png", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
     {"path": "books/example-monograph/viz/golden-carry/index.html", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
     {"path": "books/example-monograph/viz/golden-carry/main.js", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
@@ -123,23 +123,23 @@
     {"path": "books/example-monograph/viz/tests/golden-carry.test.mjs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
     {"path": "books/example-monograph/viz/tests/phase-torus.test.mjs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
     {"path": "books/example-monograph/viz/visualizations.json", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "books/example-monograph/zh/README.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "books/example-monograph/zh/SUMMARY.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "books/example-monograph/zh/appendix-a-zeckendorf.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "books/example-monograph/zh/ch01-golden-deficit.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "books/example-monograph/zh/ch02-refutation-observation.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "books/example-monograph/zh/ch03-refinement-memory.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "books/example-monograph/zh/ch04-golden-word.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
+    {"path": "books/example-monograph/zh/README.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "books/example-monograph/zh/SUMMARY.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "books/example-monograph/zh/appendix-a-zeckendorf.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "books/example-monograph/zh/ch01-golden-deficit.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "books/example-monograph/zh/ch02-refutation-observation.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "books/example-monograph/zh/ch03-refinement-memory.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "books/example-monograph/zh/ch04-golden-word.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
     {"path": "books/example-primer/assets/.gitkeep", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
     {"path": "books/example-primer/book.toml", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "books/example-primer/en/README.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "books/example-primer/en/SUMMARY.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "books/example-primer/en/ch01-fibonacci.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "books/example-primer/en/ch02-lucas.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "books/example-primer/zh/README.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "books/example-primer/zh/SUMMARY.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "books/example-primer/zh/ch01-fibonacci.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "books/example-primer/zh/ch02-lucas.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}]},
+    {"path": "books/example-primer/en/README.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "books/example-primer/en/SUMMARY.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "books/example-primer/en/ch01-fibonacci.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "books/example-primer/en/ch02-lucas.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "books/example-primer/zh/README.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "books/example-primer/zh/SUMMARY.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "books/example-primer/zh/ch01-fibonacci.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "books/example-primer/zh/ch02-lucas.md", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
     {"path": "docs/ARCHITECTURE.md", "owner": "maintenance", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
     {"path": "docs/AUTHORING.md", "owner": "maintenance", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
     {"path": "docs/CHANGELOG.md", "owner": "maintenance", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
@@ -501,6 +501,26 @@
       "from": "project:book-tools",
       "kind": "test-execution",
       "to": "test:copier-install"
+    },
+    {
+      "from": "tool:mise",
+      "kind": "runtime-input",
+      "to": "script:setup"
+    },
+    {
+      "from": "input:installed-mise",
+      "kind": "runtime-input",
+      "to": "script:setup"
+    },
+    {
+      "from": "tool:book-check",
+      "kind": "test-execution",
+      "to": "test:tbook"
+    },
+    {
+      "from": "tool:book-check",
+      "kind": "test-execution",
+      "to": "test:template-manifest"
     },
     {
       "from": "script:setup",
@@ -1013,16 +1033,6 @@
       "to": "operation:prepare.check.ci"
     },
     {
-      "from": "input:installed-mise",
-      "kind": "test-execution",
-      "to": "test:tbook"
-    },
-    {
-      "from": "input:installed-mise",
-      "kind": "test-execution",
-      "to": "test:template-manifest"
-    },
-    {
       "from": "tool:verus",
       "kind": "test-execution",
       "to": "test:setup-proof"
@@ -1223,7 +1233,7 @@
       "to": "test:tbook"
     },
     {
-      "from": "tool:mise",
+      "from": "tool:python3",
       "kind": "test-execution",
       "to": "test:tbook"
     },
@@ -1243,7 +1253,7 @@
       "to": "test:template-manifest"
     },
     {
-      "from": "tool:mise",
+      "from": "tool:python3",
       "kind": "test-execution",
       "to": "test:template-manifest"
     }
@@ -1254,8 +1264,6 @@
       {
         "config": ".chrono-harness/config-linux-x86_64.json",
         "edges": [
-          {"from": "tool:python3", "kind": "test-execution", "to": "test:tbook"},
-          {"from": "tool:python3", "kind": "test-execution", "to": "test:template-manifest"},
           {
             "from": "input:proof-python-runtime",
             "kind": "test-execution",
@@ -2304,16 +2312,6 @@
             "from": "input:copier-replay-wheels",
             "kind": "test-execution",
             "to": "test:copier-install"
-          },
-          {
-            "from": "tool:mise",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:installed-mise",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
           },
           {
             "from": "input:proof-sh",

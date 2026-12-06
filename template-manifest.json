@@ -1,18 +1,18 @@
 {
   "schema": "trureturing-books.template-manifest.v1",
   "template": "trureturing-books-template",
-  "version": "1.38.5",
+  "version": "1.38.6",
   "files": {
     ".chrono-harness/.gitignore": {
       "sha256": "dd4c1cc5a0ee9c56d696e84976634b38a9a50383af3dfad575d544bc5071ff24",
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "16f93e9b2c4229b92a21c0294914bf207ae16af7158f49bb37eb897a687e91c8",
+      "sha256": "13c6dfb3524b5d0a6e3f5abbf8a2bbee01810f7d66bbbbcf8e68fa386198da8c",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
-      "sha256": "d872fadc014fff1d10524775670aa60a7173c4001f18bf3dd4cd2d7b751234bc",
+      "sha256": "bedbfb792f89b9e1830980b8345ce312f6c087a7bdacbcd3c212867b225de011",
       "mode": "100644"
     },
     ".chrono-harness/check-template-host.sh": {
@@ -28,7 +28,7 @@
       "mode": "100644"
     },
     ".chrono-harness/ci/check.json": {
-      "sha256": "c9a9107cf4b01e4e4bfa0c1c8d336cb08e34cdc683d5be8f0c55aa3c2c85c803",
+      "sha256": "892517ab42964951414291855db5dc2edacdf9a20a124ad4149249d7df7d3cc9",
       "mode": "100644"
     },
     ".chrono-harness/ci/github.json": {
@@ -36,11 +36,11 @@
       "mode": "100644"
     },
     ".chrono-harness/config-linux-x86_64.json": {
-      "sha256": "297c43abaaed9bbb2bd5f9842ac1a2f3cea8058420b4a6be0de5ccb5abbc4399",
+      "sha256": "cbaf8d2275700eface6cccc3e8d82add051180d6affb530b7d41b654c8079b99",
       "mode": "100644"
     },
     ".chrono-harness/config-macos-aarch64.json": {
-      "sha256": "5647a6c69c61d438432b7d3a026f2f1afe6b009c82122dae3cad7bc3b0fc3055",
+      "sha256": "ae0ffcee0428f8d5ecfe2ba2aa65813525b2c92f785db3346fe081c9d94fe4d8",
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
@@ -52,11 +52,11 @@
       "mode": "100644"
     },
     ".chrono-harness/judges-linux-x86_64.json": {
-      "sha256": "e830c5b7e5cc452cb28f9ba7f75fc501e97a046709d75e372796240a6f0f5fa4",
+      "sha256": "67258948a3b350941111e4ab7df3602f694eada6950b7eed64b869b3f7eb1cc0",
       "mode": "100644"
     },
     ".chrono-harness/judges-macos-aarch64.json": {
-      "sha256": "cd135b1aff944e45f3e68f8a263beffdd1a8b7999c89655ac74f5a5c7675d899",
+      "sha256": "20aaa10e00bcd3467d1e595ae3942a1aa758e4cc4b83c0148cbbe5ae72b52b4f",
       "mode": "100644"
     },
     ".chrono-harness/pr-policy.json": {
@@ -64,7 +64,7 @@
       "mode": "100644"
     },
     ".chrono-harness/projects.json": {
-      "sha256": "3d5ff134244d3207d459bf6bd75a97b2c9083549c5601b10fef177cf3df8cd5f",
+      "sha256": "14490577745f670ef075d3d538578215822329d05b8e34c0faec67c488de58db",
       "mode": "100644"
     },
     ".chrono-harness/rules.json": {
@@ -308,7 +308,7 @@
       "mode": "100644"
     },
     ".config/mise/conf.d/chrono-harness.toml": {
-      "sha256": "146d8a08ffebb271a41685916b48be58c7a1217e9b820af6516f0bca809f38d4",
+      "sha256": "8ba8322a1986c14d99df973319c4b4d535fb6916276fd6dbcdc71477fdcefdd6",
       "mode": "100644"
     },
     ".config/mise/conf.d/selected-chrono-harness.toml": {
@@ -360,7 +360,7 @@
       "mode": "100644"
     },
     ".github/actions/harness-tools/action.yml": {
-      "sha256": "9e06553c94a59f8444f5a2f27f73eeff516cdb258c41935c044f285b2904c8ad",
+      "sha256": "9d6a662fbfffe8228305750ab44ca544de68d71711f9461f9c478ac175994b0a",
       "mode": "100644"
     },
     ".github/actions/resolve-lock/action.yml": {
@@ -472,7 +472,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "0bb6e34e6e85801feee8af65f17ce55f2c6b326c88980c25e9dc0347318ef3e3",
+      "sha256": "90453662aa075835db702537a3a01db2fdd73a97bac5a7c8cda3ee68645fe27e",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -980,8 +980,8 @@
       "mode": "100644"
     },
     "tools/ci/harness_check.py": {
-      "sha256": "25f8f89722e7881abc4d5f3af72caac36620caa8c7bfb8d0404f6ae14881291e",
-      "mode": "100644"
+      "sha256": "49034fb8c631eec364858e038619efde6550101a81caa389732425ad4e7acd73",
+      "mode": "100755"
     },
     "tools/ci/harness_release.py": {
       "sha256": "cde09088018800d0917a43b8044785995aeeba096b46b6ecdbc12dc113257ccb",
