@@ -67,13 +67,6 @@
     "registration_config": ".chrono-harness/config.json",
     "facts_config": ".chrono-harness/config.json",
     "units": {
-      "setup": {
-        "tests": [
-          "test:setup-proof",
-          "test:copier-install"
-        ],
-        "report_path": ".chrono-harness/state/setup/check.json"
-      },
       "book": {
         "tests": [
           "test:tbook",

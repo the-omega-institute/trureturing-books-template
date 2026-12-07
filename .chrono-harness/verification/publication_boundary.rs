@@ -137,6 +137,8 @@ fn verify_boundary() {
         ("theme/mdbook/tr-book.js", include_bytes!("../../theme/mdbook/tr-book.js")),
         ("tools/ci/harness_accept.py", include_bytes!("../../tools/ci/harness_accept.py")),
         ("tools/tests/test_harness.py", include_bytes!("../../tools/tests/test_harness.py")),
+        ("tools/tbook/template.py", include_bytes!("../../tools/tbook/template.py")),
+        ("tools/migrations/v2.0.0.py", include_bytes!("../../tools/migrations/v2.0.0.py")),
         ("tools/tbook/mdscan.py", include_bytes!("../../tools/tbook/mdscan.py")),
         ("tools/tbook/model.py", include_bytes!("../../tools/tbook/model.py")),
     ];
@@ -175,6 +177,7 @@ fn verify_boundary() {
             "test_site.SiteBuildTest.test_post_build_receives_catalogue_digests_before_changes",
             "test_site.SiteBuildTest.test_only_rebuilds_media",
             "test_harness.AcceptanceTests",
+            "test_template.TestWorkflowSelection",
         ])
         .status()
         .expect("run site publication tests");

@@ -3,54 +3,54 @@
   "status": "active",
   "files": [
     {"path": ".chrono-harness/.gitignore", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/FILEMAP.json", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:tools/ci/harness_check.py"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/FILEMAP.json", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:tools/ci/harness_check.py"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "data", "roots": []}},
     {"path": ".chrono-harness/USAGE.md", "owner": "maintenance", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
     {"path": ".chrono-harness/ci/book-runtime-image", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/check-template-host.sh", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.chrono-harness/verification/check.sh"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:setup-proof"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/template_setup.rs", "operation": "verify.setup-source"}]}},
-    {"path": ".chrono-harness/ci/bootstrap.sh", "owner": "host", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.chrono-harness/verification/check.sh"}, {"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/template_setup.rs", "operation": "verify.setup-source"}]}},
-    {"path": ".chrono-harness/ci/check.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/ci/github.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.github/workflows/native-file-checks.yml"}, {"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/config-linux-x86_64.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/config-macos-aarch64.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:tools/tests/test_harness.py"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/config.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/install-tools.sh", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/judges-linux-x86_64.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/judges-macos-aarch64.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/check-template-host.sh", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.chrono-harness/verification/check.sh"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
+    {"path": ".chrono-harness/ci/bootstrap.sh", "owner": "host", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.chrono-harness/verification/check.sh"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
+    {"path": ".chrono-harness/ci/check.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/ci/github.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.github/workflows/native-file-checks.yml"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/config-linux-x86_64.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/config-macos-aarch64.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:tools/tests/test_harness.py"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/config.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/install-tools.sh", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
+    {"path": ".chrono-harness/judges-linux-x86_64.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/judges-macos-aarch64.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
     {"path": ".chrono-harness/pr-policy.json", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.chrono-harness/setup.sh"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/projects.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/projects.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "data", "roots": []}},
     {"path": ".chrono-harness/rules.json", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
-    {"path": ".chrono-harness/setup.sh", "owner": "setup", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.chrono-harness/verification/check.sh"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:setup-proof"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/template_setup.rs", "operation": "verify.setup-source"}]}},
-    {"path": ".chrono-harness/template-answers.yml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:tools/ci/harness_release.py"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/setup.sh", "owner": "host", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.chrono-harness/verification/check.sh"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
+    {"path": ".chrono-harness/template-answers.yml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:tools/ci/harness_release.py"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
     {"path": ".chrono-harness/verification/README.md", "owner": "maintenance", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/verification/check.sh", "owner": "setup-proof", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:filemap-inventory"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
-    {"path": ".chrono-harness/verification/copier/.chrono-harness/published-rules.en.json", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/verification/copier/.github/roadmap.cjs", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/locales/messages.yml", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/verification/copier/registered-check.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/registered-config.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/registered-judges.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/release-tool-step.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/scaffold/.github/workflows/{%if(manage_roadmap)%}issue-roadmap.yml{%endif%}.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/scaffold/.github/{%if(manage_roadmap)%}roadmap.cjs{%endif%}", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/scaffold/.github/{%if(release_plan)%}release{%endif%}/plan.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/scaffold/.github/{%if(release_plan)%}release{%endif%}/publish.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/scaffold/.github/{%if(release_plan)%}release{%endif%}/publish_pin.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/scaffold/.github/{%if(release_plan)%}release{%endif%}/setup-component.yml", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/tests/check_render.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/tests/test_release.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
+    {"path": ".chrono-harness/verification/check.sh", "owner": "host", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:filemap-inventory"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
+    {"path": ".chrono-harness/verification/copier/.chrono-harness/published-rules.en.json", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/verification/copier/.github/roadmap.cjs", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/locales/messages.yml", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/verification/copier/registered-check.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/registered-config.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/registered-judges.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/release-tool-step.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/scaffold/.github/workflows/{%if(manage_roadmap)%}issue-roadmap.yml{%endif%}.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/scaffold/.github/{%if(manage_roadmap)%}roadmap.cjs{%endif%}", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/scaffold/.github/{%if(release_plan)%}release{%endif%}/plan.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/scaffold/.github/{%if(release_plan)%}release{%endif%}/publish.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/scaffold/.github/{%if(release_plan)%}release{%endif%}/publish_pin.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/scaffold/.github/{%if(release_plan)%}release{%endif%}/setup-component.yml", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/tests/check_render.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/tests/test_release.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
     {"path": ".chrono-harness/verification/filemap_inventory.rs", "owner": "book-tools", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:filemap-inventory"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
     {"path": ".chrono-harness/verification/markup.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "specification", "roots": [{"path": ".chrono-harness/verification/publication_boundary.rs", "operation": "verify.publication-source"}]}},
     {"path": ".chrono-harness/verification/publication_boundary.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "specification", "roots": [{"path": ".chrono-harness/verification/publication_boundary.rs", "operation": "verify.publication-source"}]}},
-    {"path": ".chrono-harness/verification/template_setup.rs", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.chrono-harness/verification/check.sh"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:setup-proof"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/template_setup.rs", "operation": "verify.setup-source"}]}},
-    {"path": ".chrono-harness/workflow.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/worktree.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/verification/template_setup.rs", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.chrono-harness/verification/check.sh"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
+    {"path": ".chrono-harness/workflow.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/worktree.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
     {"path": ".claude/skills", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "symlink": "../skills"},
     {"path": ".config/mise/config.books.toml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
     {"path": ".config/mise/conf.d/.gitignore", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": ".config/mise/conf.d/books.toml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.github/workflows/template-release.yml"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "runtime-input", "to": "file:.github/workflows/file-checks.yml"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".config/mise/conf.d/chrono-harness.toml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.github/workflows/native-file-checks.yml"}, {"kind": "runtime-input", "to": "file:.chrono-harness/ci/github.json"}, {"kind": "runtime-input", "to": "file:tools/ci/harness_release.py"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "runtime-input", "to": "file:.config/mise/conf.d/selected-chrono-harness.toml"}, {"kind": "runtime-input", "to": "file:.github/workflows/file-checks.yml"}, {"kind": "runtime-input", "to": "file:.chrono-harness/install-tools.sh"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".config/mise/conf.d/selected-chrono-harness.toml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".config/mise/conf.d/template-bootstrap.toml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.chrono-harness/verification/check.sh"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:setup-proof"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/template_setup.rs", "operation": "verify.setup-source"}]}},
+    {"path": ".config/mise/conf.d/chrono-harness.toml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.github/workflows/native-file-checks.yml"}, {"kind": "runtime-input", "to": "file:.chrono-harness/ci/github.json"}, {"kind": "runtime-input", "to": "file:tools/ci/harness_release.py"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "runtime-input", "to": "file:.config/mise/conf.d/selected-chrono-harness.toml"}, {"kind": "runtime-input", "to": "file:.github/workflows/file-checks.yml"}, {"kind": "runtime-input", "to": "file:.chrono-harness/install-tools.sh"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".config/mise/conf.d/selected-chrono-harness.toml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
+    {"path": ".config/mise/conf.d/template-bootstrap.toml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.chrono-harness/verification/check.sh"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": ".editorconfig", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": ".github/ISSUE_TEMPLATE/bug.yml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
     {"path": ".github/ISSUE_TEMPLATE/config.yml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
@@ -64,18 +64,18 @@
     {"path": ".github/actions/setup/action.yml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:filemap-inventory"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
     {"path": ".github/dependabot.yml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": ".github/pull_request_template.md", "owner": "maintenance", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".github/roadmap.cjs", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.github/workflows/issue-roadmap.yml"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
+    {"path": ".github/roadmap.cjs", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.github/workflows/issue-roadmap.yml"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": ".github/workflows/book-exports.yml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:filemap-inventory"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
     {"path": ".github/workflows/ci.yml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:filemap-inventory"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
-    {"path": ".github/workflows/dependabot-auto-merge.yml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".github/workflows/file-checks.yml", "owner": "host", "surface": "membership", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".github/workflows/native-file-checks.yml", "owner": "host", "surface": "membership", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.github/workflows/file-checks.yml"}, {"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".github/workflows/dependabot-auto-merge.yml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
+    {"path": ".github/workflows/file-checks.yml", "owner": "host", "surface": "membership", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".github/workflows/native-file-checks.yml", "owner": "host", "surface": "membership", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.github/workflows/file-checks.yml"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
     {"path": ".github/workflows/issue-roadmap.yml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
     {"path": ".github/workflows/lean-verify.yml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:filemap-inventory"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
     {"path": ".github/workflows/pages.yml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:filemap-inventory"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
     {"path": ".github/workflows/pr-conventions.yml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": ".github/workflows/release.yml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:filemap-inventory"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
-    {"path": ".github/workflows/stable-dependencies.yml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
+    {"path": ".github/workflows/stable-dependencies.yml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": ".github/workflows/template-release.yml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:filemap-inventory"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
     {"path": ".github/workflows/template-sync.yml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:filemap-inventory"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
     {"path": ".github/workflows/toolchain-image.yml", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:filemap-inventory"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
@@ -270,7 +270,7 @@
     {"path": "tools/ci/films.py", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:filemap-inventory"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
     {"path": "tools/ci/harness_accept.py", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.github/workflows/template-release.yml"}, {"kind": "runtime-input", "to": "file:tools/tests/test_harness.py"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/publication_boundary.rs", "operation": "verify.publication-source"}]}},
     {"path": "tools/ci/harness_check.py", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:tools/tests/test_harness.py"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:filemap-inventory"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
-    {"path": "tools/ci/harness_release.py", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.github/workflows/stable-dependencies.yml"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
+    {"path": "tools/ci/harness_release.py", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.github/workflows/stable-dependencies.yml"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "tools/ci/pages_rate.py", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "tools/ci/pages_schedule.py", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "tools/ci/plan.py", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:tools/ci/file_shards.py"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:filemap-inventory"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
@@ -297,7 +297,7 @@
     {"path": "tools/migrations/v0.2.0.py", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "tools/migrations/v0.5.0.py", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "tools/migrations/v1.0.0.py", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
-    {"path": "tools/migrations/v2.0.0.py", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
+    {"path": "tools/migrations/v2.0.0.py", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/publication_boundary.rs", "operation": "verify.publication-source"}]}},
     {"path": "tools/node/beamer-snapshots.mjs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "tools/node/fig-shots.mjs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "tools/node/katex-render.mjs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
@@ -357,7 +357,7 @@
     {"path": "tools/tbook/slides.py", "owner": "book-tools", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/publication_boundary.rs", "operation": "verify.publication-source"}]}},
     {"path": "tools/tbook/stats.py", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "tools/tbook/summary.py", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
-    {"path": "tools/tbook/template.py", "owner": "book-tools", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.github/workflows/release.yml"}, {"kind": "runtime-input", "to": "file:tools/ci/harness_release.py"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
+    {"path": "tools/tbook/template.py", "owner": "book-tools", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.github/workflows/release.yml"}, {"kind": "runtime-input", "to": "file:tools/ci/harness_release.py"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/publication_boundary.rs", "operation": "verify.publication-source"}]}},
     {"path": "tools/tbook/theme.py", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "tools/tbook/typst_worker.py", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "tools/tbook/viz.py", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
@@ -418,7 +418,7 @@
     {"path": "tools/tests/test_site_post_build.py", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "tools/tests/test_slides.py", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "tools/tests/test_source_only.py", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
-    {"path": "tools/tests/test_stable_dependencies.py", "owner": "tbook", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
+    {"path": "tools/tests/test_stable_dependencies.py", "owner": "tbook", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "tools/tests/test_stats.py", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "tools/tests/test_still_cache.py", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "tools/tests/test_template.py", "owner": "tbook", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "specification", "roots": [{"path": ".chrono-harness/verification/publication_boundary.rs", "operation": "verify.publication-source"}]}},
@@ -435,47 +435,69 @@
     {"path": "tools/tests/viz_scroll_harness.mjs", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "tools/tests/viz_solid_program_harness.mjs", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "trureturing.lock.json", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/verification/proof-runtime.sh", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}, {"kind": "test-execution", "to": "test:filemap-inventory"}, {"kind": "test-execution", "to": "test:harness-projections"}, {"kind": "test-execution", "to": "test:setup-proof"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
-    {"path": ".chrono-harness/verification/proof-python.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}, {"kind": "test-execution", "to": "test:filemap-inventory"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
-    {"path": ".chrono-harness/verification/check-copier.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier-requirements.txt", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/verification/copier/.chrono-harness/ci/bootstrap.sh", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/.chrono-harness/install-policy.sh", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/.chrono-harness/install-target.sh", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/verification/copier/.chrono-harness/install-tools.sh", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/.chrono-harness/published-rules.json", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/verification/copier/.config/mise/conf.d/chrono-harness.toml", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/.github/delivery_decisions.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/verification/copier/.github/workflows/issue-roadmap.yml", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/verification/copier/SHA256SUMS", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/verification/copier/copier.yml", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/install-target.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/verification/copier/render-adapter-directory.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/render-selection.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/render-tools.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/scaffold/.chrono-harness/{%include'render-adapter-directory.jinja'%}/host_adapters.rs.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/scaffold/.chrono-harness/{%include'render-tools.jinja'%}.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/scaffold/.github/workflows/{% import 'render-selection.jinja' as policy %}{% if policy.enable_auto_merge[not not dependabot_updates, dependabot_auto_merge] %}dependabot-auto-merge.yml{% endif %}.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "data", "roots": []}},
-    {"path": ".chrono-harness/verification/copier/selected-chrono-harness.toml.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/tests/check.sh", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/tests/test_install.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/tool-catalog.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/verification/delivery.rs", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/verification/install_selection.rs", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/verification/install_target.rs", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/verification/render_selection.rs", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier/verification/template_admission.rs", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}},
-    {"path": ".chrono-harness/verification/copier_install.rs", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:copier-install"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/copier_install.rs", "operation": "verify.copier-source"}]}}
+    {"path": ".chrono-harness/verification/proof-runtime.sh", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:filemap-inventory"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
+    {"path": ".chrono-harness/verification/proof-python.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:filemap-inventory"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/filemap_inventory.rs", "operation": "verify.filemap-inventory"}]}},
+    {"path": ".chrono-harness/verification/check-copier.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier-requirements.txt", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/verification/copier/.chrono-harness/ci/bootstrap.sh", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/.chrono-harness/install-policy.sh", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/.chrono-harness/install-target.sh", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/verification/copier/.chrono-harness/install-tools.sh", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/.chrono-harness/published-rules.json", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/verification/copier/.config/mise/conf.d/chrono-harness.toml", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/.github/delivery_decisions.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/verification/copier/.github/workflows/issue-roadmap.yml", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/verification/copier/SHA256SUMS", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/verification/copier/copier.yml", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/install-target.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/verification/copier/render-adapter-directory.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/render-selection.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/render-tools.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/scaffold/.chrono-harness/{%include'render-adapter-directory.jinja'%}/host_adapters.rs.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/scaffold/.chrono-harness/{%include'render-tools.jinja'%}.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/scaffold/.github/workflows/{% import 'render-selection.jinja' as policy %}{% if policy.enable_auto_merge[not not dependabot_updates, dependabot_auto_merge] %}dependabot-auto-merge.yml{% endif %}.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/verification/copier/selected-chrono-harness.toml.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/tests/check.sh", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/tests/test_install.py", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/tool-catalog.jinja", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/verification/delivery.rs", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/verification/install_selection.rs", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/verification/install_target.rs", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/verification/render_selection.rs", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier/verification/template_admission.rs", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/verification/copier_install.rs", "owner": "maintenance", "surface": "test", "cost": "unmeasured", "edges": []}
   ],
   "project_edges": [
-    {"from": "environment:PATH", "kind": "test-execution", "to": "test:copier-install"},
-    {"from": "environment:PATH", "kind": "test-execution", "to": "test:filemap-inventory"},
-    {"from": "environment:PATH", "kind": "test-execution", "to": "test:harness-projections"},
-    {"from": "environment:TBOOK_PYTHON", "kind": "test-execution", "to": "test:filemap-inventory"},
-    {"from": "environment:TBOOK_PYTHON", "kind": "test-execution", "to": "test:harness-projections"},
-    {"from": "environment:TBOOK_REPLAY_PYTHON_SHA256", "kind": "test-execution", "to": "test:copier-install"},
-    {"from": "environment:TBOOK_REPLAY_PYTHON_SHA256", "kind": "test-execution", "to": "test:filemap-inventory"},
-    {"from": "environment:TBOOK_REPLAY_PYTHON_SHA256", "kind": "test-execution", "to": "test:harness-projections"},
+    {
+      "from": "environment:PATH",
+      "kind": "test-execution",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "environment:PATH",
+      "kind": "test-execution",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "environment:TBOOK_PYTHON",
+      "kind": "test-execution",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "environment:TBOOK_PYTHON",
+      "kind": "test-execution",
+      "to": "test:harness-projections"
+    },
+    {
+      "from": "environment:TBOOK_REPLAY_PYTHON_SHA256",
+      "kind": "test-execution",
+      "to": "test:filemap-inventory"
+    },
+    {
+      "from": "environment:TBOOK_REPLAY_PYTHON_SHA256",
+      "kind": "test-execution",
+      "to": "test:harness-projections"
+    },
     {
       "from": "project:book-tools",
       "kind": "test-execution",
@@ -497,21 +519,6 @@
       "to": "test:harness-projections"
     },
     {
-      "from": "project:book-tools",
-      "kind": "test-execution",
-      "to": "test:copier-install"
-    },
-    {
-      "from": "tool:mise",
-      "kind": "runtime-input",
-      "to": "script:setup"
-    },
-    {
-      "from": "input:installed-mise",
-      "kind": "runtime-input",
-      "to": "script:setup"
-    },
-    {
       "from": "tool:book-check",
       "kind": "test-execution",
       "to": "test:tbook"
@@ -520,11 +527,6 @@
       "from": "tool:book-check",
       "kind": "test-execution",
       "to": "test:template-manifest"
-    },
-    {
-      "from": "script:setup",
-      "kind": "test-execution",
-      "to": "test:setup-proof"
     },
     {
       "from": "environment:TMPDIR",
@@ -740,36 +742,6 @@
       "from": "environment:RUNNER_TEMP",
       "kind": "runtime-input",
       "to": "operation:prepare.check.ci"
-    },
-    {
-      "from": "tool:sh",
-      "kind": "test-execution",
-      "to": "test:copier-install"
-    },
-    {
-      "from": "environment:TBOOK_PYTHON",
-      "kind": "test-execution",
-      "to": "test:copier-install"
-    },
-    {
-      "from": "environment:TMPDIR",
-      "kind": "test-execution",
-      "to": "test:copier-install"
-    },
-    {
-      "from": "tool:sh",
-      "kind": "test-execution",
-      "to": "test:setup-proof"
-    },
-    {
-      "from": "environment:RUSTUP_HOME",
-      "kind": "test-execution",
-      "to": "test:setup-proof"
-    },
-    {
-      "from": "environment:RUSTUP_TOOLCHAIN",
-      "kind": "test-execution",
-      "to": "test:setup-proof"
     },
     {
       "from": "tool:sh",
@@ -1034,51 +1006,6 @@
     {
       "from": "tool:verus",
       "kind": "test-execution",
-      "to": "test:setup-proof"
-    },
-    {
-      "from": "input:verus",
-      "kind": "test-execution",
-      "to": "test:setup-proof"
-    },
-    {
-      "from": "input:verus-backend",
-      "kind": "test-execution",
-      "to": "test:setup-proof"
-    },
-    {
-      "from": "input:verus-solver",
-      "kind": "test-execution",
-      "to": "test:setup-proof"
-    },
-    {
-      "from": "input:verus-vstd-proof",
-      "kind": "test-execution",
-      "to": "test:setup-proof"
-    },
-    {
-      "from": "input:verus-vstd-rlib",
-      "kind": "test-execution",
-      "to": "test:setup-proof"
-    },
-    {
-      "from": "input:verus-builtin-rlib",
-      "kind": "test-execution",
-      "to": "test:setup-proof"
-    },
-    {
-      "from": "input:verus-builtin-macros",
-      "kind": "test-execution",
-      "to": "test:setup-proof"
-    },
-    {
-      "from": "input:verus-state-machine-macros",
-      "kind": "test-execution",
-      "to": "test:setup-proof"
-    },
-    {
-      "from": "tool:verus",
-      "kind": "test-execution",
       "to": "test:harness-projections"
     },
     {
@@ -1165,56 +1092,6 @@
       "from": "input:verus-state-machine-macros",
       "kind": "test-execution",
       "to": "test:filemap-inventory"
-    },
-    {
-      "from": "tool:verus",
-      "kind": "test-execution",
-      "to": "test:copier-install"
-    },
-    {
-      "from": "input:verus",
-      "kind": "test-execution",
-      "to": "test:copier-install"
-    },
-    {
-      "from": "input:verus-backend",
-      "kind": "test-execution",
-      "to": "test:copier-install"
-    },
-    {
-      "from": "input:verus-solver",
-      "kind": "test-execution",
-      "to": "test:copier-install"
-    },
-    {
-      "from": "input:verus-vstd-proof",
-      "kind": "test-execution",
-      "to": "test:copier-install"
-    },
-    {
-      "from": "input:verus-vstd-rlib",
-      "kind": "test-execution",
-      "to": "test:copier-install"
-    },
-    {
-      "from": "input:verus-builtin-rlib",
-      "kind": "test-execution",
-      "to": "test:copier-install"
-    },
-    {
-      "from": "input:verus-builtin-macros",
-      "kind": "test-execution",
-      "to": "test:copier-install"
-    },
-    {
-      "from": "input:verus-state-machine-macros",
-      "kind": "test-execution",
-      "to": "test:copier-install"
-    },
-    {
-      "from": "tool:python3",
-      "kind": "test-execution",
-      "to": "test:copier-install"
     },
     {
       "from": "environment:GITHUB_REPOSITORY",
@@ -1266,11 +1143,6 @@
           {
             "from": "input:proof-python-runtime",
             "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:proof-python-runtime",
-            "kind": "test-execution",
             "to": "test:filemap-inventory"
           },
           {
@@ -1281,16 +1153,6 @@
           {
             "from": "input:installed-verus",
             "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:proof-shell",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:installed-verus",
-            "kind": "test-execution",
             "to": "test:harness-projections"
           },
           {
@@ -1307,211 +1169,11 @@
             "from": "input:proof-shell",
             "kind": "test-execution",
             "to": "test:filemap-inventory"
-          },
-          {
-            "from": "input:installed-verus",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:proof-shell",
-            "kind": "test-execution",
-            "to": "test:copier-install"
           },
           {
             "from": "file:template.toml",
             "kind": "runtime-input",
             "to": "file:tools/tbook/site.py"
-          },
-          {
-            "from": "input:proof-link-scrt1-o",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:proof-link-crti-o",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:proof-link-crtbegins-o",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libstd-7d3c8b3343c9c95a",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libpanic_unwind-ff93ac03b0a682c8",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libobject-a7ba6115ade4b705",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libmemchr-1ba61398ed2c734a",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libaddr2line-7b0f6e97825481e2",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libgimli-1a6fc8b0208bb8fc",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libcfg_if-9c6f2168fa87763d",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-librustc_demangle-472a59a7b73a19f5",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libstd_detect-401278cbbb34fdda",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libhashbrown-4ff56eecd226607f",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-librustc_std_workspace_alloc-d8ea523cfa8887c8",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libminiz_oxide-a7264d6b6be47ce0",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libadler2-e2ce665ff67b57c0",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libunwind-340d0bf6f5821f74",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-liblibc-7d5a06a231119d28",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-librustc_std_workspace_core-dfb2205f94d45e38",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-liballoc-85247acc020adff6",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libcore-5cc9b44b3cc93987",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libcompiler_builtins-ea8da5fbd1b77660",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:proof-link-libgcc-s-so",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:proof-link-libgcc-s-so-1",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:proof-link-libgcc-a",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:proof-link-libutil-a",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:proof-link-librt-a",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:proof-link-libpthread-a",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:proof-link-libm-so",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:proof-link-libm-so-6",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:proof-link-libmvec-so-1",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:proof-link-libdl-a",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:proof-link-libc-so",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:proof-link-libc-so-6",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:proof-link-libc-nonshared-a",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:proof-link-ld-linux-x86-64-so-2",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:proof-link-crtends-o",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:proof-link-crtn-o",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
           },
           {
             "from": "input:proof-link-scrt1-o",
@@ -1967,120 +1629,31 @@
             "from": "tool:git",
             "kind": "test-execution",
             "to": "test:harness-projections"
-          },
-          {
-            "from": "input:copier-replay-wheels",
-            "kind": "test-execution",
-            "to": "test:copier-install"
           }
         ]
       },
       {
         "config": ".chrono-harness/config-macos-aarch64.json",
         "edges": [
-          {"from": "environment:PW_CHROMIUM_PATH", "kind": "test-execution", "to": "test:tbook"},
-          {"from": "input:proof-python-runtime", "kind": "test-execution", "to": "test:copier-install"},
-          {"from": "input:proof-python-runtime", "kind": "test-execution", "to": "test:filemap-inventory"},
-          {"from": "input:proof-python-runtime", "kind": "test-execution", "to": "test:harness-projections"},
+          {
+            "from": "environment:PW_CHROMIUM_PATH",
+            "kind": "test-execution",
+            "to": "test:tbook"
+          },
+          {
+            "from": "input:proof-python-runtime",
+            "kind": "test-execution",
+            "to": "test:filemap-inventory"
+          },
+          {
+            "from": "input:proof-python-runtime",
+            "kind": "test-execution",
+            "to": "test:harness-projections"
+          },
           {
             "from": "file:template.toml",
             "kind": "runtime-input",
             "to": "file:tools/tbook/site.py"
-          },
-          {
-            "from": "input:rust-libaddr2line-e677dca3e2f8f084",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libadler2-8cf0f3f2f1ca45ef",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-liballoc-c96559a71b457e0d",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libcfg_if-4edb5643e19b9d8c",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libcompiler_builtins-509456429c759ecd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libcore-a6ee5e65cbfb3a82",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libgimli-d2a4493530cdeb33",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libhashbrown-c5394667b213f2c8",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-liblibc-9f0ce7408ee0ef11",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libmemchr-a407e6519bcf1bbb",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libminiz_oxide-e3a27b24d948ffe9",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libobject-e3d0871761a622ea",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libpanic_unwind-446528f4dd58176f",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-librustc_demangle-ce6a87af66ec6ebd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-librustc_std_workspace_alloc-a8c6c701828a2c18",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-librustc_std_workspace_core-1d05f239abeb164b",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libstd-5b7294fd1957169d",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libstd_detect-09542c0c94860075",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-libunwind-da52949f5823d29e",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
           },
           {
             "from": "input:rust-libaddr2line-e677dca3e2f8f084",
@@ -2308,286 +1881,6 @@
             "to": "test:template-manifest"
           },
           {
-            "from": "input:copier-replay-wheels",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:proof-sh",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:proof-dirname",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:proof-mktemp",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:proof-rm",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:proof-mkdir",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "environment:PATH",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "environment:TMPDIR",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "environment:RUNNER_TEMP",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "environment:DEVELOPER_DIR",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-rustc",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rustc-driver",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:apple-clang",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:apple-ld",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:rust-llvm-dylib",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-libsystem-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-libc-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-libm-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libcache-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libcommoncrypto-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libcompiler-rt-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libcopyfile-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libcorecrypto-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libdispatch-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libdyld-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libkeymgr-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libmacho-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libquarantine-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libremovefile-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-asl-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-blocks-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-c-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-collections-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-configuration-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-containermanager-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-coreservices-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-darwin-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-darwindirectory-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-dnssd-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-eligibility-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-featureflags-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-info-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-kernel-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-m-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-malloc-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-networkextension-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-notify-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-platform-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-pthread-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-sandbox-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-sanitizers-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-secinit-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-symptoms-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-trace-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libunwind-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libxpc-tbd",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
             "from": "input:rust-rustc",
             "kind": "test-execution",
             "to": "test:harness-projections"
@@ -3048,336 +2341,6 @@
             "to": "test:filemap-inventory"
           },
           {
-            "from": "input:rust-libaddr2line-e677dca3e2f8f084",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:rust-libadler2-8cf0f3f2f1ca45ef",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:rust-liballoc-c96559a71b457e0d",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:rust-libcfg_if-4edb5643e19b9d8c",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:rust-libcompiler_builtins-509456429c759ecd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:rust-libcore-a6ee5e65cbfb3a82",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:rust-libgimli-d2a4493530cdeb33",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:rust-libhashbrown-c5394667b213f2c8",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:rust-liblibc-9f0ce7408ee0ef11",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:rust-libmemchr-a407e6519bcf1bbb",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:rust-libminiz_oxide-e3a27b24d948ffe9",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:rust-libobject-e3d0871761a622ea",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:rust-libpanic_unwind-446528f4dd58176f",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:rust-librustc_demangle-ce6a87af66ec6ebd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:rust-librustc_std_workspace_alloc-a8c6c701828a2c18",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:rust-librustc_std_workspace_core-1d05f239abeb164b",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:rust-libstd-5b7294fd1957169d",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:rust-libstd_detect-09542c0c94860075",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:rust-libunwind-da52949f5823d29e",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:rust-rustc",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:rustc-driver",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:apple-clang",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:apple-ld",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:rust-llvm-dylib",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-libsystem-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-libc-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-libm-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libcache-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libcommoncrypto-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libcompiler-rt-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libcopyfile-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libcorecrypto-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libdispatch-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libdyld-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libkeymgr-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libmacho-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libquarantine-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libremovefile-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-asl-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-blocks-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-c-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-collections-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-configuration-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-containermanager-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-coreservices-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-darwin-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-darwindirectory-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-dnssd-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-eligibility-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-featureflags-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-info-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-kernel-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-m-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-malloc-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-networkextension-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-notify-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-platform-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-pthread-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-sandbox-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-sanitizers-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-secinit-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-symptoms-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libsystem-trace-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libunwind-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "input:sdk-usr-lib-system-libxpc-tbd",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "environment:SDKROOT",
-            "kind": "test-execution",
-            "to": "test:setup-proof"
-          },
-          {
             "from": "environment:DEVELOPER_DIR",
             "kind": "test-execution",
             "to": "test:harness-projections"
@@ -3396,41 +2359,17 @@
             "from": "environment:SDKROOT",
             "kind": "test-execution",
             "to": "test:filemap-inventory"
-          },
-          {
-            "from": "environment:DEVELOPER_DIR",
-            "kind": "test-execution",
-            "to": "test:copier-install"
-          },
-          {
-            "from": "environment:SDKROOT",
-            "kind": "test-execution",
-            "to": "test:copier-install"
           }
         ]
       }
     ]
   },
   "execution_plans": {
-    "test:copier-install": {
-      "operations": ["prepare.setup-proof", "verify.copier-source", "verify.copier-install"],
-      "timeout_seconds": 300,
-      "output_limit_bytes": 2097152
-    },
     "test:harness-projections": {
       "operations": [
         "prepare.publication-proof",
         "verify.publication-source",
         "verify.publication-projection"
-      ],
-      "timeout_seconds": 300,
-      "output_limit_bytes": 2097152
-    },
-    "test:setup-proof": {
-      "operations": [
-        "prepare.setup-proof",
-        "verify.setup-source",
-        "verify.template-setup"
       ],
       "timeout_seconds": 300,
       "output_limit_bytes": 2097152
@@ -3470,13 +2409,8 @@
     }
   },
   "test_costs": [
-    {"test": "copier-install", "cost": "unmeasured"},
     {
       "test": "harness-projections",
-      "cost": "unmeasured"
-    },
-    {
-      "test": "setup-proof",
       "cost": "unmeasured"
     },
     {
