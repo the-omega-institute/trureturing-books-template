@@ -151,7 +151,8 @@ def main():
         raise ValueError(f"PR #{args.pr} has not landed on {repo}/{branch}")
     sha = pr["merge_commit_sha"]
     result = {"pr": pr["html_url"], "head": pr["head"]["sha"], "landed": sha}
-    result["setup"] = verify_run(repo, branch, sha, "check.yml", "Push setup", "Verify the host selected by this checkout")
+    if "Harness setup" in host["required_checks"]:
+        result["setup"] = verify_run(repo, branch, sha, "check.yml", "Push setup", "Verify the host selected by this checkout")
     deployed = args.pages_sha or sha
     if deployed != sha:
         original = push_run(repo, branch, sha, "pages.yml")

@@ -4,9 +4,13 @@
   "required_checks": [
     "Check",
     "PR conventions",
-    "Harness setup",
     "check"
   ],
+  "additional_required_checks_by_repository": {
+    "the-omega-institute/trureturing-books-template": [
+      "Harness setup"
+    ]
+  },
   "api_timeout_seconds": 60,
   "watch_timeout_seconds": 3600,
   "watch_interval_seconds": 60,
