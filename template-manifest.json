@@ -424,7 +424,7 @@
       "mode": "100644"
     },
     ".github/workflows/template-release.yml": {
-      "sha256": "ae4d04273d27ac1b7c850e4c0e98ff7a62e22cc2e45ebf6248da3f68dedfeaa6",
+      "sha256": "61f6306c208aa85c93860c0b253e1728fcfa9edb4bb2eca0aaca85e9a2067ee2",
       "mode": "100644"
     },
     ".github/workflows/template-sync.yml": {
