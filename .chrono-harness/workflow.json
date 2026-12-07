@@ -55,8 +55,8 @@
     {
       "kind": "test",
       "id": "copier-install",
-      "replacement": null,
-      "reason": "Books verifies template installation and Copier projections in its publisher release. Ordinary books run their registered product checks. See the-omega-institute/trureturing-books-template#423."
+      "replacement": "harness-projections",
+      "reason": "The tbook project continues to publish. Its publication check verifies the release workflow that now executes the Copier installer acceptance. See the-omega-institute/trureturing-books-template#423."
     }
   ],
   "migrations": [],
