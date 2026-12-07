@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [1.42.1] - 2026-12-08
+
 - Pages acceptance recognizes a preserved Lean citation when a later deployment edits another part of the same chapter.
 
 ## [1.42.0] - 2026-12-08
