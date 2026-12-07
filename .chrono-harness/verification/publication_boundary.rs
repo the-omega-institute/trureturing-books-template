@@ -123,7 +123,9 @@ fn verify_boundary() {
     // Run the real test modules only after comparing their live inputs with
     // the bytes read by this compilation. The native dep-info binds these
     // same inputs to the fixed candidate.
-    let sources: [(&str, &[u8]); 17] = [
+    let sources: [(&str, &[u8]); 19] = [
+        ("tools/node/viz-server.mjs", include_bytes!("../../tools/node/viz-server.mjs")),
+        ("tools/tests/viz_server_hub.mjs", include_bytes!("../../tools/tests/viz_server_hub.mjs")),
         (PROJECTION, include_bytes!("../../tools/tbook/publication_boundary.py")),
         (PRODUCER, include_bytes!("../../tools/tbook/site.py")),
         (SITE_TEST, include_bytes!("../../tools/tests/test_site.py")),
@@ -155,6 +157,10 @@ fn verify_boundary() {
         _ => panic!("unexpected Pages record decision"),
     };
     assert_eq!(adapter.split_once("\n\n").unwrap().0, expected.trim_end_matches('\n'));
+
+    let hub_test = std::process::Command::new("node")
+        .arg("tools/tests/viz_server_hub.mjs").status().expect("test the catalogue HTTP response");
+    assert!(hub_test.success(), "catalogue HTTP response test failed");
 
     let interpreter = std::env::var_os("TBOOK_PYTHON").unwrap_or_else(|| "python3".into());
     let executable = std::env::current_exe().expect("locate publication check");
