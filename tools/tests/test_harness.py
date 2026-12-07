@@ -659,6 +659,25 @@ mise() { printf '%s\n' "$*"; }
 
 
 class AcceptanceTests(unittest.TestCase):
+    def test_pr_acceptance_requires_setup_only_for_hosts_requiring_its_check(self):
+        repo, sha = "owner/books", "a" * 40
+        pr = {"merged": True, "base": {"ref": "main", "repo": {"full_name": repo}},
+              "merge_commit_sha": sha, "html_url": "pr", "head": {"sha": "b" * 40}}
+        for checks in (["Check"], ["Check", "Harness setup"]):
+            host = json.dumps({"repository": repo, "base": "main", "required_checks": checks})
+            with (self.subTest(checks=checks), patch.object(accept.Path, "read_text", return_value=host),
+                  patch.object(accept.sys, "argv", ["harness-accept", "--pr", "7"]),
+                  patch.object(accept, "gh_json", return_value=pr), patch("builtins.print"),
+                  patch.object(accept, "verify_run", return_value="success") as verify):
+                accept.main()
+                jobs = [entry.args[4] for entry in verify.call_args_list]
+                self.assertEqual(jobs, (["Push setup"] if "Harness setup" in checks else []) + ["Deploy"])
+                verify.reset_mock()
+                with patch.object(accept.sys, "argv", ["harness-accept", "--landed", sha]):
+                    accept.main()
+                verify.assert_called_once_with(repo, "main", sha, "check.yml", "Push setup",
+                                               "Verify the host selected by this checkout")
+
     def test_wrong_installed_version_stops_before_release_lookup(self):
         with patch.object(accept, "file_at", return_value=b'[template]\nrepo="test/books"\nversion="1.0.0"'):
             with self.assertRaisesRegex(ValueError, "has template 1.0.0"):
