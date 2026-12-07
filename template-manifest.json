@@ -308,7 +308,7 @@
       "mode": "100644"
     },
     ".config/mise/conf.d/chrono-harness.toml": {
-      "sha256": "887ca2a36919733862d50d58e0507596f8e78084dd25aecdd636fdb02fc999ec",
+      "sha256": "6c3221ec0ffd54e7038904193c823b74007ee5b05968970f0600cba365ab5d04",
       "mode": "100644"
     },
     ".config/mise/conf.d/selected-chrono-harness.toml": {
@@ -388,7 +388,7 @@
       "mode": "100644"
     },
     ".github/workflows/check.yml": {
-      "sha256": "8382f7585b8601a5a683c7c4e0c5073efa9fcd108fd7ecab4c6b1475e12d3f7c",
+      "sha256": "09904ee306fe7f9cf58ab811d1b764e258c744e29484b54fa4983e5542cce044",
       "mode": "100644"
     },
     ".github/workflows/ci.yml": {
@@ -472,7 +472,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "009481397d6750d6fca9ccdc35a14ea3b470f760290b450a52fd6cb669eb0fc7",
+      "sha256": "440c497a0251b96bc6c767e5e4535368469478ed124470ffd3295cd2033d3b49",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
