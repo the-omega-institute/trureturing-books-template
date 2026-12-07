@@ -222,7 +222,7 @@ def copy_real_managed(dest: Path, *, example: bool = True) -> None:
             os.symlink(os.readlink(src), dst)
         elif src.is_file():
             shutil.copy2(src, dst)
-            if rel in template.WORKFLOW_OPTIONS.values():
+            if rel in template.WORKFLOW_OPTIONS.values() or rel in cfg.draft_pr_workflows:
                 dst.write_bytes(unscoped_workflow(src.read_bytes()))
     if example and example_fixture():
         for rel in ("books/example-monograph/book.toml", "books/example-monograph/zh/SUMMARY.md"):
