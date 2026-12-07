@@ -38,6 +38,9 @@ env:
 jobs:
   plan:
     name: Plan affected work
+    if: >-
+      github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_run' ||
+      startsWith(format('{0}/', github.repository), '')
     permissions:
       contents: read
       actions: read

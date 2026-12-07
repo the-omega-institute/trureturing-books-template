@@ -92,6 +92,18 @@ For an existing installation, compare the root to the installed template version
 
 A book can keep its proof sources, file classifications, project or script actions, execution plans, and CI unit assignments in its own files. A plan names the operations that verify the program and exercise its observable behavior. Connect each script to its paired test in the fragment’s `project_edges`, then assign the test to an existing unit using `unit_tests`. The registration judge evaluates each Git endpoint independently and reports both locations when declarations collide.
 
+### 派生模板的自动安装验收与 Pages
+
+从书库派生另一个 GitHub 模板时，可在下游自有的 `site.toml` 中指定自动任务的仓库：
+
+```toml
+[template.workflows]
+harness_setup = "publisher/proof-template"
+pages = "publisher/proof-template"
+```
+
+使用支持此选项的 `./tbook template update`，将两份生成的工作流与配置一并提交。省略一个键时，该工作流采用 Books 的默认范围。模板的 PR、发布和默认分支仍走原有验收；由它生成的仓库从首次推送起即跳过已限定范围的自动安装和 Pages 任务。手动入口仍可用于维护。Pages 的来源验证以及成功后的触发事件由实际发布者登记。原生文件检查自行准备工具。使用 `chrono-pr` 的派生仓须使自己的必需状态列表与实际运行的检查相符。模板更新发现双方都修改了同一工作流时，会保留本地文件并输出带所选仓库的 `.template-new`。
+
 ## 2. 升级
 
 ```bash

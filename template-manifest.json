@@ -1,7 +1,7 @@
 {
   "schema": "trureturing-books.template-manifest.v1",
   "template": "trureturing-books-template",
-  "version": "1.38.16",
+  "version": "1.39.0",
   "files": {
     ".chrono-harness/.gitignore": {
       "sha256": "dd4c1cc5a0ee9c56d696e84976634b38a9a50383af3dfad575d544bc5071ff24",
@@ -388,7 +388,7 @@
       "mode": "100644"
     },
     ".github/workflows/check.yml": {
-      "sha256": "371b7cf91441e20ed7d9c3a9d35c85fe2693d4febf75aa8ec5c66fd7ac1bd11f",
+      "sha256": "8382f7585b8601a5a683c7c4e0c5073efa9fcd108fd7ecab4c6b1475e12d3f7c",
       "mode": "100644"
     },
     ".github/workflows/ci.yml": {
@@ -416,7 +416,7 @@
       "mode": "100644"
     },
     ".github/workflows/pages.yml": {
-      "sha256": "58f22c4e8de4c8510491e32b8fb1c13f53901c045ae9e0af137bd82627ced3ae",
+      "sha256": "9b72e439ddf894ad724134e647a78b65f1bb06cb29e6df355b4b3c1d7aaa14ae",
       "mode": "100644"
     },
     ".github/workflows/pr-conventions.yml": {
@@ -472,7 +472,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "04dc30e429d8eb9c4999f52f65e2d245e216475c14bdc7b01186cfde7fb6f091",
+      "sha256": "a59e7e38acd1e8a74fe4d375365da587fc56b6a454fe7867b641ccee53398bc5",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -496,7 +496,7 @@
       "mode": "100644"
     },
     "docs/UPGRADING.md": {
-      "sha256": "4a5735932c5d01d51aa4993a12749c0e89abf9f75c8f57057c1b93e9a95d7a2a",
+      "sha256": "1b4a88867091fe19ce5d8dce14f652d28ca2b6bd7d21b50a7552f7f4d78ee5ad",
       "mode": "100644"
     },
     "docs/VERIFICATION.md": {
@@ -1324,7 +1324,7 @@
       "mode": "100644"
     },
     "tools/tbook/template.py": {
-      "sha256": "d1687ed5bb4b42d13d62e9631624d202f55a8da31095d6d5a038514ee483251b",
+      "sha256": "5adc13c35772528afae9c6e1f7b914cf049f073f4315d30140548cbef8f13529",
       "mode": "100644"
     },
     "tools/tbook/theme.py": {
@@ -1580,7 +1580,7 @@
       "mode": "100644"
     },
     "tools/tests/test_template.py": {
-      "sha256": "0b89f336f3001588ae7a4a82355bbd43de3b480540711f3b766c1c5c60aa8f66",
+      "sha256": "6413184bfebf6d95021466899c021d9e150e3472423940f05a2add23073f2e36",
       "mode": "100644"
     },
     "tools/tests/test_template_layers.py": {
