@@ -106,9 +106,9 @@ jobs:
           SLOW_FRAMES: ${{ inputs.slow_frames }}
         run: python3 tools/ci/plan.py
 
-      - name: Resolve the verified toolchain for PR browser and export jobs
+      - name: Resolve the verified toolchain for PR browser, export and film jobs
         id: pr-toolchain
-        if: github.event_name == 'pull_request' && (steps.plan.outputs.browser == 'true' || steps.plan.outputs.build == 'true' || steps.plan.outputs.stills == 'true')
+        if: github.event_name == 'pull_request' && (steps.plan.outputs.browser == 'true' || steps.plan.outputs.build == 'true' || steps.plan.outputs.stills == 'true' || steps.plan.outputs.films == 'true')
         shell: bash
         run: bash tools/ci/resolve-toolchain.sh
 
@@ -734,6 +734,7 @@ jobs:
     # Default-branch/tag pushes leave films to Pages/release, as before.
     if: needs.plan.outputs.films == 'true'
     runs-on: ubuntu-24.04
+    container: ${{ fromJSON(needs.plan.outputs.pr_toolchain || 'null') }}
     timeout-minutes: 90
     permissions:
       contents: read

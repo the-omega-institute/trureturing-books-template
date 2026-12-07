@@ -1501,10 +1501,14 @@ class BuildCacheWorkflowTests(unittest.TestCase):
     def test_pr_toolchain_uses_a_published_digest_and_falls_back_for_missing_inputs(self):
         jobs = workflow_jobs(self.WORKFLOWS / "ci.yml")
         resolver = next(step for step in jobs["plan"] if step.get("id") == "pr-toolchain")
-        selected = {"steps.plan.outputs.browser": "false", "steps.plan.outputs.build": "false",
-                    "steps.plan.outputs.stills": "true"}
-        self.assertTrue(gha_if(resolver["if"], event="pull_request", ref="refs/pull/21/merge", context=selected))
-        self.assertFalse(gha_if(resolver["if"], event="push", ref="refs/heads/main", context=selected))
+        for task in ("stills", "films"):
+            with self.subTest(task=task):
+                selected = {f"steps.plan.outputs.{job}": str(job == task).lower()
+                            for job in ("browser", "build", "stills", "films")}
+                self.assertTrue(gha_if(resolver["if"], event="pull_request", ref="refs/pull/21/merge", context=selected))
+                self.assertFalse(gha_if(resolver["if"], event="push", ref="refs/heads/main", context=selected))
+        film_job = re.search(r"(?ms)^  films:\n(.*?)(?=^  \S|\Z)", (self.WORKFLOWS / "ci.yml").read_text())[1]
+        self.assertIn("    container: ${{ fromJSON(needs.plan.outputs.pr_toolchain || 'null') }}", film_job)
         pages = workflow_jobs(self.WORKFLOWS / "pages.yml")
         film_resolver = next(step for step in pages["plan"] if step.get("id") == "film-toolchain")
         self.assertEqual(film_resolver["if"], "steps.plan.outputs.films == 'true'")
