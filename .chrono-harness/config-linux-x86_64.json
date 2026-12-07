@@ -1205,7 +1205,8 @@
           "domain": "local-input-acquisition",
           "state": "bound",
           "bindings": [
-            "local-input-acquisition"
+            "local-input-acquisition",
+            "compare-previous-manager"
           ],
           "reason": "worktree-input-acquisition"
         },
