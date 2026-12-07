@@ -1396,7 +1396,7 @@
       "mode": "100644"
     },
     "tools/tests/test_ci_performance.py": {
-      "sha256": "7dcadf084f1547c9104b939dbf0b28488b4b0ff20ca4ec479535f8d220219586",
+      "sha256": "a1c2ca56c7b51aa97815210cd762ec554e6ea033edf30e84cfa92b002a2b5cda",
       "mode": "100644"
     },
     "tools/tests/test_ci_stills.py": {
@@ -1588,7 +1588,7 @@
       "mode": "100644"
     },
     "tools/tests/test_verification.py": {
-      "sha256": "ad6532899a3f776ca70e1754166fea0b0cbc962d4e61bdc5c89c382ba1da2906",
+      "sha256": "23a504985e7ebd2a1980f097f6724ef5ea9befd78d232b19e496d6a1cfe5973f",
       "mode": "100644"
     },
     "tools/tests/test_viz.py": {

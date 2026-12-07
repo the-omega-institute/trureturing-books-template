@@ -2003,7 +2003,13 @@ class DeploymentCoverageTest(unittest.TestCase):
         self.assertIn("  pull_request:\n", events["ci.yml"])
         self.assertNotIn("  push:\n", events["ci.yml"])
         self.assertIn("  push:\n    branches: [main]", events["pages.yml"])
-        self.assertNotIn("workflow_run:", events["pages.yml"])
+        import tomllib
+        policy = tomllib.loads((workflows.parents[1] / "site.toml").read_text())
+        host = policy.get("template", {}).get("workflows", {}).get("pages")
+        if host and "workflow_run:" in events["pages.yml"]:
+            self.assertRegex(events["pages.yml"], r"(?ms)^  workflow_run:\n(?:    .*\n)*?    types: \[completed\]")
+        else:
+            self.assertNotIn("workflow_run:", events["pages.yml"])
         for block in events.values():
             self.assertNotRegex(block, r"(?m)^    (?:paths|paths-ignore):")
 
