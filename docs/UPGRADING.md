@@ -50,7 +50,7 @@ For an existing installation, compare the root to the installed template version
 
 升级改变哪些文件须显式登记时，先找出仍开放且增删、改名了这类文件的 PR。若它们已启用自动合并，先暂停，待复验通过后恢复。升级落地后，在下游 GitHub 分支保护中核对贡献规范列出的必需检查及来源应用。[仓库初始化与维护](../CONTRIBUTING.md#仓库初始化与维护)
 
-对这些 PR，查看 `file-checks.yml`（原生文件检查）的运行记录。启用自动安装验收的仓库还应核对 `check.yml`（Harness setup）。确认实际检出的合并提交以包含升级的目标分支提交为第一父，以 PR 当前的 head 为第二父。若缺少检查或只查过旧树，将包含升级的目标分支合入该 PR 的源分支，触发常规 PR 检查。取得新树的成功结果后按原流程合并。
+对这些 PR，查看 `file-checks.yml`（原生文件检查）的运行记录。确认实际检出的合并提交以包含升级的目标分支提交为第一父，以 PR 当前的 head 为第二父。若缺少检查或只查过旧树，将包含升级的目标分支合入该 PR 的源分支，触发常规 PR 检查。取得新树的成功结果后按原流程合并。
 
 原生检查的历史基线漏登文件时，普通正文或工具变更仍报错。仅补登记的候选可以增加恰好覆盖所有漏登普通文件的行：固定 Git 两端的路径集合、模式、非 FILEMAP 文件对象、所有已有文件行和非文件登记均须保持不变，候选清单仍须完整。适配器保留原基线漏登清单，并通过原基线和候选的真实边为补登路径选测；不为历史基线虚构登记。补登修复须先提交，再按两个固定提交核对；缺少 Git 对象身份的工作树不获此恢复准入，普通有效基线的本地检查不变。此恢复不接受正文、工具、政策或不完整补登，原生判官的对应能力仍须通过正常发行和宿主升级接入。
 
@@ -92,7 +92,7 @@ For an existing installation, compare the root to the installed template version
 
 A book can keep its proof sources, file classifications, project or script actions, execution plans, and CI unit assignments in its own files. A plan names the operations that verify the program and exercise its observable behavior. Connect each script to its paired test in the fragment’s `project_edges`, then assign the test to an existing unit using `unit_tests`. The registration judge evaluates each Git endpoint independently and reports both locations when declarations collide.
 
-### 派生模板的自动安装验收与 Pages
+### 派生模板的 Pages 与定时维护
 
 从书库派生另一个 GitHub 模板时，可在下游自有的 `site.toml` 中指定自动任务的仓库。若来源审核先创建草稿 PR，再把 PR 编号绑定到最终提交，可将草稿阶段推迟到准备评审时。
 
@@ -101,7 +101,6 @@ A book can keep its proof sources, file classifications, project or script actio
 defer_draft_pr_checks = true
 
 [template.workflows]
-harness_setup = "publisher/proof-template"
 pages = "publisher/proof-template"
 ci_schedule = "publisher/proof-template"
 lean_verify = "publisher/proof-template"
@@ -110,9 +109,9 @@ release_preview = "publisher/proof-template"
 template_sync = "publisher/proof-template"
 ```
 
-普通书库默认跳过自动 Harness 安装验收及其 macOS 作业。需要验收的单个书库可将 GitHub Actions 仓库变量 `CHRONO_TEMPLATE_SETUP_CI` 设为 `true`。上面的 `harness_setup` 选项让指定的派生模板从首次推送起执行验收，手动 PR 验收入口也可单独使用。
+从 2.0.0 起，GitHub 的 Use this template 和托管文件升级均交付书库自己的检查。独立安装验收由 Chrono 专用仓库负责。发布仓在标签工作流中安装其使用的工具并检查宿主绑定。
 
-使用支持此选项的 `./tbook template update`，将选中的工作流与配置一并提交。省略一个键时，该工作流采用 Books 的默认范围。模板的 PR、发布和默认分支仍走原有验收；由它生成的仓库从首次推送起即跳过已限定范围的自动安装和 Pages 任务。后五项只限定定时任务，各仓可用手动入口维护，Release 仍可调用引用检查。Pages 的来源验证以及成功后的触发事件由实际发布者登记。原生文件检查自行准备工具。使用 `chrono-pr` 的派生仓须使自己的必需状态列表与实际运行的检查相符。模板更新发现双方都修改了同一工作流时，会保留本地文件并输出带所选仓库的 `.template-new`。
+使用支持此选项的 `./tbook template update`，将选中的工作流与配置一并提交。省略一个键时，该工作流采用 Books 的默认范围。模板的 PR、发布和默认分支仍走原有验收；由它生成的仓库从首次推送起即跳过已限定范围的 Pages 任务。后五项只限定定时任务，各仓可用手动入口维护，Release 仍可调用引用检查。Pages 的来源验证以及成功后的触发事件由实际发布者登记。原生文件检查自行准备工具。使用 `chrono-pr` 的派生仓须使自己的必需状态列表与实际运行的检查相符。模板更新发现双方都修改了同一工作流时，会保留本地文件并输出带所选仓库的 `.template-new`。
 
 根模板和每一个模板层可在自己的 `[managed].draft_pr_workflows` 中登记属于自己的工作流路径。工作流订阅默认 `pull_request` 事件，在需要按草稿状态延迟的 job 条件中放置 `!(false && github.event.pull_request.draft)`。选用推迟时，更新器订阅 `ready_for_review`，并令这些 job 在草稿 PR 上跳过。已准备评审的 PR 后续更新仍会验证。启用该选项后，书库 CI 和文件检查为每次草稿事件分配独立的并发组，即使草稿事件延迟送达，也不会取消正在运行或排队的就绪检查。草稿的汇总检查使用单独的名称；就绪检查沿用仓库配置的名称。修改宿主选项后，使用同一正式版本的更新入口分别重新生成根模板和已选层的工作流。
 

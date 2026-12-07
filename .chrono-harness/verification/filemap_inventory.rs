@@ -43,42 +43,15 @@ fn working_path(regular_file: bool, symlink: bool) -> (listed: bool)
 }
 
 #[derive(Clone, Copy)]
-enum Workflow { FileChecks, HarnessSetup, Pages, Unknown }
+enum Workflow { FileChecks, Pages, Unknown }
 
 fn maintenance_workflow(workflow: Workflow) -> (maintenance: bool)
-    ensures maintenance == ((workflow is FileChecks) || (workflow is HarnessSetup)),
+    ensures maintenance == (workflow is FileChecks),
 {
     match workflow {
-        Workflow::FileChecks | Workflow::HarnessSetup => true,
+        Workflow::FileChecks => true,
         Workflow::Pages | Workflow::Unknown => false,
     }
-}
-
-#[derive(Debug)]
-enum Baseline {
-    FirstParent,
-    MergeBase,
-    Before,
-}
-
-fn workflow_base(pr: bool, empty: bool, forced_branch: bool, present: bool) -> (base: Baseline)
-    ensures
-        (base is FirstParent) == pr,
-        (base is MergeBase) == (!pr && (empty || (forced_branch && !present))),
-        (base is Before) == (!pr && !empty && (!forced_branch || present)),
-{
-    if pr { Baseline::FirstParent }
-    else if empty || (forced_branch && !present) { Baseline::MergeBase }
-    else { Baseline::Before }
-}
-
-// The composite action attempts links in order and publishes recipes only after the final success.
-fn recipe_result(count: usize, first_failure: usize) -> (result: (usize, bool))
-    requires first_failure <= count,
-    ensures result.0 == (if first_failure < count { first_failure as int + 1 } else { count as int }),
-            result.1 == (first_failure == count),
-{
-    if first_failure < count { (first_failure + 1, false) } else { (count, true) }
 }
 
 // The image build installs the npm lock and launches the browser shipped in FROM.
@@ -147,9 +120,7 @@ fn main() {
         ("package-lock.json", include_bytes!("../../package-lock.json").as_slice()),
         ("tools/container/Dockerfile", recipe.as_bytes()),
         ("tools/container/prepare.py", include_bytes!("../../tools/container/prepare.py").as_slice()),
-        (".github/actions/harness-tools/action.yml", include_bytes!("../../.github/actions/harness-tools/action.yml").as_slice()),
         (".github/actions/setup/action.yml", include_bytes!("../../.github/actions/setup/action.yml").as_slice()),
-        (".github/workflows/check.yml", include_bytes!("../../.github/workflows/check.yml").as_slice()),
         (".github/workflows/toolchain-image.yml", include_bytes!("../../.github/workflows/toolchain-image.yml").as_slice()),
         (".github/workflows/ci.yml", include_bytes!("../../.github/workflows/ci.yml").as_slice()),
         (".github/workflows/lean-verify.yml", include_bytes!("../../.github/workflows/lean-verify.yml").as_slice()),
@@ -211,21 +182,7 @@ fn main() {
         ("absent", false, false)] {
         expected.push(format!("working {name} {}", working_path(file, link)));
     }
-    for pr in [false, true] {
-        for empty in [false, true] {
-            for forced_branch in [false, true] {
-                for present in [false, true] {
-                    let base = workflow_base(pr, empty, forced_branch, present);
-                    expected.push(format!("workflow {pr} {empty} {forced_branch} {present} {base:?}"));
-                }
-            }
-        }
-    }
-    for limit in 0..=3 {
-        let (attempts, published) = recipe_result(3, limit);
-        expected.push(format!("recipes {limit} {attempts} {published}"));
-    }
-    for (name, workflow) in [("file-checks", Workflow::FileChecks), ("check", Workflow::HarnessSetup),
+    for (name, workflow) in [("file-checks", Workflow::FileChecks),
         ("pages", Workflow::Pages), ("unrecognized-workflow", Workflow::Unknown)] {
         expected.push(format!("maintenance {name} {}", maintenance_workflow(workflow)));
     }

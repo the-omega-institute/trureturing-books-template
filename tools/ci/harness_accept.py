@@ -197,7 +197,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--pr", type=int)
-    group.add_argument("--landed", help="verify the template setup on a tagged commit before release")
+    group.add_argument("--landed", help="verify the landed file checks on a tagged commit before release")
     parser.add_argument("--release", help="also verify the release installed at the merged PR")
     parser.add_argument("--pages-sha", help="a deployed mainline descendant covering a queued Pages run")
     args = parser.parse_args()
@@ -206,15 +206,15 @@ def main():
     if args.landed:
         if args.release or args.pages_sha:
             parser.error("--release and --pages-sha require --pr")
-        print(verify_run(repo, branch, args.landed, "check.yml", "Push setup", "Verify the host selected by this checkout"))
+        print(verify_run(repo, branch, args.landed, "file-checks.yml", "check", "Require native result and assigned shard jobs"))
         return
     pr = gh_json(f"repos/{repo}/pulls/{args.pr}")
     if not pr["merged"] or pr["base"]["ref"] != branch or pr["base"]["repo"]["full_name"] != repo:
         raise ValueError(f"PR #{args.pr} has not landed on {repo}/{branch}")
     sha = pr["merge_commit_sha"]
     result = {"pr": pr["html_url"], "head": pr["head"]["sha"], "landed": sha}
-    if "Harness setup" in host["required_checks"]:
-        result["setup"] = verify_run(repo, branch, sha, "check.yml", "Push setup", "Verify the host selected by this checkout")
+    if "check" in host["required_checks"]:
+        result["file_checks"] = verify_run(repo, branch, sha, "file-checks.yml", "check", "Require native result and assigned shard jobs")
     deployed = args.pages_sha or sha
     if deployed != sha:
         original = push_run(repo, branch, sha, "pages.yml")
