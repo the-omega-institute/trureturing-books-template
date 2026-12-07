@@ -1219,6 +1219,12 @@
         "location": ".chrono-harness/verification/proof-python.py",
         "presence": "present",
         "sha256": "9412d0e01367916a83cde94c67211259e834f6d9f749785230d5c46592cbd071"
+      },
+      {
+        "id": "installed-mise",
+        "location": ".chrono-harness/bin/mise",
+        "presence": "present",
+        "sha256": "87b2bd5a1b88a612ee8856df23499404b115870b5a8a8e008763c7cd51c8d412"
       }
     ],
     "credential_environment": [
@@ -1629,6 +1635,15 @@
           "environment:PATH",
           "environment:TBOOK_PYTHON",
           "environment:TBOOK_REPLAY_PYTHON_SHA256"
+        ]
+      },
+      {
+        "id": "compare-previous-manager",
+        "consumer": "operation:prepare.check.local",
+        "kind": "baseline-tool-identity",
+        "inputs": [
+          "tool:mise",
+          "input:installed-mise"
         ]
       }
     ],
@@ -2084,6 +2099,15 @@
         "--version"
       ],
       "expected_version": "tbook harness-check 1"
+    },
+    {
+      "id": "mise",
+      "program": ".chrono-harness/bin/mise",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "2026.11.12 macos-arm64 (2026-11-21)"
     }
   ],
   "semantic_fields": [],

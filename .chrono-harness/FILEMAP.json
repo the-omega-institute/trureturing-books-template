@@ -1090,6 +1090,16 @@
       "from": "tool:python3",
       "kind": "test-execution",
       "to": "test:template-manifest"
+    },
+    {
+      "from": "tool:mise",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
+    },
+    {
+      "from": "input:installed-mise",
+      "kind": "runtime-input",
+      "to": "operation:prepare.check.local"
     }
   ],
   "configuration_edges": {
