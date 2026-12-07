@@ -681,6 +681,39 @@ class AcceptanceTests(unittest.TestCase):
             self.assertEqual(diff.call_args_list[1].args[0][-3:], [landed, deployed, "--"])
 
 
+    def test_covering_pages_keeps_the_landed_lock_declaration_changes(self):
+        landed, deployed = "a" * 40, "b" * 40
+        old_pin, new_pin = "c" * 40, "d" * 40
+        lock = b"trureturing.lock.json\0"
+        identity = dict(schema="trureturing-books.lock.v1", repo="test/math", branch="dev")
+        prior = dict(identity, commit=old_pin, declarations={"removed": {}, "revised": {"line": 1}})
+        merged = dict(identity, commit=old_pin, declarations={"added": {}, "revised": {"line": 2}})
+        live = dict(identity, commit=new_pin, declarations={**merged["declarations"], "later": {}})
+
+        def verify(before, result, deployed_lock, status, *, release=False):
+            with patch.object(accept.subprocess, "run") as run, \
+                 patch.object(accept.subprocess, "check_output") as output, \
+                 patch.object(accept, "gh_json", return_value={"status": status}) as compare:
+                run.return_value.returncode = 0
+                output.side_effect = [lock, lock, *(json.dumps(r).encode() for r in
+                                                    (before, result, deployed_lock))]
+                accept.verify_covering_tree(landed, deployed, release=release)
+            return compare
+
+        verify(prior, merged, live, "ahead").assert_called_once_with(
+            f"repos/test/math/compare/{old_pin}...{new_pin}?per_page=1")
+        verify(prior, merged, dict(live, commit=old_pin), "diverged").assert_not_called()
+        for changed in ({}, {"added": {}, "revised": {"line": 2}, "removed": {}}):
+            with self.subTest(declarations=changed), self.assertRaisesRegex(ValueError, "trureturing.lock.json"):
+                verify(prior, merged, dict(live, declarations=changed), "ahead")
+        with self.assertRaisesRegex(ValueError, "trureturing.lock.json"):
+            verify(prior, merged, live, "diverged")
+        with self.assertRaisesRegex(ValueError, "trureturing.lock.json"):
+            verify(dict(prior, commit="1" * 40), merged, live, "ahead")
+        with self.assertRaisesRegex(ValueError, "trureturing.lock.json"):
+            verify(prior, merged, live, "ahead", release=True)
+
+
 def inventory_observations():
     """Exercise the Python adapter for the decisions checked by the Verus proof."""
     import tbook

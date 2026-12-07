@@ -11,6 +11,9 @@ import tomllib
 from urllib.parse import quote, urlencode
 
 
+FROZEN_LOCK = "trureturing.lock.json"
+
+
 def gh_json(endpoint):
     return json.loads(subprocess.check_output(["gh", "api", endpoint]))
 
@@ -42,6 +45,49 @@ def verify_run(repo, branch, sha, workflow, job, step):
     return run["html_url"] + f"/attempts/{run['run_attempt']}"
 
 
+def _records_covered(changed, matching):
+    return 0 < changed and matching == changed
+
+
+def covers_frozen_declaration_changes(landed, deployed):
+    def lock_at(sha):
+        return json.loads(subprocess.check_output(["git", "show", f"{sha}:{FROZEN_LOCK}"]))
+
+    before, merged, live = (lock_at(sha) for sha in (landed + "^1", landed, deployed))
+    fields = {"schema", "repo", "branch", "commit", "pinned_at", "declarations"}
+    for lock in (before, merged, live):
+        if not isinstance(lock, dict) or set(lock) - fields:
+            return False
+        if lock.get("schema") != "trureturing-books.lock.v1" or not isinstance(lock.get("declarations"), dict):
+            return False
+        if not isinstance(lock.get("commit"), str) or not re.fullmatch(r"[0-9a-f]{40}", lock["commit"]):
+            return False
+
+    repo = merged.get("repo")
+    branch = merged.get("branch")
+    if not isinstance(repo, str) or not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", repo):
+        return False
+    if not isinstance(branch, str) or not branch:
+        return False
+    if any(lock.get("repo") != repo or lock.get("branch") != branch for lock in (before, live)):
+        return False
+    if before["commit"] != merged["commit"]:
+        return False
+
+    previous, accepted, published = (lock["declarations"] for lock in (before, merged, live))
+    absent = object()
+    changed = {gid for gid in previous.keys() | accepted.keys()
+               if previous.get(gid, absent) != accepted.get(gid, absent)}
+    matching = sum(published.get(gid, absent) == accepted.get(gid, absent) for gid in changed)
+    if not _records_covered(len(changed), matching):
+        return False
+
+    previous_pin, deployed_pin = merged["commit"], live["commit"]
+    return previous_pin == deployed_pin or gh_json(
+        f"repos/{repo}/compare/{previous_pin}...{deployed_pin}?per_page=1"
+    )["status"] == "ahead"
+
+
 def verify_covering_tree(landed, deployed, *, release=False):
     if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", deployed):
         raise ValueError("--pages-sha requires the full commit SHA from the Pages run")
@@ -57,6 +103,8 @@ def verify_covering_tree(landed, deployed, *, release=False):
     if release:
         required.update({b"template.toml", b"template-manifest.json"})
     modified = required & changed_paths(landed, deployed)
+    if modified == {FROZEN_LOCK.encode()} and not release and covers_frozen_declaration_changes(landed, deployed):
+        return
     if modified:
         names = ", ".join(name.decode(errors="backslashreplace") for name in sorted(modified))
         raise ValueError(f"deployed tree differs on files changed by the PR: {names}")
