@@ -92,12 +92,6 @@
     "values": {},
     "inputs": [
       {
-        "id": "installed-mise",
-        "location": ".chrono-harness/bin/mise",
-        "presence": "present",
-        "sha256": "87b2bd5a1b88a612ee8856df23499404b115870b5a8a8e008763c7cd51c8d412"
-      },
-      {
         "id": "installed-registration",
         "location": ".chrono-harness/bin/chrono-judge-registration",
         "presence": "present",
@@ -452,12 +446,6 @@
         },
         "length": 5192,
         "sha256": "1addb22f36c4ed1e8cf1c1cf5fd1f1ed65cbc12c1a15f7e2ec339889f48b86c2"
-      },
-      {
-        "id": "copier-replay-wheels",
-        "location": ".chrono-harness/verification/copier-requirements.txt",
-        "presence": "present",
-        "sha256": "56c3c20b4d2af566b77eb6db555c8ede2ee2b3499a345b0ce058267c8cbd2211"
       },
       {
         "id": "sdk-usr-lib-libsystem-tbd",
@@ -1227,40 +1215,16 @@
         "sha256": "8fd04415517af8c9d124e72815cd56272156306788d13e1e20e50762028d8126"
       },
       {
-        "id": "proof-sh",
-        "location": "/bin/sh",
-        "presence": "present",
-        "sha256": "324f9aeacfe8e36831b4537765771ea2926af255d15440a9038008413006201d"
-      },
-      {
-        "id": "proof-dirname",
-        "location": "/usr/bin/dirname",
-        "presence": "present",
-        "sha256": "a026b0b21bbb1c01075ffb814a568456276b9c32636925b7963277ba0a043503"
-      },
-      {
-        "id": "proof-mktemp",
-        "location": "/usr/bin/mktemp",
-        "presence": "present",
-        "sha256": "f28efc8dd5bf980649d8e2cb7861f053cf930223d181dd2f1c2292e7fbf91046"
-      },
-      {
-        "id": "proof-rm",
-        "location": "/bin/rm",
-        "presence": "present",
-        "sha256": "e9451f2dbc6f9bad62b31065249e27f59435bf452b7147e96be7fc72c6486f4b"
-      },
-      {
-        "id": "proof-mkdir",
-        "location": "/bin/mkdir",
-        "presence": "present",
-        "sha256": "cbdc89d258f93cc9f18abbdaa3a938b3d7cbc2fcd4167c8dda0718d979f84997"
-      },
-      {
         "id": "proof-python-runtime",
         "location": ".chrono-harness/verification/proof-python.py",
         "presence": "present",
         "sha256": "9412d0e01367916a83cde94c67211259e834f6d9f749785230d5c46592cbd071"
+      },
+      {
+        "id": "installed-mise",
+        "location": ".chrono-harness/bin/mise",
+        "presence": "present",
+        "sha256": "87b2bd5a1b88a612ee8856df23499404b115870b5a8a8e008763c7cd51c8d412"
       }
     ],
     "credential_environment": [
@@ -1434,34 +1398,6 @@
         ]
       },
       {
-        "id": "setup-proof-toolchain",
-        "consumer": "test:setup-proof",
-        "kind": "verus-library-verification",
-        "inputs": [
-          "tool:verus",
-          "input:verus",
-          "input:verus-backend",
-          "input:verus-solver",
-          "input:verus-vstd-proof",
-          "input:verus-vstd-rlib",
-          "input:verus-builtin-rlib",
-          "input:verus-builtin-macros",
-          "input:verus-state-machine-macros",
-          "tool:sh",
-          "environment:RUSTUP_HOME",
-          "environment:RUSTUP_TOOLCHAIN",
-          "input:proof-sh",
-          "input:proof-dirname",
-          "input:proof-mktemp",
-          "input:proof-rm",
-          "input:proof-mkdir",
-          "environment:PATH",
-          "environment:TMPDIR",
-          "environment:RUNNER_TEMP",
-          "environment:DEVELOPER_DIR"
-        ]
-      },
-      {
         "id": "harness-projections-toolchain",
         "consumer": "test:harness-projections",
         "kind": "verus-library-verification",
@@ -1529,80 +1465,6 @@
           "environment:PATH",
           "tool:python3",
           "tool:book-check"
-        ]
-      },
-      {
-        "id": "setup-proof-mac-link",
-        "consumer": "test:setup-proof",
-        "kind": "native-projection-link-inputs",
-        "inputs": [
-          "input:rust-libaddr2line-e677dca3e2f8f084",
-          "input:rust-libadler2-8cf0f3f2f1ca45ef",
-          "input:rust-liballoc-c96559a71b457e0d",
-          "input:rust-libcfg_if-4edb5643e19b9d8c",
-          "input:rust-libcompiler_builtins-509456429c759ecd",
-          "input:rust-libcore-a6ee5e65cbfb3a82",
-          "input:rust-libgimli-d2a4493530cdeb33",
-          "input:rust-libhashbrown-c5394667b213f2c8",
-          "input:rust-liblibc-9f0ce7408ee0ef11",
-          "input:rust-libmemchr-a407e6519bcf1bbb",
-          "input:rust-libminiz_oxide-e3a27b24d948ffe9",
-          "input:rust-libobject-e3d0871761a622ea",
-          "input:rust-libpanic_unwind-446528f4dd58176f",
-          "input:rust-librustc_demangle-ce6a87af66ec6ebd",
-          "input:rust-librustc_std_workspace_alloc-a8c6c701828a2c18",
-          "input:rust-librustc_std_workspace_core-1d05f239abeb164b",
-          "input:rust-libstd-5b7294fd1957169d",
-          "input:rust-libstd_detect-09542c0c94860075",
-          "input:rust-libunwind-da52949f5823d29e",
-          "input:rust-rustc",
-          "input:rustc-driver",
-          "input:apple-clang",
-          "input:apple-ld",
-          "input:rust-llvm-dylib",
-          "input:sdk-usr-lib-libsystem-tbd",
-          "input:sdk-usr-lib-libc-tbd",
-          "input:sdk-usr-lib-libm-tbd",
-          "input:sdk-usr-lib-system-libcache-tbd",
-          "input:sdk-usr-lib-system-libcommoncrypto-tbd",
-          "input:sdk-usr-lib-system-libcompiler-rt-tbd",
-          "input:sdk-usr-lib-system-libcopyfile-tbd",
-          "input:sdk-usr-lib-system-libcorecrypto-tbd",
-          "input:sdk-usr-lib-system-libdispatch-tbd",
-          "input:sdk-usr-lib-system-libdyld-tbd",
-          "input:sdk-usr-lib-system-libkeymgr-tbd",
-          "input:sdk-usr-lib-system-libmacho-tbd",
-          "input:sdk-usr-lib-system-libquarantine-tbd",
-          "input:sdk-usr-lib-system-libremovefile-tbd",
-          "input:sdk-usr-lib-system-libsystem-asl-tbd",
-          "input:sdk-usr-lib-system-libsystem-blocks-tbd",
-          "input:sdk-usr-lib-system-libsystem-c-tbd",
-          "input:sdk-usr-lib-system-libsystem-collections-tbd",
-          "input:sdk-usr-lib-system-libsystem-configuration-tbd",
-          "input:sdk-usr-lib-system-libsystem-containermanager-tbd",
-          "input:sdk-usr-lib-system-libsystem-coreservices-tbd",
-          "input:sdk-usr-lib-system-libsystem-darwin-tbd",
-          "input:sdk-usr-lib-system-libsystem-darwindirectory-tbd",
-          "input:sdk-usr-lib-system-libsystem-dnssd-tbd",
-          "input:sdk-usr-lib-system-libsystem-eligibility-tbd",
-          "input:sdk-usr-lib-system-libsystem-featureflags-tbd",
-          "input:sdk-usr-lib-system-libsystem-info-tbd",
-          "input:sdk-usr-lib-system-libsystem-kernel-tbd",
-          "input:sdk-usr-lib-system-libsystem-m-tbd",
-          "input:sdk-usr-lib-system-libsystem-malloc-tbd",
-          "input:sdk-usr-lib-system-libsystem-networkextension-tbd",
-          "input:sdk-usr-lib-system-libsystem-notify-tbd",
-          "input:sdk-usr-lib-system-libsystem-platform-tbd",
-          "input:sdk-usr-lib-system-libsystem-pthread-tbd",
-          "input:sdk-usr-lib-system-libsystem-sandbox-tbd",
-          "input:sdk-usr-lib-system-libsystem-sanitizers-tbd",
-          "input:sdk-usr-lib-system-libsystem-secinit-tbd",
-          "input:sdk-usr-lib-system-libsystem-symptoms-tbd",
-          "input:sdk-usr-lib-system-libsystem-trace-tbd",
-          "input:sdk-usr-lib-system-libunwind-tbd",
-          "input:sdk-usr-lib-system-libxpc-tbd",
-          "environment:DEVELOPER_DIR",
-          "environment:SDKROOT"
         ]
       },
       {
@@ -1754,112 +1616,6 @@
         ]
       },
       {
-        "id": "copier-install-toolchain",
-        "consumer": "test:copier-install",
-        "kind": "copier-install-replay",
-        "inputs": [
-          "tool:verus",
-          "input:verus",
-          "input:verus-backend",
-          "input:verus-solver",
-          "input:verus-vstd-proof",
-          "input:verus-vstd-rlib",
-          "input:verus-builtin-rlib",
-          "input:verus-builtin-macros",
-          "input:verus-state-machine-macros",
-          "tool:python3",
-          "tool:sh",
-          "environment:TBOOK_PYTHON",
-          "environment:TMPDIR",
-          "input:rust-libaddr2line-e677dca3e2f8f084",
-          "input:rust-libadler2-8cf0f3f2f1ca45ef",
-          "input:rust-liballoc-c96559a71b457e0d",
-          "input:rust-libcfg_if-4edb5643e19b9d8c",
-          "input:rust-libcompiler_builtins-509456429c759ecd",
-          "input:rust-libcore-a6ee5e65cbfb3a82",
-          "input:rust-libgimli-d2a4493530cdeb33",
-          "input:rust-libhashbrown-c5394667b213f2c8",
-          "input:rust-liblibc-9f0ce7408ee0ef11",
-          "input:rust-libmemchr-a407e6519bcf1bbb",
-          "input:rust-libminiz_oxide-e3a27b24d948ffe9",
-          "input:rust-libobject-e3d0871761a622ea",
-          "input:rust-libpanic_unwind-446528f4dd58176f",
-          "input:rust-librustc_demangle-ce6a87af66ec6ebd",
-          "input:rust-librustc_std_workspace_alloc-a8c6c701828a2c18",
-          "input:rust-librustc_std_workspace_core-1d05f239abeb164b",
-          "input:rust-libstd-5b7294fd1957169d",
-          "input:rust-libstd_detect-09542c0c94860075",
-          "input:rust-libunwind-da52949f5823d29e",
-          "input:rust-rustc",
-          "input:rustc-driver",
-          "input:apple-clang",
-          "input:apple-ld",
-          "input:rust-llvm-dylib",
-          "input:sdk-usr-lib-libsystem-tbd",
-          "input:sdk-usr-lib-libc-tbd",
-          "input:sdk-usr-lib-libm-tbd",
-          "input:sdk-usr-lib-system-libcache-tbd",
-          "input:sdk-usr-lib-system-libcommoncrypto-tbd",
-          "input:sdk-usr-lib-system-libcompiler-rt-tbd",
-          "input:sdk-usr-lib-system-libcopyfile-tbd",
-          "input:sdk-usr-lib-system-libcorecrypto-tbd",
-          "input:sdk-usr-lib-system-libdispatch-tbd",
-          "input:sdk-usr-lib-system-libdyld-tbd",
-          "input:sdk-usr-lib-system-libkeymgr-tbd",
-          "input:sdk-usr-lib-system-libmacho-tbd",
-          "input:sdk-usr-lib-system-libquarantine-tbd",
-          "input:sdk-usr-lib-system-libremovefile-tbd",
-          "input:sdk-usr-lib-system-libsystem-asl-tbd",
-          "input:sdk-usr-lib-system-libsystem-blocks-tbd",
-          "input:sdk-usr-lib-system-libsystem-c-tbd",
-          "input:sdk-usr-lib-system-libsystem-collections-tbd",
-          "input:sdk-usr-lib-system-libsystem-configuration-tbd",
-          "input:sdk-usr-lib-system-libsystem-containermanager-tbd",
-          "input:sdk-usr-lib-system-libsystem-coreservices-tbd",
-          "input:sdk-usr-lib-system-libsystem-darwin-tbd",
-          "input:sdk-usr-lib-system-libsystem-darwindirectory-tbd",
-          "input:sdk-usr-lib-system-libsystem-dnssd-tbd",
-          "input:sdk-usr-lib-system-libsystem-eligibility-tbd",
-          "input:sdk-usr-lib-system-libsystem-featureflags-tbd",
-          "input:sdk-usr-lib-system-libsystem-info-tbd",
-          "input:sdk-usr-lib-system-libsystem-kernel-tbd",
-          "input:sdk-usr-lib-system-libsystem-m-tbd",
-          "input:sdk-usr-lib-system-libsystem-malloc-tbd",
-          "input:sdk-usr-lib-system-libsystem-networkextension-tbd",
-          "input:sdk-usr-lib-system-libsystem-notify-tbd",
-          "input:sdk-usr-lib-system-libsystem-platform-tbd",
-          "input:sdk-usr-lib-system-libsystem-pthread-tbd",
-          "input:sdk-usr-lib-system-libsystem-sandbox-tbd",
-          "input:sdk-usr-lib-system-libsystem-sanitizers-tbd",
-          "input:sdk-usr-lib-system-libsystem-secinit-tbd",
-          "input:sdk-usr-lib-system-libsystem-symptoms-tbd",
-          "input:sdk-usr-lib-system-libsystem-trace-tbd",
-          "input:sdk-usr-lib-system-libunwind-tbd",
-          "input:sdk-usr-lib-system-libxpc-tbd",
-          "environment:DEVELOPER_DIR",
-          "environment:SDKROOT"
-        ]
-      },
-      {
-        "id": "copier-installer-wheels",
-        "consumer": "test:copier-install",
-        "kind": "hash-checked-python-wheels",
-        "inputs": [
-          "input:copier-replay-wheels"
-        ]
-      },
-      {
-        "id": "copier-install-python-runtime",
-        "consumer": "test:copier-install",
-        "kind": "selected-python-proof-runtime",
-        "inputs": [
-          "input:proof-python-runtime",
-          "environment:PATH",
-          "environment:TBOOK_PYTHON",
-          "environment:TBOOK_REPLAY_PYTHON_SHA256"
-        ]
-      },
-      {
         "id": "harness-projections-python-runtime",
         "consumer": "test:harness-projections",
         "kind": "selected-python-proof-runtime",
@@ -1882,9 +1638,9 @@
         ]
       },
       {
-        "id": "setup-mise",
-        "consumer": "script:setup",
-        "kind": "installed-setup-tool",
+        "id": "compare-previous-manager",
+        "consumer": "operation:prepare.check.local",
+        "kind": "baseline-tool-identity",
         "inputs": [
           "tool:mise",
           "input:installed-mise"
@@ -1956,14 +1712,6 @@
           ]
         },
         {
-          "consumer": "test:setup-proof",
-          "domains": [
-            "setup-proof-toolchain",
-            "setup-proof-mac-link",
-            "execution-environment"
-          ]
-        },
-        {
           "consumer": "test:harness-projections",
           "domains": [
             "harness-projections-toolchain",
@@ -1991,20 +1739,6 @@
           "domains": [
             "template-manifest-runtime",
             "execution-environment"
-          ]
-        },
-        {
-          "consumer": "test:copier-install",
-          "domains": [
-            "copier-install-toolchain",
-            "execution-environment",
-            "copier-installer-wheels"
-          ]
-        },
-        {
-          "consumer": "script:setup",
-          "domains": [
-            "setup-mise"
           ]
         }
       ],
@@ -2086,7 +1820,8 @@
           "domain": "local-input-acquisition",
           "state": "bound",
           "bindings": [
-            "local-input-acquisition"
+            "local-input-acquisition",
+            "compare-previous-manager"
           ],
           "reason": "worktree-input-acquisition"
         },
@@ -2098,15 +1833,6 @@
             "ci-input-acquisition"
           ],
           "reason": "github-event-input-acquisition"
-        },
-        {
-          "consumer": "test:setup-proof",
-          "domain": "setup-proof-toolchain",
-          "state": "bound",
-          "bindings": [
-            "setup-proof-toolchain"
-          ],
-          "reason": "verus-library-verification"
         },
         {
           "consumer": "test:harness-projections",
@@ -2145,15 +1871,6 @@
           "reason": "publication-test-tools"
         },
         {
-          "consumer": "test:setup-proof",
-          "domain": "setup-proof-mac-link",
-          "state": "bound",
-          "bindings": [
-            "setup-proof-mac-link"
-          ],
-          "reason": "native-projection-link-inputs"
-        },
-        {
           "consumer": "test:harness-projections",
           "domain": "harness-projections-mac-link",
           "state": "bound",
@@ -2172,15 +1889,6 @@
           "reason": "native-projection-link-inputs"
         },
         {
-          "consumer": "test:copier-install",
-          "domain": "copier-install-toolchain",
-          "state": "bound",
-          "bindings": [
-            "copier-install-toolchain"
-          ],
-          "reason": "copier-install-replay"
-        },
-        {
           "consumer": "test:tbook",
           "domain": "execution-environment",
           "state": "bound",
@@ -2190,15 +1898,6 @@
           "reason": "The check uses tbook’s Python capability requirement, the selected environment, and the actual unit, browser and Node suite results. Exact runtime replay is performed by the proof operations."
         },
         {
-          "consumer": "test:copier-install",
-          "domain": "execution-environment",
-          "state": "bound",
-          "bindings": [
-            "copier-install-python-runtime"
-          ],
-          "reason": "The selected interpreter, loaded CPython image and standard library are identified in the operation receipt. An explicit Python replay compares this identity before running the command. System-wide runtime equivalence is unestablished."
-        },
-        {
           "consumer": "test:template-manifest",
           "domain": "execution-environment",
           "state": "bound",
@@ -2206,16 +1905,6 @@
             "template-manifest-runtime"
           ],
           "reason": "The tbook launcher selects Python with TBOOK_PYTHON, the project venv or PATH. It checks its supported Python version and executes the selected manifest operation."
-        },
-        {
-          "consumer": "test:setup-proof",
-          "domain": "execution-environment",
-          "state": "bound",
-          "bindings": [
-            "setup-proof-toolchain",
-            "setup-proof-mac-link"
-          ],
-          "reason": "The setup projection compares the registered source against its generated files using the selected Verus compiler, Apple linker, SDK and shell tools."
         },
         {
           "consumer": "test:harness-projections",
@@ -2234,24 +1923,6 @@
             "filemap-inventory-python-runtime"
           ],
           "reason": "The selected interpreter, loaded CPython image and standard library are identified in the operation receipt. An explicit Python replay compares this identity before running the command. System-wide runtime equivalence is unestablished."
-        },
-        {
-          "consumer": "test:copier-install",
-          "domain": "copier-installer-wheels",
-          "state": "bound",
-          "bindings": [
-            "copier-installer-wheels"
-          ],
-          "reason": "Pip verifies each permitted binary distribution against the registered lock."
-        },
-        {
-          "consumer": "script:setup",
-          "domain": "setup-mise",
-          "state": "bound",
-          "bindings": [
-            "setup-mise"
-          ],
-          "reason": "install.template-setup runs the registered mise executable."
         }
       ]
     }
@@ -2265,15 +1936,6 @@
         "--version"
       ],
       "expected_version": null
-    },
-    {
-      "id": "mise",
-      "program": ".chrono-harness/bin/mise",
-      "resolution": "PATH-once",
-      "version_argv": [
-        "--version"
-      ],
-      "expected_version": "2026.11.12 macos-arm64 (2026-11-21)"
     },
     {
       "id": "chrono-judge-filemap",
@@ -2438,6 +2100,15 @@
         "--version"
       ],
       "expected_version": "tbook harness-check 1"
+    },
+    {
+      "id": "mise",
+      "program": ".chrono-harness/bin/mise",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "2026.11.12 macos-arm64 (2026-11-21)"
     }
   ],
   "semantic_fields": [],
@@ -2721,13 +2392,6 @@
   ],
   "execution_units": {
     "units": {
-      "setup": {
-        "tests": [
-          "test:setup-proof",
-          "test:copier-install"
-        ],
-        "report_path": ".chrono-harness/state/setup/check.json"
-      },
       "book": {
         "tests": [
           "test:tbook",

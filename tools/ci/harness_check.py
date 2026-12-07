@@ -281,8 +281,6 @@ def main():
     # Setup may refresh this checkout's guide and Copier answers afterwards.
     if source_host and not args.ci and "test:template-manifest" in selected:
         subprocess.run(["./tbook", "template", "manifest", "--check"], check=True)
-    if source_host and {"test:setup-proof", "test:harness-projections"}.intersection(selected):
-        subprocess.run(["sh", ".chrono-harness/verification/check.sh"], check=True)
     if "test:tbook" in selected and not args.ci:
         subprocess.run(["./tbook", "test", "--base", old.sha], check=True)
 

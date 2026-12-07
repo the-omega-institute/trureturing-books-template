@@ -32,18 +32,6 @@
     "workflow_call_only": true
   },
   "units": {
-    "setup": {
-      "name": "Template setup proof",
-      "runs_on": "ubuntu-24.04",
-      "timeout_minutes": 45,
-      "bootstrap": [
-        "sh",
-        "-ec",
-        "python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt && . .chrono-harness/ci/bootstrap.sh"
-      ],
-      "context_path": ".chrono-harness/state/setup/event.json",
-      "artifact_directory": ".chrono-harness/state/setup/"
-    },
     "book": {
       "name": "Book checks",
       "runs_on": "ubuntu-24.04",
@@ -108,7 +96,6 @@
   "full_contexts": {
     "collection": ".chrono-harness/state/collection/full-context.json",
     "units": {
-      "setup": ".chrono-harness/state/setup/full-context.json",
       "book": ".chrono-harness/state/book/full-context.json",
       "publication": ".chrono-harness/state/publication/full-context.json"
     },

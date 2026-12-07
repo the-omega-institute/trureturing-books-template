@@ -115,6 +115,31 @@ fn main() {
     let (package, locked) = versions.trim_end().split_once(' ').expect("two npm versions");
     assert!(matching_driver(&image, &package.to_owned(), &locked.to_owned()),
         "Playwright image {image}, npm package {package}, and npm lock {locked} must match");
+    // These managed programs pass through the Books template updater. Check the bytes
+    // classified by its status command and include them in the native compiler receipt.
+    let managed_programs = [
+        (".chrono-harness/check-template-host.sh", include_bytes!("../check-template-host.sh").as_slice()),
+        (".chrono-harness/ci/bootstrap.sh", include_bytes!("../ci/bootstrap.sh").as_slice()),
+        (".chrono-harness/install-tools.sh", include_bytes!("../install-tools.sh").as_slice()),
+        (".chrono-harness/setup.sh", include_bytes!("../setup.sh").as_slice()),
+        (".chrono-harness/verification/check-copier.py", include_bytes!("check-copier.py").as_slice()),
+        (".chrono-harness/verification/template_setup.rs", include_bytes!("template_setup.rs").as_slice()),
+        (".config/mise/conf.d/selected-chrono-harness.toml", include_bytes!("../../.config/mise/conf.d/selected-chrono-harness.toml").as_slice()),
+        (".config/mise/conf.d/template-bootstrap.toml", include_bytes!("../../.config/mise/conf.d/template-bootstrap.toml").as_slice()),
+        (".github/roadmap.cjs", include_bytes!("../../.github/roadmap.cjs").as_slice()),
+        (".github/workflows/dependabot-auto-merge.yml", include_bytes!("../../.github/workflows/dependabot-auto-merge.yml").as_slice()),
+        (".github/workflows/stable-dependencies.yml", include_bytes!("../../.github/workflows/stable-dependencies.yml").as_slice()),
+        ("tools/ci/harness_release.py", include_bytes!("../../tools/ci/harness_release.py").as_slice()),
+        ("tools/tests/test_stable_dependencies.py", include_bytes!("../../tools/tests/test_stable_dependencies.py").as_slice()),
+    ];
+    let mut observation = std::process::Command::new("python3");
+    observation.args(["-B", "tools/tests/test_harness.py", "--managed-program-status"]);
+    for (path, compiled) in managed_programs {
+        assert_eq!(std::fs::read(path).expect(path).as_slice(), compiled, "{path} changed since compilation");
+        observation.arg(path);
+    }
+    let status = observation.env("PYTHONPATH", "tools").output().expect("inspect managed book programs");
+    assert!(status.status.success(), "{}", String::from_utf8_lossy(&status.stderr));
     for (path, compiled) in [
         ("package.json", include_bytes!("../../package.json").as_slice()),
         ("package-lock.json", include_bytes!("../../package-lock.json").as_slice()),

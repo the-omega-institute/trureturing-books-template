@@ -91,12 +91,6 @@
     "values": {},
     "inputs": [
       {
-        "id": "installed-mise",
-        "location": ".chrono-harness/bin/mise",
-        "presence": "present",
-        "sha256": "9c12c24f5eac6b6357e5265e2629166cc3005459037f5d747680a99e375ff2ab"
-      },
-      {
         "id": "installed-registration",
         "location": ".chrono-harness/bin/chrono-judge-registration",
         "presence": "present",
@@ -639,16 +633,16 @@
         "sha256": "ad4167873227983fe5cd21f4fe8824767b5c03823dba8f2c3a871ef61a496695"
       },
       {
-        "id": "copier-replay-wheels",
-        "location": ".chrono-harness/verification/copier-requirements.txt",
-        "presence": "present",
-        "sha256": "56c3c20b4d2af566b77eb6db555c8ede2ee2b3499a345b0ce058267c8cbd2211"
-      },
-      {
         "id": "proof-python-runtime",
         "location": ".chrono-harness/verification/proof-python.py",
         "presence": "present",
         "sha256": "9412d0e01367916a83cde94c67211259e834f6d9f749785230d5c46592cbd071"
+      },
+      {
+        "id": "installed-mise",
+        "location": ".chrono-harness/bin/mise",
+        "presence": "present",
+        "sha256": "9c12c24f5eac6b6357e5265e2629166cc3005459037f5d747680a99e375ff2ab"
       }
     ],
     "credential_environment": [
@@ -822,27 +816,6 @@
         ]
       },
       {
-        "id": "setup-proof-toolchain",
-        "consumer": "test:setup-proof",
-        "kind": "verus-library-verification",
-        "inputs": [
-          "tool:verus",
-          "input:installed-verus",
-          "input:verus",
-          "input:verus-backend",
-          "input:verus-solver",
-          "input:verus-vstd-proof",
-          "input:verus-vstd-rlib",
-          "input:verus-builtin-rlib",
-          "input:verus-builtin-macros",
-          "input:verus-state-machine-macros",
-          "tool:sh",
-          "input:proof-shell",
-          "environment:RUSTUP_HOME",
-          "environment:RUSTUP_TOOLCHAIN"
-        ]
-      },
-      {
         "id": "harness-projections-toolchain",
         "consumer": "test:harness-projections",
         "kind": "verus-library-verification",
@@ -908,51 +881,6 @@
           "environment:PATH",
           "environment:TMPDIR",
           "tool:book-check"
-        ]
-      },
-      {
-        "id": "setup-proof-linux-link",
-        "consumer": "test:setup-proof",
-        "kind": "native-projection-link-inputs",
-        "inputs": [
-          "input:proof-link-scrt1-o",
-          "input:proof-link-crti-o",
-          "input:proof-link-crtbegins-o",
-          "input:rust-libstd-7d3c8b3343c9c95a",
-          "input:rust-libpanic_unwind-ff93ac03b0a682c8",
-          "input:rust-libobject-a7ba6115ade4b705",
-          "input:rust-libmemchr-1ba61398ed2c734a",
-          "input:rust-libaddr2line-7b0f6e97825481e2",
-          "input:rust-libgimli-1a6fc8b0208bb8fc",
-          "input:rust-libcfg_if-9c6f2168fa87763d",
-          "input:rust-librustc_demangle-472a59a7b73a19f5",
-          "input:rust-libstd_detect-401278cbbb34fdda",
-          "input:rust-libhashbrown-4ff56eecd226607f",
-          "input:rust-librustc_std_workspace_alloc-d8ea523cfa8887c8",
-          "input:rust-libminiz_oxide-a7264d6b6be47ce0",
-          "input:rust-libadler2-e2ce665ff67b57c0",
-          "input:rust-libunwind-340d0bf6f5821f74",
-          "input:rust-liblibc-7d5a06a231119d28",
-          "input:rust-librustc_std_workspace_core-dfb2205f94d45e38",
-          "input:rust-liballoc-85247acc020adff6",
-          "input:rust-libcore-5cc9b44b3cc93987",
-          "input:rust-libcompiler_builtins-ea8da5fbd1b77660",
-          "input:proof-link-libgcc-s-so",
-          "input:proof-link-libgcc-s-so-1",
-          "input:proof-link-libgcc-a",
-          "input:proof-link-libutil-a",
-          "input:proof-link-librt-a",
-          "input:proof-link-libpthread-a",
-          "input:proof-link-libm-so",
-          "input:proof-link-libm-so-6",
-          "input:proof-link-libmvec-so-1",
-          "input:proof-link-libdl-a",
-          "input:proof-link-libc-so",
-          "input:proof-link-libc-so-6",
-          "input:proof-link-libc-nonshared-a",
-          "input:proof-link-ld-linux-x86-64-so-2",
-          "input:proof-link-crtends-o",
-          "input:proof-link-crtn-o"
         ]
       },
       {
@@ -1053,28 +981,6 @@
         ]
       },
       {
-        "id": "copier-install-toolchain",
-        "consumer": "test:copier-install",
-        "kind": "copier-install-replay",
-        "inputs": [
-          "tool:verus",
-          "input:installed-verus",
-          "input:verus",
-          "input:verus-backend",
-          "input:verus-solver",
-          "input:verus-vstd-proof",
-          "input:verus-vstd-rlib",
-          "input:verus-builtin-rlib",
-          "input:verus-builtin-macros",
-          "input:verus-state-machine-macros",
-          "tool:python3",
-          "tool:sh",
-          "input:proof-shell",
-          "environment:TBOOK_PYTHON",
-          "environment:TMPDIR"
-        ]
-      },
-      {
         "id": "book-image-runtime",
         "consumer": "test:tbook",
         "kind": "immutable-publishing-image",
@@ -1092,25 +998,6 @@
           "tool:docker",
           "input:book-docker-client",
           "input:book-runtime-pin"
-        ]
-      },
-      {
-        "id": "copier-installer-wheels",
-        "consumer": "test:copier-install",
-        "kind": "hash-checked-python-wheels",
-        "inputs": [
-          "input:copier-replay-wheels"
-        ]
-      },
-      {
-        "id": "copier-install-python-runtime",
-        "consumer": "test:copier-install",
-        "kind": "selected-python-proof-runtime",
-        "inputs": [
-          "input:proof-python-runtime",
-          "environment:PATH",
-          "environment:TBOOK_PYTHON",
-          "environment:TBOOK_REPLAY_PYTHON_SHA256"
         ]
       },
       {
@@ -1136,9 +1023,9 @@
         ]
       },
       {
-        "id": "setup-mise",
-        "consumer": "script:setup",
-        "kind": "installed-setup-tool",
+        "id": "compare-previous-manager",
+        "consumer": "operation:prepare.check.local",
+        "kind": "baseline-tool-identity",
         "inputs": [
           "tool:mise",
           "input:installed-mise"
@@ -1210,14 +1097,6 @@
           ]
         },
         {
-          "consumer": "test:setup-proof",
-          "domains": [
-            "setup-proof-toolchain",
-            "setup-proof-linux-link",
-            "execution-environment"
-          ]
-        },
-        {
           "consumer": "test:harness-projections",
           "domains": [
             "harness-projections-toolchain",
@@ -1245,20 +1124,6 @@
           "domains": [
             "template-manifest-runtime",
             "execution-environment"
-          ]
-        },
-        {
-          "consumer": "test:copier-install",
-          "domains": [
-            "copier-install-toolchain",
-            "execution-environment",
-            "copier-installer-wheels"
-          ]
-        },
-        {
-          "consumer": "script:setup",
-          "domains": [
-            "setup-mise"
           ]
         }
       ],
@@ -1340,7 +1205,8 @@
           "domain": "local-input-acquisition",
           "state": "bound",
           "bindings": [
-            "local-input-acquisition"
+            "local-input-acquisition",
+            "compare-previous-manager"
           ],
           "reason": "worktree-input-acquisition"
         },
@@ -1352,15 +1218,6 @@
             "ci-input-acquisition"
           ],
           "reason": "github-event-input-acquisition"
-        },
-        {
-          "consumer": "test:setup-proof",
-          "domain": "setup-proof-toolchain",
-          "state": "bound",
-          "bindings": [
-            "setup-proof-toolchain"
-          ],
-          "reason": "verus-library-verification"
         },
         {
           "consumer": "test:harness-projections",
@@ -1399,15 +1256,6 @@
           "reason": "publication-test-tools"
         },
         {
-          "consumer": "test:setup-proof",
-          "domain": "setup-proof-linux-link",
-          "state": "bound",
-          "bindings": [
-            "setup-proof-linux-link"
-          ],
-          "reason": "native-projection-link-inputs"
-        },
-        {
           "consumer": "test:harness-projections",
           "domain": "harness-projections-linux-link",
           "state": "bound",
@@ -1426,15 +1274,6 @@
           "reason": "native-projection-link-inputs"
         },
         {
-          "consumer": "test:copier-install",
-          "domain": "copier-install-toolchain",
-          "state": "bound",
-          "bindings": [
-            "copier-install-toolchain"
-          ],
-          "reason": "copier-install-replay"
-        },
-        {
           "consumer": "test:tbook",
           "domain": "execution-environment",
           "state": "bound",
@@ -1444,15 +1283,6 @@
           "reason": "Fixed Docker executable and content-addressed read-only Linux image"
         },
         {
-          "consumer": "test:copier-install",
-          "domain": "execution-environment",
-          "state": "bound",
-          "bindings": [
-            "copier-install-python-runtime"
-          ],
-          "reason": "The selected interpreter, loaded CPython image and standard library are identified in the operation receipt. An explicit Python replay compares this identity before running the command. System-wide runtime equivalence is unestablished."
-        },
-        {
           "consumer": "test:template-manifest",
           "domain": "execution-environment",
           "state": "bound",
@@ -1460,16 +1290,6 @@
             "manifest-image-runtime"
           ],
           "reason": "Fixed Docker executable and content-addressed read-only Linux image"
-        },
-        {
-          "consumer": "test:setup-proof",
-          "domain": "execution-environment",
-          "state": "bound",
-          "bindings": [
-            "setup-proof-toolchain",
-            "setup-proof-linux-link"
-          ],
-          "reason": "The setup proof executes the registered Verus compiler, Rust toolchain, Linux linker and shell tools."
         },
         {
           "consumer": "test:harness-projections",
@@ -1488,24 +1308,6 @@
             "filemap-inventory-python-runtime"
           ],
           "reason": "The selected interpreter, loaded CPython image and standard library are identified in the operation receipt. An explicit Python replay compares this identity before running the command. System-wide runtime equivalence is unestablished."
-        },
-        {
-          "consumer": "test:copier-install",
-          "domain": "copier-installer-wheels",
-          "state": "bound",
-          "bindings": [
-            "copier-installer-wheels"
-          ],
-          "reason": "Pip verifies each permitted binary distribution against the registered lock."
-        },
-        {
-          "consumer": "script:setup",
-          "domain": "setup-mise",
-          "state": "bound",
-          "bindings": [
-            "setup-mise"
-          ],
-          "reason": "install.template-setup runs the registered mise executable."
         }
       ]
     }
@@ -1519,15 +1321,6 @@
         "--version"
       ],
       "expected_version": null
-    },
-    {
-      "id": "mise",
-      "program": ".chrono-harness/bin/mise",
-      "resolution": "PATH-once",
-      "version_argv": [
-        "--version"
-      ],
-      "expected_version": "2026.11.12 linux-x64 (2026-11-21)"
     },
     {
       "id": "chrono-judge-filemap",
@@ -1702,6 +1495,15 @@
         "--version"
       ],
       "expected_version": "tbook harness-check 1"
+    },
+    {
+      "id": "mise",
+      "program": ".chrono-harness/bin/mise",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ],
+      "expected_version": "2026.11.12 linux-x64 (2026-11-21)"
     }
   ],
   "semantic_fields": [],
@@ -1985,13 +1787,6 @@
   ],
   "execution_units": {
     "units": {
-      "setup": {
-        "tests": [
-          "test:setup-proof",
-          "test:copier-install"
-        ],
-        "report_path": ".chrono-harness/state/setup/check.json"
-      },
       "book": {
         "tests": [
           "test:tbook",

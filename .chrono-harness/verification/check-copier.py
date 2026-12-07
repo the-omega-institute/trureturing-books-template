@@ -1,9 +1,7 @@
 """Check the released Copier proof and replay the installation for this checkout."""
-import hashlib
 import os
 import re
 from pathlib import Path
-import shutil
 import subprocess
 import tempfile
 import sys
@@ -13,16 +11,8 @@ import yaml
 
 HERE = Path(__file__).resolve().parent
 HOST = HERE.parent.parent
-FIXTURE = HERE / "copier"
 INSTALLER = Path(".chrono-harness/install-tools.sh")
 SELECTED_TOOLS = Path(".config/mise/conf.d/selected-chrono-harness.toml")
-# rustc cannot checksum the released template's space-containing filename.
-# Keep its original bytes under a literal name and reconstruct its upstream path for Copier.
-SELECTED_TEMPLATE = "selected-chrono-harness.toml.jinja"
-SELECTED_TEMPLATE_PATH = (
-    "scaffold/.config/mise/conf.d/{% import 'render-tools.jinja' as render with context %}"
-    "{% if render.install %}selected-chrono-harness.toml{% endif %}.jinja"
-)
 ROADMAP = Path(".github/roadmap.cjs")
 DEPENDABOT = Path(".github/workflows/dependabot-auto-merge.yml")
 PROJECTIONS = {
@@ -32,15 +22,9 @@ PROJECTIONS = {
     ("--self-install-target",): ".chrono-harness/install-target.sh",
     ("--delivery",): ".github/delivery_decisions.py",
 }
-# chrono-harness/chrono-harness-copier at 0b5037f2cf8ee42df59c5b2ea3994b7a18ebfaac.
+REFERENCE_COMMIT = "0b5037f2cf8ee42df59c5b2ea3994b7a18ebfaac"
 REFERENCE_TAG = "v0.1.73"
 COPIER_SOURCE = "gh:chrono-harness/chrono-harness-copier"
-RELEASE_SUMS = "05ff947b551bb3c5fba0954515a47f898c88fcf1275bb7f83c607d2329608e6b"
-
-
-def require_digest(path, expected):
-    if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
-        raise SystemExit(f"Copier source bytes differ from the pinned input: {path}")
 
 
 def compare_projections(source, binary):
@@ -117,17 +101,14 @@ def verify_scheduled_update():
 
 
 def main():
-    sums = FIXTURE / "SHA256SUMS"
-    require_digest(sums, RELEASE_SUMS)
     with tempfile.TemporaryDirectory(prefix="chrono-copier-") as tmp:
         stage = Path(tmp)
         source = stage / "source"
-        for row in sums.read_text().splitlines():
-            digest, name = row.split("  ", 1)
-            require_digest(FIXTURE / name, digest)
-            out = source / (SELECTED_TEMPLATE_PATH if name == SELECTED_TEMPLATE else name)
-            out.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(FIXTURE / name, out)
+        subprocess.run(["git", "clone", "--depth=1", "--branch", REFERENCE_TAG,
+                        "https://github.com/chrono-harness/chrono-harness-copier.git", str(source)], check=True)
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
+        if commit != REFERENCE_COMMIT:
+            raise SystemExit(f"Copier {REFERENCE_TAG} resolved to {commit}, expected {REFERENCE_COMMIT}")
         compare_projections(source, stage / "released")
         answers = yaml.safe_load((HOST / ".chrono-harness/template-answers.yml").read_bytes())
         installed_source = answers.pop("_src_path")
@@ -137,7 +118,7 @@ def main():
         ):
             raise SystemExit("The host answers must select a stable release of the official Copier source")
         installed = stage / "verified-host"
-        compare_host(source, installed, answers)
+        compare_host(source, installed, answers, vcs_ref=REFERENCE_COMMIT)
         if installed_tag != REFERENCE_TAG:
             installed = stage / "installed-host"
             compare_host(COPIER_SOURCE, installed, answers, vcs_ref=installed_tag)
