@@ -689,9 +689,28 @@ def inventory_observations():
         print("release", str(cancelled).lower(), verify, site, ci, str(reused).lower(), str(allowed).lower())
 
 
+def check_managed_program_status(paths):
+    import hashlib
+    import os
+    from tbook import template
+
+    root = check.ROOT
+    for name in paths:
+        path = root / name
+        if path.is_symlink():
+            expected = template.Entry(hashlib.sha256(os.fsencode(os.readlink(path))).hexdigest(), template.MODE_LINK)
+        else:
+            mode = template.MODE_EXEC if path.stat().st_mode & 0o111 else template.MODE_FILE
+            expected = template.Entry(hashlib.sha256(path.read_bytes()).hexdigest(), mode)
+        if template.file_entry(path) != expected:
+            raise AssertionError(f"incorrect installed template fingerprint for {name}")
+
+
 if __name__ == "__main__":
     import sys
     if sys.argv[1:] == ["--inventory-observations"]:
         inventory_observations()
+    elif sys.argv[1:2] == ["--managed-program-status"]:
+        check_managed_program_status(sys.argv[2:])
     else:
         unittest.main()
