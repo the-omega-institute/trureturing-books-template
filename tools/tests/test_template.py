@@ -74,7 +74,8 @@ def unscoped_workflow(data: bytes, path: str = "") -> bytes:
     gate = template.WORKFLOW_GATE.search(data)
     if gate is None:
         return data
-    return data[:gate.start(1)] + data[gate.end(1):]
+    return template.render_workflow(data, template.WORKFLOW_OPTIONS["harness_setup"], b"",
+                                    draft_control=False, defer=False)
 
 
 class TestWorkflowSelection(unittest.TestCase):
@@ -168,6 +169,46 @@ class TestWorkflowSelection(unittest.TestCase):
                                                  ("pull_request", "success", True), ("pull_request", "failure", True)):
                     self.assertEqual(gha_if(aggregate, event=event, ref="refs/heads/main",
                                             context={"needs.plan.result": result}), expected)
+
+    def test_installation_jobs_only_allocate_requested_hosts(self):
+        from test_verification import gha_if
+
+        path = template.WORKFLOW_OPTIONS["harness_setup"]
+        source = (REAL_ROOT / path).read_bytes()
+        publisher = "the-omega-institute/trureturing-books-template"
+        for scope in ("", "org/derived-template"):
+            data = template.render_workflow(source, path, (scope + "/").encode() if scope else b"",
+                                            draft_control=False, defer=False).decode()
+            jobs = {}
+            for job in ("resolve", "setup", "macos"):
+                section = data.split(f"  {job}:\n", 1)[1]
+                condition = re.search(r"^    if: (.+(?:\n      [^\n]+)*)", section, re.M)[1]
+                jobs[job] = " ".join(condition.removeprefix(">-").split())
+            for repo in (publisher, "org/derived-template", "org/derived-template-fork", "org/topic"):
+                for opt_in in ("", "false", "true"):
+                    for event, ref, ref_type in (("pull_request", "refs/pull/7/merge", "branch"),
+                                                  ("push", "refs/heads/main", "branch"),
+                                                  ("push", "refs/heads/topic", "branch"),
+                                                  ("push", "refs/tags/v1", "tag"),
+                                                  ("workflow_dispatch", "refs/heads/topic", "branch")):
+                        with self.subTest(scope=scope, repo=repo, variable=opt_in, event=event, ref=ref):
+                            tag = repo == publisher and ref_type == "tag"
+                            context = {"github.repository": repo, "github.ref_type": ref_type,
+                                       "github.ref_name": ref.rsplit("/", 1)[-1], "github.event.deleted": False,
+                                       "vars.CHRONO_TEMPLATE_SETUP_CI": opt_in,
+                                       "needs.resolve.outputs.template-release": "true" if tag else ""}
+                            def enabled(job):
+                                return gha_if(jobs[job], event=event, ref=ref, context=context)
+
+                            manual = event == "workflow_dispatch"
+                            runs = manual or ((repo in (publisher, scope) or opt_in == "true") and
+                                              not tag and ref != "refs/heads/topic")
+                            self.assertEqual(enabled("resolve"), manual or tag)
+                            self.assertEqual(enabled("setup"), runs)
+                            for delta in ("false", "true"):
+                                context.update({"needs.setup.result": "success" if runs else "skipped",
+                                                "needs.setup.outputs.macos": delta})
+                                self.assertEqual(enabled("macos"), runs and delta == "true")
 
     def test_upgrade_reconfigures_only_the_selected_repository_gate(self):
         with tempfile.TemporaryDirectory() as directory:

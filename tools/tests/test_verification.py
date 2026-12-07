@@ -854,6 +854,7 @@ def gha_value(expr: str, *, event: str, ref: str, default_branch: str | None = "
     py = expr.strip().removeprefix("${{").removesuffix("}}")
     py = py.replace("cancelled()", repr(cancelled))
     py = re.sub(r"format\(('[^']*'),\s*([\w.]+)\)", r"\1.format(\2)", py)
+    py = re.sub(r"startsWith\(('\{0\}/'\.format\(github\.repository\)),\s*('[^']*')\)", r"\1.startswith(\2)", py)
     py = re.sub(r"startsWith\(([\w.]+),\s*('[^']*')\)", r"\1.startswith(\2)", py)
     py = re.sub(r"contains\(([\w.]+),\s*('[^']*')\)", r"(\2 in \1)", py)
     literals = {"true": "True", "false": "False", "null": "None"}
