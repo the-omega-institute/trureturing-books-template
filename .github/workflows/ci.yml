@@ -56,7 +56,9 @@ env:
 
 jobs:
   plan:
-    if: github.event_name != 'schedule' || startsWith(format('{0}/', github.repository), '')
+    if: >-
+      !(false && github.event.pull_request.draft) &&
+      (github.event_name != 'schedule' || startsWith(format('{0}/', github.repository), ''))
     name: Plan affected work
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -807,7 +809,7 @@ jobs:
   check:
     name: Check
     needs: [plan, validate, browser, stills, build, viz, viz-slow, media, films]
-    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.plan.result != 'skipped') }}
+    if: ${{ !cancelled() && needs.plan.result != 'skipped' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

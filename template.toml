@@ -4,11 +4,12 @@
 [template]
 name = "trureturing-books-template"
 repo = "the-omega-institute/trureturing-books-template"
-version = "1.40.0"
+version = "1.41.0"
 # 模板发布 tag 的格式（`v<version>`）。
 tag_prefix = "v"
 
 [managed]
+draft_pr_workflows = [".github/workflows/ci.yml", ".github/workflows/file-checks.yml"]
 # 这些路径归模板所有：更新时整体同步（新增、修改、删除）。不要在下游直接改它们；
 # 需要改动时，用 skills/template-update 把改进回馈到模板仓库。
 paths = [

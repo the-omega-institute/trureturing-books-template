@@ -94,9 +94,12 @@ A book can keep its proof sources, file classifications, project or script actio
 
 ### 派生模板的自动安装验收与 Pages
 
-从书库派生另一个 GitHub 模板时，可在下游自有的 `site.toml` 中指定自动任务的仓库：
+从书库派生另一个 GitHub 模板时，可在下游自有的 `site.toml` 中指定自动任务的仓库。若来源审核先创建草稿 PR，再把 PR 编号绑定到最终提交，可将草稿阶段推迟到准备评审时。
 
 ```toml
+[template]
+defer_draft_pr_checks = true
+
 [template.workflows]
 harness_setup = "publisher/proof-template"
 pages = "publisher/proof-template"
@@ -108,6 +111,8 @@ template_sync = "publisher/proof-template"
 ```
 
 使用支持此选项的 `./tbook template update`，将选中的工作流与配置一并提交。省略一个键时，该工作流采用 Books 的默认范围。模板的 PR、发布和默认分支仍走原有验收；由它生成的仓库从首次推送起即跳过已限定范围的自动安装和 Pages 任务。后五项只限定定时任务，各仓可用手动入口维护，Release 仍可调用引用检查。Pages 的来源验证以及成功后的触发事件由实际发布者登记。原生文件检查自行准备工具。使用 `chrono-pr` 的派生仓须使自己的必需状态列表与实际运行的检查相符。模板更新发现双方都修改了同一工作流时，会保留本地文件并输出带所选仓库的 `.template-new`。
+
+根模板和每一个模板层可在自己的 `[managed].draft_pr_workflows` 中登记属于自己的工作流路径。工作流订阅默认 `pull_request` 事件，在需要按草稿状态延迟的 job 条件中放置 `!(false && github.event.pull_request.draft)`。选用推迟时，更新器订阅 `ready_for_review`，并令这些 job 在草稿 PR 上跳过。已准备评审的 PR 后续更新仍会验证。修改宿主选项后，使用同一正式版本的更新入口分别重新生成根模板和已选层的工作流。
 
 ## 2. 升级
 
