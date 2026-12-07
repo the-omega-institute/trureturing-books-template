@@ -67,6 +67,14 @@ def tree_snapshot(root: Path) -> dict[str, tuple[str, str]]:
     return out
 
 
+def unscoped_workflow(data: bytes) -> bytes:
+    """Build the upstream fixture from either a source checkout or an installed host."""
+    gate = template.WORKFLOW_GATE.search(data)
+    if gate is None:
+        return data
+    return data[:gate.start(1)] + data[gate.end(1):]
+
+
 class TestWorkflowSelection(unittest.TestCase):
     def test_scheduled_gates_preserve_source_manual_tag_and_pull_request_paths(self):
         from test_verification import gha_if
@@ -80,7 +88,7 @@ class TestWorkflowSelection(unittest.TestCase):
             "release_preview": "preview-settings", "template_sync": "discover",
         }
         for key, job in gates.items():
-            text = (REAL_ROOT / template.WORKFLOW_OPTIONS[key]).read_text()
+            text = unscoped_workflow((REAL_ROOT / template.WORKFLOW_OPTIONS[key]).read_bytes()).decode()
             expression = job_if(text, job)
             for repo, event, expected in (
                 ("org/books", "schedule", True), ("other/topic", "schedule", False),
@@ -106,7 +114,7 @@ class TestWorkflowSelection(unittest.TestCase):
             root = Path(directory) / "topic"
             src = Path(directory) / "books"
             path = template.WORKFLOW_OPTIONS["harness_setup"]
-            original = (REAL_ROOT / path).read_text()
+            original = unscoped_workflow((REAL_ROOT / path).read_bytes()).decode()
             old = write(root / path, original)
             new = write(src / path, original + "\n# New release\n")
             cfg = TemplateConfig(name="books", repo="org/books", version="1", managed=[".github/workflows/"])
@@ -196,6 +204,8 @@ def copy_real_managed(dest: Path, *, example: bool = True) -> None:
             os.symlink(os.readlink(src), dst)
         elif src.is_file():
             shutil.copy2(src, dst)
+            if rel in template.WORKFLOW_OPTIONS.values():
+                dst.write_bytes(unscoped_workflow(src.read_bytes()))
     if example and example_fixture():
         for rel in ("books/example-monograph/book.toml", "books/example-monograph/zh/SUMMARY.md"):
             if (REAL_ROOT / rel).exists():
@@ -1412,7 +1422,13 @@ class WorkflowTests(unittest.TestCase):
 
     def test_reader(self):
         _, jobs = read_workflow(WORKFLOWS / "pages.yml")
-        self.assertEqual(set(jobs), {"plan", "admit", "probe", "films", "build", "deploy", "coverage"})
+        core = {"plan", "admit", "probe", "films", "build", "deploy", "coverage"}
+        import tomllib
+        policy = tomllib.loads((REAL_ROOT / "site.toml").read_text()).get("template", {})
+        if policy.get("workflows", {}).get("pages"):
+            self.assertTrue(core.issubset(jobs), core.difference(jobs))
+        else:
+            self.assertEqual(set(jobs), core)
         self.assertEqual(jobs["deploy"]["permissions"], {"contents": "read", "deployments": "write",
                                                       "pages": "write", "id-token": "write"})
         self.assertEqual(jobs["probe"]["permissions"], {"contents": "read", "pages": "read"})
