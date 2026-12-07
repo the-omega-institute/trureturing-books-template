@@ -960,6 +960,44 @@ PR_EVENT = b"\n  pull_request:\n"
 READY_EVENTS = b"    types: [opened, synchronize, reopened, ready_for_review]  # tbook: draft PRs\n"
 
 
+# The root owns these two PR groups. Other registered layers may have no workflow concurrency.
+BOOKS_PR_GROUPS = {
+    ".github/workflows/ci.yml": b"    ci-${{ github.workflow }}-",
+    ".github/workflows/file-checks.yml": b"  group: book-file-checks-${{ github.event_name }}-",
+}
+DRAFT_GROUP = b"${{ github.event.pull_request.draft && format('deferred-{0}-', github.run_id) || '' }}"
+DRAFT_NAME = b"${{ github.event.pull_request.draft && 'Deferred ' || '' }}"
+IMPLICIT_CHECK_NAME = b"    name: " + DRAFT_NAME + b"check  # tbook: implicit job name\n"
+CHECK_JOB = re.compile(rb"(?m)^  check:\n(?:^(?:    [^\n]*|)\n)*")
+
+
+def draft_identity(data: bytes, path: str, defer: bool) -> bytes:
+    """Isolate ignored runs before Actions schedules jobs or resolves their check names."""
+    group = BOOKS_PR_GROUPS.get(path)
+    if group:
+        data = data.replace(group + DRAFT_GROUP, group)
+        if defer:
+            if data.count(group) != 1:
+                raise TemplateError(f"{path}: missing or ambiguous registered PR concurrency group")
+            data = data.replace(group, group + DRAFT_GROUP)
+
+    def check_name(match: re.Match[bytes]) -> bytes:
+        job = match[0].replace(IMPLICIT_CHECK_NAME, b"").replace(b"    name: " + DRAFT_NAME, b"    name: ")
+        if not defer:
+            return job
+        # Books CI follows its plan's guard. Layer checks declare their own guard.
+        if not group and DRAFT_CONTROL not in job:
+            return job
+        name = re.search(rb"(?m)^    name: (.+)$", job)
+        if name:
+            if name[1] not in (b"Check", b"check"):
+                return job
+            return job[:name.start(1)] + DRAFT_NAME + job[name.start(1):]
+        return job.replace(b"  check:\n", b"  check:\n" + IMPLICIT_CHECK_NAME, 1)
+
+    return CHECK_JOB.sub(check_name, data)
+
+
 def render_workflow(data: bytes, path: str, host: bytes, *, draft_control: bool, defer: bool) -> bytes:
     gate = WORKFLOW_GATE.search(data)
     if gate:
@@ -971,6 +1009,7 @@ def render_workflow(data: bytes, path: str, host: bytes, *, draft_control: bool,
     if not draft_control:
         return data
     data = data.replace(PR_EVENT + READY_EVENTS, PR_EVENT).replace(DRAFT_DEFERRED, DRAFT_CONTROL)
+    data = draft_identity(data, path, defer)
     if not defer:
         return data
     # The declaring workflow owns its guards and the default pull_request subscription.

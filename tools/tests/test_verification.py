@@ -840,9 +840,13 @@ def plant_cache(commit: str, branch: str = "dev") -> None:
     write(paths.CACHE / "trureturing" / commit / lean.ANCESTRY_FILE, json.dumps({f"{TRU}@{branch}": "planted"}))
 
 
-def gha_if(expr: str, *, event: str, ref: str, default_branch: str | None = "main",
-           context: dict[str, str] | None = None, cancelled: bool = False, **outputs: str) -> bool:
-    """Evaluate a workflow step's ``if:`` written with the subset of GitHub's expression syntax used by the
+def gha_if(expr: str, **inputs) -> bool:
+    return bool(gha_value(expr, **inputs))
+
+
+def gha_value(expr: str, *, event: str, ref: str, default_branch: str | None = "main",
+              context: dict | None = None, cancelled: bool = False, **outputs: str):
+    """Evaluate a workflow expression written with the subset of GitHub's expression syntax used by the
     cache steps and job conditions: ``==``, ``!=``, ``!``, ``&&``, ``||``, parentheses, ``format``, ``startsWith``,
     ``contains`` (of a string), ``true`` / ``false`` / ``null``, ``cancelled()``. ``context`` gives further names
     (``inputs.browsers``, ``steps.<id>.outputs.cache-hit``, ``github.workflow_ref``…; a name it does not give is
@@ -863,7 +867,7 @@ def gha_if(expr: str, *, event: str, ref: str, default_branch: str | None = "mai
     bare = re.sub(r"'[^']*'", "''", py).replace(".format(", "(").replace(".startswith(", "(")
     if re.search(r"[A-Za-z_]\w*\.\w", bare):
         raise AssertionError(f"unsupported expression: {expr!r} -> {py!r}")
-    return bool(eval(py, {"__builtins__": {}}))  # noqa: S307 - a test reading its own workflows
+    return eval(py, {"__builtins__": {}})  # noqa: S307 - a test reading its own workflows
 
 
 def trureturing_cache_steps(workflow: Path) -> list[str]:
