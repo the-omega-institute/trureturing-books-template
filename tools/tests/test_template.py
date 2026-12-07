@@ -67,6 +67,38 @@ def tree_snapshot(root: Path) -> dict[str, tuple[str, str]]:
     return out
 
 
+class TestWorkflowSelection(unittest.TestCase):
+    def test_upgrade_reconfigures_only_the_selected_repository_gate(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "topic"
+            src = Path(directory) / "books"
+            path = template.WORKFLOW_OPTIONS["harness_setup"]
+            original = (REAL_ROOT / path).read_text()
+            old = write(root / path, original)
+            new = write(src / path, original + "\n# New release\n")
+            cfg = TemplateConfig(name="books", repo="org/books", version="1", managed=[".github/workflows/"])
+            base = Manifest("books", "1", {path: template.file_entry(old)})
+            up = template.Upstream(src, str(src), "", "", cfg, Manifest("books", "2", {path: template.file_entry(new)}), None)
+            write(root / "site.toml", '[template.workflows]\nharness_setup = "org/proof-template"\n')
+
+            def update(baseline):
+                actions = template.plan_update(root, cfg, baseline, up)
+                template.select_workflow_hosts(root, baseline, up, actions)
+                self.assertEqual(template.apply_plan(root, up, actions), [])
+                return actions[0].kind
+
+            self.assertEqual(update(base), UPDATE)
+            self.assertIn("'org/proof-template/'", old.read_text())
+            self.assertIn("# New release", old.read_text())
+            self.assertEqual(update(up.manifest), SAME)
+            write(old, old.read_text() + "# locally selected proof producer\n")
+            write(root / "site.toml", "")
+            self.assertEqual(update(up.manifest), UPDATE)
+            self.assertEqual(old.read_text(), new.read_text() + "# locally selected proof producer\n")
+            write(root / "site.toml", '[template.workflows]\nharness_setup = "org/invalid repo"\n')
+            with self.assertRaises(TemplateError):
+                update(up.manifest)
+
 class GitEnv:
     """Isolate git from the user's global configuration (signing, hooks …)."""
 

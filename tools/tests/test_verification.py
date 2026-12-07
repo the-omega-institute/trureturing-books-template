@@ -1710,7 +1710,34 @@ fc-cache() {
         """The workflow that saves the store and renders films for it runs one run at a time; a later run
         restores what the earlier one saved instead of rendering the same film again."""
         text = (self.WORKFLOWS / "pages.yml").read_text(encoding="utf-8")
-        self.assertRegex(text, r"(?m)^concurrency:\n  group: pages\n  cancel-in-progress: false$")
+        import tomllib
+        settings = tomllib.loads((self.WORKFLOWS.parents[1] / "site.toml").read_text())
+        host = settings.get("template", {}).get("workflows", {}).get("pages")
+        if host and "  workflow_run:" in text.split("\npermissions:", 1)[0]:
+            # Publishers share the serialization group. An ignored event cannot evict a pending publisher.
+            group = re.search(r"(?ms)^concurrency:\n  group: (.*?)\n  cancel-in-progress: false$", text)
+            self.assertIsNotNone(group)
+            expression = " ".join(group.group(1).removeprefix(">-").strip().split()).removeprefix("${{").removesuffix("}}").strip()
+            context = {"github.repository": host, "github.run_id": 17, "github.sha": "abc",
+                       "github.event.repository.fork": False, "github.event.repository.id": 18,
+                       "github.event.workflow_run.event": "push", "github.event.workflow_run.conclusion": "success",
+                       "github.event.workflow_run.head_branch": "main", "github.event.workflow_run.head_sha": "abc",
+                       "github.event.workflow_run.head_repository.id": 18}
+            for event, overrides, publishes in (
+                ("push", {}, True), ("push", {"github.repository": "consumer/topic"}, False),
+                ("workflow_run", {"github.repository": "consumer/topic"}, True),
+                ("workflow_run", {"github.repository": "consumer/topic", "github.event.workflow_run.head_sha": "old"}, False),
+                ("workflow_run", {"github.repository": "consumer/topic", "github.event.workflow_run.conclusion": "failure"}, False),
+            ):
+                with self.subTest(event=event, changes=overrides):
+                    args = {"event": event, "ref": "refs/heads/main", "context": context | overrides}
+                    self.assertEqual(gha_if(f"({expression}) == 'pages'", **args), publishes)
+                    if not publishes:
+                        other = expression.replace("github.run_id", "github.other_run_id")
+                        args["context"]["github.other_run_id"] = 18
+                        self.assertTrue(gha_if(f"({expression}) != ({other})", **args))
+        else:
+            self.assertRegex(text, r"(?m)^concurrency:\n  group: pages\n  cancel-in-progress: false$")
 
     def publish_step(self, workflow: str) -> dict:
         steps = workflow_jobs(self.WORKFLOWS / workflow)["publish"]
