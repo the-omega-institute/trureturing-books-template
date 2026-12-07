@@ -68,6 +68,39 @@ def tree_snapshot(root: Path) -> dict[str, tuple[str, str]]:
 
 
 class TestWorkflowSelection(unittest.TestCase):
+    def test_scheduled_gates_preserve_source_manual_tag_and_pull_request_paths(self):
+        from test_verification import gha_if
+
+        def job_if(text, job):
+            section = text.split(f"  {job}:\n", 1)[1].split("    runs-on:", 1)[0]
+            return " ".join(section.split("    if: ", 1)[1].split("\n    name:", 1)[0].strip().removeprefix(">-").split())
+
+        gates = {
+            "ci_schedule": "plan", "lean_verify": "verify", "trureturing_bump": "bump",
+            "release_preview": "preview-settings", "template_sync": "discover",
+        }
+        for key, job in gates.items():
+            text = (REAL_ROOT / template.WORKFLOW_OPTIONS[key]).read_text()
+            expression = job_if(text, job)
+            for repo, event, expected in (
+                ("org/books", "schedule", True), ("other/topic", "schedule", False),
+                ("someone/fork", "schedule", False), ("other/topic", "workflow_dispatch", True),
+            ):
+                with self.subTest(workflow=key, repo=repo, event=event):
+                    source_scope = "startsWith(format('{0}/', github.repository), '')"
+                    self.assertIn(source_scope, expression)
+                    # Evaluate the source selector projected for the declared template.
+                    expr = expression.replace(source_scope, "selected.host")
+                    context = {"github.repository": repo, "selected.host": (repo + "/").startswith("org/books/")}
+                    self.assertEqual(gha_if(expr, event=event, ref="refs/heads/main", context=context), expected)
+            if key == "ci_schedule":
+                self.assertTrue(gha_if(expression.replace(source_scope, "false"), event="pull_request", ref="refs/pull/1/merge"))
+                aggregate = job_if(text, "check")
+                for event, result, expected in (("schedule", "skipped", False), ("schedule", "failure", True),
+                                                 ("pull_request", "success", True), ("pull_request", "failure", True)):
+                    self.assertEqual(gha_if(aggregate, event=event, ref="refs/heads/main",
+                                            context={"needs.plan.result": result}), expected)
+
     def test_upgrade_reconfigures_only_the_selected_repository_gate(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "topic"

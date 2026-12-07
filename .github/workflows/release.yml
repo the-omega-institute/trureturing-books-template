@@ -68,7 +68,9 @@ env:
 jobs:
   preview-settings:
     name: Read the preview branch from the default branch
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'schedule' && startsWith(format('{0}/', github.repository), ''))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:

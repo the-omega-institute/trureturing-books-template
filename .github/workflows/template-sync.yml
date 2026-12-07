@@ -43,7 +43,9 @@ concurrency:
 
 jobs:
   discover:
-    if: github.repository != 'the-omega-institute/trureturing-books-template'
+    if: >-
+      github.repository != 'the-omega-institute/trureturing-books-template' &&
+      (github.event_name != 'schedule' || startsWith(format('{0}/', github.repository), ''))
     runs-on: ubuntu-24.04
     outputs:
       layers: ${{ steps.layers.outputs.layers }}
