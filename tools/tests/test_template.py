@@ -69,6 +69,7 @@ def tree_snapshot(root: Path) -> dict[str, tuple[str, str]]:
 
 def unscoped_workflow(data: bytes) -> bytes:
     """Build the upstream fixture from either a source checkout or an installed host."""
+    data = data.replace(template.PR_EVENT + template.READY_EVENTS, template.PR_EVENT).replace(template.DRAFT_DEFERRED, template.DRAFT_CONTROL)
     gate = template.WORKFLOW_GATE.search(data)
     if gate is None:
         return data
@@ -76,6 +77,23 @@ def unscoped_workflow(data: bytes) -> bytes:
 
 
 class TestWorkflowSelection(unittest.TestCase):
+    def test_draft_selection_events_and_layer_round_trip(self):
+        root = ".github/workflows/layer-paper-check.yml"
+        body = b"name: Paper\non:\n  pull_request:\n  workflow_dispatch:\njobs:\n  check:\n    if: ${{ " + template.DRAFT_CONTROL + b" }}\n"
+        for path in [root, *TemplateConfig.load(REAL_ROOT).draft_pr_workflows]:
+            source = body if path == root else unscoped_workflow((REAL_ROOT / path).read_bytes())
+            chosen = template.render_workflow(source, path, b"", draft_control=True, defer=True)
+            self.assertIn(template.READY_EVENTS, chosen)
+            self.assertIn(template.DRAFT_DEFERRED, chosen)
+            self.assertNotIn(template.DRAFT_CONTROL, chosen)
+            self.assertEqual(template.render_workflow(chosen, path, b"", draft_control=True, defer=True), chosen)
+            self.assertEqual(template.render_workflow(chosen, path, b"", draft_control=True, defer=False), source)
+        with self.assertRaises(TemplateError):
+            template.render_workflow(body.replace(b"  pull_request:\n", b"  pull_request:\n    types: [closed]\n"), root,
+                                     b"", draft_control=True, defer=True)
+        with self.assertRaises(TemplateError):
+            TemplateConfig.from_bytes(b'[template]\nversion="1"\n[managed]\npaths=["docs/"]\ndraft_pr_workflows=["../x"]')
+
     def test_scheduled_gates_preserve_source_manual_tag_and_pull_request_paths(self):
         from test_verification import gha_if
 
@@ -99,10 +117,10 @@ class TestWorkflowSelection(unittest.TestCase):
                     self.assertIn(source_scope, expression)
                     # Evaluate the source selector projected for the declared template.
                     expr = expression.replace(source_scope, "selected.host")
-                    context = {"github.repository": repo, "selected.host": (repo + "/").startswith("org/books/")}
+                    context = {"github.event.pull_request.draft": False, "github.repository": repo, "selected.host": (repo + "/").startswith("org/books/")}
                     self.assertEqual(gha_if(expr, event=event, ref="refs/heads/main", context=context), expected)
             if key == "ci_schedule":
-                self.assertTrue(gha_if(expression.replace(source_scope, "false"), event="pull_request", ref="refs/pull/1/merge"))
+                self.assertTrue(gha_if(expression.replace(source_scope, "false"), event="pull_request", ref="refs/pull/1/merge", context={"github.event.pull_request.draft": False}))
                 aggregate = job_if(text, "check")
                 for event, result, expected in (("schedule", "skipped", False), ("schedule", "failure", True),
                                                  ("pull_request", "success", True), ("pull_request", "failure", True)):
@@ -204,7 +222,7 @@ def copy_real_managed(dest: Path, *, example: bool = True) -> None:
             os.symlink(os.readlink(src), dst)
         elif src.is_file():
             shutil.copy2(src, dst)
-            if rel in template.WORKFLOW_OPTIONS.values():
+            if rel in template.WORKFLOW_OPTIONS.values() or rel in cfg.draft_pr_workflows:
                 dst.write_bytes(unscoped_workflow(src.read_bytes()))
     if example and example_fixture():
         for rel in ("books/example-monograph/book.toml", "books/example-monograph/zh/SUMMARY.md"):
