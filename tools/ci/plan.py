@@ -34,7 +34,6 @@ DEFAULT_TOOL_BROWSER_SHARDS = 8
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 JOBS = ("validate", "browser", "stills", "build", "viz", "viz-slow", "media", "films")
 BUILD_CACHE_ACTION = ".github/actions/build-cache/"
-HARNESS_TOOLS_ACTION = ".github/actions/harness-tools/action.yml"
 SHARED_WORKFLOW_TESTS = {
     "test_template.WorkflowTests",
     "test_verification.BuildCacheWorkflowTests",
@@ -43,7 +42,6 @@ SHARED_WORKFLOW_TESTS = {
 CACHE_WORKFLOW_TESTS = SHARED_WORKFLOW_TESTS | {"test_ci_cache_store.CacheTransferWorkflowTest"}
 SCOPED_WORKFLOW_TESTS = {
     BUILD_CACHE_ACTION: CACHE_WORKFLOW_TESTS,
-    HARNESS_TOOLS_ACTION: {"test_harness.FilemapTests"},
     ".chrono-harness/config-macos-aarch64.json": {"test_harness.XcodeRegistrationTests"},
     ".github/workflows/lean-verify.yml": SHARED_WORKFLOW_TESTS,
     ".github/workflows/release.yml": CACHE_WORKFLOW_TESTS | {"test_hide.ReleasePlanTests"},
@@ -391,7 +389,7 @@ def _harness_maintenance(path):
     return path.startswith(".chrono-harness/") or path in {
         ".config/mise/config.books.toml", ".config/mise/conf.d/.gitignore", ".config/mise/conf.d/books.toml", ".config/mise/conf.d/chrono-harness.toml",
         ".config/mise/conf.d/selected-chrono-harness.toml", ".config/mise/conf.d/template-bootstrap.toml",
-        ".github/dependabot.yml", ".github/roadmap.cjs", ".github/workflows/check.yml",
+        ".github/dependabot.yml", ".github/roadmap.cjs",
         ".github/workflows/file-checks.yml", ".github/workflows/native-file-checks.yml",
         ".github/workflows/dependabot-auto-merge.yml", ".github/workflows/issue-roadmap.yml",
         ".github/workflows/stable-dependencies.yml",
@@ -1179,7 +1177,7 @@ def signature(tree, runtime):
         if not entry:
             continue
         name = entry.split(b"\t", 1)[1].decode()
-        if name == HARNESS_TOOLS_ACTION or name.startswith(BUILD_CACHE_ACTION):
+        if name.startswith(BUILD_CACHE_ACTION):
             continue
         if name.startswith(".github/actions/") or name in (
                 "package-lock.json", "requirements.txt", "theme/film/requirements.txt"):

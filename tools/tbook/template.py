@@ -940,7 +940,6 @@ class Action:
 
 
 WORKFLOW_OPTIONS = {
-    "harness_setup": ".github/workflows/check.yml",
     "pages": ".github/workflows/pages.yml",
     "ci_schedule": ".github/workflows/ci.yml",
     "lean_verify": ".github/workflows/lean-verify.yml",
@@ -1004,11 +1003,6 @@ def render_workflow(data: bytes, path: str, host: bytes, *, draft_control: bool,
         if WORKFLOW_GATE.search(data, gate.end()):
             raise TemplateError(f"{path}: ambiguous automatic workflow host")
         data = data[:gate.start(1)] + host + data[gate.end(1):]
-        if path == WORKFLOW_OPTIONS["harness_setup"]:
-            # An empty prefix matches every repository. Only an explicit host enables this selector.
-            selector = b" && startsWith(format('{0}/', github.repository), '"
-            data = data.replace((b"(false" if host else b"(true") + selector,
-                                (b"(true" if host else b"(false") + selector)
     elif host:
         raise TemplateError(f"{path}: this release cannot select an automatic workflow host")
     if not draft_control:

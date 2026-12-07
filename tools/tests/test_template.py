@@ -74,7 +74,7 @@ def unscoped_workflow(data: bytes, path: str = "") -> bytes:
     gate = template.WORKFLOW_GATE.search(data)
     if gate is None:
         return data
-    return template.render_workflow(data, template.WORKFLOW_OPTIONS["harness_setup"], b"",
+    return template.render_workflow(data, path, b"",
                                     draft_control=False, defer=False)
 
 
@@ -170,58 +170,34 @@ class TestWorkflowSelection(unittest.TestCase):
                     self.assertEqual(gha_if(aggregate, event=event, ref="refs/heads/main",
                                             context={"needs.plan.result": result}), expected)
 
-    def test_installation_jobs_only_allocate_requested_hosts(self):
-        from test_verification import gha_if
-
-        path = template.WORKFLOW_OPTIONS["harness_setup"]
-        source = (REAL_ROOT / path).read_bytes()
-        publisher = "the-omega-institute/trureturing-books-template"
-        for scope in ("", "org/derived-template"):
-            data = template.render_workflow(source, path, (scope + "/").encode() if scope else b"",
-                                            draft_control=False, defer=False).decode()
-            jobs = {}
-            for job in ("resolve", "setup", "macos"):
-                section = data.split(f"  {job}:\n", 1)[1]
-                condition = re.search(r"^    if: (.+(?:\n      [^\n]+)*)", section, re.M)[1]
-                jobs[job] = " ".join(condition.removeprefix(">-").split())
-            for repo in (publisher, "org/derived-template", "org/derived-template-fork", "org/topic"):
-                for opt_in in ("", "false", "true"):
-                    for event, ref, ref_type in (("pull_request", "refs/pull/7/merge", "branch"),
-                                                  ("push", "refs/heads/main", "branch"),
-                                                  ("push", "refs/heads/topic", "branch"),
-                                                  ("push", "refs/tags/v1", "tag"),
-                                                  ("workflow_dispatch", "refs/heads/topic", "branch")):
-                        with self.subTest(scope=scope, repo=repo, variable=opt_in, event=event, ref=ref):
-                            tag = repo == publisher and ref_type == "tag"
-                            context = {"github.repository": repo, "github.ref_type": ref_type,
-                                       "github.ref_name": ref.rsplit("/", 1)[-1], "github.event.deleted": False,
-                                       "vars.CHRONO_TEMPLATE_SETUP_CI": opt_in,
-                                       "needs.resolve.outputs.template-release": "true" if tag else ""}
-                            def enabled(job):
-                                return gha_if(jobs[job], event=event, ref=ref, context=context)
-
-                            manual = event == "workflow_dispatch"
-                            runs = manual or ((repo in (publisher, scope) or opt_in == "true") and
-                                              not tag and ref != "refs/heads/topic")
-                            self.assertEqual(enabled("resolve"), manual or tag)
-                            self.assertEqual(enabled("setup"), runs)
-                            for delta in ("false", "true"):
-                                context.update({"needs.setup.result": "success" if runs else "skipped",
-                                                "needs.setup.outputs.macos": delta})
-                                self.assertEqual(enabled("macos"), runs and delta == "true")
+    def test_retiring_installation_selection_preserves_other_site_settings_and_local_workflow(self):
+        import runpy
+        migrate = runpy.run_path(str(REAL_ROOT / "tools/migrations/v2.0.0.py"))["migrate"]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            before = '# site\n[other]\nharness_setup="private"\n[template.workflows]\npages = "org/project"\n'
+            site = write(root / "site.toml", before + 'harness_setup = "org/publisher"\n')
+            workflow = write(root / ".github/workflows/check.yml", "name: Host check\n")
+            self.assertEqual(len(migrate(root)), 2)
+            self.assertEqual(site.read_text(), before)
+            self.assertEqual(workflow.read_text(), "name: Host check\n")
+            self.assertEqual(migrate(root), [])
+            site.write_text('template.workflows = {harness_setup="org/publisher", pages="org/pages"}\n')
+            migrate(root)
+            self.assertEqual(site.read_text(), 'template.workflows = {pages="org/pages"}\n')
 
     def test_upgrade_reconfigures_only_the_selected_repository_gate(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "topic"
             src = Path(directory) / "books"
-            path = template.WORKFLOW_OPTIONS["harness_setup"]
+            path = template.WORKFLOW_OPTIONS["pages"]
             original = unscoped_workflow((REAL_ROOT / path).read_bytes(), path).decode()
             old = write(root / path, original)
             new = write(src / path, original + "\n# New release\n")
             cfg = TemplateConfig(name="books", repo="org/books", version="1", managed=[".github/workflows/"])
             base = Manifest("books", "1", {path: template.file_entry(old)})
             up = template.Upstream(src, str(src), "", "", cfg, Manifest("books", "2", {path: template.file_entry(new)}), None)
-            write(root / "site.toml", '[template.workflows]\nharness_setup = "org/proof-template"\n')
+            write(root / "site.toml", '[template.workflows]\npages = "org/proof-template"\n')
 
             def update(baseline):
                 actions = template.plan_update(root, cfg, baseline, up)
@@ -237,7 +213,7 @@ class TestWorkflowSelection(unittest.TestCase):
             write(root / "site.toml", "")
             self.assertEqual(update(up.manifest), UPDATE)
             self.assertEqual(old.read_text(), new.read_text() + "# locally selected proof producer\n")
-            write(root / "site.toml", '[template.workflows]\nharness_setup = "org/invalid repo"\n')
+            write(root / "site.toml", '[template.workflows]\npages = "org/invalid repo"\n')
             with self.assertRaises(TemplateError):
                 update(up.manifest)
 

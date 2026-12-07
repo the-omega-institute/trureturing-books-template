@@ -167,66 +167,6 @@ class FilemapTests(unittest.TestCase):
                 self.assertEqual(args[4][-4:], ["./tbook", "template", "list", "--json"])
                 self.assertEqual("template manifest --check" in " ".join(args[4]), repo == source)
 
-    def test_harness_reuses_landed_setup_only_for_template_release_tags(self):
-        workflow = (check.ROOT / ".github/workflows/check.yml").read_text()
-        resolve = workflow.split("  resolve:\n", 1)[1].split("    runs-on:", 1)[0]
-        self.assertIn("github.event_name == 'workflow_dispatch' ||", resolve)
-        self.assertIn("github.event_name == 'push' && github.repository == 'the-omega-institute/trureturing-books-template' &&", resolve)
-        self.assertIn("github.ref_type == 'tag' && startsWith(github.ref_name, 'v')", resolve)
-        self.assertIn("!cancelled() && needs.resolve.outputs.template-release != 'true'", workflow)
-        step = workflow.split("      - name: Identify the template release tag\n", 1)[1].split("\n      - ", 1)[0]
-        self.assertIn("if: github.event_name == 'push'", step)
-        script = dedent(step.split("        run: |\n", 1)[1])
-        with tempfile.TemporaryDirectory() as tmp:
-            output = Path(tmp) / "output"
-            for tag in ("v1.33.2", "v2.0.0-rc.1", "V1.33.2", "v1/preview", "example-v1.0.0"):
-                with self.subTest(tag=tag):
-                    output.write_text("")
-                    subprocess.run(["bash", "-eu", "-c", script], check=True,
-                                   env=dict(os.environ, GITHUB_REF_NAME=tag, GITHUB_OUTPUT=str(output)))
-                    self.assertEqual(output.read_text(), "template-release=true\n"
-                                     if tag in ("v1.33.2", "v2.0.0-rc.1") else "")
-
-    def test_macos_installation_uses_the_actual_setup_inputs_and_git_range(self):
-        workflow = (check.ROOT / ".github/workflows/check.yml").read_text()
-        step = workflow.split("      - name: Select macOS installation\n", 1)[1]
-        script = dedent(step.split("        run: |\n", 1)[1].split("\n  macos:", 1)[0])
-        stub = r"""
-git() {
-    [[ "$1 $2 $3" == "diff --quiet --no-renames" && "$4" == "$EXPECT_BASE" && "$5" == "$GITHUB_SHA" && "$6" == "--" ]] || return 98
-    shift 6
-    if [[ "$DIFF_ERROR" == true ]]; then return 128; fi
-    local input
-    for input in "$@"; do
-        if [[ "$CHANGED" == "$input" || "$CHANGED" == "$input/"* ]]; then return 1; fi
-    done
-    return 0
-}
-"""
-        with tempfile.TemporaryDirectory() as temporary:
-            output = Path(temporary) / "output"
-            def run(event="pull_request", path="README.md", before="push-base", ref_type="branch", error=False):
-                output.write_text("")
-                result = subprocess.run(
-                    ["bash", "-eu", "-c", stub + script], capture_output=True, text=True,
-                    env=dict(os.environ, GITHUB_EVENT_NAME=event, GITHUB_REF_TYPE=ref_type,
-                             GITHUB_OUTPUT=str(output), GITHUB_SHA="candidate", BEFORE=before,
-                             EXPECT_BASE="candidate^1" if event == "pull_request" else before,
-                             CHANGED=path, DIFF_ERROR=str(error).lower()))
-                return result.returncode, output.read_text().strip()
-            self.assertEqual(run(), (0, "required=false"))
-            for path in (".github/actions/harness-tools/action.yml", ".chrono-harness/install-tools.sh",
-                         ".chrono-harness/check-template-host.sh", ".github/workflows/check.yml",
-                         ".config/mise/conf.d/chrono-harness.toml", ".chrono-harness/ci/bootstrap.sh",
-                         ".chrono-harness/config.json", ".chrono-harness/config-macos-aarch64.json"):
-                with self.subTest(path=path):
-                    self.assertEqual(run(path=path), (0, "required=true"))
-            self.assertEqual(run("push"), (0, "required=false"))
-            self.assertEqual(run("push", before="0" * 40), (0, "required=true"))
-            self.assertEqual(run("push", ref_type="tag"), (0, "required=true"))
-            self.assertEqual(run("workflow_dispatch"), (0, "required=true"))
-            self.assertEqual(run(error=True), (128, ""))
-
     def test_native_file_check_installs_only_tools_for_selected_tests(self):
         args = SimpleNamespace(base="HEAD^", full=False, list=False, slow=False)
         npm = ["npm", "ci", "--no-audit", "--no-fund"]
@@ -352,84 +292,6 @@ git() {
                     layers.assert_not_called()
                     tests.assert_not_called()
                     run.assert_not_called()
-
-    def test_manual_harness_recovery_requires_the_open_pull_request_merge_tree(self):
-        workflow = (check.ROOT / ".github/workflows/check.yml").read_text()
-
-        def script_for(name):
-            step = workflow.split(f"      - name: {name}\n", 1)[1]
-            body = step.split("        run: |\n", 1)[1]
-            return dedent(body.split("\n      - ", 1)[0].split("\n  setup:", 1)[0])
-
-        resolver = script_for("Resolve the pull request for a manual rerun")
-        require_tree = script_for("Require a resolved merge tree for a manual rerun")
-        verify_tree = script_for("Verify the pull request merge tree for a manual rerun")
-        check_filemap = script_for("Check the book FILEMAP for this change")
-        stubs = r"""
-gh() { printf '%s\n' "$PR_DETAILS"; }
-git() {
-    case "$*" in
-        "-c credential.helper= -c credential.helper=!gh auth git-credential fetch --no-tags origin $EXPECTED_MERGE") : ;;
-        "checkout --detach $EXPECTED_MERGE") echo selected ;;
-        "rev-list --parents -n 1 $EXPECTED_MERGE") printf '%s\n' "$MERGE_PARENTS" ;;
-        "merge-base --is-ancestor $EXPECTED_BASE origin/main") [[ "$BASE_MATCHES" == true ]] ;;
-        "rev-parse HEAD^1") echo base ;;
-        "rev-parse HEAD") echo "$EXPECTED_MERGE" ;;
-        *) return 1 ;;
-    esac
-}
-mise() { printf '%s\n' "$*"; }
-"""
-        with tempfile.TemporaryDirectory() as temporary:
-            output = Path(temporary) / "output"
-            base_sha = "a" * 40
-            merge_sha = "c" * 40
-            metadata = dict(
-                DEFAULT_BRANCH="main", GITHUB_REF_TYPE="branch", PR_NUMBER="17",
-                GITHUB_REPOSITORY="owner/repo", GITHUB_REF_NAME="feature", GITHUB_SHA="head",
-                GITHUB_OUTPUT=str(output), GITHUB_EVENT_NAME="workflow_dispatch", BEFORE="",
-                PR_DETAILS=f"open\tmain\t{base_sha}\towner/repo\tfeature\thead\t{merge_sha}",
-                MERGE_PARENTS=f"{merge_sha} {base_sha} head", BASE_MATCHES="true",
-                EXPECTED_BASE=base_sha, EXPECTED_MERGE=merge_sha,
-            )
-
-            def run(script, **overrides):
-                return subprocess.run(
-                    ["bash", "-eu", "-o", "pipefail", "-c", stubs + script],
-                    env={**os.environ, **metadata, **overrides}, capture_output=True, text=True,
-                )
-
-            self.assertEqual(run(resolver).returncode, 0)
-            self.assertEqual(output.read_text(), f"merge-sha={merge_sha}\nbase-sha={base_sha}\n")
-            for details in (f"closed\tmain\t{base_sha}\towner/repo\tfeature\thead\t{merge_sha}",
-                            f"open\tdev\t{base_sha}\towner/repo\tfeature\thead\t{merge_sha}",
-                            f"open\tmain\t{base_sha}\tother/repo\tfeature\thead\t{merge_sha}",
-                            f"open\tmain\t{base_sha}\towner/repo\tother\thead\t{merge_sha}",
-                            f"open\tmain\t{base_sha}\towner/repo\tfeature\tstale\t{merge_sha}",
-                            f"open\tmain\tbad-base\towner/repo\tfeature\thead\t{merge_sha}",
-                            f"open\tmain\t{base_sha}\towner/repo\tfeature\thead\tbad-merge"):
-                with self.subTest(details=details):
-                    self.assertNotEqual(run(resolver, PR_DETAILS=details).returncode, 0)
-            self.assertNotEqual(run(resolver, GITHUB_REF_TYPE="tag").returncode, 0)
-            self.assertNotEqual(run(resolver, PR_NUMBER="../17").returncode, 0)
-            self.assertEqual(run(require_tree, RESOLVER_RESULT="success").returncode, 0)
-            self.assertNotEqual(run(require_tree, RESOLVER_RESULT="failure").returncode, 0)
-            default_pr = metadata["PR_DETAILS"].replace("feature", "main")
-            self.assertNotEqual(run(resolver, GITHUB_REF_NAME="main", PR_DETAILS=default_pr).returncode, 0)
-            valid = run(verify_tree)
-            self.assertEqual(valid.returncode, 0, valid.stderr)
-            self.assertEqual(valid.stdout, "selected\n")
-            self.assertNotEqual(run(verify_tree, MERGE_PARENTS=f"{merge_sha} {base_sha} stale").returncode, 0)
-            self.assertNotEqual(run(verify_tree, MERGE_PARENTS=f"{merge_sha} {base_sha} head extra").returncode, 0)
-            stale_base = "b" * 40
-            self.assertNotEqual(run(verify_tree, MERGE_PARENTS=f"{merge_sha} {stale_base} head").returncode, 0)
-            self.assertNotEqual(run(verify_tree, MERGE_PARENTS=f"other {base_sha} head").returncode, 0)
-            wrong_branch = run(verify_tree, BASE_MATCHES="false")
-            self.assertNotEqual(wrong_branch.returncode, 0)
-            self.assertEqual(wrong_branch.stdout, "")
-            invocation = run(check_filemap)
-            self.assertEqual(invocation.returncode, 0, invocation.stderr)
-            self.assertEqual(invocation.stdout, f"run harness-check --ci --base base --head {merge_sha}\n")
 
     def test_changed_edges_and_deleted_files_reach_the_native_judge(self):
         added = "pages/developer/index.html"
@@ -659,11 +521,11 @@ mise() { printf '%s\n' "$*"; }
 
 
 class AcceptanceTests(unittest.TestCase):
-    def test_pr_acceptance_requires_setup_only_for_hosts_requiring_its_check(self):
+    def test_pr_acceptance_checks_deployment_and_registered_native_jobs(self):
         repo, sha = "owner/books", "a" * 40
         pr = {"merged": True, "base": {"ref": "main", "repo": {"full_name": repo}},
               "merge_commit_sha": sha, "html_url": "pr", "head": {"sha": "b" * 40}}
-        for checks in (["Check"], ["Check", "Harness setup"]):
+        for checks in (["Check"], ["Check", "check"]):
             host = json.dumps({"repository": repo, "base": "main", "required_checks": checks})
             with (self.subTest(checks=checks), patch.object(accept.Path, "read_text", return_value=host),
                   patch.object(accept.sys, "argv", ["harness-accept", "--pr", "7"]),
@@ -671,12 +533,12 @@ class AcceptanceTests(unittest.TestCase):
                   patch.object(accept, "verify_run", return_value="success") as verify):
                 accept.main()
                 jobs = [entry.args[4] for entry in verify.call_args_list]
-                self.assertEqual(jobs, (["Push setup"] if "Harness setup" in checks else []) + ["Deploy"])
+                self.assertEqual(jobs, (["check"] if "check" in checks else []) + ["Deploy"])
                 verify.reset_mock()
                 with patch.object(accept.sys, "argv", ["harness-accept", "--landed", sha]):
                     accept.main()
-                verify.assert_called_once_with(repo, "main", sha, "check.yml", "Push setup",
-                                               "Verify the host selected by this checkout")
+                verify.assert_called_once_with(repo, "main", sha, "file-checks.yml", "check",
+                                               "Require native result and assigned shard jobs")
 
     def test_wrong_installed_version_stops_before_release_lookup(self):
         with patch.object(accept, "file_at", return_value=b'[template]\nrepo="test/books"\nversion="1.0.0"'):
@@ -774,9 +636,7 @@ def inventory_observations():
         for path in paths:
             print("working", path, str(path in observed).lower())
 
-    workflow_observations()
-    recipe_observations()
-    for name in ("file-checks", "check", "pages", "unrecognized-workflow"):
+    for name in ("file-checks", "pages", "unrecognized-workflow"):
         path = f".github/workflows/{name}.yml"
         print("maintenance", name, str(check.plan._harness_maintenance(path)).lower())
 
@@ -792,82 +652,6 @@ def inventory_observations():
                    "needs.verify.outputs.verified_ci": "123" if reused else ""}
         allowed = gha_if(guard, event="push", ref="refs/tags/v1", context=context, cancelled=cancelled)
         print("release", str(cancelled).lower(), verify, site, ci, str(reused).lower(), str(allowed).lower())
-
-
-def recipe_observations():
-    """Run the actual composite action's recipe step with mise replaced at its call boundary."""
-    source = (check.ROOT / ".github/actions/harness-tools/action.yml").read_text()
-    shell = dedent(source.split("    - id: recipes\n", 1)[1].split("      run: |\n", 1)[1])
-    with tempfile.TemporaryDirectory() as temporary:
-        root = Path(temporary)
-        output = root / "outputs"
-        steps = {}
-        names = ("judge-registration", "judge-filemap", "judge-ci")
-        recipes = []
-        for i, tool in enumerate(names):
-            recipe = f'[tools."http:{tool}"]\nversion = "1.2.{i}"\n'
-            pin = root / f"{tool}.toml"
-            pin.write_text(recipe)
-            recipes.append(recipe)
-            steps[tool] = {"outputs": {"pin": str(pin), "executable": str(root / tool / "bin")}}
-        env = {"COMPONENT_STEPS": json.dumps(steps), "GITHUB_OUTPUT": str(output), "RUNNER_TEMP": temporary}
-        for limit in range(len(names) + 1):
-            def link(argv, *, check):
-                i = linked.call_count - 1
-                assert check and argv == ["mise", "link", "--force", f"http:{names[i]}@1.2.{i}", root / names[i]]
-                if i == limit:
-                    raise subprocess.CalledProcessError(1, argv)
-            with patch.dict(os.environ, env), patch.object(subprocess, "run", side_effect=link) as linked:
-                try:
-                    exec(compile(shell, "harness-tools/action.yml", "exec"), {})
-                except subprocess.CalledProcessError:
-                    pass
-            published = output.exists()
-            if published:
-                label, path = output.read_text().strip().split("=", 1)
-                assert label == "pins" and Path(path).read_text() == "".join(r.rstrip() + "\n\n" for r in recipes)
-                output.unlink()
-            print("recipes", limit, linked.call_count, str(published).lower())
-
-
-def workflow_observations():
-    """Execute the shipping bash step with its two external commands substituted."""
-    workflow = (check.ROOT / ".github/workflows/check.yml").read_text()
-    step = workflow.split("      - name: Check the book FILEMAP for this change\n", 1)[1]
-    step = step.split("\n      - ", 1)[0]
-    env_block, script = step.split("        run: |\n", 1)
-    for var, field in [("DEFAULT_BRANCH", "repository.default_branch"), ("BEFORE", "before"), ("FORCED", "forced")]:
-        if f"          {var}: ${{{{ github.event.{field} }}}}" not in env_block:
-            raise AssertionError(f"missing workflow environment binding for {var}")
-    stubs = r"""
-git() {
-    case "$*" in
-        "rev-parse HEAD^1") echo FirstParent ;;
-        "merge-base HEAD origin/main") echo MergeBase ;;
-        "cat-file -e incoming^{commit}") [[ "$PRESENT" == true ]] ;;
-        *) echo "unexpected Git arguments: $*" >&2; return 1 ;;
-    esac
-}
-mise() {
-    [[ $# == 7 && "$1 $2 $3 $4" == 'run harness-check --ci --base' &&
-        "$6 $7" == '--head candidate' ]] || return 1
-    if [[ "$5" == incoming ]]; then echo Before; else echo "$5"; fi
-}
-"""
-    for pr in (False, True):
-        for empty in (False, True):
-            for forced_branch in (False, True):
-                for present in (False, True):
-                    result = subprocess.run(
-                        ["bash", "-eu", "-o", "pipefail", "-c", stubs + dedent(script)],
-                        env=dict(os.environ, DEFAULT_BRANCH="main", BEFORE="0" * 40 if empty else "incoming",
-                                 GITHUB_EVENT_NAME="pull_request" if pr else "push",
-                                 GITHUB_REF_NAME="other" if forced_branch else "main",
-                                 FORCED=str(forced_branch).lower(), PRESENT=str(present).lower(), GITHUB_SHA="candidate"),
-                        capture_output=True, text=True, check=True,
-                    )
-                    print("workflow", str(pr).lower(), str(empty).lower(), str(forced_branch).lower(),
-                          str(present).lower(), result.stdout.strip())
 
 
 if __name__ == "__main__":
