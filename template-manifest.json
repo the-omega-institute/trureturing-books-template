@@ -12,7 +12,7 @@
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
-      "sha256": "29cbd49691fa30ccea720339e315d639682ee9c3d5204f2aa7dfabdd11bc179e",
+      "sha256": "b3cdcaf88c94031c2f707b2a401779cc64333bf20a75f597fe5f7c4fd3c08ec2",
       "mode": "100644"
     },
     ".chrono-harness/check-template-host.sh": {
@@ -472,7 +472,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "d09880e8ad1f661b99f44d4ceeb4113058ff4ae33c72944a21e368b48f323966",
+      "sha256": "91d9768332b733b5671985131bd1cb2c785b6ace3532f00d1cdb0f9337070a3e",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -976,7 +976,7 @@
       "mode": "100644"
     },
     "tools/ci/harness_accept.py": {
-      "sha256": "b12c531b258390a2ebc153e6d0295969ab5703edb38b94fbd60de00a6a368fae",
+      "sha256": "2612bdf034f61935b517617fb350eb3178dfd7f9cba5e9554a2b02bf438a23bd",
       "mode": "100644"
     },
     "tools/ci/harness_check.py": {
@@ -1476,7 +1476,7 @@
       "mode": "100644"
     },
     "tools/tests/test_harness.py": {
-      "sha256": "06acbd92e02ddbd815606e08e003603a7fb6dae82d205a84979bbae7117d38a0",
+      "sha256": "7473cb75ad12a4fcedebd83463c5f3b58764513d7a56c22abba5dbd4b0678c14",
       "mode": "100644"
     },
     "tools/tests/test_heading_checks.py": {
