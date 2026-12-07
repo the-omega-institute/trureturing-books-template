@@ -62,7 +62,7 @@ For an existing installation, compare the root to the installed template version
 
 书库可以在同一个 `filemap.*.json` 分片登记复算程序、验证它的操作和负责运行该测试的单元。这份分片和书库自己的证明源码由书库维护。模板升级会保留它们。
 
-1. 在 `files` 中为程序登记 `verification.role = "program"`。每个 `roots` 条目用 `path` 指向实际证明源码，用 `operation` 指向编译它的 Verus 操作。证明源码也要登记。把程序连接到相应的 `test-execution` 目标。编译操作沿用模板中 `verify.setup-source` 的严格 Verus 参数和输出契约，换成本书的源码及独立的输出路径。保留带 SHA-256 的 dep-info 输出，runner 用它核对程序是否确实参与了该次编译。参见[模板的项目与操作登记](../.chrono-harness/projects.json)。
+1. 在 `files` 中为程序登记 `verification.role = "program"`。每个 `roots` 条目用 `path` 指向实际证明源码，用 `operation` 指向编译它的 Verus 操作。证明源码也要登记。把程序连接到相应的 `test-execution` 目标。编译操作沿用模板中 `verify.publication-source` 的严格 Verus 参数和输出契约，换成本书的源码及独立的输出路径。保留带 SHA-256 的 dep-info 输出，runner 用它核对程序是否确实参与了该次编译。参见[模板的项目与操作登记](../.chrono-harness/projects.json)。
 2. 用 `scripts` 或 `projects` 登记程序与测试，以及实际运行的工具和参数。分片采用根项目登记的格式。程序和测试脚本分别用 `test_script` 和 `tests_for` 指向对方。在同一分片的 `project_edges` 中，用 `test-execution` 把程序连到它的测试。需要新所有者时在该片的 `owners` 中声明。
 3. 在 `execution_plans` 中用测试 ID 登记有序的操作列表、超时和输出上限。用 `test_costs` 记录该测试的成本。用 `unit_tests` 将计划分给模板已有单元。例如，转子实验的分配为 `{"book": ["test:arc-rotor-readout"]}`。一个计划只分给一个单元。操作或计划与上游重名时，登记器会给出两个定义的位置。
 4. 在定义该计划的同一分片加入 `test_input_closure`。用 `coverage.required` 列出测试读取的外部输入域，每个域在 `coverage.rows` 中登记一次。已核实的输入在 `bindings` 中引用平台已有的工具或环境节点，并在 `project_edges` 中连接到测试。源码、锁文件和测试数据使用 FILEMAP 文件边。未核实的输入填写 `state: "unresolved"`、空绑定和具体原因。两端的所有登记计划都需要覆盖记录；选中测试时，对应的未决输入会阻止执行。
