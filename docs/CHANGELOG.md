@@ -8,6 +8,7 @@
 
 - 新书库和普通下游升级后移除独立的 Harness 安装工作流、macOS 安装作业和仓库开关。Books 在自己的正式版验收中为发布工具执行 Linux 安装并核对宿主绑定。
 - 迁移会删除 `site.toml` 已停用的安装仓库配置和已知未修改的仓库投影。本地自定义工作流供宿主自行处理。旧更新器可能先报告删除冲突，核对升级摘要与工作树后再次运行同一升级命令。已将旧安装状态设为分支保护必需检查的宿主应同步撤下该项，保留书库的业务检查。
+- Pages acceptance recognizes a preserved Lean citation when a later deployment edits another part of the same chapter.
 
 ## [1.42.0] - 2026-12-08
 
