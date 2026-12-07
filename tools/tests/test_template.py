@@ -67,9 +67,10 @@ def tree_snapshot(root: Path) -> dict[str, tuple[str, str]]:
     return out
 
 
-def unscoped_workflow(data: bytes) -> bytes:
+def unscoped_workflow(data: bytes, path: str = "") -> bytes:
     """Build the upstream fixture from either a source checkout or an installed host."""
     data = data.replace(template.PR_EVENT + template.READY_EVENTS, template.PR_EVENT).replace(template.DRAFT_DEFERRED, template.DRAFT_CONTROL)
+    data = template.draft_identity(data, path, False)
     gate = template.WORKFLOW_GATE.search(data)
     if gate is None:
         return data
@@ -81,10 +82,12 @@ class TestWorkflowSelection(unittest.TestCase):
         root = ".github/workflows/layer-paper-check.yml"
         body = b"name: Paper\non:\n  pull_request:\n  workflow_dispatch:\njobs:\n  check:\n    if: ${{ " + template.DRAFT_CONTROL + b" }}\n"
         for path in [root, *TemplateConfig.load(REAL_ROOT).draft_pr_workflows]:
-            source = body if path == root else unscoped_workflow((REAL_ROOT / path).read_bytes())
+            source = body if path == root else unscoped_workflow((REAL_ROOT / path).read_bytes(), path)
             chosen = template.render_workflow(source, path, b"", draft_control=True, defer=True)
             self.assertIn(template.READY_EVENTS, chosen)
             self.assertIn(template.DRAFT_DEFERRED, chosen)
+            if path == root:
+                self.assertIn(template.IMPLICIT_CHECK_NAME, chosen)
             self.assertNotIn(template.DRAFT_CONTROL, chosen)
             self.assertEqual(template.render_workflow(chosen, path, b"", draft_control=True, defer=True), chosen)
             self.assertEqual(template.render_workflow(chosen, path, b"", draft_control=True, defer=False), source)
@@ -93,6 +96,45 @@ class TestWorkflowSelection(unittest.TestCase):
                                      b"", draft_control=True, defer=True)
         with self.assertRaises(TemplateError):
             TemplateConfig.from_bytes(b'[template]\nversion="1"\n[managed]\npaths=["docs/"]\ndraft_pr_workflows=["../x"]')
+
+    def test_ready_and_draft_deliveries_in_either_order(self):
+        from test_verification import gha_value
+
+        def labels(workflow, draft, run_id):
+            text = workflow.decode()
+            group = re.search(r"(?m)^concurrency:\n  group: (.+(?:\n    [^#\n].*)*)", text)
+            full_group = " ".join(group[1].removeprefix(">-").split()) if group else ""
+            check = text.split("\n  check:\n", 1)[1]
+            name = re.search(r"(?m)^    name: (.+?)(?:  #.*)?$", check)
+            context = {"github.workflow": "CI", "github.run_id": run_id, "github.sha": "c336089",
+                       "github.event.pull_request.number": 1, "github.event.pull_request.draft": draft}
+
+            def interpolate(value):
+                return re.sub(r"\$\{\{(.*?)\}\}", lambda token: str(gha_value(token[1], event="pull_request",
+                              ref="refs/pull/1/merge", context=context)), value)
+
+            return interpolate(full_group), interpolate(name[1] if name else "check")
+
+        # The native child is invoked only by the ready delivery. Its caller owns PR concurrency.
+        paths = (".github/workflows/ci.yml", ".github/workflows/file-checks.yml")
+        for path, expected in zip(paths, (("ci-CI-1", "Check"), ("book-file-checks-pull_request-1", "check"))):
+            with self.subTest(path=path):
+                source = unscoped_workflow((REAL_ROOT / path).read_bytes(), path)
+                selected = template.render_workflow(source, path, b"", draft_control=True, defer=True)
+                self.assertEqual(labels(source, True, 47872152650), expected)
+                for first_draft in (False, True):
+                    # These deliveries had the same head and PR. A later member evicts a pending
+                    # member regardless of cancel-in-progress, and can cancel a running member.
+                    members = {}
+                    for draft in (first_draft, not first_draft):
+                        run_id = 47872152650 if draft else 47872150081
+                        group, name = labels(selected, draft, run_id)
+                        members[group] = name
+                    self.assertEqual(members[expected[0]], expected[1])
+                    self.assertEqual(len(set(members.values())), 2)
+                self.assertNotEqual(labels(selected, True, 47872152650)[0], labels(selected, True, 47872152651)[0])
+                self.assertEqual(labels(selected, False, 47872152651), expected)
+                self.assertEqual(template.render_workflow(selected, path, b"", draft_control=True, defer=False), source)
 
     def test_scheduled_gates_preserve_source_manual_tag_and_pull_request_paths(self):
         from test_verification import gha_if
@@ -132,7 +174,7 @@ class TestWorkflowSelection(unittest.TestCase):
             root = Path(directory) / "topic"
             src = Path(directory) / "books"
             path = template.WORKFLOW_OPTIONS["harness_setup"]
-            original = unscoped_workflow((REAL_ROOT / path).read_bytes()).decode()
+            original = unscoped_workflow((REAL_ROOT / path).read_bytes(), path).decode()
             old = write(root / path, original)
             new = write(src / path, original + "\n# New release\n")
             cfg = TemplateConfig(name="books", repo="org/books", version="1", managed=[".github/workflows/"])
@@ -223,7 +265,7 @@ def copy_real_managed(dest: Path, *, example: bool = True) -> None:
         elif src.is_file():
             shutil.copy2(src, dst)
             if rel in template.WORKFLOW_OPTIONS.values() or rel in cfg.draft_pr_workflows:
-                dst.write_bytes(unscoped_workflow(src.read_bytes()))
+                dst.write_bytes(unscoped_workflow(src.read_bytes(), rel))
     if example and example_fixture():
         for rel in ("books/example-monograph/book.toml", "books/example-monograph/zh/SUMMARY.md"):
             if (REAL_ROOT / rel).exists():
