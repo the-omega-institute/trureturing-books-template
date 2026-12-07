@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- Pages acceptance recognizes a preserved Lean citation when a later deployment edits another part of the same chapter.
+
 ## [1.42.0] - 2026-12-08
 
 - 普通书库在 PR、默认分支推送和标签上默认跳过 Harness 安装验收及其 macOS 作业。需要自动验收的宿主可设置仓库变量 `CHRONO_TEMPLATE_SETUP_CI=true`。已在 `site.toml` 选定的发布仓会在升级时自动保留验收。Books 模板发布继续验证落地提交。

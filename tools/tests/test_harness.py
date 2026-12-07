@@ -700,6 +700,41 @@ class AcceptanceTests(unittest.TestCase):
             self.assertEqual(diff.call_args_list[1].args[0][-3:], [landed, deployed, "--"])
 
 
+    def test_covering_pages_preserves_the_cited_statement_after_a_neighbor_changes(self):
+        landed, deployed = "a" * 40, "b" * 40
+        path = "books/example/zh/chapter.md"
+        opening = '::: {.theorem #thm-a title="A" status="written-proof" proof="p"}'
+        cited = '::: {.theorem #thm-a title="A" lean="D5/Example/Source.Result"}'
+        prior = f"{opening}\nThe exact statement.\n:::\n\nBefore.\n"
+        merged = prior.replace(opening, cited)
+        live = merged.replace("Before.", "After.")
+
+        def verify(result, covering, *, release=False):
+            def git(args):
+                if args[1] == "diff":
+                    return f"{path}\0".encode()
+                self.assertEqual(args[1], "show")
+                return {
+                    f"{landed}^1:{path}": prior,
+                    f"{landed}:{path}": result,
+                    f"{deployed}:{path}": covering,
+                }[args[2]].encode()
+
+            with patch.object(accept.subprocess, "run") as ancestor, \
+                 patch.object(accept.subprocess, "check_output", side_effect=git):
+                ancestor.return_value.returncode = 0
+                accept.verify_covering_tree(landed, deployed, release=release)
+
+        verify(merged, live)
+        with self.assertRaisesRegex(ValueError, path):
+            verify(merged, live.replace("The exact statement.", "A different claim."))
+        with self.assertRaisesRegex(ValueError, path):
+            verify(merged, "~~~text\n" + live + "~~~\n")
+        with self.assertRaisesRegex(ValueError, path):
+            verify(merged.replace("Before.", "Also edited."), live)
+        with self.assertRaisesRegex(ValueError, path):
+            verify(merged, live, release=True)
+
     def test_covering_pages_keeps_the_landed_lock_declaration_changes(self):
         landed, deployed = "a" * 40, "b" * 40
         old_pin, new_pin = "c" * 40, "d" * 40
