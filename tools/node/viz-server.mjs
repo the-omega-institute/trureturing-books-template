@@ -10,7 +10,9 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { text } from 'node:stream/consumers';
 import {
   ROOT, BOOKS, THEME_VIZ, TOKENS_CSS, RUNTIME_FILES, RESERVED, FONTSOURCE, ID_RE,
   isBook, listBooks, readRegistry, readLock, pinLinks, favicon, localFontsCss
@@ -32,13 +34,24 @@ function python() {
 }
 
 /** The hub of one book, rendered by tbook.viz.hub_html (the same code the build uses). */
-function renderHub(slug) {
+async function renderHub(slug) {
   const code = 'import sys\nfrom tbook import viz\nsys.stdout.write(viz.hub_html_for(sys.argv[1]))\n';
-  const r = spawnSync(python(), ['-c', code, slug], {
-    cwd: ROOT, encoding: 'utf8', env: { ...process.env, PYTHONPATH: path.join(ROOT, 'tools'), TBOOK_ROOT: ROOT }
-  });
-  if (r.status === 0) return { ok: true, body: r.stdout };
-  return { ok: false, body: `<!doctype html><meta charset="utf-8"><title>hub unavailable</title><pre>tbook.viz.hub_html_for(${slug}) failed:\n${String(r.stderr || r.error || '').replace(/</g, '&lt;')}</pre>` };
+  let diagnostic;
+  try {
+    const child = spawn(python(), ['-c', code, slug], {
+      cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, PYTHONPATH: path.join(ROOT, 'tools'), TBOOK_ROOT: ROOT }
+    });
+    const [[status, signal], body, stderr] = await Promise.all([
+      once(child, 'close'), text(child.stdout), text(child.stderr)
+    ]);
+    if (status === 0) return { ok: true, body };
+    diagnostic = stderr || (signal ? `terminated by ${signal}` : `exit ${status}`);
+  } catch (error) {
+    diagnostic = String(error);
+  }
+  const escaped = diagnostic.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  return { ok: false, body: `<!doctype html><meta charset="utf-8"><title>hub unavailable</title><pre>tbook.viz.hub_html_for(${slug}) failed:\n${escaped}</pre>` };
 }
 
 function devIndex() {
@@ -96,7 +109,7 @@ export function route(pathname) {
 }
 
 export function createServer() {
-  return http.createServer((req, res) => {
+  return http.createServer(async (req, res) => {
     let url;
     try { url = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400); res.end(); return; }
     let r;
@@ -105,7 +118,7 @@ export function createServer() {
     if (!r) return send404();
     if (r.redirect) { res.writeHead(302, { location: r.redirect + url.search }); res.end(); return; }
     if (r.hub) {
-      const hub = renderHub(r.hub);
+      const hub = await renderHub(r.hub);
       res.writeHead(hub.ok ? 200 : 500, { 'content-type': TYPES['.html'], 'cache-control': 'no-cache' });
       res.end(hub.body);
       return;

@@ -1,14 +1,14 @@
 {
   "schema": "trureturing-books.template-manifest.v1",
   "template": "trureturing-books-template",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "files": {
     ".chrono-harness/.gitignore": {
       "sha256": "dd4c1cc5a0ee9c56d696e84976634b38a9a50383af3dfad575d544bc5071ff24",
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "bc5db59195fa1532542dd585b158ac5d82dc8728555053a7711a6b3957255b99",
+      "sha256": "d06efafcb9731367d2e028e59e759f5306d14f765135373e6a4212b2d37be4a0",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -112,7 +112,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/publication_boundary.rs": {
-      "sha256": "4c1ecd1db5704067586d0d25e9f29c8cf3c1aec22614f6727d840d826a5aa174",
+      "sha256": "00f5780e4426069a3c1fa1a73a824b7326882c01d248f5586f7000a8eb45547b",
       "mode": "100644"
     },
     ".chrono-harness/verification/template_setup.rs": {
@@ -296,7 +296,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "5323469be9a0532877f83889abaecd34f66ba42b32542f636b20dcc0f7af40e1",
+      "sha256": "f695e247e64597148d7a0534f1e931a2ba038b09cca763bdc7a5344b67898d50",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -964,7 +964,7 @@
       "mode": "100644"
     },
     "tools/node/viz-server.mjs": {
-      "sha256": "b2689949e7481eb53bf6343922a6f2cfc94f6d1a2067ac90ed1629da66bc0e7f",
+      "sha256": "8c95027a6ca6d22b14549a68f15e66504ab89e73fbedd00f26a976d6cbe3d138",
       "mode": "100644"
     },
     "tools/node/viz-shots.mjs": {
@@ -1453,6 +1453,10 @@
     },
     "tools/tests/viz_scroll_harness.mjs": {
       "sha256": "f5402774d9b7345075c6786a19b05f8495e443a7e8910c6849a7392d7d0ef355",
+      "mode": "100644"
+    },
+    "tools/tests/viz_server_hub.mjs": {
+      "sha256": "2f6aff746f9e80a396f50e214a8f1b5a7fd0647ed9230c164a4c3746e1ad444e",
       "mode": "100644"
     },
     "tools/tests/viz_solid_program_harness.mjs": {
