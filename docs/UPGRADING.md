@@ -100,9 +100,14 @@ A book can keep its proof sources, file classifications, project or script actio
 [template.workflows]
 harness_setup = "publisher/proof-template"
 pages = "publisher/proof-template"
+ci_schedule = "publisher/proof-template"
+lean_verify = "publisher/proof-template"
+trureturing_bump = "publisher/proof-template"
+release_preview = "publisher/proof-template"
+template_sync = "publisher/proof-template"
 ```
 
-使用支持此选项的 `./tbook template update`，将两份生成的工作流与配置一并提交。省略一个键时，该工作流采用 Books 的默认范围。模板的 PR、发布和默认分支仍走原有验收；由它生成的仓库从首次推送起即跳过已限定范围的自动安装和 Pages 任务。手动入口仍可用于维护。Pages 的来源验证以及成功后的触发事件由实际发布者登记。原生文件检查自行准备工具。使用 `chrono-pr` 的派生仓须使自己的必需状态列表与实际运行的检查相符。模板更新发现双方都修改了同一工作流时，会保留本地文件并输出带所选仓库的 `.template-new`。
+使用支持此选项的 `./tbook template update`，将选中的工作流与配置一并提交。省略一个键时，该工作流采用 Books 的默认范围。模板的 PR、发布和默认分支仍走原有验收；由它生成的仓库从首次推送起即跳过已限定范围的自动安装和 Pages 任务。后五项只限定定时任务，各仓可用手动入口维护，Release 仍可调用引用检查。Pages 的来源验证以及成功后的触发事件由实际发布者登记。原生文件检查自行准备工具。使用 `chrono-pr` 的派生仓须使自己的必需状态列表与实际运行的检查相符。模板更新发现双方都修改了同一工作流时，会保留本地文件并输出带所选仓库的 `.template-new`。
 
 ## 2. 升级
 

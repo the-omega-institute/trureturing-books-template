@@ -26,6 +26,7 @@ permissions:
 
 jobs:
   verify:
+    if: github.event_name != 'schedule' || startsWith(format('{0}/', github.repository), '')
     name: Re-check cited declarations
     runs-on: ubuntu-24.04
     timeout-minutes: 360

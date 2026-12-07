@@ -933,7 +933,15 @@ class Action:
     content: bytes | None = None  # Selected regular workflow contents, including conflict proposals.
 
 
-WORKFLOW_OPTIONS = {"harness_setup": ".github/workflows/check.yml", "pages": ".github/workflows/pages.yml"}
+WORKFLOW_OPTIONS = {
+    "harness_setup": ".github/workflows/check.yml",
+    "pages": ".github/workflows/pages.yml",
+    "ci_schedule": ".github/workflows/ci.yml",
+    "lean_verify": ".github/workflows/lean-verify.yml",
+    "trureturing_bump": ".github/workflows/trureturing-bump.yml",
+    "release_preview": ".github/workflows/release.yml",
+    "template_sync": ".github/workflows/template-sync.yml",
+}
 REPOSITORY = r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+"
 WORKFLOW_GATE = re.compile(
     rb"startsWith\(format\('\{0\}/', github\.repository\), '((?:[A-Za-z0-9-]+/[A-Za-z0-9_.-]+/)?)'\)"
@@ -956,7 +964,7 @@ def select_workflow_hosts(root: Path, base: Manifest | None, up: Upstream, actio
             raise TemplateError("site.toml [template]: expected a table")
         options = declaration.get("workflows", {})
     if not isinstance(options, dict) or options.keys() - WORKFLOW_OPTIONS.keys():
-        raise TemplateError("site.toml [template.workflows]: expected harness_setup or pages")
+        raise TemplateError("site.toml [template.workflows]: expected keys " + ", ".join(WORKFLOW_OPTIONS))
     selected: dict[str, bytes] = {}
     for key, repository in options.items():
         if not isinstance(repository, str) or not re.fullmatch(REPOSITORY, repository):

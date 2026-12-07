@@ -1,14 +1,14 @@
 {
   "schema": "trureturing-books.template-manifest.v1",
   "template": "trureturing-books-template",
-  "version": "1.39.0",
+  "version": "1.40.0",
   "files": {
     ".chrono-harness/.gitignore": {
       "sha256": "dd4c1cc5a0ee9c56d696e84976634b38a9a50383af3dfad575d544bc5071ff24",
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "6f3ab8af02e3e5eabd98d2e57b024cc98a28088bdf0e306f7f9d8bd50c74c663",
+      "sha256": "6c9df0b33ee51a8e245c23ecf436204f3263d4878b4757823e7e6d46e12b0930",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -264,7 +264,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
-      "sha256": "8ab4eee3362445e8198261fd477b9a6e4ad627ab07dbcc7eb73b1269c8efb0d4",
+      "sha256": "db2b282a1724c0a521873a6d4234a1ec882044ff020dde2827d2543a5e529fd1",
       "mode": "100644"
     },
     ".chrono-harness/verification/markup.rs": {
@@ -392,7 +392,7 @@
       "mode": "100644"
     },
     ".github/workflows/ci.yml": {
-      "sha256": "f5e58fc20e9254d8cec3d10462b0250dbed4c4164ec668a084fdc05c8e35ea5a",
+      "sha256": "b36bba98df54926c2be6a382688704cea147f5037b6ba23d2743a76c09f801a3",
       "mode": "100644"
     },
     ".github/workflows/dependabot-auto-merge.yml": {
@@ -408,7 +408,7 @@
       "mode": "100644"
     },
     ".github/workflows/lean-verify.yml": {
-      "sha256": "d0063bec8efc5ea69a26be7c738217d6faf871e499cd7d7e3bf9d857f36c5c14",
+      "sha256": "52ecc50f0c290bd5f8d250ffe6f3622537528f42de423bdc75252ea1f33f49f6",
       "mode": "100644"
     },
     ".github/workflows/native-file-checks.yml": {
@@ -424,7 +424,7 @@
       "mode": "100644"
     },
     ".github/workflows/release.yml": {
-      "sha256": "cee8febab384eb03b2ad1484d0135008437968f0c5e51fe4c6777b6171bdb0bc",
+      "sha256": "4687f1d93f15eb7580da852360148168edcc6226c9a509b6415ff010c26c7149",
       "mode": "100644"
     },
     ".github/workflows/stable-dependencies.yml": {
@@ -436,7 +436,7 @@
       "mode": "100644"
     },
     ".github/workflows/template-sync.yml": {
-      "sha256": "987e55a671994227c35ffa92adde78f5a2ccb22c90044a3d013dd12ebe6b4e29",
+      "sha256": "5ba0b3634b5386a9676749992a84a09aa7ea033edb896cd89a192dd49f2c61e8",
       "mode": "100644"
     },
     ".github/workflows/toolchain-image.yml": {
@@ -444,7 +444,7 @@
       "mode": "100644"
     },
     ".github/workflows/trureturing-bump.yml": {
-      "sha256": "34c53187b3f829bce8e4046d685750bd671e7e2f055a37bba5a748221d5bd945",
+      "sha256": "786fa93c860caf2a25abe78c701bd3e86cbf73f2a24cec223ae0bcd8ba147463",
       "mode": "100644"
     },
     ".gitignore": {
@@ -472,7 +472,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "a59e7e38acd1e8a74fe4d375365da587fc56b6a454fe7867b641ccee53398bc5",
+      "sha256": "4d4d8b4710bd78a86f2c37fe0c74ff6829dfa98d780f48a85e40bbde4a6280c0",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -496,7 +496,7 @@
       "mode": "100644"
     },
     "docs/UPGRADING.md": {
-      "sha256": "1b4a88867091fe19ce5d8dce14f652d28ca2b6bd7d21b50a7552f7f4d78ee5ad",
+      "sha256": "a7a204e437172d6c67ab70df58c0c4bf8e31e09df106d12f581b8a729be08c14",
       "mode": "100644"
     },
     "docs/VERIFICATION.md": {
@@ -1324,7 +1324,7 @@
       "mode": "100644"
     },
     "tools/tbook/template.py": {
-      "sha256": "5adc13c35772528afae9c6e1f7b914cf049f073f4315d30140548cbef8f13529",
+      "sha256": "d0771555ba709d5c38fd712562d0e476cf4154c04fa9e3db8e4de733e3e91661",
       "mode": "100644"
     },
     "tools/tbook/theme.py": {
@@ -1580,7 +1580,7 @@
       "mode": "100644"
     },
     "tools/tests/test_template.py": {
-      "sha256": "6413184bfebf6d95021466899c021d9e150e3472423940f05a2add23073f2e36",
+      "sha256": "324a9cc9731e1e2e2dfacb8a713fa5eee88bbd8575f8c65e13a05d05aa178ab0",
       "mode": "100644"
     },
     "tools/tests/test_template_layers.py": {
