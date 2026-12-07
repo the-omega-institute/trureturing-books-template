@@ -10,6 +10,11 @@ import sys
 import tomllib
 from urllib.parse import quote, urlencode
 
+TOOLS = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(TOOLS))
+from tbook.mdscan import Div, parse_blocks
+from tbook.model import FORMAL
+
 
 FROZEN_LOCK = "trureturing.lock.json"
 
@@ -88,6 +93,57 @@ def covers_frozen_declaration_changes(landed, deployed):
     )["status"] == "ahead"
 
 
+def covers_lean_citations(before, landed, deployed):
+    """Recognize replacements of written-proof attribution by frozen Lean citations."""
+    def environments(text):
+        return [node for node in parse_blocks(text)
+                if isinstance(node, Div) and node.end and node.attrs.id
+                and any(kind in FORMAL for kind in node.classes)]
+
+    old_lines, accepted_lines, live_lines = (text.split("\n") for text in (before, landed, deployed))
+    if len(old_lines) != len(accepted_lines):
+        return False
+    changed = [line for line, (old, new) in enumerate(zip(old_lines, accepted_lines), start=1)
+               if old != new]
+    if not changed:
+        return False
+
+    old_at = {node.start: node for node in environments(before)}
+    accepted_at = {node.start: node for node in environments(landed)}
+    live = environments(deployed)
+    written = {"status", "proof", "doi", "repository", "source", "request"}
+    for line in changed:
+        old, accepted = old_at.get(line), accepted_at.get(line)
+        if old is None or accepted is None or old.end != accepted.end:
+            return False
+        if old.classes != accepted.classes or old.attrs.id != accepted.attrs.id:
+            return False
+        if old.attrs.get("status") != "written-proof" or old.attrs.get("lean"):
+            return False
+        if not accepted.attrs.get("lean") or written & accepted.attrs.kv.keys():
+            return False
+        if ({k: v for k, v in old.attrs.kv.items() if k not in written}
+                != {k: v for k, v in accepted.attrs.kv.items() if k != "lean"}):
+            return False
+        matches = [node for node in live if node.attrs.id == accepted.attrs.id]
+        if len(matches) != 1:
+            return False
+        actual = matches[0]
+        if live_lines[actual.start - 1:actual.end] != accepted_lines[line - 1:accepted.end]:
+            return False
+    return True
+
+
+def covers_chapter_citations(landed, deployed, path):
+    revisions = (landed + "^1", landed, deployed)
+    try:
+        texts = [subprocess.check_output(["git", "show", f"{rev}:{path}"]).decode("utf-8")
+                 for rev in revisions]
+    except (UnicodeDecodeError, subprocess.CalledProcessError):
+        return False
+    return covers_lean_citations(*texts)
+
+
 def verify_covering_tree(landed, deployed, *, release=False):
     if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", deployed):
         raise ValueError("--pages-sha requires the full commit SHA from the Pages run")
@@ -103,8 +159,14 @@ def verify_covering_tree(landed, deployed, *, release=False):
     if release:
         required.update({b"template.toml", b"template-manifest.json"})
     modified = required & changed_paths(landed, deployed)
-    if modified == {FROZEN_LOCK.encode()} and not release and covers_frozen_declaration_changes(landed, deployed):
-        return
+    if not release:
+        for path in sorted(modified):
+            name = path.decode(errors="surrogateescape")
+            if re.fullmatch(r"books/[^/]+/[^/]+/[^/]+\.md", name) and covers_chapter_citations(landed, deployed, name):
+                modified.remove(path)
+        lock = FROZEN_LOCK.encode()
+        if modified == {lock} and covers_frozen_declaration_changes(landed, deployed):
+            modified.remove(lock)
     if modified:
         names = ", ".join(name.decode(errors="backslashreplace") for name in sorted(modified))
         raise ValueError(f"deployed tree differs on files changed by the PR: {names}")
