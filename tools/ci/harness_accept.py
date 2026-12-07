@@ -45,6 +45,10 @@ def verify_run(repo, branch, sha, workflow, job, step):
     return run["html_url"] + f"/attempts/{run['run_attempt']}"
 
 
+def _records_covered(changed, matching):
+    return 0 < changed and matching == changed
+
+
 def covers_frozen_declaration_changes(landed, deployed):
     def lock_at(sha):
         return json.loads(subprocess.check_output(["git", "show", f"{sha}:{FROZEN_LOCK}"]))
@@ -63,7 +67,9 @@ def covers_frozen_declaration_changes(landed, deployed):
     branch = merged.get("branch")
     if not isinstance(repo, str) or not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", repo):
         return False
-    if not branch or any(lock.get("repo") != repo or lock.get("branch") != branch for lock in (before, live)):
+    if not isinstance(branch, str) or not branch:
+        return False
+    if any(lock.get("repo") != repo or lock.get("branch") != branch for lock in (before, live)):
         return False
     if before["commit"] != merged["commit"]:
         return False
@@ -72,7 +78,8 @@ def covers_frozen_declaration_changes(landed, deployed):
     absent = object()
     changed = {gid for gid in previous.keys() | accepted.keys()
                if previous.get(gid, absent) != accepted.get(gid, absent)}
-    if not changed or any(published.get(gid, absent) != accepted.get(gid, absent) for gid in changed):
+    matching = sum(published.get(gid, absent) == accepted.get(gid, absent) for gid in changed)
+    if not _records_covered(len(changed), matching):
         return False
 
     previous_pin, deployed_pin = merged["commit"], live["commit"]
