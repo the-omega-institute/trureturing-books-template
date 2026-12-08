@@ -2,8 +2,8 @@
   "schema": "trureturing-books.lock.v1",
   "repo": "the-omega-institute/trureturing",
   "branch": "dev",
-  "commit": "8a24ea4e79de962725aab9d9b49cc605fcc211d8",
-  "pinned_at": "2026-11-08T12:32:04Z",
+  "commit": "0df1cb3a6635a0965c8f659a18e9ed68d84e67a8",
+  "pinned_at": "2026-12-08T06:48:32Z",
   "declarations": {
     "D5/S0/Carrier/Conj.trace": {
       "module": "D5/S0/Carrier/Conj",
@@ -11,7 +11,8 @@
       "kind": "def",
       "statement_id": "sha256:1b736640a59f4ea235ec8dec41c7a383ae3810214e61bcfa23394cd5bd471cfe",
       "line": 42,
-      "signature": "def trace (x : GoldenInt) : ℤ"
+      "signature": "def trace (x : GoldenInt) : ℤ",
+      "axioms": []
     },
     "D5/S0/Carrier/Ring.GoldenInt": {
       "module": "D5/S0/Carrier/Ring",
@@ -19,7 +20,8 @@
       "kind": "inductive",
       "statement_id": "sha256:cf9edcb1b0afa3e79e62dbc00419cce07094df49bbc47cafd4e7a6158ac052e7",
       "line": 13,
-      "signature": "@[ext] structure GoldenInt where a : ℤ b : ℤ deriving DecidableEq instance : Zero GoldenInt"
+      "signature": "@[ext] structure GoldenInt where a : ℤ b : ℤ deriving DecidableEq instance : Zero GoldenInt",
+      "axioms": []
     },
     "D5/S0/Carrier/Ring.phi": {
       "module": "D5/S0/Carrier/Ring",
@@ -27,7 +29,8 @@
       "kind": "def",
       "statement_id": "sha256:cf9edcb1b0afa3e79e62dbc00419cce07094df49bbc47cafd4e7a6158ac052e7",
       "line": 79,
-      "signature": "def phi : GoldenInt"
+      "signature": "def phi : GoldenInt",
+      "axioms": []
     },
     "D5/S0/Carrier/Ring.phi_sq": {
       "module": "D5/S0/Carrier/Ring",
@@ -35,7 +38,10 @@
       "kind": "theorem",
       "statement_id": "sha256:cf9edcb1b0afa3e79e62dbc00419cce07094df49bbc47cafd4e7a6158ac052e7",
       "line": 85,
-      "signature": "theorem phi_sq : phi ^ 2 = phi + 1"
+      "signature": "theorem phi_sq : phi ^ 2 = phi + 1",
+      "axioms": [
+        "propext"
+      ]
     },
     "D5/S0/Certificates/DetlefsRoughResidueCharacterizationRefutation.result": {
       "module": "D5/S0/Certificates/DetlefsRoughResidueCharacterizationRefutation",
@@ -107,7 +113,12 @@
       "kind": "def",
       "statement_id": "sha256:65be18ff970d1515bc36bb21c3a1ccf3d20e9ab632605fad77806ffaeeef482c",
       "line": 240,
-      "signature": "noncomputable def betaContraction (v : ℕ) : ℝ"
+      "signature": "noncomputable def betaContraction (v : ℕ) : ℝ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
     },
     "D5/S1/Deficit/DeficitInteger.deficit": {
       "module": "D5/S1/Deficit/DeficitInteger",
@@ -115,7 +126,12 @@
       "kind": "def",
       "statement_id": "sha256:65be18ff970d1515bc36bb21c3a1ccf3d20e9ab632605fad77806ffaeeef482c",
       "line": 243,
-      "signature": "noncomputable def deficit (v₁ v₂ : ℕ) : ℝ"
+      "signature": "noncomputable def deficit (v₁ v₂ : ℕ) : ℝ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
     },
     "D5/S1/Deficit/DeficitInteger.deficit_integer": {
       "module": "D5/S1/Deficit/DeficitInteger",
@@ -123,13 +139,18 @@
       "kind": "theorem",
       "statement_id": "sha256:65be18ff970d1515bc36bb21c3a1ccf3d20e9ab632605fad77806ffaeeef482c",
       "line": 291,
-      "signature": "theorem deficit_integer (v₁ v₂ : ℕ) : deficit v₁ v₂ = deficitContraction v₁ v₂ ∧ (∃ z : ℤ, deficit v₁ v₂ = (z : ℝ)) ∧ deficit v₁ v₂ = (carrySignedCount (toRaw (Z v₁) + toRaw (Z v₂)) : ℝ)"
+      "signature": "theorem deficit_integer (v₁ v₂ : ℕ) : deficit v₁ v₂ = deficitContraction v₁ v₂ ∧ (∃ z : ℤ, deficit v₁ v₂ = (z : ℝ)) ∧ deficit v₁ v₂ = (carrySignedCount (toRaw (Z v₁) + toRaw (Z v₂)) : ℝ)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
     },
     "D5/S1/Deficit/DeficitThreeValued.deficit_three_valued": {
       "module": "D5/S1/Deficit/DeficitThreeValued",
       "name": "D5.S1.Deficit.deficit_three_valued",
       "kind": "theorem",
-      "statement_id": "sha256:a18c73d6f977137b4ea75d8a7f4d4d973a4c07659a11b78922c6ca4361c7f0bd",
+      "statement_id": "sha256:4d54dca7c3292ed3d41ae29ab2223e08e25e21513afdc4c49a063eec773d60e9",
       "line": 264,
       "signature": "theorem deficit_three_valued (v₁ v₂ : ℕ) : deficit v₁ v₂ = -1 ∨ deficit v₁ v₂ = 0 ∨ deficit v₁ v₂ = 1"
     },
@@ -154,7 +175,7 @@
       "name": "D5.S1.Deficit.GoldenCarryLedger.carry_rewrite_face_invariant",
       "kind": "theorem",
       "statement_id": "sha256:db01fdb5e07a28f51f4971dc798f66ff2bc26946ab0385b02dbbcdcb4ebb4841",
-      "line": 33,
+      "line": 34,
       "signature": "theorem carry_rewrite_face_invariant (k : ℕ) : (goldenRatio ^ (k + 1) + goldenRatio ^ (k + 2) = goldenRatio ^ (k + 3) ∧ 2 * goldenRatio ^ (k + 2) = goldenRatio ^ (k + 3) + goldenRatio ^ k) ∧ (goldenConj ^ (k + 1) + goldenConj ^ (k + 2) = goldenConj ^ (k + 3) ∧ 2 * goldenConj ^ (k + 2) = goldenConj ^ (k + 3) + goldenConj ^ k)"
     },
     "D5/S1/Deficit/GoldenPhaseDeficit.golden_phase_deficit": {
@@ -179,7 +200,12 @@
       "kind": "theorem",
       "statement_id": "sha256:23896cc4145629a00f6c8db194ec19de3f8e6c859b0a4a224e0cc8d6f35199df",
       "line": 32,
-      "signature": "@[simp] theorem rawValue_toRaw_Z (n : ℕ) : rawValue (toRaw (Z n)) = n"
+      "signature": "@[simp] theorem rawValue_toRaw_Z (n : ℕ) : rawValue (toRaw (Z n)) = n",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
     },
     "D5/S1/Digit/Addition.zeck_add": {
       "module": "D5/S1/Digit/Addition",
@@ -187,7 +213,12 @@
       "kind": "theorem",
       "statement_id": "sha256:23896cc4145629a00f6c8db194ec19de3f8e6c859b0a4a224e0cc8d6f35199df",
       "line": 40,
-      "signature": "theorem zeck_add (m n : ℕ) : toRaw (Z (m + n)) = normalize (toRaw (Z m) + toRaw (Z n))"
+      "signature": "theorem zeck_add (m n : ℕ) : toRaw (Z (m + n)) = normalize (toRaw (Z m) + toRaw (Z n))",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
     },
     "D5/S1/Digit/Carry.rawValue_carryStep": {
       "module": "D5/S1/Digit/Carry",
@@ -211,7 +242,12 @@
       "kind": "theorem",
       "statement_id": "sha256:ddda28c85544306d105b5bfca2868fd2f8ffa840e354db46a376dfb5427c0168",
       "line": 249,
-      "signature": "theorem canonicalRaw_unique {r s : RawDigits} (hr : CanonicalRaw r) (hs : CanonicalRaw s) (hvalue : rawValue r = rawValue s) : r = s"
+      "signature": "theorem canonicalRaw_unique {r s : RawDigits} (hr : CanonicalRaw r) (hs : CanonicalRaw s) (hvalue : rawValue r = rawValue s) : r = s",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
     },
     "D5/S1/Digit/Raw.CanonicalRaw": {
       "module": "D5/S1/Digit/Raw",
@@ -219,7 +255,12 @@
       "kind": "def",
       "statement_id": "sha256:172f8295b6d310914a75859a5c1ad916b52d55303490aa33c7a7aca9f3f45855",
       "line": 38,
-      "signature": "def CanonicalRaw (r : RawDigits) : Prop"
+      "signature": "def CanonicalRaw (r : RawDigits) : Prop",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
     },
     "D5/S1/Digit/Raw.rawValue": {
       "module": "D5/S1/Digit/Raw",
@@ -227,7 +268,12 @@
       "kind": "def",
       "statement_id": "sha256:172f8295b6d310914a75859a5c1ad916b52d55303490aa33c7a7aca9f3f45855",
       "line": 23,
-      "signature": "def rawValue (r : RawDigits) : ℕ"
+      "signature": "def rawValue (r : RawDigits) : ℕ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
     },
     "D5/S1/Recurrence/FibVajda.fib_vajda": {
       "module": "D5/S1/Recurrence/FibVajda",
@@ -242,8 +288,12 @@
       "name": "D5.S1.Recurrence.FibonacciPowerSumMod16Obstruction.fib_mod_sixteen_period",
       "kind": "theorem",
       "statement_id": "sha256:635aed974873dcc71f332bc4f7f3591095d30a64b0e01db2b10d5986c0390ed6",
-      "line": 47,
-      "signature": "theorem fib_mod_sixteen_period : (∀ n : ℕ, Nat.fib (n + 24) % 16 = Nat.fib n % 16) ∧ (∀ n : ℕ, Nat.fib n % 16 = Nat.fib (n % 24) % 16)"
+      "line": 51,
+      "signature": "theorem fib_mod_sixteen_period : (∀ n : ℕ, Nat.fib (n + 24) % 16 = Nat.fib n % 16) ∧ (∀ n : ℕ, Nat.fib n % 16 = Nat.fib (n % 24) % 16)",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ]
     },
     "D5/S1/Recurrence/GoldenFibDivisibility.fib_dvd_iff": {
       "module": "D5/S1/Recurrence/GoldenFibDivisibility",
@@ -291,7 +341,10 @@
       "kind": "def",
       "statement_id": "sha256:b5423e35beed41e6b14f88050429fd9678f562cbc414e16bf8d14c321b042785",
       "line": 15,
-      "signature": "def goldenLucas (n : ℕ) : ℤ"
+      "signature": "def goldenLucas (n : ℕ) : ℤ",
+      "axioms": [
+        "propext"
+      ]
     },
     "D5/S1/Scale/Lucas.golden_lucas_discriminant": {
       "module": "D5/S1/Scale/Lucas",
@@ -299,7 +352,11 @@
       "kind": "theorem",
       "statement_id": "sha256:b5423e35beed41e6b14f88050429fd9678f562cbc414e16bf8d14c321b042785",
       "line": 45,
-      "signature": "theorem golden_lucas_discriminant (n : ℕ) : goldenLucas n ^ 2 - 5 * (Nat.fib n : ℤ) ^ 2 = 4 * (-1 : ℤ) ^ n"
+      "signature": "theorem golden_lucas_discriminant (n : ℕ) : goldenLucas n ^ 2 - 5 * (Nat.fib n : ℤ) ^ 2 = 4 * (-1 : ℤ) ^ n",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ]
     },
     "D5/S1/Scale/Lucas.golden_lucas_succ_eq_fib_add_fib": {
       "module": "D5/S1/Scale/Lucas",
@@ -307,7 +364,11 @@
       "kind": "theorem",
       "statement_id": "sha256:b5423e35beed41e6b14f88050429fd9678f562cbc414e16bf8d14c321b042785",
       "line": 30,
-      "signature": "theorem golden_lucas_succ_eq_fib_add_fib (n : ℕ) : goldenLucas (n + 1) = (Nat.fib n : ℤ) + (Nat.fib (n + 2) : ℤ)"
+      "signature": "theorem golden_lucas_succ_eq_fib_add_fib (n : ℕ) : goldenLucas (n + 1) = (Nat.fib n : ℤ) + (Nat.fib (n + 2) : ℤ)",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ]
     },
     "D5/S1/Words/Complexity/MorseHedlund.eventuallyPeriodic_of_factor_complexity_le": {
       "module": "D5/S1/Words/Complexity/MorseHedlund",
@@ -321,8 +382,8 @@
       "module": "D5/S1/Words/Expansions/BasePhiNegativeBridge",
       "name": "D5.S1.Words.Expansions.BasePhiNegativeBridge.betaContraction_mem_window",
       "kind": "theorem",
-      "statement_id": "sha256:e02daa6ab8bef11153d22f23833d6ddf2a5db2b16c4ed13736193a74d0ab9c0a",
-      "line": 242,
+      "statement_id": "sha256:36ad1bb56c1550eebffa5a489008640585508dc0a0bd9775fa1a24949ab56aab",
+      "line": 21,
       "signature": "theorem betaContraction_mem_window (v : ℕ) : -(goldenConj ^ 2) ≤ betaContraction v ∧ betaContraction v ≤ -goldenConj"
     },
     "D5/S1/Words/GoldenFactorComplexity.golden_factor_complexity": {
