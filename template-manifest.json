@@ -1,7 +1,7 @@
 {
   "schema": "trureturing-books.template-manifest.v1",
   "template": "trureturing-books-template",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "files": {
     ".chrono-harness/.gitignore": {
       "sha256": "dd4c1cc5a0ee9c56d696e84976634b38a9a50383af3dfad575d544bc5071ff24",
@@ -36,11 +36,11 @@
       "mode": "100644"
     },
     ".chrono-harness/config-linux-x86_64.json": {
-      "sha256": "0624ef75ba63cf307cfbc34b8e312c4683b9ec5092732a5987757341d43e8153",
+      "sha256": "91fcac7345a2f27a66b4699211420e770f88e1fe01196d1d3a3480f9c7b40fde",
       "mode": "100644"
     },
     ".chrono-harness/config-macos-aarch64.json": {
-      "sha256": "1962a8d4e176a31428be13a008d36a6cb890641307f09c23208484f62a1d9efc",
+      "sha256": "a15120d8d966568491ff418e4c255d5e97f69f3a201a69a7888da6bc6665ab7f",
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
@@ -52,11 +52,11 @@
       "mode": "100644"
     },
     ".chrono-harness/judges-linux-x86_64.json": {
-      "sha256": "29ddcd32c37528503037e0e386bf2c6b6760569a5aff3164b4a33ce81ef2ade6",
+      "sha256": "5d7ed79cd0ac72f5fc1c087044adc9c1c0dcfcf75e089ece1ec87d663d435044",
       "mode": "100644"
     },
     ".chrono-harness/judges-macos-aarch64.json": {
-      "sha256": "205942fab909d5b643ff6b5dc172c72bad4937e39cb2d107de995511d748a466",
+      "sha256": "cb33917159f1355f3fc70631a03fd6c01fc41302df8a375cc32a2eec633df766",
       "mode": "100644"
     },
     ".chrono-harness/pr-policy.json": {
@@ -140,7 +140,7 @@
       "mode": "100644"
     },
     ".config/mise/conf.d/chrono-harness.toml": {
-      "sha256": "cbb871691426b905c43ffdc4bacda69d1430bceeaaeeb347431e19da5b433e9f",
+      "sha256": "fd46db5932316e9e583c88b1e641af639994551f13cfd27b30fb7a7caf434e41",
       "mode": "100644"
     },
     ".config/mise/conf.d/selected-chrono-harness.toml": {
@@ -296,7 +296,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "396a6a45992a1cd977d85adb76525f36590857e57a838f7e9bee68a889b8aa00",
+      "sha256": "fa0ae734e2aa8ea6a4c128e18fe8c2c51be4532ae71184444c5fa4b673da06c5",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
