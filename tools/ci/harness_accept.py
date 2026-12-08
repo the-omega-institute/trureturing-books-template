@@ -40,8 +40,13 @@ def push_run(repo, branch, sha, workflow):
     return runs[0]
 
 
-def verify_run(repo, branch, sha, workflow, job, step):
-    run = push_run(repo, branch, sha, workflow)
+def verify_run(repo, branch, sha, workflow, job, step, *, run_id=None):
+    if run_id is None:
+        run = push_run(repo, branch, sha, workflow)
+    else:
+        run = gh_json(f"repos/{repo}/actions/runs/{run_id}")
+        if run["id"] != run_id:
+            raise ValueError(f"{repo}: GitHub returned a different run for {run_id}")
     judge("template-run-v1", dict(repository=repo, branch=branch, sha=sha, workflow=workflow, run=run))
     url = f"repos/{repo}/actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs"
     pages = json.loads(subprocess.check_output(["gh", "api", "--paginate", "--slurp", url + "?per_page=100"]))
@@ -200,12 +205,15 @@ def main():
     group.add_argument("--landed", help="verify the landed file checks on a tagged commit before release")
     parser.add_argument("--release", help="also verify the release installed at the merged PR")
     parser.add_argument("--pages-sha", help="a deployed mainline descendant covering a queued Pages run")
+    parser.add_argument("--pages-run", type=int, help="the GitHub Actions run that deployed the Pages commit")
     args = parser.parse_args()
+    if args.pages_run is not None and args.pages_run <= 0:
+        parser.error("--pages-run requires a positive GitHub Actions run ID")
     host = json.loads(Path(".chrono-harness/pr.json").read_text())
     repo, branch = host["repository"], host["base"]
     if args.landed:
-        if args.release or args.pages_sha:
-            parser.error("--release and --pages-sha require --pr")
+        if args.release or args.pages_sha or args.pages_run is not None:
+            parser.error("--release, --pages-sha, and --pages-run require --pr")
         print(verify_run(repo, branch, args.landed, "file-checks.yml", "check", "Require native result and assigned shard jobs"))
         return
     pr = gh_json(f"repos/{repo}/pulls/{args.pr}")
@@ -223,7 +231,9 @@ def main():
         verify_covering_tree(sha, deployed, release=bool(args.release))
         result["original_pages"] = {"url": original["html_url"], "conclusion": original["conclusion"]}
     result["pages_sha"] = deployed
-    result["pages"] = verify_run(repo, branch, deployed, "pages.yml", "Deploy", "Deploy to GitHub Pages")
+    result["pages"] = verify_run(
+        repo, branch, deployed, "pages.yml", "Deploy", "Deploy to GitHub Pages", run_id=args.pages_run
+    )
     if args.release:
         result["release"] = verify_release(repo, sha, args.release)
     print(json.dumps(result, ensure_ascii=False, indent=2))
