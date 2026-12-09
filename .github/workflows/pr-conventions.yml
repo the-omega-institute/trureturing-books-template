@@ -8,12 +8,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: pr-conventions-${{ github.event.pull_request.number }}
+  group: pr-conventions-${{ github.event.pull_request.draft && format('draft-{0}-', github.run_id) || '' }}${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
   conventions:
-    name: PR conventions
+    name: ${{ github.event.pull_request.draft && 'Draft PR conventions' || 'PR conventions' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
