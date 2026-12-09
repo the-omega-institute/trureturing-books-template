@@ -599,17 +599,18 @@ class AcceptanceTests(unittest.TestCase):
 
     def test_covering_pages_keeps_the_landed_lock_declaration_changes(self):
         landed, deployed = "a" * 40, "b" * 40
-        old_pin, new_pin = "c" * 40, "d" * 40
+        old_pin, landed_pin, new_pin = "c" * 40, "d" * 40, "e" * 40
         lock = b"trureturing.lock.json\0"
         identity = dict(schema="trureturing-books.lock.v1", repo="test/math", branch="dev")
         prior = dict(identity, commit=old_pin, declarations={"removed": {}, "revised": {"line": 1}})
         merged = dict(identity, commit=old_pin, declarations={"added": {}, "revised": {"line": 2}})
         live = dict(identity, commit=new_pin, declarations={**merged["declarations"], "later": {}})
 
-        def verify(before, result, deployed_lock, status, *, release=False):
+        def verify(before, result, deployed_lock, *statuses, release=False):
             with patch.object(accept.subprocess, "run") as run, \
                  patch.object(accept.subprocess, "check_output") as output, \
-                 patch.object(accept, "gh_json", return_value={"status": status}) as compare:
+                 patch.object(accept, "gh_json",
+                              side_effect=[{"status": status} for status in statuses]) as compare:
                 run.return_value.returncode = 0
                 output.side_effect = [lock, lock, *(json.dumps(r).encode() for r in
                                                     (before, result, deployed_lock))]
@@ -624,10 +625,21 @@ class AcceptanceTests(unittest.TestCase):
                 verify(prior, merged, dict(live, declarations=changed), "ahead")
         with self.assertRaisesRegex(ValueError, "trureturing.lock.json"):
             verify(prior, merged, live, "diverged")
+        advanced = dict(merged, commit=landed_pin)
+        self.assertEqual(verify(prior, advanced, live, "ahead", "ahead").call_args_list, [
+            call(f"repos/test/math/compare/{old_pin}...{landed_pin}?per_page=1"),
+            call(f"repos/test/math/compare/{landed_pin}...{new_pin}?per_page=1"),
+        ])
+        verify(prior, advanced, dict(live, commit=landed_pin), "ahead").assert_called_once_with(
+            f"repos/test/math/compare/{old_pin}...{landed_pin}?per_page=1")
         with self.assertRaisesRegex(ValueError, "trureturing.lock.json"):
-            verify(dict(prior, commit="1" * 40), merged, live, "ahead")
+            verify(prior, advanced, live, "diverged")
         with self.assertRaisesRegex(ValueError, "trureturing.lock.json"):
-            verify(prior, merged, live, "ahead", release=True)
+            verify(prior, advanced, dict(live, commit=old_pin), "ahead", "behind")
+        with self.assertRaisesRegex(ValueError, "trureturing.lock.json"):
+            verify(prior, advanced, dict(live, declarations={"revised": {"line": 2}}))
+        with self.assertRaisesRegex(ValueError, "trureturing.lock.json"):
+            verify(prior, advanced, live, release=True)
 
 
 def inventory_observations():
