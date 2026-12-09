@@ -76,9 +76,6 @@ def covers_frozen_declaration_changes(landed, deployed):
         return False
     if any(lock.get("repo") != repo or lock.get("branch") != branch for lock in (before, live)):
         return False
-    if before["commit"] != merged["commit"]:
-        return False
-
     previous, accepted, published = (lock["declarations"] for lock in (before, merged, live))
     absent = object()
     changed = {gid for gid in previous.keys() | accepted.keys()
@@ -87,10 +84,13 @@ def covers_frozen_declaration_changes(landed, deployed):
     if not _records_covered(len(changed), matching):
         return False
 
-    previous_pin, deployed_pin = merged["commit"], live["commit"]
-    return previous_pin == deployed_pin or gh_json(
-        f"repos/{repo}/compare/{previous_pin}...{deployed_pin}?per_page=1"
-    )["status"] == "ahead"
+    pins = (before["commit"], merged["commit"], live["commit"])
+    for earlier, later in zip(pins, pins[1:]):
+        if earlier != later and gh_json(
+            f"repos/{repo}/compare/{earlier}...{later}?per_page=1"
+        )["status"] != "ahead":
+            return False
+    return True
 
 
 def covers_lean_citations(before, landed, deployed):
