@@ -1,6 +1,7 @@
 """PR metadata checks cover forks, automation and adoption of existing PRs."""
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -12,6 +13,31 @@ from ci import pr_conventions as policy
 
 
 class PullRequestConventionsTests(unittest.TestCase):
+    def test_draft_runs_have_independent_groups_and_ready_check_names(self):
+        from test_verification import gha_value
+
+        workflow = (Path(__file__).resolve().parents[2] / ".github/workflows/pr-conventions.yml").read_text()
+        group = re.search(r"^  group: (.+)$", workflow, re.M)[1]
+        name = re.search(r"^    name: (.+)$", workflow, re.M)[1]
+
+        def labels(draft, run_id):
+            context = {"github.event.pull_request.draft": draft, "github.event.pull_request.number": 1,
+                       "github.run_id": run_id}
+
+            def evaluate(match):
+                return str(gha_value(match[1], event="pull_request", ref="refs/pull/1/merge", context=context))
+
+            return tuple(re.sub(r"\$\{\{(.*?)\}\}", evaluate, value) for value in (group, name))
+
+        first = labels(True, 48248803605)
+        second = labels(True, 48248820042)
+        ready = labels(False, 48249504997)
+        self.assertEqual(len({first[0], second[0], ready[0]}), 3)
+        self.assertEqual(first[1], second[1])
+        self.assertNotEqual(first[1], ready[1])
+        self.assertEqual(ready, ("pr-conventions-1", "PR conventions"))
+        self.assertEqual(labels(False, 48249504998), ready)
+
     def test_workflow_reads_current_target_even_when_the_pr_predates_adoption(self):
         path = Path(__file__).resolve().parents[2] / ".github/workflows/pr-conventions.yml"
         workflow = path.read_text()

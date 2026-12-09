@@ -1,7 +1,7 @@
 {
   "schema": "trureturing-books.template-manifest.v1",
   "template": "trureturing-books-template",
-  "version": "2.0.4",
+  "version": "2.0.5",
   "files": {
     ".chrono-harness/.gitignore": {
       "sha256": "dd4c1cc5a0ee9c56d696e84976634b38a9a50383af3dfad575d544bc5071ff24",
@@ -244,7 +244,7 @@
       "mode": "100644"
     },
     ".github/workflows/pr-conventions.yml": {
-      "sha256": "05832a5d40e31092df57269ea99541d49d3d584da8b2f8728b60ce24bb20c21d",
+      "sha256": "8958f67d01aca4b48f5b80be7d0a692b77705f50aa406066acc3c1f1e0b988b8",
       "mode": "100644"
     },
     ".github/workflows/release.yml": {
@@ -296,7 +296,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "fa0ae734e2aa8ea6a4c128e18fe8c2c51be4532ae71184444c5fa4b673da06c5",
+      "sha256": "805b0683146ea9d9547bfa8fa47d17ae85c0e2b22b45249bd63557875da4c743",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -1368,7 +1368,7 @@
       "mode": "100644"
     },
     "tools/tests/test_pr_conventions.py": {
-      "sha256": "51e72c410275770cf233f821efb05e7d8029b8893813287525cc71530da5f2e5",
+      "sha256": "ba4575b6c98813329da8d80e972b687468189051d27432b8f7e2aac62bccb0cb",
       "mode": "100644"
     },
     "tools/tests/test_releases.py": {
