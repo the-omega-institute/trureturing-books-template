@@ -15,7 +15,7 @@ from urllib.parse import quote, urlencode
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
 from tbook import pandoc
-from tbook.mdscan import Div, Text, parse_blocks
+from tbook.mdscan import Div, Text, parse_blocks, scan_blocks
 from tbook.model import FORMAL
 
 
@@ -154,46 +154,53 @@ def covers_prose_edits(before, landed, deployed):
         # Raw HTML blocks are outside the manuscript scanner's paragraph model.
         if any(re.match(r"^\s*<(?:/?[A-Za-z]|[!?])", line) for line in chapter):
             return {}
+        scan = scan_blocks(chapter)
         contexts = {}
         headings = {}
         occurrences = Counter()
 
-        def enter_heading(level, identity):
+        def enter_heading(level, title, source_lines):
             for key in tuple(headings):
                 if key >= level:
                     del headings[key]
-            headings[level] = identity
-            occurrences[tuple(headings.values())] += 1
+            # Count equivalent headings before comparing the exact Git lines.
+            slug = next(iter(pandoc.heading_slugs(title)), "")
+            headings[level] = (slug, source_lines if slug else None)
+            occurrences[tuple(key for key, _ in headings.values())] += 1
 
-        for node in parse_blocks(source):
+        for node in parse_blocks(scan):
             if not isinstance(node, Text):
                 continue
             for i, (line, carry, cont) in enumerate(zip(node.lines, node.carry, node.cont),
                                                     node.start - 1):
-                if carry != (False, False) or cont:
+                if carry != (False, False) or cont or scan.contained[i]:
                     continue
                 heading = pandoc.parse_heading(line)
                 if heading:
-                    enter_heading(heading[0], (lines[i],))
+                    enter_heading(heading[0], heading[1], (lines[i],))
                     continue
-                underline = pandoc.SETEXT_RE.match(line)
-                if (underline and i >= node.start and chapter[i - 1].strip()
-                        and not pandoc.parse_heading(chapter[i - 1])):
-                    level = 1 if underline["ch"][0] == "=" else 2
-                    # Only use the staging parser's unambiguous single-line form
-                    # as an identity. mdBook also accepts multiline titles.
-                    simple = ((i == 1 or not chapter[i - 2].strip())
-                              and not pandoc.NOT_PARAGRAPH_RE.match(chapter[i - 1])
-                              and node.carry[i - node.start] == (False, False)
-                              and not node.cont[i - node.start])
-                    enter_heading(level, tuple(lines[i - 1:i + 1]) if simple else None)
+                start = scan.setext.get(i)
+                if start is not None:
+                    level = 1 if line.lstrip().startswith("=") else 2
+                    title = " ".join(part.strip() for part in chapter[start:i])
+                    # Multiline titles can make a path ambiguous, but cannot prove coverage.
+                    simple = (start == i - 1 and start >= node.start - 1
+                              and not pandoc.NOT_PARAGRAPH_RE.match(chapter[start])
+                              and scan.carry[start] == (False, False))
+                    _, title, _ = pandoc.parse_heading("# " + title)
+                    enter_heading(level, title, tuple(lines[start:i + 1]) if simple else None)
                     continue
                 if (line and line[0].isalpha() and "<!--" not in line
                         and i > 0 and i + 1 < len(lines)
                         and not lines[i - 1].strip() and not lines[i + 1].strip()):
                     contexts[i] = tuple(headings.values())
-        return {i: context for i, context in contexts.items() if None not in context
-                and all(occurrences[context[:n]] == 1 for n in range(1, len(context) + 1))}
+        result = {}
+        for i, context in contexts.items():
+            slugs = tuple(slug for slug, _ in context)
+            identity = tuple(raw for _, raw in context)
+            if None not in identity and all(occurrences[slugs[:n]] == 1 for n in range(1, len(slugs) + 1)):
+                result[i] = identity
+        return result
 
     old, accepted, live = (text.split("\n") for text in (before, landed, deployed))
     old_context, accepted_context, live_context = (

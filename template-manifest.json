@@ -800,7 +800,7 @@
       "mode": "100644"
     },
     "tools/ci/harness_accept.py": {
-      "sha256": "b328b803125b9a7eb6dd462dacbefd9dc18db997dbc926a3f7c6db20cb22a848",
+      "sha256": "78ea20e9247c162c31439bc91e767244c9b15b262cfd3ad72303d93719e4e783",
       "mode": "100644"
     },
     "tools/ci/harness_check.py": {
@@ -1084,7 +1084,7 @@
       "mode": "100644"
     },
     "tools/tbook/mdscan.py": {
-      "sha256": "2ae94ba339dcdf1c1d495ea26b0f66eccc46e2e0fd0ea46626f26cf218a58324",
+      "sha256": "3b83c6af8c5da777990a7c078c9aacafad67ce2913c936be797e7735a6ce9377",
       "mode": "100644"
     },
     "tools/tbook/model.py": {
@@ -1304,7 +1304,7 @@
       "mode": "100644"
     },
     "tools/tests/test_harness.py": {
-      "sha256": "5aadeda551db3197361cf72fdab5949e34a1f9bbd964270a687295f841f51ecf",
+      "sha256": "884890c9afcac3e2decccc6dbee7df2a4f4f49c9724e6a10bae025dcdc190869",
       "mode": "100644"
     },
     "tools/tests/test_heading_checks.py": {

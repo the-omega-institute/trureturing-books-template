@@ -658,6 +658,60 @@ class AcceptanceTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, path):
                         verify(unrelated, release=True)
 
+    def test_covering_pages_respects_rendered_section_boundaries(self):
+        landed, deployed = "a" * 40, "b" * 40
+        path = "books/example/zh/chapter.md"
+        block = "Left anchor.\n\nNew claim.\n\nRight anchor.\n\n"
+        fixtures = [
+            ("list_top_level",
+             "# Positive\n\n- Note.\n\n  Shared label\n  ===\n\n{block}Other text.\n\n# Negative\n\nLater text.\n",
+             "# Positive\n\nOther text.\n\n# Negative\n\n- Note.\n\n  Shared label\n  ===\n\n{block}Later text.\n",
+             False),
+            ("repeated_sections",
+             "# Chapter\n\n Results\n---\n\n{block}First section text.\n\nResults\n---\n\nSecond section text.\n",
+             "# Chapter\n\nResults\n---\n\nFirst section text.\n\n Results\n---\n\n{block}Second section text.\n",
+             False),
+            ("thematic_break",
+             "# Chapter\n\n- Note.\n---\n\n{block}Other text.\n\n## Negative\n\nEarlier text.\n",
+             "# Chapter\n\n- Note.\n---\n\n{block}Other text.\n\n## Negative\n\nLater text.\n",
+             True),
+        ]
+        _, merged, live, covers = fixtures[1]
+        fixtures.append(("repeated_sections_mixed_atx_setext", merged.replace(" Results\n---", "## Results"),
+                         live.replace(" Results\n---", "## Results"), covers))
+        _, merged, _, _ = fixtures[0]
+        fixtures.append(("list_heading_retains_outer_section", merged,
+                         merged.replace("Later text.", "Unrelated change."), True))
+        for name, merged_template, live_template, covers in fixtures:
+            merged, live = (template.format(block=block) for template in (merged_template, live_template))
+            prior = merged.replace("New claim.", "Old claim.")
+
+            def verify(*, release=False):
+                reads = {
+                    ("git", "diff", "--no-renames", "--name-only", "-z", landed + "^1", landed, "--"): f"{path}\0",
+                    ("git", "diff", "--no-renames", "--name-only", "-z", landed, deployed, "--"): f"{path}\0",
+                    ("git", "show", f"{landed}^1:{path}"): prior,
+                    ("git", "show", f"{landed}:{path}"): merged,
+                    ("git", "show", f"{deployed}:{path}"): live,
+                }
+                with (patch.object(accept.subprocess, "run", return_value=SimpleNamespace(returncode=0)) as ancestry,
+                      patch.object(accept.subprocess, "check_output",
+                                   side_effect=lambda argv: reads[tuple(argv)].encode())):
+                    try:
+                        accept.verify_covering_tree(landed, deployed, release=release)
+                    finally:
+                        ancestry.assert_called_once_with(["git", "merge-base", "--is-ancestor", landed, deployed])
+
+            with self.subTest(fixture=name, release=False):
+                if covers:
+                    verify()
+                else:
+                    with self.assertRaisesRegex(ValueError, path):
+                        verify()
+            with self.subTest(fixture=name, release=True):
+                with self.assertRaisesRegex(ValueError, path):
+                    verify(release=True)
+
     def test_covering_chapter_retains_exact_proof_block_edits(self):
         before = ("# Chapter\n\n<a id=\"earlier-result\"></a>\n\n"
                   "::: {.proof}\nAn unlabelled proof.\n:::\n\n"
