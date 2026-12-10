@@ -296,6 +296,8 @@ class BlockScan:
     # formula; not a table row, nor a line of an HTML block in which Pandoc reads Markdown, as in a
     # <div>). A link reference definition cannot begin there (:func:`definition_roles`).
     cont: list[bool] = field(default_factory=list)
+    contained: list[bool] = field(default_factory=list)  # per text line: in a list, quote or definition
+    setext: dict[int, int] = field(default_factory=dict)  # top-level underline → first line of its title
 
     @property
     def hidden(self) -> list[bool]:
@@ -350,6 +352,8 @@ def scan_blocks(lines: list[str]) -> BlockScan:
     kinds = [TEXT] * n
     blocks: dict[int, int] = {}
     cont = [False] * n  # a text line going on with the paragraph of the line before it
+    contained = [False] * n
+    setext: dict[int, int] = {}
     html = [False] * n  # a line going on with an HTML block in which Pandoc reads Markdown (and definitions)
     verbatim = False  # the open HTML block keeps its text as it is (<pre>, <script>, <style>, <textarea>, <?, <!)
     notes: list[tuple[int, str]] = []
@@ -460,7 +464,10 @@ def scan_blocks(lines: list[str]) -> BlockScan:
                     cont[i - 1] = False
                     texts[i] = rest
                     break
-            if (leaf == "p" and inner and not table and _SETEXT_RE.match(body)) or _HR_RE.match(body):
+            underline = leaf == "p" and inner and not table and _SETEXT_RE.match(body)
+            if underline or _HR_RE.match(body):
+                if underline and not stack and para >= 0:
+                    setext[i] = para
                 del stack[keep:]
                 leaf = None
                 break
@@ -529,6 +536,7 @@ def scan_blocks(lines: list[str]) -> BlockScan:
                 leaf, para, depth, table = "p", i, len(stack), False
             texts[i] = rest
             break
+        contained[i] = bool(stack)
         if leaf != "p":
             table = False
         elif kinds[i] == TEXT and i >= formula[0]:  # inline comments, and formulas that go on over lines
@@ -558,7 +566,8 @@ def scan_blocks(lines: list[str]) -> BlockScan:
             unclosed.append((i + opened[0], opened[1]))
         i = j
     cont = [c and k == TEXT and not h for c, k, h in zip(cont, kinds, html)]
-    return BlockScan(list(lines), kinds, blocks, carry, unclosed, notes, cont)
+    return BlockScan(list(lines), kinds, blocks, carry, unclosed, notes, cont,
+                     contained=contained, setext=setext)
 
 
 def _escaped(line: str, k: int) -> bool:
@@ -892,13 +901,13 @@ def indented_code_lines(lines: list[str]) -> list[bool]:
     return [k == CODE for k in scan_blocks(lines).kinds]
 
 
-def parse_blocks(text: str, issues: list[ScanIssue] | None = None) -> list[Node]:
-    """Split Markdown into Text / Code / Comment / Div nodes (divs nested), by :func:`scan_blocks`."""
+def parse_blocks(text: str | BlockScan, issues: list[ScanIssue] | None = None) -> list[Node]:
+    """Split Markdown into Text / Code / Comment / Div nodes, reusing a block scan if given."""
     issues = issues if issues is not None else []
     root: list[Node] = []
     stack: list[Div] = []
-    lines = text.split("\n")
-    scan = scan_blocks(lines)
+    scan = scan_blocks(text.split("\n")) if isinstance(text, str) else text
+    lines = scan.lines
     i = 0
 
     def container() -> list[Node]:
