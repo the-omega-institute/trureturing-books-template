@@ -4,6 +4,7 @@ import base64
 from collections import Counter
 from difflib import SequenceMatcher
 import hashlib
+from html.entities import html5
 import json
 from pathlib import Path
 import re
@@ -15,11 +16,13 @@ from urllib.parse import quote, urlencode
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
 from tbook import pandoc
-from tbook.mdscan import Div, Text, parse_blocks, scan_blocks
+from tbook.mdscan import Div, Text, parse_blocks, refdef, scan_blocks
 from tbook.model import FORMAL
 
 
 FROZEN_LOCK = "trureturing.lock.json"
+NAMED_ENTITY = re.compile(r"&([A-Za-z][A-Za-z0-9]*;)")
+INLINE_HEADING_SYNTAX = re.compile(r"[\\`*_~\[\]<>^{}$]|&#")
 
 
 def gh_json(endpoint):
@@ -137,6 +140,16 @@ def covers_lean_citations(before, landed, deployed):
     return True
 
 
+def _simple_reference_definition(line):
+    """Recognize a complete, title-free CommonMark definition using the manuscript scanner."""
+    definition = refdef(line)
+    if definition is None or definition["rest"].strip():
+        return False
+    # The manuscript matcher also permits unfinished titles and approximate destinations.
+    return (re.fullmatch(r" {0,3}\[[A-Za-z0-9_-]{1,999}\]:[ \t]*", definition["lead"]) is not None
+            and re.fullmatch(r"[^<>()\\\s\x00-\x1f\x7f]+", definition["url"]) is not None)
+
+
 def covers_prose_edits(before, landed, deployed):
     """Check exact one-line prose paragraphs between unchanged, unique context paragraphs.
 
@@ -159,14 +172,23 @@ def covers_prose_edits(before, landed, deployed):
         headings = {}
         occurrences = Counter()
 
-        def enter_heading(level, title, source_lines):
+        def enter_heading(level, title, attrs, source_lines):
+            # Pages uses mdBook 0.5.4 (pulldown-cmark 0.13.4), which decodes semicolon-terminated
+            # named entities in heading text. Unmodelled inline syntax or attributes
+            # could alias another heading, so leave those files to the exact check.
+            if attrs is not None or INLINE_HEADING_SYNTAX.search(title):
+                return False
+            shown = NAMED_ENTITY.sub(lambda m: html5.get(m[1], m[0]), title)
+            if INLINE_HEADING_SYNTAX.search(shown):
+                return False
             for key in tuple(headings):
                 if key >= level:
                     del headings[key]
             # Count equivalent headings before comparing the exact Git lines.
-            slug = next(iter(pandoc.heading_slugs(title)), "")
+            slug = next(iter(pandoc.heading_slugs(shown)), "")
             headings[level] = (slug, source_lines if slug else None)
             occurrences[tuple(key for key, _ in headings.values())] += 1
+            return True
 
         for node in parse_blocks(scan):
             if not isinstance(node, Text):
@@ -177,18 +199,29 @@ def covers_prose_edits(before, landed, deployed):
                     continue
                 heading = pandoc.parse_heading(line)
                 if heading:
-                    enter_heading(heading[0], heading[1], (lines[i],))
+                    if not enter_heading(*heading, (lines[i],)):
+                        return {}
                     continue
                 start = scan.setext.get(i)
                 if start is not None:
+                    if chapter[start].lstrip().startswith("["):
+                        # pulldown-cmark consumes leading link definitions before
+                        # looking for a Setext paragraph. With only definitions
+                        # before three or more hyphens, it emits a thematic break.
+                        if line.lstrip().startswith("---") and all(
+                            _simple_reference_definition(part) for part in chapter[start:i]
+                        ):
+                            continue
+                        # Keep the exact file requirement for unresolved definition syntax.
+                        return {}
                     level = 1 if line.lstrip().startswith("=") else 2
                     title = " ".join(part.strip() for part in chapter[start:i])
                     # Multiline titles can make a path ambiguous, but cannot prove coverage.
                     simple = (start == i - 1 and start >= node.start - 1
                               and not pandoc.NOT_PARAGRAPH_RE.match(chapter[start])
                               and scan.carry[start] == (False, False))
-                    _, title, _ = pandoc.parse_heading("# " + title)
-                    enter_heading(level, title, tuple(lines[start:i + 1]) if simple else None)
+                    if not enter_heading(level, title, None, tuple(lines[start:i + 1]) if simple else None):
+                        return {}
                     continue
                 if (line and line[0].isalpha() and "<!--" not in line
                         and i > 0 and i + 1 < len(lines)

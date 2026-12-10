@@ -682,17 +682,38 @@ class AcceptanceTests(unittest.TestCase):
         _, merged, _, _ = fixtures[0]
         fixtures.append(("list_heading_retains_outer_section", merged,
                          merged.replace("Later text.", "Unrelated change."), True))
+        fixtures.extend([
+            ("same_rendered_title_with_entity",
+             "# Chapter\n\n## Résultats\n\n{block}First section text.\n\n## R&eacute;sultats\n\nSecond section text.\n",
+             "# Chapter\n\n## R&eacute;sultats\n\nFirst section text.\n\n## Résultats\n\n{block}Second section text.\n",
+             False),
+            ("thematic_break_after_link_definition",
+             "# Chapter\n\n## Positive\n\n[note]: https://example.org\n---\n\n{block}Other text.\n\n## Negative\n\nLater text.\n",
+             "# Chapter\n\n## Positive\n\nOther text.\n\n## Negative\n\n[note]: https://example.org\n---\n\n{block}Later text.\n",
+             False),
+        ])
+        _, merged, _, _ = fixtures[-1]
+        unrelated = merged.replace("Later text.", "Unrelated change.")
+        fixtures.append(("link_definition_break_retains_section", merged, unrelated, True))
+        fixtures.append(("unique_rendered_entity_title", merged.replace("Positive", "R&eacute;sultats"),
+                         unrelated.replace("Positive", "R&eacute;sultats"), True))
+        fixtures.append(("unmodelled_inline_heading", merged.replace("Positive", "Positive *results*"),
+                         unrelated.replace("Positive", "Positive *results*"), False))
+        definition = '[note]: https://example.org "Multi\nline title"'
+        fixtures.append(("unmodelled_link_definition", merged.replace("[note]: https://example.org", definition),
+                         unrelated.replace("[note]: https://example.org", definition), False))
         for name, merged_template, live_template, covers in fixtures:
             merged, live = (template.format(block=block) for template in (merged_template, live_template))
             prior = merged.replace("New claim.", "Old claim.")
 
-            def verify(*, release=False):
+            def verify(*, release=False, exact=False):
                 reads = {
                     ("git", "diff", "--no-renames", "--name-only", "-z", landed + "^1", landed, "--"): f"{path}\0",
-                    ("git", "diff", "--no-renames", "--name-only", "-z", landed, deployed, "--"): f"{path}\0",
+                    ("git", "diff", "--no-renames", "--name-only", "-z", landed, deployed, "--"):
+                        "" if exact else f"{path}\0",
                     ("git", "show", f"{landed}^1:{path}"): prior,
                     ("git", "show", f"{landed}:{path}"): merged,
-                    ("git", "show", f"{deployed}:{path}"): live,
+                    ("git", "show", f"{deployed}:{path}"): merged if exact else live,
                 }
                 with (patch.object(accept.subprocess, "run", return_value=SimpleNamespace(returncode=0)) as ancestry,
                       patch.object(accept.subprocess, "check_output",
@@ -711,6 +732,8 @@ class AcceptanceTests(unittest.TestCase):
             with self.subTest(fixture=name, release=True):
                 with self.assertRaisesRegex(ValueError, path):
                     verify(release=True)
+            with self.subTest(fixture=name, exact=True):
+                verify(exact=True)
 
     def test_covering_chapter_retains_exact_proof_block_edits(self):
         before = ("# Chapter\n\n<a id=\"earlier-result\"></a>\n\n"
