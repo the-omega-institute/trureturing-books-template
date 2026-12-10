@@ -141,8 +141,31 @@ class TestWorkflowSelection(unittest.TestCase):
         from test_verification import gha_if
 
         def job_if(text, job):
-            section = text.split(f"  {job}:\n", 1)[1].split("    runs-on:", 1)[0]
-            return " ".join(section.split("    if: ", 1)[1].split("\n    name:", 1)[0].strip().removeprefix(">-").split())
+            section = re.search(rf"^  {re.escape(job)}:\n((?:    [^\n]*\n)*)", text, re.M)
+            self.assertIsNotNone(section, f"missing workflow job {job}")
+            condition = re.search(r"^    if: (.*(?:\n      [^\n]*)*)", section[1], re.M)
+            if condition is None:
+                return None
+            return " ".join(condition[1].strip().removeprefix(">-").split())
+
+        def selection_condition(text, key, job):
+            condition = job_if(text, job)
+            if condition is None:
+                event_block = re.search(r"^on:\n((?:  [^\n]*\n)*)", text, re.M)
+                events = set(re.findall(r"^  ([a-z_]+):", event_block[1], re.M)) if event_block else set()
+                self.assertEqual(key, "lean_verify", f"{key}/{job} has no selection gate")
+                self.assertEqual(events, {"workflow_dispatch", "workflow_call"},
+                                 f"{key}/{job} has no selection gate for {sorted(events)}")
+            return condition
+
+        manual_verification = (
+            "on:\n  workflow_dispatch:\n  workflow_call:\n"
+            "jobs:\n  verify:\n    runs-on: ubuntu-24.04\n"
+        )
+        self.assertIsNone(selection_condition(manual_verification, "lean_verify", "verify"))
+        scheduled_verification = manual_verification.replace("  workflow_call:\n", "  workflow_call:\n  schedule:\n")
+        with self.assertRaisesRegex(AssertionError, "has no selection gate"):
+            selection_condition(scheduled_verification, "lean_verify", "verify")
 
         gates = {
             "ci_schedule": "plan", "lean_verify": "verify", "trureturing_bump": "bump",
@@ -150,7 +173,9 @@ class TestWorkflowSelection(unittest.TestCase):
         }
         for key, job in gates.items():
             text = unscoped_workflow((REAL_ROOT / template.WORKFLOW_OPTIONS[key]).read_bytes()).decode()
-            expression = job_if(text, job)
+            expression = selection_condition(text, key, job)
+            if expression is None:
+                continue
             for repo, event, expected in (
                 ("org/books", "schedule", True), ("other/topic", "schedule", False),
                 ("someone/fork", "schedule", False), ("other/topic", "workflow_dispatch", True),
