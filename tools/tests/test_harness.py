@@ -623,6 +623,37 @@ class AcceptanceTests(unittest.TestCase):
                 self.assertFalse(accept.covers_prose_edits(prior, merged, bad))
         self.assertFalse(accept.covers_prose_edits(prior, prior, live))
 
+    def test_covering_chapter_retains_exact_proof_block_edits(self):
+        before = ("# Chapter\n\n<a id=\"earlier-result\"></a>\n\n"
+                  "::: {.proof}\nAn unlabelled proof.\n:::\n\n"
+                  "::: {.proof #pf-one}\nThe two cases exhaust the choices.\n:::\n\n"
+                  "## Another section\n\nAn earlier paragraph.\n")
+        landed = before.replace("exhaust the choices.",
+                                "exhaust the choices. [Cases](lean:D5/Example.cases)")
+        deployed = landed.replace("An earlier paragraph.", "A revised paragraph.")
+        path = "books/example/en/chapter.md"
+
+        def covered(original, accepted, live):
+            reads = {f"landed^1:{path}": original, f"landed:{path}": accepted,
+                     f"deployed:{path}": live}
+            with patch.object(accept.subprocess, "check_output",
+                              side_effect=lambda argv: reads[argv[2]].encode()):
+                return accept.covers_chapter_changes("landed", "deployed", path)
+
+        self.assertTrue(covered(before, landed, deployed))
+        for invalid in (
+            deployed.replace("D5/Example.cases", "D5/Example.other"),
+            deployed.replace("The two", "The three"),
+            deployed + "\n::: {.proof #pf-one}\nDuplicate.\n:::\n",
+            "~~~markdown\n" + deployed + "~~~\n",
+            "<!--\n" + deployed + "-->\n",
+            "<div hidden>\n\n" + deployed + "\n</div>\n",
+        ):
+            with self.subTest(deployed=invalid):
+                self.assertFalse(covered(before, landed, invalid))
+        self.assertFalse(covered(before, landed.replace("# Chapter", "# Edited"), deployed))
+        self.assertFalse(covered(before, landed.replace("An unlabelled proof.", "Changed."), deployed))
+
     def test_covering_pages_checks_prose_before_the_preserved_lock(self):
         landed, deployed = "a" * 40, "b" * 40
         path = "books/example/zh/chapter.md"
