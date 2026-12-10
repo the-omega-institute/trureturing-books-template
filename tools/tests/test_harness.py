@@ -597,6 +597,72 @@ class AcceptanceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, path):
             verify(merged, live, release=True)
 
+    def test_covering_pages_preserves_exact_chapter_paragraph_edits(self):
+        prior = ("# Chapter\n\nOpening context.\n\nFollowing context.\n\n"
+                 "Older conclusion.\n\nClosing context.\n\n## Other section\n\nEarlier text.\n")
+        merged = prior.replace(
+            "Opening context.\n\n",
+            "Opening context.\n\nFirst finding.\n\n第二项结果。\n\nThird finding.\n\n"
+        ).replace("Older conclusion.", "Revised conclusion.")
+        live = merged.replace("Earlier text.", "Later text.").replace(
+            "# Chapter\n\n", "# Chapter\n\nNew introduction.\n\n")
+        self.assertTrue(accept.covers_prose_edits(prior, merged, live))
+        for bad in (
+            live.replace("第二项结果。\n\n", ""),
+            live.replace("Revised conclusion.", "Older conclusion."),
+            live.replace("First finding.", "Changed finding."),
+            live + "\nFirst finding.\n",
+            live.replace("Opening context.", "Changed context."),
+            live.replace("First finding.\n\n第二项结果。", "第二项结果。\n\nFirst finding."),
+            live.replace("# Chapter", "# Different chapter"),
+            "~~~markdown\n" + live + "~~~\n",
+            "<!--\n" + live + "-->\n",
+            "<div hidden>\n\n" + live + "\n</div>\n",
+        ):
+            with self.subTest(deployed=bad):
+                self.assertFalse(accept.covers_prose_edits(prior, merged, bad))
+        self.assertFalse(accept.covers_prose_edits(prior, prior, live))
+
+    def test_covering_pages_checks_prose_before_the_preserved_lock(self):
+        landed, deployed = "a" * 40, "b" * 40
+        path = "books/example/zh/chapter.md"
+        prior = "# Chapter\n\nBefore.\n\nAfter.\n\n## Other\n\nLater.\n"
+        merged = prior.replace("Before.\n\n", "Before.\n\nNew finding.\n\n")
+        live = merged.replace("Later.", "Elsewhere.")
+        identity = dict(schema="trureturing-books.lock.v1", repo="test/math", branch="dev",
+                        commit="c" * 40, declarations={})
+        accepted_lock = dict(identity, declarations={"added": {"kind": "theorem"}})
+        live_lock = dict(identity, declarations={**accepted_lock["declarations"], "later": {}})
+        paths = (path + "\0trureturing.lock.json\0").encode()
+
+        def verify(chapter, lock, *, release=False):
+            def git(args):
+                if args[1] == "diff":
+                    return paths
+                self.assertEqual(args[1], "show")
+                documents = {
+                    f"{landed}^1:{path}": prior,
+                    f"{landed}:{path}": merged,
+                    f"{deployed}:{path}": chapter,
+                    f"{landed}^1:trureturing.lock.json": json.dumps(identity),
+                    f"{landed}:trureturing.lock.json": json.dumps(accepted_lock),
+                    f"{deployed}:trureturing.lock.json": json.dumps(lock),
+                }
+                return documents[args[2]].encode()
+
+            with patch.object(accept.subprocess, "run") as ancestor, \
+                 patch.object(accept.subprocess, "check_output", side_effect=git):
+                ancestor.return_value.returncode = 0
+                accept.verify_covering_tree(landed, deployed, release=release)
+
+        verify(live, live_lock)
+        with self.assertRaisesRegex(ValueError, path):
+            verify(live.replace("New finding.", "Different finding."), live_lock)
+        with self.assertRaisesRegex(ValueError, "trureturing.lock.json"):
+            verify(live, identity)
+        with self.assertRaisesRegex(ValueError, path):
+            verify(live, live_lock, release=True)
+
     def test_covering_pages_keeps_the_landed_lock_declaration_changes(self):
         landed, deployed = "a" * 40, "b" * 40
         old_pin, landed_pin, new_pin = "c" * 40, "d" * 40, "e" * 40
