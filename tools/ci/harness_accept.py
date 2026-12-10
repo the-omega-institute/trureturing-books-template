@@ -222,6 +222,43 @@ def covers_prose_edits(before, landed, deployed):
     return changed
 
 
+def covers_proof_block_edits(before, landed, deployed):
+    """Require every edited proof to appear verbatim in the deployed chapter."""
+    def proofs_and_surroundings(text):
+        lines = text.splitlines(keepends=True)
+        # The manuscript scanner cannot determine the scope of raw HTML wrappers.
+        standalone_anchor = r'\s*<a id="[A-Za-z0-9_.:-]+"></a>\s*'
+        if any(re.match(r"^\s*<(?:/?[A-Za-z]|[!?])", line)
+               and not re.fullmatch(standalone_anchor, line) for line in lines):
+            return None
+        proofs = {}
+        surroundings = []
+        cursor = 0
+        for block in parse_blocks(text):
+            if not isinstance(block, Div) or "proof" not in block.classes:
+                continue
+            proof_id = block.attrs.id
+            if not proof_id:
+                continue
+            if not block.end or proof_id in proofs:
+                return None
+            opening = block.start - 1
+            surroundings.append(lines[cursor:opening])
+            proofs[proof_id] = lines[opening:block.end]
+            cursor = block.end
+        surroundings.append(lines[cursor:])
+        return proofs, surroundings
+
+    revisions = [proofs_and_surroundings(text) for text in (before, landed, deployed)]
+    if any(revision is None for revision in revisions):
+        return False
+    (old, old_surroundings), (accepted, accepted_surroundings), (live, _) = revisions
+    if tuple(old) != tuple(accepted) or old_surroundings != accepted_surroundings:
+        return False
+    edited = [proof_id for proof_id in accepted if accepted[proof_id] != old[proof_id]]
+    return bool(edited) and all(live.get(proof_id) == accepted[proof_id] for proof_id in edited)
+
+
 def covers_chapter_changes(landed, deployed, path):
     revisions = (landed + "^1", landed, deployed)
     try:
@@ -229,7 +266,11 @@ def covers_chapter_changes(landed, deployed, path):
                  for rev in revisions]
     except (UnicodeDecodeError, subprocess.CalledProcessError):
         return False
-    return covers_lean_citations(*texts) or covers_prose_edits(*texts)
+    return (
+        covers_lean_citations(*texts)
+        or covers_prose_edits(*texts)
+        or covers_proof_block_edits(*texts)
+    )
 
 
 def verify_covering_tree(landed, deployed, *, release=False):
