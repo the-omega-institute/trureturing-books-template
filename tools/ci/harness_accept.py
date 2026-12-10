@@ -1,6 +1,7 @@
 """Verify a merged books PR, its deployment and optional installed template release."""
 import argparse
 import base64
+from difflib import SequenceMatcher
 import hashlib
 import json
 from pathlib import Path
@@ -12,7 +13,7 @@ from urllib.parse import quote, urlencode
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
-from tbook.mdscan import Div, parse_blocks
+from tbook.mdscan import Div, Text, parse_blocks
 from tbook.model import FORMAL
 
 
@@ -134,14 +135,101 @@ def covers_lean_citations(before, landed, deployed):
     return True
 
 
-def covers_chapter_citations(landed, deployed, path):
+def covers_prose_edits(before, landed, deployed):
+    """Check exact one-line prose paragraphs between unchanged, unique context paragraphs.
+
+    The chapter scanner excludes fenced code, comments and fenced div contents. Each
+    affected paragraph must have a blank line on both sides, and remain under the
+    same heading. Other edit shapes still require exact files or citation coverage.
+    """
+    def prose_context(text, lines):
+        # Raw HTML blocks are outside the manuscript scanner's paragraph model.
+        if any(re.match(r"^\s*<(?:/?[A-Za-z]|[!?])", line) for line in lines):
+            return {}
+        contexts = {}
+        headings = {}
+        for node in parse_blocks(text):
+            if not isinstance(node, Text):
+                continue
+            for i, (line, carry, cont) in enumerate(zip(node.lines, node.carry, node.cont),
+                                                    node.start - 1):
+                if carry != (False, False) or cont:
+                    continue
+                heading = re.match(r"^(#{1,6}) +(.+)$", line)
+                if heading:
+                    level = len(heading[1])
+                    headings = {k: v for k, v in headings.items() if k < level}
+                    headings[level] = line
+                if (line and line[0].isalpha() and "<!--" not in line
+                        and i > 0 and i + 1 < len(lines)
+                        and not lines[i - 1].strip() and not lines[i + 1].strip()):
+                    contexts[i] = tuple(headings.values())
+        return contexts
+
+    old, accepted, live = (text.split("\n") for text in (before, landed, deployed))
+    old_context, accepted_context, live_context = (
+        prose_context(text, lines)
+        for text, lines in ((before, old), (landed, accepted), (deployed, live))
+    )
+
+    def span(lines, start, end):
+        left, right = start - 1, end
+        while left >= 0 and not lines[left].strip():
+            left -= 1
+        while right < len(lines) and not lines[right].strip():
+            right += 1
+        return left, right
+
+    changed = False
+    last_end = -1
+    for tag, i, j, k, m in SequenceMatcher(None, old, accepted, autojunk=False).get_opcodes():
+        if tag == "equal":
+            continue
+        if tag == "delete" or not any(line.strip() for line in accepted[k:m]):
+            return False
+        changed = True
+        old_left, old_right = span(old, i, j)
+        left, right = span(accepted, k, m)
+        if (old_left not in old_context or old_right not in old_context
+                or left not in accepted_context or right not in accepted_context
+                or old[old_left] != accepted[left] or old[old_right] != accepted[right]):
+            return False
+        block = accepted[left:right + 1]
+        anchor = accepted[left]
+        if (old.count(anchor) != 1 or accepted.count(anchor) != 1 or live.count(anchor) != 1
+                or old.count(accepted[right]) != 1 or accepted.count(accepted[right]) != 1
+                or live.count(accepted[right]) != 1):
+            return False
+        live_left = live.index(anchor)
+        live_right = live_left + len(block) - 1
+        if live_left < last_end or live[live_left:live_right + 1] != block:
+            return False
+        last_end = live_right
+        context = accepted_context[left]
+        for lines, contexts, first, last in (
+            (old, old_context, old_left, old_right),
+            (accepted, accepted_context, left, right),
+            (live, live_context, live_left, live_right),
+        ):
+            if any(contexts.get(n) != context for n in range(first, last + 1) if lines[n].strip()):
+                return False
+        for line in accepted[k:m]:
+            if line.strip() and (accepted.count(line) != 1 or live.count(line) != 1):
+                return False
+        for line in old[i:j]:
+            if line.strip() and line not in accepted[k:m] and line in live:
+                return False
+    return changed
+
+
+def covers_chapter_changes(landed, deployed, path):
     revisions = (landed + "^1", landed, deployed)
     try:
         texts = [subprocess.check_output(["git", "show", f"{rev}:{path}"]).decode("utf-8")
                  for rev in revisions]
     except (UnicodeDecodeError, subprocess.CalledProcessError):
         return False
-    return covers_lean_citations(*texts)
+    return covers_lean_citations(*texts) or covers_prose_edits(*texts)
 
 
 def verify_covering_tree(landed, deployed, *, release=False):
@@ -162,7 +250,7 @@ def verify_covering_tree(landed, deployed, *, release=False):
     if not release:
         for path in sorted(modified):
             name = path.decode(errors="surrogateescape")
-            if re.fullmatch(r"books/[^/]+/[^/]+/[^/]+\.md", name) and covers_chapter_citations(landed, deployed, name):
+            if re.fullmatch(r"books/[^/]+/[^/]+/[^/]+\.md", name) and covers_chapter_changes(landed, deployed, name):
                 modified.remove(path)
         lock = FROZEN_LOCK.encode()
         if modified == {lock} and covers_frozen_declaration_changes(landed, deployed):
