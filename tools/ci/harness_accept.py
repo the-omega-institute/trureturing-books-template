@@ -1,6 +1,7 @@
 """Verify a merged books PR, its deployment and optional installed template release."""
 import argparse
 import base64
+from collections import Counter
 from difflib import SequenceMatcher
 import hashlib
 import json
@@ -13,6 +14,7 @@ from urllib.parse import quote, urlencode
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
+from tbook import pandoc
 from tbook.mdscan import Div, Text, parse_blocks
 from tbook.model import FORMAL
 
@@ -143,28 +145,55 @@ def covers_prose_edits(before, landed, deployed):
     same heading. Other edit shapes still require exact files or citation coverage.
     """
     def prose_context(text, lines):
+        # The publisher reads with universal newlines. Keep the Git source lines
+        # for identities and comparisons, even when analyzing CRLF Markdown.
+        source = text.replace("\r\n", "\n")
+        if "\r" in source:
+            return {}
+        chapter = source.split("\n")
         # Raw HTML blocks are outside the manuscript scanner's paragraph model.
-        if any(re.match(r"^\s*<(?:/?[A-Za-z]|[!?])", line) for line in lines):
+        if any(re.match(r"^\s*<(?:/?[A-Za-z]|[!?])", line) for line in chapter):
             return {}
         contexts = {}
         headings = {}
-        for node in parse_blocks(text):
+        occurrences = Counter()
+
+        def enter_heading(level, identity):
+            for key in tuple(headings):
+                if key >= level:
+                    del headings[key]
+            headings[level] = identity
+            occurrences[tuple(headings.values())] += 1
+
+        for node in parse_blocks(source):
             if not isinstance(node, Text):
                 continue
             for i, (line, carry, cont) in enumerate(zip(node.lines, node.carry, node.cont),
                                                     node.start - 1):
                 if carry != (False, False) or cont:
                     continue
-                heading = re.match(r"^(#{1,6}) +(.+)$", line)
+                heading = pandoc.parse_heading(line)
                 if heading:
-                    level = len(heading[1])
-                    headings = {k: v for k, v in headings.items() if k < level}
-                    headings[level] = line
+                    enter_heading(heading[0], (lines[i],))
+                    continue
+                underline = pandoc.SETEXT_RE.match(line)
+                if (underline and i >= node.start and chapter[i - 1].strip()
+                        and not pandoc.parse_heading(chapter[i - 1])):
+                    level = 1 if underline["ch"][0] == "=" else 2
+                    # Only use the staging parser's unambiguous single-line form
+                    # as an identity. mdBook also accepts multiline titles.
+                    simple = ((i == 1 or not chapter[i - 2].strip())
+                              and not pandoc.NOT_PARAGRAPH_RE.match(chapter[i - 1])
+                              and node.carry[i - node.start] == (False, False)
+                              and not node.cont[i - node.start])
+                    enter_heading(level, tuple(lines[i - 1:i + 1]) if simple else None)
+                    continue
                 if (line and line[0].isalpha() and "<!--" not in line
                         and i > 0 and i + 1 < len(lines)
                         and not lines[i - 1].strip() and not lines[i + 1].strip()):
                     contexts[i] = tuple(headings.values())
-        return contexts
+        return {i: context for i, context in contexts.items() if None not in context
+                and all(occurrences[context[:n]] == 1 for n in range(1, len(context) + 1))}
 
     old, accepted, live = (text.split("\n") for text in (before, landed, deployed))
     old_context, accepted_context, live_context = (

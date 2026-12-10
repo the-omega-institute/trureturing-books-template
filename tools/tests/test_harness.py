@@ -623,6 +623,41 @@ class AcceptanceTests(unittest.TestCase):
                 self.assertFalse(accept.covers_prose_edits(prior, merged, bad))
         self.assertFalse(accept.covers_prose_edits(prior, prior, live))
 
+    def test_covering_pages_keeps_prose_under_the_same_setext_heading(self):
+        landed, deployed = "a" * 40, "b" * 40
+        path = "books/example/zh/chapter.md"
+        block = "Left anchor.\n\nNew claim.\n\nRight anchor.\n\n"
+
+        for positive, negative, newline, unambiguous in (
+            ("Positive results\n---", "Negative results\n---", "\n", True),
+            ("Positive results\n---", "Negative results\n---", "\r\n", True),
+            ("Positive results\n  ---  ", "  ## Negative results", "\n", True),
+            ("Positive results\n===\n\n## Results", "Negative results\n===\n\n## Results", "\n", True),
+            ("Positive\nresults\n---", "Negative\nresults\n---", "\n", False),
+            ("Results\n---", "Results\n---", "\n", False),
+        ):
+            merged = f"# Chapter\n\n{positive}\n\n{block}Other text.\n\n{negative}\n\nEarlier text.\n"
+            prior = merged.replace("New claim.", "Old claim.")
+            moved = merged.replace(block, "").replace("Earlier text.", block + "Earlier text.")
+            unrelated = merged.replace("Earlier text.", "Later text.")
+
+            def verify(covering, *, release=False):
+                with (patch.object(accept.subprocess, "run", return_value=SimpleNamespace(returncode=0)),
+                      patch.object(accept.subprocess, "check_output", side_effect=[
+                          f"{path}\0".encode(), f"{path}\0".encode(),
+                          *(text.replace("\n", newline).encode() for text in (prior, merged, covering)),
+                      ])):
+                    accept.verify_covering_tree(landed, deployed, release=release)
+
+            with self.subTest(positive=positive, negative=negative, newline=newline, edit="move"):
+                with self.assertRaisesRegex(ValueError, path):
+                    verify(moved)
+            if unambiguous:
+                with self.subTest(positive=positive, negative=negative, newline=newline, edit="unrelated"):
+                    verify(unrelated)
+                    with self.assertRaisesRegex(ValueError, path):
+                        verify(unrelated, release=True)
+
     def test_covering_chapter_retains_exact_proof_block_edits(self):
         before = ("# Chapter\n\n<a id=\"earlier-result\"></a>\n\n"
                   "::: {.proof}\nAn unlabelled proof.\n:::\n\n"
