@@ -702,6 +702,42 @@ class AcceptanceTests(unittest.TestCase):
         definition = '[note]: https://example.org "Multi\nline title"'
         fixtures.append(("unmodelled_link_definition", merged.replace("[note]: https://example.org", definition),
                          unrelated.replace("[note]: https://example.org", definition), False))
+        # mdBook 0.5.4 drops smart dashes, ellipses and quotes from automatic ids.
+        # In particular, every run of two or more literal hyphens becomes Unicode
+        # dashes, whereas a single ASCII hyphen remains part of the id.
+        collisions = [
+            ("same_rendered_title_with_smart_punctuation", "## Results --- follow-up",
+             "## Results &mdash; follow-up"),
+            ("smart_en_dash", "## Results -- follow-up", "Results &ndash; follow-up\n---"),
+            ("smart_dash_without_spaces", "## Follow---up", "## Followup"),
+            ("smart_ellipsis", "## Results ... follow-up", "## Results &hellip; follow-up"),
+            ("smart_double_quotes", '## Results "positive"', "## Results &ldquo;positive&rdquo;"),
+            ("smart_single_quotes", "## Results 'positive'", "## Results &lsquo;positive&rsquo;"),
+            ("smart_apostrophe", "## Author's results", "## Author&rsquo;s results"),
+        ]
+        # All residue classes of pulldown-cmark's long dash runs.
+        collisions.extend((f"smart_dash_run_{count}", f"## Results {'-' * count} follow-up",
+                           "## Results — follow-up") for count in range(4, 10))
+        for name, first, second in collisions:
+            fixtures.append((name,
+                             f"# Chapter\n\n{first}\n\n{{block}}First section text.\n\n{second}\n\nSecond section text.\n",
+                             f"# Chapter\n\n{second}\n\nFirst section text.\n\n{first}\n\n{{block}}Second section text.\n",
+                             False))
+        for name, heading, other, covers in (
+            ("single_hyphen_remains_distinct", "Results - follow-up", "Results -- follow-up", True),
+            ("unique_smart_dash_title", "Results --- follow-up", "Other results", True),
+            ("unique_smart_quotes_ellipsis", 'Results "positive" ...', "Other results", True),
+            ("smart_dash_next_to_entity", "Results --&mdash;- follow-up", "Results -- follow-up", True),
+            ("escaped_dash_requires_exact", r"Results \--- follow-up", "Other results", False),
+            ("numeric_dash_entity_requires_exact", "Results &#45;&#45; follow-up", "Other results", False),
+            ("code_dash_requires_exact", "Results `---` follow-up", "Other results", False),
+        ):
+            merged = f"# Chapter\n\n## {heading}\n\n{{block}}First section text.\n\n## {other}\n\nSecond section text.\n"
+            fixtures.append((name, merged, merged.replace("Second section text.", "Unrelated change."), covers))
+        merged = ("# Chapter\n\n## Positive\n\n{block}First section text.\n\n"
+                  "## Results --- follow-up\n\nOther text.\n\n## Results &mdash; follow-up\n\nLater text.\n")
+        fixtures.append(("unrelated_smart_dash_duplicates", merged,
+                         merged.replace("Later text.", "Unrelated change."), True))
         for name, merged_template, live_template, covers in fixtures:
             merged, live = (template.format(block=block) for template in (merged_template, live_template))
             prior = merged.replace("New claim.", "Old claim.")
@@ -717,11 +753,15 @@ class AcceptanceTests(unittest.TestCase):
                 }
                 with (patch.object(accept.subprocess, "run", return_value=SimpleNamespace(returncode=0)) as ancestry,
                       patch.object(accept.subprocess, "check_output",
-                                   side_effect=lambda argv: reads[tuple(argv)].encode())):
+                                   side_effect=lambda argv: reads[tuple(argv)].encode()) as git_read):
                     try:
                         accept.verify_covering_tree(landed, deployed, release=release)
                     finally:
                         ancestry.assert_called_once_with(["git", "merge-base", "--is-ancestor", landed, deployed])
+                        if release or exact:
+                            self.assertEqual(git_read.call_args_list, [
+                                call(list(args)) for args in reads if args[1] == "diff"
+                            ])
 
             with self.subTest(fixture=name, release=False):
                 if covers:

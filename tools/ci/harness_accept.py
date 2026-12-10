@@ -178,7 +178,12 @@ def covers_prose_edits(before, landed, deployed):
             # could alias another heading, so leave those files to the exact check.
             if attrs is not None or INLINE_HEADING_SYNTAX.search(title):
                 return False
-            shown = NAMED_ENTITY.sub(lambda m: html5.get(m[1], m[0]), title)
+            # Smart punctuation turns every literal run of 2+ hyphens into en/em
+            # dashes, all discarded by the mdBook slug filter. A single hyphen
+            # survives. Quotes and ellipses are discarded even in ASCII form.
+            # Normalize the source runs before decoding literal entity text.
+            shown = re.sub(r"-{2,}", "—", title)
+            shown = NAMED_ENTITY.sub(lambda m: html5.get(m[1], m[0]), shown)
             if INLINE_HEADING_SYNTAX.search(shown):
                 return False
             for key in tuple(headings):
