@@ -521,6 +521,51 @@ class FilemapTests(unittest.TestCase):
 
 
 class AcceptanceTests(unittest.TestCase):
+    def test_covering_pages_can_recover_only_a_failed_deploy_after_successful_assembly(self):
+        repo, landed, deployed = "owner/books", "a" * 40, "b" * 40
+        host = json.dumps({"repository": repo, "base": "main", "required_checks": []})
+        pr = {"merged": True, "base": {"ref": "main", "repo": {"full_name": repo}},
+              "merge_commit_sha": landed, "html_url": "pr", "head": {"sha": "c" * 40}}
+        original = {"id": 10, "run_attempt": 2, "status": "completed", "conclusion": "failure",
+                    "html_url": "original"}
+
+        def job(name, conclusion, failing_step=None):
+            steps = [] if failing_step is None else [
+                {"name": failing_step, "status": "completed", "conclusion": "failure"}]
+            return {"name": name, "head_sha": landed, "status": "completed",
+                    "conclusion": conclusion, "steps": steps}
+
+        good_jobs = [job("Build the site", "success"),
+                     job("Deploy", "failure", "Deploy to GitHub Pages"),
+                     job("Confirm deployment coverage", "failure", "Require planned assembly and deployment")]
+        cases = [(good_jobs, True),
+                 ([job("Build the site", "failure", "Build everything"), *good_jobs[1:]], False),
+                 ([good_jobs[0], job("Deploy", "failure", "Recheck the live revision"), good_jobs[2]], False),
+                 ([*good_jobs, job("Prepare publication films (1)", "failure", "Build films")], False)]
+        for jobs, recover in cases:
+            with (self.subTest(jobs=jobs), patch.object(accept.Path, "read_text", return_value=host),
+                  patch.object(accept.sys, "argv", ["harness-accept", "--pr", "7", "--pages-sha", deployed]),
+                  patch.object(accept, "gh_json", return_value=pr),
+                  patch.object(accept, "push_run", return_value=original),
+                  patch.object(accept.subprocess, "check_output", return_value=json.dumps([{"jobs": jobs}])) as gh,
+                  patch.object(accept, "verify_covering_tree") as tree,
+                  patch.object(accept, "verify_run", return_value="success") as verify,
+                  patch("builtins.print") as printed):
+                if recover:
+                    accept.main()
+                    tree.assert_called_once_with(landed, deployed, release=False)
+                    verify.assert_called_once_with(repo, "main", deployed, "pages.yml", "Deploy",
+                                                   "Deploy to GitHub Pages", coverage=True)
+                    self.assertEqual(json.loads(printed.call_args.args[0])["original_pages"],
+                                     {"url": "original", "conclusion": "failure"})
+                else:
+                    with self.assertRaisesRegex(ValueError, "original Pages run is completed/failure"):
+                        accept.main()
+                    tree.assert_not_called()
+                    verify.assert_not_called()
+                gh.assert_called_once_with(["gh", "api", "--paginate", "--slurp",
+                                            "repos/owner/books/actions/runs/10/attempts/2/jobs?per_page=100"])
+
     def test_pr_acceptance_checks_deployment_and_registered_native_jobs(self):
         repo, sha = "owner/books", "a" * 40
         pr = {"merged": True, "base": {"ref": "main", "repo": {"full_name": repo}},
