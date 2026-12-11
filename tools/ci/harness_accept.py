@@ -52,8 +52,13 @@ def run_jobs(repo, run):
     return [job for page in pages for job in page["jobs"]]
 
 
-def verify_run(repo, branch, sha, workflow, job, step, *, coverage=False):
-    run = push_run(repo, branch, sha, workflow)
+def verify_run(repo, branch, sha, workflow, job, step, *, coverage=False, run_id=None):
+    if run_id is None:
+        run = push_run(repo, branch, sha, workflow)
+    else:
+        run = gh_json(f"repos/{repo}/actions/runs/{run_id}")
+        if run["id"] != run_id:
+            raise ValueError(f"{repo}: GitHub returned a different run for {run_id}")
     judge("template-run-v1", dict(repository=repo, branch=branch, sha=sha, workflow=workflow, run=run))
     jobs = run_jobs(repo, run)
     judge("template-acceptance-v1", dict(sha=sha, jobs=jobs, required_jobs=[job], step=step))
@@ -429,12 +434,15 @@ def main():
     group.add_argument("--landed", help="verify the landed file checks on a tagged commit before release")
     parser.add_argument("--release", help="also verify the release installed at the merged PR")
     parser.add_argument("--pages-sha", help="a deployed mainline descendant covering the landed changes")
+    parser.add_argument("--pages-run", type=int, help="the GitHub Actions run that deployed the Pages commit")
     args = parser.parse_args()
+    if args.pages_run is not None and args.pages_run <= 0:
+        parser.error("--pages-run requires a positive GitHub Actions run ID")
     host = json.loads(Path(".chrono-harness/pr.json").read_text())
     repo, branch = host["repository"], host["base"]
     if args.landed:
-        if args.release or args.pages_sha:
-            parser.error("--release and --pages-sha require --pr")
+        if args.release or args.pages_sha or args.pages_run is not None:
+            parser.error("--release, --pages-sha, and --pages-run require --pr")
         print(verify_run(repo, branch, args.landed, "file-checks.yml", "check", "Require native result and assigned shard jobs"))
         return
     pr = gh_json(f"repos/{repo}/pulls/{args.pr}")
@@ -446,17 +454,18 @@ def main():
         result["file_checks"] = verify_run(repo, branch, sha, "file-checks.yml", "check", "Require native result and assigned shard jobs")
     deployed = args.pages_sha or sha
     recovered_deploy_failure = False
-    if deployed != sha:
+    if deployed != sha or args.pages_run is not None:
         original = push_run(repo, branch, sha, "pages.yml")
         if original["conclusion"] not in {"cancelled", "success"}:
             recovered_deploy_failure = not args.release and failed_only_at_pages_deployment(repo, sha, original)
             if not recovered_deploy_failure:
                 raise ValueError(f"original Pages run is {original['status']}/{original['conclusion']}: {original['html_url']}")
-        verify_covering_tree(sha, deployed, release=bool(args.release))
+        if deployed != sha:
+            verify_covering_tree(sha, deployed, release=bool(args.release))
         result["original_pages"] = {"url": original["html_url"], "conclusion": original["conclusion"]}
     result["pages_sha"] = deployed
     result["pages"] = verify_run(repo, branch, deployed, "pages.yml", "Deploy", "Deploy to GitHub Pages",
-                                 coverage=recovered_deploy_failure)
+                                 coverage=recovered_deploy_failure, run_id=args.pages_run)
     if args.release:
         result["release"] = verify_release(repo, sha, args.release)
     print(json.dumps(result, ensure_ascii=False, indent=2))

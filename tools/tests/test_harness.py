@@ -565,7 +565,7 @@ class AcceptanceTests(unittest.TestCase):
                     accept.main()
                     tree.assert_called_once_with(landed, deployed, release=False)
                     verify.assert_called_once_with(repo, "main", deployed, "pages.yml", "Deploy",
-                                                   "Deploy to GitHub Pages", coverage=True)
+                                                   "Deploy to GitHub Pages", coverage=True, run_id=None)
                     self.assertEqual(json.loads(printed.call_args.args[0])["original_pages"],
                                      {"url": "original", "conclusion": "failure"})
                 else:
@@ -594,6 +594,56 @@ class AcceptanceTests(unittest.TestCase):
                     accept.main()
                 verify.assert_called_once_with(repo, "main", sha, "file-checks.yml", "check",
                                                "Require native result and assigned shard jobs")
+
+    def test_selected_pages_run_keeps_canceled_same_commit_push_in_receipt(self):
+        repo, sha = "owner/books", "a" * 40
+        host = json.dumps({"repository": repo, "base": "main", "required_checks": ["check"]})
+        pr = {"merged": True, "base": {"ref": "main", "repo": {"full_name": repo}},
+              "merge_commit_sha": sha, "html_url": "pr", "head": {"sha": "b" * 40}}
+        original = {"html_url": "original-page", "conclusion": "cancelled"}
+        with (patch.object(accept.Path, "read_text", return_value=host),
+              patch.object(accept.sys, "argv", ["harness-accept", "--pr", "7", "--pages-run", "321"]),
+              patch.object(accept, "gh_json", return_value=pr),
+              patch.object(accept, "push_run", return_value=original) as push,
+              patch.object(accept, "verify_run", side_effect=["file-check", "deployed"]) as verify,
+              patch("builtins.print") as output):
+            accept.main()
+        push.assert_called_once_with(repo, "main", sha, "pages.yml")
+        verify.assert_called_with(repo, "main", sha, "pages.yml", "Deploy", "Deploy to GitHub Pages",
+                                  coverage=False, run_id=321)
+        receipt = json.loads(output.call_args.args[0])
+        self.assertEqual(receipt["original_pages"], {"url": "original-page", "conclusion": "cancelled"})
+        self.assertEqual((receipt["file_checks"], receipt["pages"]), ("file-check", "deployed"))
+
+    def test_explicit_pages_run_checks_the_returned_run_and_its_exact_attempt(self):
+        repo, sha = "owner/books", "a" * 40
+        run = {"id": 321, "run_attempt": 2, "head_sha": sha, "event": "schedule",
+               "html_url": "https://github.com/owner/books/actions/runs/321"}
+        jobs = [{"name": "Deploy", "conclusion": "success"}]
+        with (patch.object(accept, "gh_json", return_value=run) as read,
+              patch.object(accept, "judge") as judge,
+              patch.object(accept.subprocess, "check_output",
+                           return_value=json.dumps([{"jobs": jobs}]).encode()) as command):
+            result = accept.verify_run(repo, "main", sha, "pages.yml", "Deploy",
+                                       "Deploy to GitHub Pages", run_id=321)
+            self.assertEqual(result, run["html_url"] + "/attempts/2")
+            read.assert_called_once_with(f"repos/{repo}/actions/runs/321")
+            command.assert_called_once_with(["gh", "api", "--paginate", "--slurp",
+                                             f"repos/{repo}/actions/runs/321/attempts/2/jobs?per_page=100"])
+            self.assertEqual(judge.call_args_list, [
+                call("template-run-v1", dict(repository=repo, branch="main", sha=sha,
+                                             workflow="pages.yml", run=run)),
+                call("template-acceptance-v1", dict(sha=sha, jobs=jobs, required_jobs=["Deploy"],
+                                                    step="Deploy to GitHub Pages")),
+            ])
+            judge.reset_mock()
+            command.reset_mock()
+            read.return_value = dict(run, id=322)
+            with self.assertRaisesRegex(ValueError, "different run"):
+                accept.verify_run(repo, "main", sha, "pages.yml", "Deploy",
+                                  "Deploy to GitHub Pages", run_id=321)
+            judge.assert_not_called()
+            command.assert_not_called()
 
     def test_wrong_installed_version_stops_before_release_lookup(self):
         with patch.object(accept, "file_at", return_value=b'[template]\nrepo="test/books"\nversion="1.0.0"'):
