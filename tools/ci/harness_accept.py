@@ -23,6 +23,8 @@ from tbook.model import FORMAL
 FROZEN_LOCK = "trureturing.lock.json"
 NAMED_ENTITY = re.compile(r"&([A-Za-z][A-Za-z0-9]*;)")
 INLINE_HEADING_SYNTAX = re.compile(r"[\\`*_~\[\]<>^{}$]|&#")
+SIMPLE_HEADING_ID = re.compile(r"[ \t]+\{#([A-Za-z][A-Za-z0-9_-]*)\}[ \t]*$")
+RAW_HTML = re.compile(r"<(?:/?[A-Za-z][A-Za-z0-9-]*(?:>|[ \t\r\n/][^<>]*>)|[!?])")
 
 
 def gh_json(endpoint):
@@ -182,32 +184,38 @@ def _simple_reference_definition(line):
 
 
 def covers_prose_edits(before, landed, deployed):
-    """Check exact one-line prose paragraphs between unchanged, unique context paragraphs.
+    """Check exact one-line prose paragraphs between unchanged, unique anchors.
 
     The chapter scanner excludes fenced code, comments and fenced div contents. Each
     affected paragraph must have a blank line on both sides, and remain under the
-    same heading. Other edit shapes still require exact files or citation coverage.
+    same heading. A later ordinary paragraph may occur between the retained lines.
+    The next ATX heading can anchor an edit at the end of a section.
     """
     def prose_context(text, lines):
         # The publisher reads with universal newlines. Keep the Git source lines
         # for identities and comparisons, even when analyzing CRLF Markdown.
         source = text.replace("\r\n", "\n")
         if "\r" in source:
-            return {}
+            return {}, {}
         chapter = source.split("\n")
         # Raw HTML blocks are outside the manuscript scanner's paragraph model.
         if any(re.match(r"^\s*<(?:/?[A-Za-z]|[!?])", line) for line in chapter):
-            return {}
+            return {}, {}
         scan = scan_blocks(chapter)
+        nodes = parse_blocks(scan)
         contexts = {}
+        boundaries = {}
         headings = {}
         occurrences = Counter()
+        heading_ids = Counter()
+        explicit_ids = set()
+        automatic_ids = set()
 
-        def enter_heading(level, title, attrs, source_lines):
+        def enter_heading(level, title, source_lines, explicit_id=""):
             # Pages uses mdBook 0.5.4 (pulldown-cmark 0.13.4), which decodes semicolon-terminated
-            # named entities in heading text. Unmodelled inline syntax or attributes
-            # could alias another heading, so leave those files to the exact check.
-            if attrs is not None or INLINE_HEADING_SYNTAX.search(title):
+            # named entities in heading text. Require plain heading titles so that
+            # unmodelled inline syntax cannot alias another heading.
+            if INLINE_HEADING_SYNTAX.search(title):
                 return False
             # Smart punctuation turns every literal run of 2+ hyphens into en/em
             # dashes, all discarded by the mdBook slug filter. A single hyphen
@@ -221,12 +229,20 @@ def covers_prose_edits(before, landed, deployed):
                 if key >= level:
                     del headings[key]
             # Count equivalent headings before comparing the exact Git lines.
-            slug = next(iter(pandoc.heading_slugs(shown)), "")
+            slug = explicit_id or next(iter(pandoc.heading_slugs(shown)), "")
+            heading_ids[slug] += 1
+            if not explicit_id:
+                automatic = slug
+                suffix = 1
+                while automatic in automatic_ids:
+                    automatic = f"{slug}-{suffix}"
+                    suffix += 1
+                automatic_ids.add(automatic)
             headings[level] = (slug, source_lines if slug else None)
             occurrences[tuple(key for key, _ in headings.values())] += 1
             return True
 
-        for node in parse_blocks(scan):
+        for node in nodes:
             if not isinstance(node, Text):
                 continue
             for i, (line, carry, cont) in enumerate(zip(node.lines, node.carry, node.cont),
@@ -235,8 +251,18 @@ def covers_prose_edits(before, landed, deployed):
                     continue
                 heading = pandoc.parse_heading(line)
                 if heading:
-                    if not enter_heading(*heading, (lines[i],)):
-                        return {}
+                    level, title, attrs = heading
+                    explicit_id = ""
+                    if attrs is not None:
+                        suffix = SIMPLE_HEADING_ID.search(line)
+                        if (suffix is None or attrs.id != suffix[1]
+                                or not title or pandoc.CLOSING_HASHES_RE.search(line[:suffix.start()])):
+                            return {}, {}
+                        explicit_id = attrs.id
+                        explicit_ids.add(explicit_id)
+                    if not enter_heading(level, title, (lines[i],), explicit_id):
+                        return {}, {}
+                    boundaries[i] = tuple(headings.values())
                     continue
                 start = scan.setext.get(i)
                 if start is not None:
@@ -249,33 +275,49 @@ def covers_prose_edits(before, landed, deployed):
                         ):
                             continue
                         # Keep the exact file requirement for unresolved definition syntax.
-                        return {}
+                        return {}, {}
                     level = 1 if line.lstrip().startswith("=") else 2
                     title = " ".join(part.strip() for part in chapter[start:i])
                     # Multiline titles can make a path ambiguous, but cannot prove coverage.
                     simple = (start == i - 1 and start >= node.start - 1
                               and not pandoc.NOT_PARAGRAPH_RE.match(chapter[start])
                               and scan.carry[start] == (False, False))
-                    if not enter_heading(level, title, None, tuple(lines[start:i + 1]) if simple else None):
-                        return {}
+                    if not enter_heading(level, title, tuple(lines[start:i + 1]) if simple else None):
+                        return {}, {}
                     continue
-                if (line and line[0].isalpha() and "<!--" not in line
+                if (line and line[0].isalpha() and not RAW_HTML.search(line) and "{{#" not in line
                         and i > 0 and i + 1 < len(lines)
                         and not lines[i - 1].strip() and not lines[i + 1].strip()):
                     contexts[i] = tuple(headings.values())
-        result = {}
-        for i, context in contexts.items():
-            slugs = tuple(slug for slug, _ in context)
-            identity = tuple(raw for _, raw in context)
-            if None not in identity and all(occurrences[slugs[:n]] == 1 for n in range(1, len(slugs) + 1)):
-                result[i] = identity
-        return result
+        # Other containers can contribute HTML anchors outside the tracked
+        # heading tree. Keep explicit-ID coverage to chapters with plain headings.
+        if explicit_ids and (
+            explicit_ids & automatic_ids
+            or any(heading_ids[ident] != 1 or ident.startswith(("fn-", "fr-")) for ident in explicit_ids)
+            or RAW_HTML.search(source)
+            or any(isinstance(node, Div) for node in nodes)
+            or pandoc.contained_headings(source)
+        ):
+            return {}, {}
+
+        def unique_contexts(entries):
+            result = {}
+            for i, context in entries.items():
+                slugs = tuple(slug for slug, _ in context)
+                identity = tuple(raw for _, raw in context)
+                if None not in identity and all(occurrences[slugs[:n]] == 1 for n in range(1, len(slugs) + 1)):
+                    result[i] = identity
+            return result
+
+        return unique_contexts(contexts), unique_contexts(boundaries)
 
     old, accepted, live = (text.split("\n") for text in (before, landed, deployed))
-    old_context, accepted_context, live_context = (
+    (old_context, old_headings), (accepted_context, accepted_headings), (live_context, live_headings) = (
         prose_context(text, lines)
         for text, lines in ((before, old), (landed, accepted), (deployed, live))
     )
+    old_counts, accepted_counts, live_counts = map(Counter, (old, accepted, live))
+    live_positions = {line: i for i, line in enumerate(live) if live_counts[line] == 1}
 
     def span(lines, start, end):
         left, right = start - 1, end
@@ -295,34 +337,59 @@ def covers_prose_edits(before, landed, deployed):
         changed = True
         old_left, old_right = span(old, i, j)
         left, right = span(accepted, k, m)
-        if (old_left not in old_context or old_right not in old_context
-                or left not in accepted_context or right not in accepted_context
+        if (old_left not in old_context or left not in accepted_context
+                or right == len(accepted) or old_right == len(old)
                 or old[old_left] != accepted[left] or old[old_right] != accepted[right]):
             return False
-        block = accepted[left:right + 1]
-        anchor = accepted[left]
-        if (old.count(anchor) != 1 or accepted.count(anchor) != 1 or live.count(anchor) != 1
-                or old.count(accepted[right]) != 1 or accepted.count(accepted[right]) != 1
-                or live.count(accepted[right]) != 1):
+        anchors = (accepted[left], accepted[right])
+        if any(old_counts[line] != 1 or accepted_counts[line] != 1 or live_counts[line] != 1
+               for line in anchors):
             return False
-        live_left = live.index(anchor)
-        live_right = live_left + len(block) - 1
-        if live_left < last_end or live[live_left:live_right + 1] != block:
+        live_left, live_right = (live_positions[line] for line in anchors)
+        if live_left < last_end or live_left >= live_right:
             return False
         last_end = live_right
         context = accepted_context[left]
+        right_heading = accepted_headings.get(right)
+        if right_heading is None:
+            if any(contexts.get(index) != context for contexts, index in (
+                (old_context, old_right), (accepted_context, right)
+            )):
+                return False
+        elif old_headings.get(old_right) != right_heading or live_headings.get(live_right) != right_heading:
+            return False
+
+        previous = live_left
+        for line in accepted[left + 1:right]:
+            if not line.strip():
+                continue
+            position = live_positions.get(line, -1)
+            if accepted_counts[line] != 1 or not previous < position < live_right:
+                return False
+            previous = position
+        live_end = live_right
+        right_context = live_context.get(live_right)
+        if right_heading is None and right_context != context:
+            if right_context is None or right_context[:len(context)] != context:
+                return False
+            # A later subsection can start after the last retained paragraph and
+            # contain the old right anchor. It must stay inside the original section.
+            live_end = previous + 1
+            for n in range(live_end, live_right + 1):
+                if live[n].strip():
+                    location = live_context.get(n, live_headings.get(n))
+                    if location is None or location[:len(context)] != context:
+                        return False
+
         for lines, contexts, first, last in (
             (old, old_context, old_left, old_right),
             (accepted, accepted_context, left, right),
-            (live, live_context, live_left, live_right),
+            (live, live_context, live_left, live_end),
         ):
-            if any(contexts.get(n) != context for n in range(first, last + 1) if lines[n].strip()):
-                return False
-        for line in accepted[k:m]:
-            if line.strip() and (accepted.count(line) != 1 or live.count(line) != 1):
+            if any(contexts.get(n) != context for n in range(first, last) if lines[n].strip()):
                 return False
         for line in old[i:j]:
-            if line.strip() and line not in accepted[k:m] and line in live:
+            if line.strip() and line not in accepted[k:m] and live_counts[line]:
                 return False
     return changed
 
