@@ -8,6 +8,9 @@
   },
   "report_path": ".chrono-harness/state/collection/check.json",
   "policy": {
+    "tools": {
+      "chrono-diagnostics": ".chrono-harness/bin/chrono-diagnostics"
+    },
     "execution_diagnostics": "chrono-log-stderr/v1",
     "filemap": ".chrono-harness/FILEMAP.json",
     "projects": ".chrono-harness/projects.json",
