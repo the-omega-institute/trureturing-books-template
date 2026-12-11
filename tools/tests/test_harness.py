@@ -121,7 +121,7 @@ class FilemapTests(unittest.TestCase):
             image = "ghcr.io/example/book@sha256:" + "a" * 64
             pin.write_text(image + "\n")
             with patch.object(check.subprocess, "run") as run:
-                check.fixed_book_command(root, "b" * 40, "c" * 40, "owner/library", ["./tbook", "test"])
+                check.fixed_book_command(root, "b" * 40, "c" * 40, "owner/library", ["./tbook", "test"], prepare_publishing=True)
                 calls = [invocation.args[0] for invocation in run.call_args_list]
                 self.assertEqual(calls[1][-1], f"{'b' * 40}:refs/heads/base")
                 self.assertEqual(calls[2][-1], f"{'c' * 40}:refs/heads/book")
@@ -134,7 +134,7 @@ class FilemapTests(unittest.TestCase):
                 self.assertEqual(argv[-4:], ["c" * 40, "https://github.com/owner/library.git", "./tbook", "test"])
                 self.assertIn('git remote set-url origin "$2"', argv[argv.index("-c") + 1])
                 with self.assertRaisesRegex(ValueError, "public GitHub"):
-                    check.fixed_book_command(root, "b" * 40, "c" * 40, "token@example.com/owner/library", ["node"])
+                    check.fixed_book_command(root, "b" * 40, "c" * 40, "token@example.com/owner/library", ["node"], prepare_publishing=True)
                 self.assertEqual(argv.count("--volume"), 1)
                 self.assertTrue(argv[argv.index("--volume") + 1].endswith("/source.git:/source:ro"))
                 self.assertNotIn(str(root), " ".join(argv))
@@ -145,8 +145,17 @@ class FilemapTests(unittest.TestCase):
                 self.assertTrue(all(entry.kwargs["check"] for entry in run.call_args_list))
                 pin.write_text("ghcr.io/example/book:latest")
                 with self.assertRaisesRegex(ValueError, "pinned by SHA-256"):
-                    check.fixed_book_command(root, "b" * 40, "c" * 40, "owner/library", ["./tbook", "test"])
+                    check.fixed_book_command(root, "b" * 40, "c" * 40, "owner/library", ["./tbook", "test"], prepare_publishing=True)
                 self.assertEqual(run.call_count, 4)
+                self.assertIn('/container/prepare.py', argv[argv.index("-c") + 1])
+                pin.write_text(image + "\n")
+                check.fixed_book_command(root, "b" * 40, "c" * 40, "owner/library",
+                                         ["./tbook", "template", "list", "--json"], prepare_publishing=False)
+                inspect = run.call_args.args[0]
+                script = inspect[inspect.index("-c") + 1]
+                self.assertIn('git rev-parse HEAD', script)
+                self.assertNotIn('/container/prepare.py', script)
+                self.assertEqual(inspect[-4:], ["./tbook", "template", "list", "--json"])
 
     def test_registered_actions_restore_the_repository_used_for_template_checks(self):
         base, head = "a" * 40, "b" * 40
@@ -162,6 +171,7 @@ class FilemapTests(unittest.TestCase):
                                                     "--book-action", "inspect"]),
                   patch.object(check.os, "chdir")):
                 check.main()
+                self.assertFalse(command.call_args.kwargs["prepare_publishing"])
                 args = command.call_args.args
                 self.assertEqual(args[:4], (check.ROOT, base, head, repo))
                 self.assertEqual(args[4][-4:], ["./tbook", "template", "list", "--json"])
@@ -236,7 +246,7 @@ class FilemapTests(unittest.TestCase):
                         self.assertIn(f"{base}..{merge}", output.call_args.args[0])
                         self.assertIn("Check", output.call_args.args[0])
                     else:
-                        command.assert_called_once_with(root, base, merge, repo, ["./tbook", "test", "--base", base])
+                        command.assert_called_once_with(root, base, merge, repo, ["./tbook", "test", "--base", base], prepare_publishing=True)
 
             for reported_merge in (merge, None, "d" * 40):
                 pr["merge_commit_sha"] = reported_merge
