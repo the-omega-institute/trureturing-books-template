@@ -46,14 +46,40 @@ def push_run(repo, branch, sha, workflow):
     return runs[0]
 
 
-def verify_run(repo, branch, sha, workflow, job, step):
-    run = push_run(repo, branch, sha, workflow)
-    judge("template-run-v1", dict(repository=repo, branch=branch, sha=sha, workflow=workflow, run=run))
+def run_jobs(repo, run):
     url = f"repos/{repo}/actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs"
     pages = json.loads(subprocess.check_output(["gh", "api", "--paginate", "--slurp", url + "?per_page=100"]))
-    jobs = [j for page in pages for j in page["jobs"]]
+    return [job for page in pages for job in page["jobs"]]
+
+
+def verify_run(repo, branch, sha, workflow, job, step, *, coverage=False):
+    run = push_run(repo, branch, sha, workflow)
+    judge("template-run-v1", dict(repository=repo, branch=branch, sha=sha, workflow=workflow, run=run))
+    jobs = run_jobs(repo, run)
     judge("template-acceptance-v1", dict(sha=sha, jobs=jobs, required_jobs=[job], step=step))
+    if coverage:
+        judge("template-acceptance-v1", dict(sha=sha, jobs=jobs, required_jobs=["Confirm deployment coverage"],
+                                             step="Record successful deployment coverage"))
     return run["html_url"] + f"/attempts/{run['run_attempt']}"
+
+
+def failed_only_at_pages_deployment(repo, sha, run):
+    if run["status"] != "completed" or run["conclusion"] != "failure":
+        return False
+    failures = {"Deploy": "Deploy to GitHub Pages",
+                "Confirm deployment coverage": "Require planned assembly and deployment"}
+    jobs = run_jobs(repo, run)
+    if any(job["head_sha"] != sha or job["status"] != "completed" for job in jobs):
+        return False
+    failed_jobs = [job for job in jobs if job["conclusion"] not in {"success", "skipped"}]
+    if Counter(job["name"] for job in failed_jobs) != Counter(failures.keys()):
+        return False
+    if [job["conclusion"] for job in jobs if job["name"] == "Build the site"] != ["success"]:
+        return False
+    return all(job["conclusion"] == "failure" and
+               [(step["name"], step["conclusion"]) for step in job["steps"]
+                if step["conclusion"] not in {"success", "skipped"}] == [(failures[job["name"]], "failure")]
+               for job in failed_jobs)
 
 
 def _records_covered(changed, matching):
@@ -402,7 +428,7 @@ def main():
     group.add_argument("--pr", type=int)
     group.add_argument("--landed", help="verify the landed file checks on a tagged commit before release")
     parser.add_argument("--release", help="also verify the release installed at the merged PR")
-    parser.add_argument("--pages-sha", help="a deployed mainline descendant covering a queued Pages run")
+    parser.add_argument("--pages-sha", help="a deployed mainline descendant covering the landed changes")
     args = parser.parse_args()
     host = json.loads(Path(".chrono-harness/pr.json").read_text())
     repo, branch = host["repository"], host["base"]
@@ -419,14 +445,18 @@ def main():
     if "check" in host["required_checks"]:
         result["file_checks"] = verify_run(repo, branch, sha, "file-checks.yml", "check", "Require native result and assigned shard jobs")
     deployed = args.pages_sha or sha
+    recovered_deploy_failure = False
     if deployed != sha:
         original = push_run(repo, branch, sha, "pages.yml")
         if original["conclusion"] not in {"cancelled", "success"}:
-            raise ValueError(f"original Pages run is {original['status']}/{original['conclusion']}: {original['html_url']}")
+            recovered_deploy_failure = not args.release and failed_only_at_pages_deployment(repo, sha, original)
+            if not recovered_deploy_failure:
+                raise ValueError(f"original Pages run is {original['status']}/{original['conclusion']}: {original['html_url']}")
         verify_covering_tree(sha, deployed, release=bool(args.release))
         result["original_pages"] = {"url": original["html_url"], "conclusion": original["conclusion"]}
     result["pages_sha"] = deployed
-    result["pages"] = verify_run(repo, branch, deployed, "pages.yml", "Deploy", "Deploy to GitHub Pages")
+    result["pages"] = verify_run(repo, branch, deployed, "pages.yml", "Deploy", "Deploy to GitHub Pages",
+                                 coverage=recovered_deploy_failure)
     if args.release:
         result["release"] = verify_release(repo, sha, args.release)
     print(json.dumps(result, ensure_ascii=False, indent=2))
