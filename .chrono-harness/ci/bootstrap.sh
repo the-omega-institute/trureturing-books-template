@@ -22,11 +22,6 @@ if ! command -v mise >/dev/null 2>&1; then
     printf '%s\n' "$manager_dir" >> "${GITHUB_PATH:?missing Actions path file}"
 fi
 
-if [ "$#" -eq 0 ] && [ "${GITHUB_ACTIONS:-}" = true ]; then
-    mise trust
-    mise install
-fi
-
 bin=.chrono-harness/bin
 mkdir -p "$bin"
 # Only the executables declared as host-local entry points need links.
@@ -36,7 +31,26 @@ case "$(uname -s)-$(uname -m)" in
     *) echo 'Unsupported installation platform.' >&2; exit 1 ;;
 esac
 config=$(jq -er --arg platform "$platform" '.platforms[$platform]' .chrono-harness/config.json)
-programs=$(jq -er '.tools[].program | select(startswith(".chrono-harness/bin/"))' "$config")
+profile=$(jq -er '.standalone_profile' .chrono-harness/ci/github.json)
+programs=$(jq -ers '[.[0].tools[].program, (.[1].policy.tools // {} | .[])] | unique[] | select(startswith(".chrono-harness/bin/"))' "$config" "$profile")
+# Use the host's actual executable bindings. Verus also needs its pinned Rust sysroot.
+hosted=false
+if [ "$#" -eq 0 ] && [ "${GITHUB_ACTIONS:-}" = true ]; then
+    hosted=true
+    while IFS= read -r program; do
+        name=${program#"$bin"/}
+        case "$name" in
+            */*|""|.|..) echo "Invalid registered tool path: $program" >&2; exit 1 ;;
+            mise) continue ;; # The checked manager is already available above.
+            verus) set -- "$@" rust http:verus ;;
+            *) set -- "$@" "http:$name" ;;
+        esac
+    done <<EOF
+$programs
+EOF
+    mise trust
+    if [ "$#" -gt 0 ]; then mise install "$@"; fi
+fi
 while IFS= read -r program; do
     case "${program#"$bin"/}" in */*|""|.|..) echo "Invalid tool path: $program" >&2; exit 1 ;; esac
     name=${program##*/}
@@ -60,5 +74,9 @@ done <<EOF
 $programs
 EOF
 if [ -n "${GITHUB_PATH:-}" ]; then
-    mise bin-paths >> "$GITHUB_PATH"
+    if "$hosted"; then
+        printf '%s\n' "$PWD/$bin" >> "$GITHUB_PATH"
+    else
+        mise bin-paths >> "$GITHUB_PATH"
+    fi
 fi

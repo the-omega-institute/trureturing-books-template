@@ -174,7 +174,7 @@ def selection(old, current, changed):
     return result
 
 
-def fixed_book_command(root, base, candidate, repo, command):
+def fixed_book_command(root, base, candidate, repo, command, *, prepare_publishing):
     """Run a clean admitted candidate against its immutable Linux publishing image."""
     image = (root / ".chrono-harness/ci/book-runtime-image").read_text(encoding="ascii").strip()
     if not re.fullmatch(r"[a-z0-9./_-]+@sha256:[0-9a-f]{64}", image):
@@ -192,20 +192,23 @@ def fixed_book_command(root, base, candidate, repo, command):
         fetch_env = {**os.environ, "GIT_NO_LAZY_FETCH": "0"}
         subprocess.run([*fetch, "--depth=1", str(root), f"{base}:refs/heads/base"], check=True, env=fetch_env)
         subprocess.run([*fetch, str(root), f"{candidate}:refs/heads/book"], check=True, env=fetch_env)
-        subprocess.run([
-            "/usr/bin/docker", "run", "--rm", "--init", "--read-only", "--network", "none",
-            "--tmpfs", "/tmp:exec", "--tmpfs", "/root:exec",
-            # Slidev writes optimized modules alongside its read-only package installation.
-            "--tmpfs", "/opt/tbook/node_modules/.vite",
-            "--volume", f"{source}:/source:ro", image, "bash", "-eu", "-o", "pipefail", "-c",
+        checkout = (
             'git config --global --add safe.directory /source\n'
             'git clone --quiet --no-local --branch book file:///source /tmp/book\n'
             'cd /tmp/book\n'
             'test "$(git rev-parse HEAD)" = "$1"\n'
             'git remote set-url origin "$2"\n'
             'shift 2\n'
-            'python "$TBOOK_TOOLCHAIN/container/prepare.py"\n'
-            'exec "$@"',
+        )
+        if prepare_publishing:
+            checkout += 'python "$TBOOK_TOOLCHAIN/container/prepare.py"\n'
+        subprocess.run([
+            "/usr/bin/docker", "run", "--rm", "--init", "--read-only", "--network", "none",
+            "--tmpfs", "/tmp:exec", "--tmpfs", "/root:exec",
+            # Slidev writes optimized modules alongside its read-only package installation.
+            "--tmpfs", "/opt/tbook/node_modules/.vite",
+            "--volume", f"{source}:/source:ro", image, "bash", "-eu", "-o", "pipefail", "-c",
+            checkout + 'exec "$@"',
             "book-runtime", candidate, f"https://github.com/{repo}.git", *command,
         ], check=True)
 
@@ -249,7 +252,7 @@ def main():
                 parser.error("--suite requires a repository-relative path")
             command = ["node", "--", args.suite]
         if sys.platform.startswith("linux"):
-            fixed_book_command(ROOT, args.base, head, repo, command)
+            fixed_book_command(ROOT, args.base, head, repo, command, prepare_publishing=args.book_action != "inspect")
         elif sys.platform == "darwin":
             # Ordinary book checks select Python through the same tbook launcher as authors.
             # The native proof operations have their own registered replay entry.
