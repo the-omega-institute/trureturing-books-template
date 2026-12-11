@@ -31,7 +31,8 @@ case "$(uname -s)-$(uname -m)" in
     *) echo 'Unsupported installation platform.' >&2; exit 1 ;;
 esac
 config=$(jq -er --arg platform "$platform" '.platforms[$platform]' .chrono-harness/config.json)
-programs=$(jq -er '.tools[].program | select(startswith(".chrono-harness/bin/"))' "$config")
+profile=$(jq -er '.standalone_profile' .chrono-harness/ci/github.json)
+programs=$(jq -ers '[.[0].tools[].program, (.[1].policy.tools // {} | .[])] | unique[] | select(startswith(".chrono-harness/bin/"))' "$config" "$profile")
 # Use the host's actual executable bindings. Verus also needs its pinned Rust sysroot.
 hosted=false
 if [ "$#" -eq 0 ] && [ "${GITHUB_ACTIONS:-}" = true ]; then
