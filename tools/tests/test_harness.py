@@ -728,6 +728,52 @@ class AcceptanceTests(unittest.TestCase):
                 self.assertFalse(accept.covers_prose_edits(prior, merged, bad))
         self.assertFalse(accept.covers_prose_edits(prior, prior, live))
 
+    def test_covering_pages_retains_prose_after_adjacent_insertions(self):
+        prior = "## Heading\n\nBefore.\n\nAfter.\n\nOther.\n"
+        merged = prior.replace("After.", "Landed.\n\nAfter.")
+        live = merged.replace("After.", "Later.\n\nAfter.")
+        self.assertTrue(accept.covers_prose_edits(prior, merged, live))
+        subsection = live.replace("After.", "### New subsection {#new-subsection}\n\nAfter.")
+        self.assertTrue(accept.covers_prose_edits(prior, merged, subsection))
+        for bad in (
+            live.replace("Landed.", "Altered."),
+            live.replace("Landed.\n\n", ""),
+            live.replace("Landed.", "Landed.\n\nLanded."),
+            live.replace("Before.\n\nLanded.", "Landed.\n\nBefore."),
+            live.replace("Later.", "## Another section\n\nLater."),
+            live.replace("Later.", "~~~text\nLater.\n~~~"),
+            live.replace("Later.", "Later. <span id=\"other\">Opaque HTML.</span>"),
+            live.replace("Landed.\n\nLater.", "Landed.\nLater."),
+            subsection.replace("After.\n\n", "## Different section\n\nAfter.\n\n"),
+        ):
+            with self.subTest(deployed=bad):
+                self.assertFalse(accept.covers_prose_edits(prior, merged, bad))
+
+    def test_covering_pages_retains_prose_before_the_next_explicit_heading(self):
+        prior = ("# Appendix {#appendix}\n\n"
+                 "## Previous section {#previous}\n\nOld context.\n\n"
+                 "## Results {#results}\n\nBefore.\n\n"
+                 "## Next section {#next}\n\nAfter.\n")
+        merged = prior.replace("## Next section", "Landed.\n\n## Next section")
+        live = merged.replace("## Next section", "Later.\n\n## Next section")
+        self.assertTrue(accept.covers_prose_edits(prior, merged, live))
+        for bad in (
+            live.replace("{#results}", "{#different}"),
+            live.replace("{#next}", "{#different}"),
+            live.replace("{#next}", "{#results}"),
+            live.replace("{#previous}", "{#results}"),
+            live.replace("## Previous section {#previous}", "## Next"),
+            live.replace("{#results}", "{#results .class}"),
+            live.replace("{#results}", "{#other #results}"),
+            live.replace("## Previous section {#previous}", "## Results\n\n## Results").replace(
+                "{#results}", "{#results-1}"
+            ),
+            live.replace("Old context.", 'Old context. <span id="results">Duplicate.</span>'),
+            live.replace("Landed.\n\n", "").replace("After.", "Landed.\n\nAfter."),
+        ):
+            with self.subTest(deployed=bad):
+                self.assertFalse(accept.covers_prose_edits(prior, merged, bad))
+
     def test_covering_pages_keeps_prose_under_the_same_setext_heading(self):
         landed, deployed = "a" * 40, "b" * 40
         path = "books/example/zh/chapter.md"
