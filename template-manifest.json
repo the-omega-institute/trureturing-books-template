@@ -872,7 +872,7 @@
       "mode": "100644"
     },
     "tools/fetch-fonts.sh": {
-      "sha256": "8fefb9e5262fd142c0f4b3b07968da77ed82160656e7d4bd2b8e2a8f5b0722f8",
+      "sha256": "4f5024d2e5c0e5614aefd88ef5322a978d48987ce18b96973420df097eaffe8e",
       "mode": "100755"
     },
     "tools/filters/epub-math.lua": {
