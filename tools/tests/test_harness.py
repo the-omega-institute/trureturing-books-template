@@ -926,6 +926,44 @@ class AcceptanceTests(unittest.TestCase):
             with self.subTest(fixture=name, exact=True):
                 verify(exact=True)
 
+    def test_covering_chapter_retains_a_citation_and_its_rewritten_proof_together(self):
+        path = "books/example/en/chapter.md"
+        prefix = "# Chapter\n\nAn earlier paragraph.\n\n"
+        suffix = "## Next section\n\nA later paragraph.\n"
+        before = prefix + (
+            '::: {.theorem #one status="written-proof" proof="pf-one" request="https://example.org/1"}\n'
+            "The conclusion.\n:::\n\n"
+            "::: {.proof #pf-one}\nThe original derivation.\n:::\n\n"
+        ) + suffix
+        landed = prefix + (
+            '::: {.theorem #one lean="D5/Example.one"}\n'
+            "The conclusion.\n:::\n\n"
+            "::: {.proof #pf-one}\nA short outline.\n:::\n\n"
+            "The original derivation, with a corrected cross-reference.\n\n"
+        ) + suffix
+        deployed = (landed.replace("An earlier paragraph.", "An updated paragraph.")
+                    .replace("A later paragraph.", "A further revision."))
+
+        def covered(original, accepted, live):
+            reads = {f"landed^1:{path}": original, f"landed:{path}": accepted,
+                     f"deployed:{path}": live}
+            with patch.object(accept.subprocess, "check_output",
+                              side_effect=lambda argv: reads[argv[2]].encode()):
+                return accept.covers_chapter_changes("landed", "deployed", path)
+
+        self.assertTrue(covered(before, landed, deployed))
+        for invalid in (
+            deployed.replace("D5/Example.one", "D5/Example.other"),
+            deployed.replace("A short outline.", "An unrelated outline."),
+            deployed.replace("with a corrected cross-reference", "with a different cross-reference"),
+            deployed.replace("## Next section", "## Renamed boundary"),
+            deployed + '\n::: {.theorem #one lean="D5/Example.one"}\nDuplicate.\n:::\n',
+        ):
+            with self.subTest(deployed=invalid):
+                self.assertFalse(covered(before, landed, invalid))
+        self.assertFalse(covered(before, landed.replace("A later paragraph.", "Accepted change."),
+                                 deployed))
+
     def test_covering_chapter_retains_exact_proof_block_edits(self):
         before = ("# Chapter\n\n<a id=\"earlier-result\"></a>\n\n"
                   "::: {.proof}\nAn unlabelled proof.\n:::\n\n"
