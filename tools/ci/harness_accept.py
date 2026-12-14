@@ -132,6 +132,20 @@ def covers_frozen_declaration_changes(landed, deployed):
     return True
 
 
+def _written_proof_citation(old, accepted):
+    written = {"status", "proof", "doi", "repository", "source", "request"}
+    return (
+        old.classes == accepted.classes
+        and old.attrs.id == accepted.attrs.id
+        and old.attrs.get("status") == "written-proof"
+        and not old.attrs.get("lean")
+        and bool(accepted.attrs.get("lean"))
+        and not (written & accepted.attrs.kv.keys())
+        and {k: v for k, v in old.attrs.kv.items() if k not in written}
+        == {k: v for k, v in accepted.attrs.kv.items() if k != "lean"}
+    )
+
+
 def covers_lean_citations(before, landed, deployed):
     """Recognize replacements of written-proof attribution by frozen Lean citations."""
     def environments(text):
@@ -150,19 +164,11 @@ def covers_lean_citations(before, landed, deployed):
     old_at = {node.start: node for node in environments(before)}
     accepted_at = {node.start: node for node in environments(landed)}
     live = environments(deployed)
-    written = {"status", "proof", "doi", "repository", "source", "request"}
     for line in changed:
         old, accepted = old_at.get(line), accepted_at.get(line)
         if old is None or accepted is None or old.end != accepted.end:
             return False
-        if old.classes != accepted.classes or old.attrs.id != accepted.attrs.id:
-            return False
-        if old.attrs.get("status") != "written-proof" or old.attrs.get("lean"):
-            return False
-        if not accepted.attrs.get("lean") or written & accepted.attrs.kv.keys():
-            return False
-        if ({k: v for k, v in old.attrs.kv.items() if k not in written}
-                != {k: v for k, v in accepted.attrs.kv.items() if k != "lean"}):
+        if not _written_proof_citation(old, accepted):
             return False
         matches = [node for node in live if node.attrs.id == accepted.attrs.id]
         if len(matches) != 1:
@@ -172,6 +178,67 @@ def covers_lean_citations(before, landed, deployed):
             return False
     return True
 
+
+
+def covers_citation_with_proof_rewrite(before, landed, deployed):
+    """Require the complete adopted theorem and rewritten proof through its next heading."""
+    def structure(text):
+        lines = text.split("\n")
+        nodes = parse_blocks(text)
+        divs = [node for node in nodes if isinstance(node, Div) and node.end and node.attrs.id]
+        text_lines = {node.start - 1 + i for node in nodes if isinstance(node, Text)
+                      for i in range(len(node.lines))}
+        headings = [h.index for h in pandoc.find_headings(text) if h.index in text_lines]
+        return lines, divs, headings
+
+    def unique_div(divs, identifier):
+        matches = [node for node in divs if node.attrs.id == identifier]
+        return matches[0] if len(matches) == 1 else None
+
+    old_lines, old_divs, old_headings = structure(before)
+    accepted_lines, accepted_divs, accepted_headings = structure(landed)
+    live_lines, live_divs, live_headings = structure(deployed)
+    for old in old_divs:
+        proof_id = old.attrs.get("proof")
+        if not proof_id or not any(kind in FORMAL for kind in old.classes):
+            continue
+        accepted = unique_div(accepted_divs, old.attrs.id)
+        actual = unique_div(live_divs, old.attrs.id)
+        if accepted is None or actual is None or not _written_proof_citation(old, accepted):
+            continue
+        if old_lines[old.start:old.end] != accepted_lines[accepted.start:accepted.end]:
+            continue
+
+        proof, adopted, rendered = (
+            unique_div(divs, proof_id) for divs in (old_divs, accepted_divs, live_divs)
+        )
+        pairs = ((old, proof, old_lines), (accepted, adopted, accepted_lines),
+                 (actual, rendered, live_lines))
+        if any(box is None or "proof" not in box.classes or box.start <= theorem.end
+               or any(line.strip() for line in lines[theorem.end:box.start - 1])
+               for theorem, box, lines in pairs):
+            continue
+
+        boundary = next((i for i in old_headings if i >= proof.end), None)
+        if boundary is None or any(line.strip() for line in old_lines[proof.end:boundary]):
+            continue
+        boundary_line = old_lines[boundary]
+        ends = [
+            [i for i in headings if lines[i] == boundary_line]
+            for lines, headings in ((old_lines, old_headings), (accepted_lines, accepted_headings),
+                                    (live_lines, live_headings))
+        ]
+        if any(len(matches) != 1 for matches in ends):
+            continue
+        accepted_end, live_end = ends[1][0], ends[2][0]
+        if accepted_end < adopted.end or live_end < rendered.end:
+            continue
+        old_start, accepted_start, live_start = old.start - 1, accepted.start - 1, actual.start - 1
+        if (old_lines[:old_start] == accepted_lines[:accepted_start]
+                and old_lines[boundary:] == accepted_lines[accepted_end:]
+                and accepted_lines[accepted_start:accepted_end + 1] == live_lines[live_start:live_end + 1]):
+            return True
+    return False
 
 def _simple_reference_definition(line):
     """Recognize a complete, title-free CommonMark definition using the manuscript scanner."""
@@ -440,6 +507,7 @@ def covers_chapter_changes(landed, deployed, path):
         return False
     return (
         covers_lean_citations(*texts)
+        or covers_citation_with_proof_rewrite(*texts)
         or covers_prose_edits(*texts)
         or covers_proof_block_edits(*texts)
     )
