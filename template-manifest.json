@@ -228,7 +228,7 @@
       "mode": "100644"
     },
     ".github/workflows/issue-roadmap.yml": {
-      "sha256": "a9b0991d11b35639de80a59f444d4535036914cd76c84d3467c68bb85a7080af",
+      "sha256": "10a76b97bfde690e051f7fb7237913fd055ef00cd46484d244ef658185e274f5",
       "mode": "100644"
     },
     ".github/workflows/lean-verify.yml": {
