@@ -252,11 +252,11 @@
       "mode": "100644"
     },
     ".github/workflows/stable-dependencies.yml": {
-      "sha256": "67e4f4a88360ef774afb784e0a6b7391aa5c22075161db861c333755e7aeb0ff",
+      "sha256": "82c249adfd47461c061f243759b6a09ef0d957a150e5bd295ad83076faef4e99",
       "mode": "100644"
     },
     ".github/workflows/template-release.yml": {
-      "sha256": "a950781ba2955440aff8ae84ff7f329b496dba65777df59cfe51ba1dcce1c01a",
+      "sha256": "7ddbc029a9c0902f6ae94a2b7d7c2ce622b399a8ad14568c56caea1838ee4517",
       "mode": "100644"
     },
     ".github/workflows/template-sync.yml": {
