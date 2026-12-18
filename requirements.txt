@@ -4,7 +4,7 @@ pypandoc_binary==1.17
 # Typst compiler as a Python module (Typst → PDF, cover PNG)
 typst==0.15.2
 # PDF parser used by export tests for independent structure and content validation (QPDF bindings)
-pikepdf==10.18.3
+pikepdf==10.18.4
 # pikepdf's XML dependency uses this release's prebuilt wheels on CI runners.
 lxml==6.2.1
 # EPUB validator (bundles the W3C epubcheck jar; needs Java)
