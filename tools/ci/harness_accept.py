@@ -6,7 +6,7 @@ from difflib import SequenceMatcher
 import hashlib
 from html.entities import html5
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import sys
@@ -18,6 +18,7 @@ sys.path.insert(0, str(TOOLS))
 from tbook import pandoc
 from tbook.mdscan import Div, Text, parse_blocks, refdef, scan_blocks
 from tbook.model import FORMAL
+from tbook.summary import SummaryError, parse_summary
 
 
 FROZEN_LOCK = "trureturing.lock.json"
@@ -498,6 +499,57 @@ def covers_proof_block_edits(before, landed, deployed):
     return bool(edited) and all(live.get(proof_id) == accepted[proof_id] for proof_id in edited)
 
 
+def summary_entries(text):
+    summary = parse_summary(Path("SUMMARY.md"), text=text)
+    entries, parents, paths = [], [], set()
+    for chapter in summary.chapters:
+        if chapter.path is None:
+            raise ValueError("draft chapter has no path")
+        path = PurePosixPath(chapter.path).as_posix()
+        if path != chapter.path or path in paths:
+            raise ValueError("ambiguous summary path")
+        paths.add(path)
+        del parents[chapter.depth:]
+        entries.append((path, chapter.title_md, chapter.part, chapter.section, tuple(parents)))
+        parents.append(path)
+    return summary.title, entries
+
+
+def is_subsequence(expected, actual):
+    entries = iter(actual)
+    return all(any(entry == wanted for entry in entries) for wanted in expected)
+
+
+def covers_summary_additions(before, landed, deployed):
+    try:
+        titles, entries = zip(*(summary_entries(text) for text in (before, landed, deployed)))
+    except (SummaryError, ValueError):
+        return False
+    old, accepted, live = entries
+    return (len(set(titles)) == 1 and len(old) < len(accepted)
+            and is_subsequence(old, accepted) and is_subsequence(accepted, live))
+
+
+def filemap_rows(text):
+    filemap = json.loads(text)
+    rows = {}
+    for row in filemap.pop("files"):
+        path = row["path"]
+        if path in rows or not isinstance(path, str) or PurePosixPath(path).as_posix() != path:
+            raise ValueError("ambiguous FileMap path")
+        rows[path] = json.dumps(row, sort_keys=True)
+    return json.dumps(filemap, sort_keys=True), rows
+
+
+def covers_filemap_additions(before, landed, deployed):
+    try:
+        config, rows = zip(*(filemap_rows(text) for text in (before, landed, deployed)))
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return False
+    old, accepted, live = rows
+    return len(set(config)) == 1 and old.items() < accepted.items() <= live.items()
+
+
 def covers_chapter_changes(landed, deployed, path):
     revisions = (landed + "^1", landed, deployed)
     try:
@@ -505,6 +557,10 @@ def covers_chapter_changes(landed, deployed, path):
                  for rev in revisions]
     except (UnicodeDecodeError, subprocess.CalledProcessError):
         return False
+    if path.endswith("/SUMMARY.md"):
+        return covers_summary_additions(*texts)
+    if path.startswith(".chrono-harness/"):
+        return covers_filemap_additions(*texts)
     return (
         covers_lean_citations(*texts)
         or covers_citation_with_proof_rewrite(*texts)
@@ -531,8 +587,10 @@ def verify_covering_tree(landed, deployed, *, release=False):
     if not release:
         for path in sorted(modified):
             name = path.decode(errors="surrogateescape")
-            if re.fullmatch(r"books/[^/]+/[^/]+/[^/]+\.md", name) and covers_chapter_changes(landed, deployed, name):
-                modified.remove(path)
+            if (re.fullmatch(r"books/[^/]+/[^/]+/[^/]+\.md", name)
+                    or re.fullmatch(r"\.chrono-harness/(?:FILEMAP|filemap\.[a-zA-Z0-9_.-]+)\.json", name)):
+                if covers_chapter_changes(landed, deployed, name):
+                    modified.remove(path)
         lock = FROZEN_LOCK.encode()
         if modified == {lock} and covers_frozen_declaration_changes(landed, deployed):
             modified.remove(lock)
