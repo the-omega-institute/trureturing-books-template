@@ -667,6 +667,60 @@ class AcceptanceTests(unittest.TestCase):
             self.assertEqual(diff.call_args_list[1].args[0][-3:], [landed, deployed, "--"])
 
 
+    def test_covering_pages_accepts_later_summary_and_filemap_additions(self):
+        landed, deployed = "a" * 40, "b" * 40
+        summary = "books/example/en/SUMMARY.md"
+        filemap = ".chrono-harness/filemap.manuscripts.json"
+        before = "# Contents\n\n# Appendix\n\n- [Appendix](appendix.md)\n  - [Existing](old.md)\n"
+        chapter = "  - [New](new.md)\n"
+        merged = before + chapter
+        live = before + "  - [Later](later.md)\n" + chapter
+        existing_row = {"path": "books/example/en/old.md", "owner": "publication"}
+        adopted_row = {"path": "books/example/en/new.md", "owner": "publication"}
+        later_row = {"path": "books/example/en/later.md", "owner": "publication"}
+
+        def verify(current_summary, current_rows, *, release=False):
+            summaries = (before, merged, current_summary)
+            maps = ([existing_row], [existing_row, adopted_row], current_rows)
+            blobs = {}
+            for revision, contents, rows in zip((landed + "^1", landed, deployed), summaries, maps):
+                blobs[f"{revision}:{summary}"] = contents
+                blobs[f"{revision}:{filemap}"] = json.dumps({"files": rows})
+
+            def git(command):
+                if command[1] == "diff":
+                    return f"{summary}\0{filemap}\0".encode()
+                self.assertEqual(command[1], "show")
+                return blobs[command[2]].encode()
+
+            with (patch.object(accept.subprocess, "run", return_value=SimpleNamespace(returncode=0)),
+                  patch.object(accept.subprocess, "check_output", side_effect=git)):
+                accept.verify_covering_tree(landed, deployed, release=release)
+
+        rows = [existing_row, later_row, adopted_row]
+        verify(live, rows)
+        for insecure_summary in (
+            live.replace(chapter, ""),
+            live.replace(chapter, "  - [Renamed](new.md)\n"),
+            live.replace(chapter, "- [New](new.md)\n"),
+            live.replace(chapter, "") + "  - [Duplicate](./old.md)\n" + chapter,
+            before.replace("  - [Existing]", chapter + "  - [Existing]"),
+            before + "- [Other](other.md)\n" + chapter,
+        ):
+            with self.subTest(summary=insecure_summary):
+                with self.assertRaisesRegex(ValueError, "SUMMARY.md"):
+                    verify(insecure_summary, rows)
+        for insecure_rows in (
+            [existing_row, later_row],
+            [existing_row, later_row, dict(adopted_row, owner="other")],
+            rows + [adopted_row],
+        ):
+            with self.subTest(rows=insecure_rows):
+                with self.assertRaisesRegex(ValueError, "filemap.manuscripts.json"):
+                    verify(live, insecure_rows)
+        with self.assertRaisesRegex(ValueError, "SUMMARY.md"):
+            verify(live, rows, release=True)
+
     def test_covering_pages_preserves_the_cited_statement_after_a_neighbor_changes(self):
         landed, deployed = "a" * 40, "b" * 40
         path = "books/example/zh/chapter.md"
