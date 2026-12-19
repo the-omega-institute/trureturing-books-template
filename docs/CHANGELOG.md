@@ -4,7 +4,7 @@
 
 ## [Unreleased]
 
-- 升级 Chrono Harness Copier 至 v0.2.6，修复已删除模板文件的宿主升级时无法读取答案的问题。同步 Linux 和 macOS 的工具登记，包括 mise 2026.12.13、Verus 0.2026.12.13.c2ee748 和 Rust 1.100.1。下游通过 `./tbook template update` 更新后运行 `mise run harness-setup`。
+- 升级 Chrono Harness Copier 至 v0.2.6，修复已删除模板文件的宿主升级时无法读取答案的问题。同步 Linux 和 macOS 的工具登记，包括 Verus 0.2026.12.13.c2ee748 和 Rust 1.100.1。登记现用 mise 2026.11.12 的下载地址和摘要，供原生检查恢复基线。下游通过 `./tbook template update` 更新后运行 `mise run harness-setup`。
 
 ## [2.0.15] - 2026-12-19
 
