@@ -783,7 +783,7 @@ function snippet(s, start, end, silent) {
   if (!m) return false;
   if (!silent) {
     s.line = start + 1;
-    if (!(m[4] ?? '').includes('{monaco-write}')) s.mark(start, start + 1); // that one is an editor
+    s.mark(start, start + 1);
   }
   return true;
 }

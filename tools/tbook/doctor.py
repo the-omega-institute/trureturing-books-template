@@ -7,7 +7,7 @@ when one of the core targets needs it:
 =============  ===========================================================================
 check          Python ≥ 3.11, trureturing.lock.json, trureturing access (checkout or network),
                the pinned commit on the site.toml trureturing branch
-html           mdBook 0.5.x, Node ≥ 22.12, KaTeX in node_modules
+html           mdBook 0.5.x, Node ≥ 22.22, KaTeX in node_modules
 pdf            pypandoc (Pandoc 3.9), typst; fonts are optional (Typst falls back)
 epub           pypandoc; epubcheck + Java are optional (validation is skipped without them)
 site           whatever html/pdf/epub need (it assembles their outputs)
@@ -46,7 +46,7 @@ from . import PY_MIN, paths
 CORE_TARGETS = ("check", "html", "pdf", "epub", "site")
 OPTIONAL_TARGETS = ("slides", "viz", "films", "lean-verify")
 MDBOOK_EXPECTED = (0, 5, 4)
-NODE_MIN = (22, 12)
+NODE_MIN = (22, 22)
 NODE_PACKAGES = (
     ("katex", ("html",)),
     ("@slidev/cli", ("slides",)),
@@ -164,21 +164,20 @@ def check_venv(report: Report) -> None:
 
 
 def check_pandoc(report: Report) -> None:
+    from . import pandoc
+
+    hint = f"{_pip_hint()} or set PANDOC to a native Pandoc ≥ 3.9 executable"
     try:
-        pypandoc = importlib.import_module("pypandoc")
-    except ImportError:
-        report.add(Check("pypandoc (Pandoc)", False, "Python package pypandoc_binary not installed", _pip_hint(),
-                         targets=("pdf", "epub")))
-        return
-    try:
-        version = str(pypandoc.get_pandoc_version())
-        path = pypandoc.get_pandoc_path()
+        path = pandoc.pandoc_path()
     except (OSError, RuntimeError) as exc:
-        report.add(Check("Pandoc", False, f"pypandoc cannot find pandoc: {exc}", _pip_hint(), targets=("pdf", "epub")))
+        report.add(Check("Pandoc", False, str(exc), hint, targets=("pdf", "epub")))
         return
+    code, out = _run([path, "--version"])
+    match = re.match(r"^pandoc (\d+(?:\.\d+)+)", out)
+    version = match[1] if match and code == 0 else ""
     ok = _version_tuple(version)[:2] >= (3, 9)
-    report.add(Check(f"Pandoc {version}", ok, f"{path}" if ok else f"need 3.9 (pypandoc_binary==1.17), found {version}",
-                     _pip_hint(), targets=("pdf", "epub")))
+    detail = path if ok else f"{path}: need ≥ 3.9, got {out.splitlines()[0] if out else 'no output'}"
+    report.add(Check(f"Pandoc {version or '?'}", ok, detail, hint, targets=("pdf", "epub")))
 
 
 def check_typst(report: Report) -> None:
@@ -238,7 +237,7 @@ def check_mdbook(report: Report) -> None:
 
 def check_node(report: Report) -> None:
     node = shutil.which("node")
-    hint = "install Node ≥ 22.12 with mise -E books install node"
+    hint = f"install Node ≥ {_fmt(NODE_MIN)} with mise -E books install node"
     targets = ("html", "slides", "viz", "films")
     if not node:
         report.add(Check("Node.js", False, "node not on PATH", hint, targets=targets))

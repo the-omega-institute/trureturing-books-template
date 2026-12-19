@@ -168,6 +168,7 @@ fn main() {
         ("tools/tbook/__init__.py", include_bytes!("../../tools/tbook/__init__.py").as_slice()),
         ("tools/tbook/__main__.py", include_bytes!("../../tools/tbook/__main__.py").as_slice()),
         ("tools/tbook/doctor.py", include_bytes!("../../tools/tbook/doctor.py").as_slice()),
+        ("tools/fetch-fonts.sh", include_bytes!("../../tools/fetch-fonts.sh").as_slice()),
         ("tools/ci/harness_check.py", include_bytes!("../../tools/ci/harness_check.py").as_slice()),
         ("tools/ci/run.py", include_bytes!("../../tools/ci/run.py").as_slice()),
         ("tools/tests/test_ci_transport.py", include_bytes!("../../tools/tests/test_ci_transport.py").as_slice()),
