@@ -642,7 +642,7 @@
         "id": "installed-mise",
         "location": ".chrono-harness/bin/mise",
         "presence": "present",
-        "sha256": "9c12c24f5eac6b6357e5265e2629166cc3005459037f5d747680a99e375ff2ab"
+        "sha256": "5f60bd854e7d8c8d48554dd4e15e10d62225755413b1e8fd3a08eebff482acdf"
       }
     ],
     "credential_environment": [
@@ -1503,7 +1503,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "2026.11.12 linux-x64 (2026-11-21)"
+      "expected_version": "2026.12.13 linux-x64 (2026-12-19)"
     }
   ],
   "semantic_fields": [],

@@ -1224,7 +1224,7 @@
         "id": "installed-mise",
         "location": ".chrono-harness/bin/mise",
         "presence": "present",
-        "sha256": "87b2bd5a1b88a612ee8856df23499404b115870b5a8a8e008763c7cd51c8d412"
+        "sha256": "45bc384b304cfe832ad24f47f917073bc8d7d61ea60b1a60e8a4c2db1322a7f4"
       }
     ],
     "credential_environment": [
@@ -2108,7 +2108,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "2026.11.12 macos-arm64 (2026-11-21)"
+      "expected_version": "2026.12.13 macos-arm64 (2026-12-19)"
     }
   ],
   "semantic_fields": [],

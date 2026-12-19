@@ -155,11 +155,11 @@ macos-arm64 = { url = "https://github.com/chrono-harness/chrono-harness-worktree
 
 # Native checks recover the previous manager from the baseline recipe when its digest changes.
 [tools."http:mise"]
-version = "2026.11.12"
+version = "2026.12.13"
 bin = "mise"
 [tools."http:mise".platforms]
-linux-x64 = { url = "https://github.com/jdx/mise/releases/download/v2026.11.12/mise-v2026.11.12-linux-x64", checksum = "sha256:9c12c24f5eac6b6357e5265e2629166cc3005459037f5d747680a99e375ff2ab" }
-macos-arm64 = { url = "https://github.com/jdx/mise/releases/download/v2026.11.12/mise-v2026.11.12-macos-arm64", checksum = "sha256:87b2bd5a1b88a612ee8856df23499404b115870b5a8a8e008763c7cd51c8d412" }
+linux-x64 = { url = "https://github.com/jdx/mise/releases/download/v2026.12.13/mise-v2026.12.13-linux-x64", checksum = "sha256:5f60bd854e7d8c8d48554dd4e15e10d62225755413b1e8fd3a08eebff482acdf" }
+macos-arm64 = { url = "https://github.com/jdx/mise/releases/download/v2026.12.13/mise-v2026.12.13-macos-arm64", checksum = "sha256:45bc384b304cfe832ad24f47f917073bc8d7d61ea60b1a60e8a4c2db1322a7f4" }
 
 [tools.rust]
 version = "1.100.1"
