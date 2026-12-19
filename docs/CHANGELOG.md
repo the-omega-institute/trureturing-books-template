@@ -2,6 +2,10 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
+## [Unreleased]
+
+- 升级 Chrono Harness Copier 至 v0.2.6，修复已删除模板文件的宿主升级时无法读取答案的问题。同步 Linux 和 macOS 的工具登记，包括 Verus 0.2026.12.13.c2ee748 和 Rust 1.100.1。登记现用 mise 2026.11.12 的下载地址和摘要，供原生检查恢复基线。下游通过 `./tbook template update` 更新后运行 `mise run harness-setup`。
+
 ## [2.0.15] - 2026-12-19
 
 - 修正可视化测试文件造成的出版缓存误失效。外部源码链接中的 `tests/` 和绘图文案里的 tests 不再触发整书导出。保留本地测试文件链接及绘图路径依赖。
