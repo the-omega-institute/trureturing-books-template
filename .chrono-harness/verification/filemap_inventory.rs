@@ -182,6 +182,7 @@ fn main() {
         ("tools/tests/test_film.py", include_bytes!("../../tools/tests/test_film.py").as_slice()),
         ("tools/tests/test_pin_sources.py", include_bytes!("../../tools/tests/test_pin_sources.py").as_slice()),
         ("tools/tests/test_ci_performance.py", include_bytes!("../../tools/tests/test_ci_performance.py").as_slice()),
+        ("tools/tests/test_ci_testing.py", include_bytes!("../../tools/tests/test_ci_testing.py").as_slice()),
         ("tools/tbook/github.py", include_bytes!("../../tools/tbook/github.py").as_slice()),
         ("tools/tbook/lean.py", include_bytes!("../../tools/tbook/lean.py").as_slice()),
         ("tools/tbook/requests.py", include_bytes!("../../tools/tbook/requests.py").as_slice()),
