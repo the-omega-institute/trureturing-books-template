@@ -28,6 +28,7 @@ entry or a full disk is reported in one line and the unit is built (or not store
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 import os
@@ -329,8 +330,31 @@ def book_viz_test_reader(name: str, languages: Iterable[str], read: Callable[[],
     else:
         may_link = (area in languages and suffix == ".md") or name == "viz/visualizations.json"
     if area == "figures" and suffix == ".py":
-        return bool(re.search(r"\btests\b", read(), re.IGNORECASE))
-    return may_link and bool(re.search(r"\btests/", urllib.parse.unquote(read()), re.IGNORECASE))
+        source = read()
+        if not re.search(r"\btests\b", source, re.IGNORECASE):
+            return False
+        try:
+            nodes = ast.walk(ast.parse(source))
+        except (SyntaxError, ValueError):
+            return True
+        # A path component may stand alone in a pathlib join. Ignore ordinary
+        # words inside labels and docstrings, but keep computed names conservative.
+        for node in nodes:
+            if isinstance(node, ast.Name) and node.id.lower() == "tests":
+                return True
+            if isinstance(node, ast.Constant) and isinstance(node.value, (str, bytes)):
+                value = node.value if isinstance(node.value, str) else os.fsdecode(node.value)
+                if re.search(r"(?:^|[/\\])tests(?:[/\\]|$)", value, re.IGNORECASE):
+                    return True
+        return False
+    if not may_link:
+        return False
+    text = urllib.parse.unquote(read())
+    if "tests/" not in text.lower():
+        return False
+    # An external source link can contain /tests/ alongside a local fixture link.
+    local = re.sub(r"""\bhttps?://[^\s<>"'()\[\]]+""", "", text, flags=re.IGNORECASE)
+    return bool(re.search(r"\btests/", local, re.IGNORECASE))
 
 
 def _book_inputs(book: config.Book, *, slides=False) -> Inputs:
