@@ -2,6 +2,10 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
+## [Unreleased]
+
+- Linux 原生书籍检查改用已验证的 Playwright 1.66.1 工具链镜像，修复出版依赖更新后容器准备阶段的文件摘要不匹配。
+
 ## [2.0.17] - 2026-12-20
 
 - Linux 和 macOS 的原生检查升级到 mise 2026.12.13。下游请先合入已登记 mise 2026.11.12 下载地址和摘要的模板版本，再升级到本版。原生检查需要从基线提交恢复旧工具。

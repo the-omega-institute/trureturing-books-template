@@ -20,7 +20,7 @@
       "mode": "100644"
     },
     ".chrono-harness/ci/book-runtime-image": {
-      "sha256": "ad4167873227983fe5cd21f4fe8824767b5c03823dba8f2c3a871ef61a496695",
+      "sha256": "f875d6c9290ef79d829fce621efb3d9cc8c66b051f3d77c54063adeb5382407e",
       "mode": "100644"
     },
     ".chrono-harness/ci/bootstrap.sh": {
@@ -36,7 +36,7 @@
       "mode": "100644"
     },
     ".chrono-harness/config-linux-x86_64.json": {
-      "sha256": "1a91a56a3f8e5a54bc16426bb58a9ff25e6bc2d1241edf9d04ba4139c671dd63",
+      "sha256": "51482f57564d6a5cd3eb5bb87db2461a339519926c3d488e42738438c9e5a201",
       "mode": "100644"
     },
     ".chrono-harness/config-macos-aarch64.json": {
@@ -304,7 +304,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "fcda69c84deaad4ae960ec30f7c37340544cb7b49a310d4de10a9c422d1e995d",
+      "sha256": "840d33724fe844de139ea5a7d471066d3b7e63804abb2cfe0a15117eee034f4f",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
