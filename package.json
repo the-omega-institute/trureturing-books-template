@@ -5,7 +5,7 @@
   "license": "Apache-2.0",
   "type": "module",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.22.0"
   },
   "scripts": {
     "check": "./tbook check",
@@ -18,12 +18,12 @@
     "@fontsource/noto-sans-sc": "5.3.2",
     "@fontsource/orbitron": "5.3.1",
     "@fontsource/rajdhani": "5.3.1",
-    "@slidev/cli": "53.2.1",
-    "@slidev/parser": "53.2.1",
-    "@slidev/types": "53.2.1",
+    "@slidev/cli": "53.5.1",
+    "@slidev/parser": "53.5.1",
+    "@slidev/types": "53.5.1",
     "katex": "0.19.1",
     "media-chrome": "4.19.5",
     "pdf-lib": "1.17.1",
-    "playwright-chromium": "1.65.2"
+    "playwright-chromium": "1.66.1"
   }
 }

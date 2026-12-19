@@ -287,13 +287,13 @@ class _Line:
     no: int  # index into the raw lines
 
 
-def parse_yaml(text: str) -> dict[str, Any]:
+def parse_yaml(text: str, *, diagnostics: list[str] | None = None) -> dict[str, Any]:
     """Parse the YAML subset used by Slidev frontmatter: nested block mappings, block and flow
     sequences, quoted and plain scalars, block scalars (``|``/``>``) and comments."""
     raw = text.split("\n")
     items = []
     for no, line in enumerate(raw):
-        stripped = line.strip()
+        stripped = line.strip(" \t\r")
         if not stripped or stripped.startswith("#"):
             continue
         if "\t" in line[:len(line) - len(line.lstrip())]:
@@ -355,7 +355,21 @@ def parse_yaml(text: str) -> dict[str, Any]:
             else:
                 m = re.match(r"([^:#]+?)\s*:(?:\s|$)", text + " ")
                 if not m:
-                    raise YamlError(f"line {line.no + 1}: expected 'key: value', got {text!r}")
+                    message = f"line {line.no + 1}: expected 'key: value', got {text!r}"
+                    if diagnostics is None or not out or indent:
+                        raise YamlError(message)
+                    # Slidev reads YAML.parseDocument(...).toJSON() even for an invalid
+                    # implicit key. Preserve the partial map AND report the YAML error.
+                    diagnostics.append(message)
+                    i += 1
+                    while i < len(items) and items[i].indent == indent and ":" not in items[i].text:
+                        following = items[i]
+                        gap = following.no - line.no - 1
+                        text += ("\n" * gap if gap else " ") + following.text
+                        line = following
+                        i += 1
+                    out[text] = None
+                    continue
                 key, rest = m.group(1), text[m.end():]
             out[str(key)], i = value_after(rest, i + 1, line)
         if i < len(items) and items[i].indent > indent:
@@ -409,7 +423,11 @@ class Slide:
 _JS_SPACE = "\t\n\v\f\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff"
 _JS_SPACE_CHARS = ("\t\n\v\f\r \u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a"
                    "\u2028\u2029\u202f\u205f\u3000\ufeff")
-_FRONTMATTER_RE = re.compile(r"^---[^\n\r\u2028\u2029]*\r?\n([\s\S]*?)---")
+_JS_INLINE_SPACE = _JS_SPACE.replace("\n", "")
+_FRONTMATTER_RE = re.compile(
+    r"^---[^\n\r\u2028\u2029]*\r?\n((?:[^\n]*\n)*?)---"
+    rf"[{_JS_INLINE_SPACE}]*(?=\n|$)"
+)
 _YAML_BLOCK_RE = re.compile(rf"^[{_JS_SPACE}]*```ya?ml([\s\S]*?)```")
 
 
@@ -448,7 +466,9 @@ def _parse_slide(raw: str, index: int, line: int) -> Slide:
         if m:
             data, content = m.group(1), raw[m.end():]
     try:
-        fm = parse_yaml(data) if data else {}
+        diagnostics: list[str] = []
+        fm = parse_yaml(data, diagnostics=diagnostics) if data else {}
+        error = "\n".join(diagnostics)
     except YamlError as exc:
         fm, error = {}, str(exc)
     content = _js_trim(content)
@@ -456,6 +476,21 @@ def _parse_slide(raw: str, index: int, line: int) -> Slide:
     if comments and comments[-1].end() >= len(content):  # trailing comment = speaker notes
         content = _js_trim(content[:comments[-1].start()])
     return Slide(index=index, line=line, frontmatter=fm, content=content, error=error)
+
+
+def _slide_fence(line: str) -> re.Pattern[str] | None:
+    """Return the closing pattern for a Slidev slide-splitting fence."""
+    match = re.match(rf"[{_JS_SPACE}]*`{{3,}}| {{0,3}}~{{3,}}", line)
+    if not match:
+        return None
+    opening = match[0]
+    run = opening.lstrip(_JS_SPACE_CHARS)
+    if run[0] == "`" and "`" in line[match.end():]:
+        return None
+    # A shallow fence closes under any 0–3 spaces. Deeper fences keep their exact prefix.
+    indent = opening[:-len(run)]
+    prefix = r" {0,3}" if re.fullmatch(r" {0,3}", indent) else re.escape(indent)
+    return re.compile(rf"{prefix}{run[0]}{{{len(run)},}}")
 
 
 def split_slides(text: str) -> list[Slide]:
@@ -491,10 +526,9 @@ def split_slides(text: str) -> list[Slide]:
                 i += 1
                 while i < len(lines) and lines[i].rstrip(_JS_SPACE_CHARS) != "---":
                     i += 1
-        elif fence := re.match(rf"(?:[{_JS_SPACE}]*`{{3,}}| {{0,3}}~{{3,}})", line):
-            level = fence.group(0)
+        elif closer := _slide_fence(line):
             j = i + 1
-            while j < len(lines) and not lines[j].startswith(level):
+            while j < len(lines) and not closer.fullmatch(lines[j].rstrip(_JS_SPACE_CHARS)):
                 j += 1
             if j != len(lines):
                 i = j
@@ -781,8 +815,7 @@ def _snippet(s: _Blocks, start: int, end: int, silent: bool) -> bool:
         return False
     if not silent:
         s.line = start + 1
-        if "{monaco-write}" not in (m.group(4) or ""):  # that one is an editor
-            s.mark(start, start + 1)
+        s.mark(start, start + 1)
     return True
 
 
@@ -1789,7 +1822,7 @@ def render_embed(env, ctx, inner: str, doc) -> str:
 def _node() -> str:
     node = os.environ.get("NODE") or shutil.which("node")
     if not node:
-        raise RuntimeError("node not found: install Node >= 22.12 and run `npm ci` (slides need Slidev and Playwright)")
+        raise RuntimeError("node not found: install Node >= 22.22 and run `npm ci` (slides need Slidev and Playwright)")
     return node
 
 

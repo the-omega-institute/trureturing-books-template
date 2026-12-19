@@ -1475,6 +1475,33 @@ class ServeTest(unittest.TestCase):
 
 
 class DoctorTest(unittest.TestCase):
+    def test_pandoc_uses_export_path(self):
+        wrapper = mock.Mock()
+        wrapper.get_pandoc_path.side_effect = OSError(86, "Bad CPU type in executable")
+        with mock.patch.dict("sys.modules", {"pypandoc": wrapper}), \
+                mock.patch("shutil.which", return_value="/native/pandoc") as which:
+            for override, expected in (("/custom/pandoc", "/custom/pandoc"), ("", "/native/pandoc")):
+                with self.subTest(override=override), mock.patch.dict(os.environ, {"PANDOC": override}), \
+                        mock.patch("subprocess.run", return_value=subprocess.CompletedProcess(
+                            [], 0, "pandoc 3.9\nFeatures: +server\n", "")) as run:
+                    report = doctor.Report()
+                    doctor.check_pandoc(report)
+                    run.assert_called_once_with([expected, "--version"], capture_output=True, text=True, timeout=20.0)
+                    self.assertTrue(report.checks[0].ok)
+                    self.assertEqual(report.checks[0].detail, expected)
+            which.assert_called_once_with("pandoc")
+
+    def test_pandoc_rejects_unusable_or_old_binary(self):
+        for result in (OSError(86, "Bad CPU type in executable"), subprocess.TimeoutExpired("pandoc", 20),
+                       subprocess.CompletedProcess([], 1, "", "cannot run pandoc 3.9"),
+                       subprocess.CompletedProcess([], 0, "pandoc 3.8", "")):
+            with self.subTest(result=result), mock.patch.dict(os.environ, {"PANDOC": "/bad/pandoc"}), \
+                    mock.patch("subprocess.run", side_effect=[result]):
+                report = doctor.Report()
+                doctor.check_pandoc(report)
+                self.assertFalse(report.checks[0].ok)
+                self.assertIn("PANDOC", report.checks[0].hint)
+
     def test_required_classification(self):
         self.assertTrue(doctor.Check("x", False, targets=("html",)).is_required)
         self.assertFalse(doctor.Check("x", False, targets=("slides",)).is_required)
