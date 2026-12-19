@@ -153,17 +153,17 @@ linux-x64 = { url = "https://github.com/chrono-harness/chrono-harness-worktree/r
 macos-arm64 = { url = "https://github.com/chrono-harness/chrono-harness-worktree/releases/download/v0.1.26/chrono-worktree-macos-aarch64", checksum = "sha256:f172c022b41bd0cff1ed605a49048dc904893d04fdd77001b701ac6c69c03186" }
 
 [tools.rust]
-version = "1.100.0"
+version = "1.100.1"
 profile = "minimal"
 
 
 [tools."http:verus"]
-version = "0.2026.11.29.f823b28"
+version = "0.2026.12.13.c2ee748"
 strip_components = 1
 bin_path = "."
 [tools."http:verus".platforms]
-linux-x64 = { url = "https://github.com/verus-lang/verus/releases/download/release/0.2026.11.29.f823b28/verus-0.2026.11.29.f823b28-x86-linux.zip", checksum = "sha256:1cb9ec46bb68674a46697f1abb50b2471eda7bd91604cc5fca616821678acb16" }
-macos-arm64 = { url = "https://github.com/verus-lang/verus/releases/download/release/0.2026.11.29.f823b28/verus-0.2026.11.29.f823b28-arm64-macos.zip", checksum = "sha256:ba1f2414ad310b244e5ce69d92346cce69f63d03a3ebb74e452f5e064335e45d" }
+linux-x64 = { url = "https://github.com/verus-lang/verus/releases/download/release/0.2026.12.13.c2ee748/verus-0.2026.12.13.c2ee748-x86-linux.zip", checksum = "sha256:89abcab3d7c28414c3f6b8a438e67a5d1f45d4432e67a6f565130be60d76e865" }
+macos-arm64 = { url = "https://github.com/verus-lang/verus/releases/download/release/0.2026.12.13.c2ee748/verus-0.2026.12.13.c2ee748-arm64-macos.zip", checksum = "sha256:cd4dadc450ecead8bc9b52a7e14f8da43d9d38d4fc57f157a23fc06a08afa6e3" }
 
 
 
