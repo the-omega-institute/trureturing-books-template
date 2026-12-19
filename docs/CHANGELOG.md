@@ -6,6 +6,7 @@
 
 - 幻灯片升级至 Slidev 53.5.1。同步封面元数据结束行、代码围栏和片段导入规则。需要手动操作的用户请将 Node 更新至 22.22.0 或以上，运行 `npm ci` 并安装 Playwright 1.66.1 对应的 Chromium。
 - 更新 PDF 检查、影片依赖、字体来源、Nyx 阅读助手与发布工作流。重新安装两个环境各自的 `requirements.txt`。在 Apple Silicon 上可用 `PANDOC` 指定原生 Pandoc 3.9，`./tbook doctor` 与 PDF、EPUB 导出检查同一程序。
+- 升级 Chrono Harness Copier 至 v0.2.6，修复已删除模板文件的宿主升级时无法读取答案的问题。同步 Linux 和 macOS 的工具登记，包括 Verus 0.2026.12.13.c2ee748 和 Rust 1.100.1。登记现用 mise 2026.11.12 的下载地址和摘要，供原生检查恢复基线。下游通过 `./tbook template update` 更新后运行 `mise run harness-setup`。
 
 ## [2.0.15] - 2026-12-19
 
