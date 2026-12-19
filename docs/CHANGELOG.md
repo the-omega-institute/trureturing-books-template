@@ -2,7 +2,7 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
-## [Unreleased]
+## [2.0.14] - 2026-12-19
 
 - 浏览器选择按实验比较章节中的有序引用块。修改块外文字时仍检查书籍结构和出版输出。直接读取正文的测试仍须登记文件路径。
 
