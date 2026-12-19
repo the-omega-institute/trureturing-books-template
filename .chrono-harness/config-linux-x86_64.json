@@ -630,7 +630,7 @@
         "id": "book-runtime-pin",
         "location": ".chrono-harness/ci/book-runtime-image",
         "presence": "present",
-        "sha256": "ad4167873227983fe5cd21f4fe8824767b5c03823dba8f2c3a871ef61a496695"
+        "sha256": "f875d6c9290ef79d829fce621efb3d9cc8c66b051f3d77c54063adeb5382407e"
       },
       {
         "id": "proof-python-runtime",
