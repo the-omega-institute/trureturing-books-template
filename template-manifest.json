@@ -12,7 +12,7 @@
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
-      "sha256": "8e7783f0f038ed7fcc480fc033739c2061bdb4f68b59c9bb66f46db40652644d",
+      "sha256": "27019839a109cb4a4ee457ea4bea225ce62c38e2ae09b8a7d61f5834905623a3",
       "mode": "100644"
     },
     ".chrono-harness/check-template-host.sh": {
@@ -24,7 +24,7 @@
       "mode": "100644"
     },
     ".chrono-harness/ci/bootstrap.sh": {
-      "sha256": "d4b385792ece74aa7f07cf93603e1d3648019494d4c0d6167f07496aee4efee9",
+      "sha256": "c47ae49d89de2d35d237cc2fc79fa404a8ffd3449d3328dd72ef1cf170938648",
       "mode": "100644"
     },
     ".chrono-harness/ci/check.json": {
@@ -36,11 +36,11 @@
       "mode": "100644"
     },
     ".chrono-harness/config-linux-x86_64.json": {
-      "sha256": "7c53fb8b31890aa5362860fb147d82734953f2d59c245fe89b2a403c69314aac",
+      "sha256": "1a91a56a3f8e5a54bc16426bb58a9ff25e6bc2d1241edf9d04ba4139c671dd63",
       "mode": "100644"
     },
     ".chrono-harness/config-macos-aarch64.json": {
-      "sha256": "b108e01ea3d72bfe9859fafd61a22fa84e910cc4fd0bbb2f22fb5d0ca9c72aaf",
+      "sha256": "7582e452870fabfe7ebd00ded79bcd4f27909e4075af5757094bf42d82200eee",
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
@@ -48,7 +48,7 @@
       "mode": "100644"
     },
     ".chrono-harness/install-tools.sh": {
-      "sha256": "b9fe500e4a89de0b824c63f6f48425fb753e50cdb8dadcf66ce4dc22461b6568",
+      "sha256": "bc433828336f0da0ff464ab0f80612d239ebd94a53e5d220189e692f36125ed4",
       "mode": "100644"
     },
     ".chrono-harness/installer/fetch.sh": {
@@ -56,15 +56,15 @@
       "mode": "100644"
     },
     ".chrono-harness/installer/request.json": {
-      "sha256": "2645e4c75cd25007832349ed8b2c0df5100ddb64e04c3c9523261b78cae893d0",
+      "sha256": "e5e202efd65674613c21666f74396e9f9c5f95855098eef275c2084d72e92865",
       "mode": "100644"
     },
     ".chrono-harness/judges-linux-x86_64.json": {
-      "sha256": "b76313283b1a21fa49dec29d99e2f99c01e11f2bc17b853836234f11d4f370cd",
+      "sha256": "d02cf1375a6acbd2447381e4f3e896a3213fcfa5a3d7731b7162a4ac3754bb27",
       "mode": "100644"
     },
     ".chrono-harness/judges-macos-aarch64.json": {
-      "sha256": "4231957ad27ea33e5260299310f16288fc1f89d22d62098d605994b57b8ccccd",
+      "sha256": "cf6aed4647359ac2462f05dfb51b44f37036be0cac22cfa87443e822f1e54fed",
       "mode": "100644"
     },
     ".chrono-harness/pr-policy.json": {
@@ -72,7 +72,7 @@
       "mode": "100644"
     },
     ".chrono-harness/projects.json": {
-      "sha256": "0f77a31cf1de34b3a9da720d8037531debf520bdfe71f1e7bff406e98c7cc785",
+      "sha256": "671511bcda27c01c28b0035024bb351d47e18bb042cee2bba4c16ec4e117ed4c",
       "mode": "100644"
     },
     ".chrono-harness/rules.json": {
@@ -84,15 +84,15 @@
       "mode": "100755"
     },
     ".chrono-harness/template-answers.yml": {
-      "sha256": "945dbd11a43590255b3b9993a0d6330350f7b94f79a6ad7b8dfc0182d1257da6",
+      "sha256": "273d127d8137dca5db56bf09ef45b2d95715fc8822e3d548a28833067cffe3a0",
       "mode": "100644"
     },
     ".chrono-harness/verification/README.md": {
-      "sha256": "b333b8d88e073b66c0ed02513a1df25f12d8d39a081cbd34373ec08b1f956be0",
+      "sha256": "f0bdc0701f61d7fb314272dbf0cdacb192c30407321bf5db6ee027a64c51bfc2",
       "mode": "100644"
     },
     ".chrono-harness/verification/check-copier.py": {
-      "sha256": "36ee7ad2a116aa614dc3212ea78675e2e98cd55559d242c0e7cca4bbf92ea60c",
+      "sha256": "2263e00c43cc88f02b7edc0fda387e3624e06267b28c386fea89faa2bf4604bb",
       "mode": "100644"
     },
     ".chrono-harness/verification/check.sh": {
@@ -148,11 +148,11 @@
       "mode": "100644"
     },
     ".config/mise/conf.d/chrono-harness.toml": {
-      "sha256": "e05549766b033cbb8563791414a011928642cc64f69a854242cca2bc77eb27dd",
+      "sha256": "98a44f23e12ab8189c86be35b327fcbdc8cff8db8bb31954aa4deef8618b7f30",
       "mode": "100644"
     },
     ".config/mise/conf.d/selected-chrono-harness.toml": {
-      "sha256": "577707757340d6472c8b6be6c61b3af34b7558bc046deb7081285a207a4b03cd",
+      "sha256": "3f74842b90650e9e7deee2feb938eb8da07f5154f4dac20cffafb5bd59ae7d91",
       "mode": "100644"
     },
     ".config/mise/conf.d/template-bootstrap.toml": {
@@ -288,7 +288,7 @@
       "mode": "120000"
     },
     "CLAUDE.md": {
-      "sha256": "0989f5a865b778619ebe56e0307985a4f2b18d01ca79b8633a0e189ab57e0869",
+      "sha256": "aacf7d7ce52616f3c950cef36d329a0b10be2a686fd58918c96f1d839dabfd66",
       "mode": "100644"
     },
     "CONTRIBUTING.md": {
@@ -304,7 +304,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "0504f13fc574110d1c9af89f1fcdfe565641d1f7fc055eba8e8e0148375d58f2",
+      "sha256": "84db12e7292d0f8a5bae89d00e98026490e64becc8acfc07f956d9f3c58c6f83",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {

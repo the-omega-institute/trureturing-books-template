@@ -94,7 +94,7 @@
         "id": "installed-registration",
         "location": ".chrono-harness/bin/chrono-judge-registration",
         "presence": "present",
-        "sha256": "ae3a8d99b6768ac2b738d09b8f9102edf86be9fa7c509868cfefc45df2e4564d"
+        "sha256": "35ef49499639ee8cd73253b0f6a95331fa46333e1ed9a0e7625a4e7ad1c191ed"
       },
       {
         "id": "installed-filemap",
@@ -130,7 +130,7 @@
         "id": "installed-workflow",
         "location": ".chrono-harness/bin/chrono-judge-workflow",
         "presence": "present",
-        "sha256": "0fccb6793a61e851b95a57a15d7847faa2b8b0d1826f23725977d60617db24c7"
+        "sha256": "79c90e3e0f47c988a03cd7eafed2fd1c526e354711f967c38fd108662e7df5c3"
       },
       {
         "id": "installed-inputs",
@@ -154,7 +154,7 @@
         "id": "installed-ci",
         "location": ".chrono-harness/bin/chrono-ci",
         "presence": "present",
-        "sha256": "e9dbd25cf57a86a7567076d8c6872bfacab925c362ae3e9c032bbd63ca1b6fce"
+        "sha256": "bf54ac6bfdbab95cf92ab692fc304a8909582e2bdd116c9fe45695e7f9dcd0df"
       },
       {
         "id": "installed-judge-ci",
@@ -172,20 +172,20 @@
         "id": "installed-verus",
         "location": ".chrono-harness/bin/verus",
         "presence": "present",
-        "sha256": "ade4f919638b17b0e9c788166f05210de3282152fd0c6442a78481c19004dc97"
+        "sha256": "e3ae645e2621ca57ad29425dbd440fde8ea6e9616b051daf8d08951849530cb8"
       },
       {
         "id": "verus",
         "location": "verus",
         "presence": "present",
-        "sha256": "ade4f919638b17b0e9c788166f05210de3282152fd0c6442a78481c19004dc97",
+        "sha256": "e3ae645e2621ca57ad29425dbd440fde8ea6e9616b051daf8d08951849530cb8",
         "relative_to_tool": "verus"
       },
       {
         "id": "verus-backend",
         "location": "rust_verify",
         "presence": "present",
-        "sha256": "c87a3792f8275d58f9d8d2dddfee580b956e8942672ff4d43d4603e4a1f574ec",
+        "sha256": "0064aae532f5749679b64ff2449d914ecff35dea86ab95bbd943c2cd6505599d",
         "relative_to_tool": "verus"
       },
       {
@@ -199,35 +199,35 @@
         "id": "verus-vstd-proof",
         "location": "vstd.vir",
         "presence": "present",
-        "sha256": "54031a837a298bdb1e9186b8b303435f13d7af2049ceef9c2bdbb7a2764db47b",
+        "sha256": "c8c28b000bf6620717d0f3dd4a2ed835ab58efdbb15de63c477b71fb6e25cb09",
         "relative_to_tool": "verus"
       },
       {
         "id": "verus-vstd-rlib",
         "location": "libvstd.rlib",
         "presence": "present",
-        "sha256": "a8d2be99b8e3f215f6dafc7746e3053a47a0169816dc7d7b3e5ff8019a229b91",
+        "sha256": "42e4d67a804cf4cc262bce958c0708c9c2128c0e405d570bac06a817c6372aef",
         "relative_to_tool": "verus"
       },
       {
         "id": "verus-builtin-rlib",
         "location": "libverus_builtin.rlib",
         "presence": "present",
-        "sha256": "b771ae18909c12ad0504eed14b9480b4f9885cd533b3d448d5e637762415cdc3",
+        "sha256": "614e7f333e4a083276dd6d7d259215d8d9e4e11a6e870f0291bcd15577845c66",
         "relative_to_tool": "verus"
       },
       {
         "id": "verus-builtin-macros",
         "location": "libverus_builtin_macros.so",
         "presence": "present",
-        "sha256": "6792a477eb640860511b1eab246c69a701b1a9218bf7fa25ae1f8f86b95aa7d2",
+        "sha256": "d2d03e45b2fbaee9aa729134f180730d758ab9c6bcdee489347da579fe7eb528",
         "relative_to_tool": "verus"
       },
       {
         "id": "verus-state-machine-macros",
         "location": "libverus_state_machines_macros.so",
         "presence": "present",
-        "sha256": "e83e6c266a806911822637d76da755f192a580f0f41a824e903727c98c281263",
+        "sha256": "eb90c0673040c9834d0b36bb483917dd78264551a6c243cee8763d45ad733b04",
         "relative_to_tool": "verus"
       },
       {
@@ -249,232 +249,232 @@
         "sha256": "667ff5f1edc931d44d1f2bb44d313907aa274bcc207c0beff71a398335f0d29f"
       },
       {
-        "id": "rust-libstd-7d3c8b3343c9c95a",
-        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libstd-7d3c8b3343c9c95a.rlib",
+        "id": "rust-libstd-4bd8b0308e1f99f0",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libstd-4bd8b0308e1f99f0.rlib",
         "presence": "present",
         "relative_to_sysroot": {
           "tool": "verus",
-          "toolchain": "1.100.0-x86_64-unknown-linux-gnu",
+          "toolchain": "1.100.1-x86_64-unknown-linux-gnu",
           "target": "x86_64-unknown-linux-gnu"
         },
-        "length": 12267136,
-        "sha256": "d130c7da8454c20e50f20f65ade46fe1ab8a4b468b61f9a689631ca056270c34"
+        "length": 12267168,
+        "sha256": "e7ce4fda3165b9bf611dd0660bfdee235045c5aa9b257617e7077a8a2b9ea709"
       },
       {
-        "id": "rust-libpanic_unwind-ff93ac03b0a682c8",
-        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libpanic_unwind-ff93ac03b0a682c8.rlib",
+        "id": "rust-libpanic_unwind-072a34c08bc12667",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libpanic_unwind-072a34c08bc12667.rlib",
         "presence": "present",
         "relative_to_sysroot": {
           "tool": "verus",
-          "toolchain": "1.100.0-x86_64-unknown-linux-gnu",
+          "toolchain": "1.100.1-x86_64-unknown-linux-gnu",
           "target": "x86_64-unknown-linux-gnu"
         },
-        "length": 33542,
-        "sha256": "d17dad55cedef6a58a6a192628567d16f5b6a486ab411447f16bc6c3e9054604"
+        "length": 33534,
+        "sha256": "4d2d63c6cb80f26c2e8fc8f6a4fe9b5097fe87611e493d1c32f348d4ada07250"
       },
       {
-        "id": "rust-libobject-a7ba6115ade4b705",
-        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libobject-a7ba6115ade4b705.rlib",
+        "id": "rust-libobject-4bcd85facf037eba",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libobject-4bcd85facf037eba.rlib",
         "presence": "present",
         "relative_to_sysroot": {
           "tool": "verus",
-          "toolchain": "1.100.0-x86_64-unknown-linux-gnu",
+          "toolchain": "1.100.1-x86_64-unknown-linux-gnu",
           "target": "x86_64-unknown-linux-gnu"
         },
         "length": 274692,
-        "sha256": "6cd841760ad8375f07dba3f4ed49e40ccf617719b715670768efad098fbcf6cb"
+        "sha256": "2b92af6fa504f036eebc630e0187e0a7ab0001ff7857e260ec1a8b3b3364665d"
       },
       {
-        "id": "rust-libmemchr-1ba61398ed2c734a",
-        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libmemchr-1ba61398ed2c734a.rlib",
+        "id": "rust-libmemchr-1fec00c701673c1f",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libmemchr-1fec00c701673c1f.rlib",
         "presence": "present",
         "relative_to_sysroot": {
           "tool": "verus",
-          "toolchain": "1.100.0-x86_64-unknown-linux-gnu",
+          "toolchain": "1.100.1-x86_64-unknown-linux-gnu",
           "target": "x86_64-unknown-linux-gnu"
         },
-        "length": 425114,
-        "sha256": "964204dde7da86d070bd639c0e9437d87fbdc40e8823b0443025331e0f9449e6"
+        "length": 425130,
+        "sha256": "5ce86cd52d003a316b2174e8816a0dd4b407f202f666251342e54239e137af2c"
       },
       {
-        "id": "rust-libaddr2line-7b0f6e97825481e2",
-        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libaddr2line-7b0f6e97825481e2.rlib",
+        "id": "rust-libaddr2line-8a038b7c45db2de3",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libaddr2line-8a038b7c45db2de3.rlib",
         "presence": "present",
         "relative_to_sysroot": {
           "tool": "verus",
-          "toolchain": "1.100.0-x86_64-unknown-linux-gnu",
+          "toolchain": "1.100.1-x86_64-unknown-linux-gnu",
           "target": "x86_64-unknown-linux-gnu"
         },
-        "length": 28866,
-        "sha256": "5682846d2ac5a046c5557249d388a4912291631ca185d80b560b810fa2307684"
+        "length": 28858,
+        "sha256": "651a8e8f6e3722bcd446f846796fac94d4b3f2b3a3489d5144b578d17ca692a8"
       },
       {
-        "id": "rust-libgimli-1a6fc8b0208bb8fc",
-        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libgimli-1a6fc8b0208bb8fc.rlib",
+        "id": "rust-libgimli-f25cf4fe518f4ef1",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libgimli-f25cf4fe518f4ef1.rlib",
         "presence": "present",
         "relative_to_sysroot": {
           "tool": "verus",
-          "toolchain": "1.100.0-x86_64-unknown-linux-gnu",
+          "toolchain": "1.100.1-x86_64-unknown-linux-gnu",
           "target": "x86_64-unknown-linux-gnu"
         },
         "length": 1060078,
-        "sha256": "2f7ba68618a1a7dfd9051852e8a5557da6b58810505c5644deb1d06fe0be1c1a"
+        "sha256": "9aa57e7a76b78fa8026d8f7c877ede987f1f7656f182d4e4c02762dd0839f1c7"
       },
       {
-        "id": "rust-libcfg_if-9c6f2168fa87763d",
-        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libcfg_if-9c6f2168fa87763d.rlib",
+        "id": "rust-libcfg_if-3f78c2c1d6f4bf9b",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libcfg_if-3f78c2c1d6f4bf9b.rlib",
         "presence": "present",
         "relative_to_sysroot": {
           "tool": "verus",
-          "toolchain": "1.100.0-x86_64-unknown-linux-gnu",
+          "toolchain": "1.100.1-x86_64-unknown-linux-gnu",
           "target": "x86_64-unknown-linux-gnu"
         },
         "length": 5346,
-        "sha256": "0cc353261c5d4a1cffd806e2c3ee129c07e684f80a7e6c140263ffcbb3089c4c"
+        "sha256": "167c9736097ef05e7d87377cf173dfdc1e2c9a3ca1584c1da0758bee028821d2"
       },
       {
-        "id": "rust-librustc_demangle-472a59a7b73a19f5",
-        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_demangle-472a59a7b73a19f5.rlib",
+        "id": "rust-librustc_demangle-2dc77173c5a00d1a",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_demangle-2dc77173c5a00d1a.rlib",
         "presence": "present",
         "relative_to_sysroot": {
           "tool": "verus",
-          "toolchain": "1.100.0-x86_64-unknown-linux-gnu",
+          "toolchain": "1.100.1-x86_64-unknown-linux-gnu",
           "target": "x86_64-unknown-linux-gnu"
         },
-        "length": 241958,
-        "sha256": "05073d6e8c7b0f8c7b1c3395d24148f1ae8960fb075834a3953c0d6ac53334a4"
+        "length": 241974,
+        "sha256": "864c121069618a5d0f86eb7c9b05221afd00df23a1deb26c6feafbcc3f6e82af"
       },
       {
-        "id": "rust-libstd_detect-401278cbbb34fdda",
-        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libstd_detect-401278cbbb34fdda.rlib",
+        "id": "rust-libstd_detect-b61a9821b16fd66e",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libstd_detect-b61a9821b16fd66e.rlib",
         "presence": "present",
         "relative_to_sysroot": {
           "tool": "verus",
-          "toolchain": "1.100.0-x86_64-unknown-linux-gnu",
+          "toolchain": "1.100.1-x86_64-unknown-linux-gnu",
           "target": "x86_64-unknown-linux-gnu"
         },
         "length": 69282,
-        "sha256": "80628bb7fc24aff47bcd65fd566606fe982df53de24e04e46facd443784c7754"
+        "sha256": "cf73de188a5d1cb7b8c0baeddeaa1b83e96f373a43810f373441585ab22c9916"
       },
       {
-        "id": "rust-libhashbrown-4ff56eecd226607f",
-        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libhashbrown-4ff56eecd226607f.rlib",
+        "id": "rust-libhashbrown-0c4ccf5e6051bbdf",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libhashbrown-0c4ccf5e6051bbdf.rlib",
         "presence": "present",
         "relative_to_sysroot": {
           "tool": "verus",
-          "toolchain": "1.100.0-x86_64-unknown-linux-gnu",
+          "toolchain": "1.100.1-x86_64-unknown-linux-gnu",
           "target": "x86_64-unknown-linux-gnu"
         },
         "length": 42632,
-        "sha256": "f927b8f424c775086c4ed0ddb387ba603fd469c0514797d75861ffd4dfaaf0ec"
+        "sha256": "67a33e3c3c39fe9960407930b14f94931babc77e415cf2d5e90a02de644674a9"
       },
       {
-        "id": "rust-librustc_std_workspace_alloc-d8ea523cfa8887c8",
-        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_std_workspace_alloc-d8ea523cfa8887c8.rlib",
+        "id": "rust-librustc_std_workspace_alloc-0f74389fd2281667",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_std_workspace_alloc-0f74389fd2281667.rlib",
         "presence": "present",
         "relative_to_sysroot": {
           "tool": "verus",
-          "toolchain": "1.100.0-x86_64-unknown-linux-gnu",
+          "toolchain": "1.100.1-x86_64-unknown-linux-gnu",
           "target": "x86_64-unknown-linux-gnu"
         },
         "length": 5552,
-        "sha256": "dcebf0a90a3ce5fe63726b3e4cb94daf6924dacef966215c18689609603789d9"
+        "sha256": "31059dead9618ba62f362363abfe69efdef6a47ed816ab47ebed9f30689cda59"
       },
       {
-        "id": "rust-libminiz_oxide-a7264d6b6be47ce0",
-        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libminiz_oxide-a7264d6b6be47ce0.rlib",
+        "id": "rust-libminiz_oxide-36f9af426a2a3c5c",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libminiz_oxide-36f9af426a2a3c5c.rlib",
         "presence": "present",
         "relative_to_sysroot": {
           "tool": "verus",
-          "toolchain": "1.100.0-x86_64-unknown-linux-gnu",
+          "toolchain": "1.100.1-x86_64-unknown-linux-gnu",
           "target": "x86_64-unknown-linux-gnu"
         },
         "length": 111270,
-        "sha256": "9a4d47082f63d499efb9c53d68ebf28f808b981716c5cf9cdc7ee78928370e7f"
+        "sha256": "7007ac06af48abb3dc89ca8b97b948313c8cc396264064ebe6743020e19211f0"
       },
       {
-        "id": "rust-libadler2-e2ce665ff67b57c0",
-        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libadler2-e2ce665ff67b57c0.rlib",
+        "id": "rust-libadler2-a392137aa95cb54e",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libadler2-a392137aa95cb54e.rlib",
         "presence": "present",
         "relative_to_sysroot": {
           "tool": "verus",
-          "toolchain": "1.100.0-x86_64-unknown-linux-gnu",
+          "toolchain": "1.100.1-x86_64-unknown-linux-gnu",
           "target": "x86_64-unknown-linux-gnu"
         },
-        "length": 10612,
-        "sha256": "cb3ba2f30e7d3c5afc1d51ef84d6769cec52314f44db064624d0a35d06c42f7a"
+        "length": 10620,
+        "sha256": "33167e882c196bce148b4e2984ad7a806927cbaee555160e3c42d9f63f2f4cac"
       },
       {
-        "id": "rust-libunwind-340d0bf6f5821f74",
-        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libunwind-340d0bf6f5821f74.rlib",
+        "id": "rust-libunwind-fab0de4ea00c3e56",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libunwind-fab0de4ea00c3e56.rlib",
         "presence": "present",
         "relative_to_sysroot": {
           "tool": "verus",
-          "toolchain": "1.100.0-x86_64-unknown-linux-gnu",
+          "toolchain": "1.100.1-x86_64-unknown-linux-gnu",
           "target": "x86_64-unknown-linux-gnu"
         },
         "length": 5354,
-        "sha256": "133714f847472043c254fca791bf5ae6633c08387f14c27333e382b62a6a19c3"
+        "sha256": "fa667b2bc2c392550786e6b5d35fc7cb40c8481934f0ad9cb5df26394c320a90"
       },
       {
-        "id": "rust-liblibc-7d5a06a231119d28",
-        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/liblibc-7d5a06a231119d28.rlib",
+        "id": "rust-liblibc-c019e9cc1f859970",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/liblibc-c019e9cc1f859970.rlib",
         "presence": "present",
         "relative_to_sysroot": {
           "tool": "verus",
-          "toolchain": "1.100.0-x86_64-unknown-linux-gnu",
+          "toolchain": "1.100.1-x86_64-unknown-linux-gnu",
           "target": "x86_64-unknown-linux-gnu"
         },
-        "length": 32690,
-        "sha256": "df1b7f672961ba42a1d2a17f7ad5545bfe46931c42bfa367d4eb6d2d45ec085a"
+        "length": 32706,
+        "sha256": "9395556ee0119baca7ac668b2a4edd1ea7e1aef7508bdc92cc70732ff4063b85"
       },
       {
-        "id": "rust-librustc_std_workspace_core-dfb2205f94d45e38",
-        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_std_workspace_core-dfb2205f94d45e38.rlib",
+        "id": "rust-librustc_std_workspace_core-cf0c0bcf0b147c19",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_std_workspace_core-cf0c0bcf0b147c19.rlib",
         "presence": "present",
         "relative_to_sysroot": {
           "tool": "verus",
-          "toolchain": "1.100.0-x86_64-unknown-linux-gnu",
+          "toolchain": "1.100.1-x86_64-unknown-linux-gnu",
           "target": "x86_64-unknown-linux-gnu"
         },
-        "length": 5550,
-        "sha256": "010f31f45f45fe2bdff16a49b3f2bbe5c92da676c04a18b455d691d9a0c13c7b"
+        "length": 5534,
+        "sha256": "d5caeb7f16061f5231efabe5a3cd3e94b4e2430dabb0572056481ec6a1ad9de9"
       },
       {
-        "id": "rust-liballoc-85247acc020adff6",
-        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/liballoc-85247acc020adff6.rlib",
+        "id": "rust-liballoc-9bca7f26d7d58ece",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/liballoc-9bca7f26d7d58ece.rlib",
         "presence": "present",
         "relative_to_sysroot": {
           "tool": "verus",
-          "toolchain": "1.100.0-x86_64-unknown-linux-gnu",
+          "toolchain": "1.100.1-x86_64-unknown-linux-gnu",
           "target": "x86_64-unknown-linux-gnu"
         },
-        "length": 958262,
-        "sha256": "6eccce102d686b202754f0d745652e3f77ca89552611ee19f326d8aeee62c574"
+        "length": 958246,
+        "sha256": "d759d7422fa1554fab209f020d042b277762e2169ed529223b5145040ded4af4"
       },
       {
-        "id": "rust-libcore-5cc9b44b3cc93987",
-        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libcore-5cc9b44b3cc93987.rlib",
+        "id": "rust-libcore-66dcf66899dde14b",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libcore-66dcf66899dde14b.rlib",
         "presence": "present",
         "relative_to_sysroot": {
           "tool": "verus",
-          "toolchain": "1.100.0-x86_64-unknown-linux-gnu",
+          "toolchain": "1.100.1-x86_64-unknown-linux-gnu",
           "target": "x86_64-unknown-linux-gnu"
         },
-        "length": 3033092,
-        "sha256": "fe62a285cc2ca374c0e82a7afecda21ee81705d2019e84f8d70e740213bfac46"
+        "length": 3033060,
+        "sha256": "923e613cc41ae167ce2f41edc4716611794432f9dbc4b3e87098379cdf11a2a2"
       },
       {
-        "id": "rust-libcompiler_builtins-ea8da5fbd1b77660",
-        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libcompiler_builtins-ea8da5fbd1b77660.rlib",
+        "id": "rust-libcompiler_builtins-71eea97a2e2810b5",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libcompiler_builtins-71eea97a2e2810b5.rlib",
         "presence": "present",
         "relative_to_sysroot": {
           "tool": "verus",
-          "toolchain": "1.100.0-x86_64-unknown-linux-gnu",
+          "toolchain": "1.100.1-x86_64-unknown-linux-gnu",
           "target": "x86_64-unknown-linux-gnu"
         },
-        "length": 5070778,
-        "sha256": "ef60759a702e24ee12e5f48f43bcbbaad267c13b38ce94c8661101eeeb78a5e0"
+        "length": 5070780,
+        "sha256": "91f4eb062199762529cab2fec35f96aec37f177a0219864af6fcc562cec67d03"
       },
       {
         "id": "proof-link-libgcc-s-so",
@@ -642,7 +642,7 @@
         "id": "installed-mise",
         "location": ".chrono-harness/bin/mise",
         "presence": "present",
-        "sha256": "9c12c24f5eac6b6357e5265e2629166cc3005459037f5d747680a99e375ff2ab"
+        "sha256": "5f60bd854e7d8c8d48554dd4e15e10d62225755413b1e8fd3a08eebff482acdf"
       }
     ],
     "credential_environment": [
@@ -891,25 +891,25 @@
           "input:proof-link-scrt1-o",
           "input:proof-link-crti-o",
           "input:proof-link-crtbegins-o",
-          "input:rust-libstd-7d3c8b3343c9c95a",
-          "input:rust-libpanic_unwind-ff93ac03b0a682c8",
-          "input:rust-libobject-a7ba6115ade4b705",
-          "input:rust-libmemchr-1ba61398ed2c734a",
-          "input:rust-libaddr2line-7b0f6e97825481e2",
-          "input:rust-libgimli-1a6fc8b0208bb8fc",
-          "input:rust-libcfg_if-9c6f2168fa87763d",
-          "input:rust-librustc_demangle-472a59a7b73a19f5",
-          "input:rust-libstd_detect-401278cbbb34fdda",
-          "input:rust-libhashbrown-4ff56eecd226607f",
-          "input:rust-librustc_std_workspace_alloc-d8ea523cfa8887c8",
-          "input:rust-libminiz_oxide-a7264d6b6be47ce0",
-          "input:rust-libadler2-e2ce665ff67b57c0",
-          "input:rust-libunwind-340d0bf6f5821f74",
-          "input:rust-liblibc-7d5a06a231119d28",
-          "input:rust-librustc_std_workspace_core-dfb2205f94d45e38",
-          "input:rust-liballoc-85247acc020adff6",
-          "input:rust-libcore-5cc9b44b3cc93987",
-          "input:rust-libcompiler_builtins-ea8da5fbd1b77660",
+          "input:rust-libstd-4bd8b0308e1f99f0",
+          "input:rust-libpanic_unwind-072a34c08bc12667",
+          "input:rust-libobject-4bcd85facf037eba",
+          "input:rust-libmemchr-1fec00c701673c1f",
+          "input:rust-libaddr2line-8a038b7c45db2de3",
+          "input:rust-libgimli-f25cf4fe518f4ef1",
+          "input:rust-libcfg_if-3f78c2c1d6f4bf9b",
+          "input:rust-librustc_demangle-2dc77173c5a00d1a",
+          "input:rust-libstd_detect-b61a9821b16fd66e",
+          "input:rust-libhashbrown-0c4ccf5e6051bbdf",
+          "input:rust-librustc_std_workspace_alloc-0f74389fd2281667",
+          "input:rust-libminiz_oxide-36f9af426a2a3c5c",
+          "input:rust-libadler2-a392137aa95cb54e",
+          "input:rust-libunwind-fab0de4ea00c3e56",
+          "input:rust-liblibc-c019e9cc1f859970",
+          "input:rust-librustc_std_workspace_core-cf0c0bcf0b147c19",
+          "input:rust-liballoc-9bca7f26d7d58ece",
+          "input:rust-libcore-66dcf66899dde14b",
+          "input:rust-libcompiler_builtins-71eea97a2e2810b5",
           "input:proof-link-libgcc-s-so",
           "input:proof-link-libgcc-s-so-1",
           "input:proof-link-libgcc-a",
@@ -939,25 +939,25 @@
           "input:proof-link-scrt1-o",
           "input:proof-link-crti-o",
           "input:proof-link-crtbegins-o",
-          "input:rust-libstd-7d3c8b3343c9c95a",
-          "input:rust-libpanic_unwind-ff93ac03b0a682c8",
-          "input:rust-libobject-a7ba6115ade4b705",
-          "input:rust-libmemchr-1ba61398ed2c734a",
-          "input:rust-libaddr2line-7b0f6e97825481e2",
-          "input:rust-libgimli-1a6fc8b0208bb8fc",
-          "input:rust-libcfg_if-9c6f2168fa87763d",
-          "input:rust-librustc_demangle-472a59a7b73a19f5",
-          "input:rust-libstd_detect-401278cbbb34fdda",
-          "input:rust-libhashbrown-4ff56eecd226607f",
-          "input:rust-librustc_std_workspace_alloc-d8ea523cfa8887c8",
-          "input:rust-libminiz_oxide-a7264d6b6be47ce0",
-          "input:rust-libadler2-e2ce665ff67b57c0",
-          "input:rust-libunwind-340d0bf6f5821f74",
-          "input:rust-liblibc-7d5a06a231119d28",
-          "input:rust-librustc_std_workspace_core-dfb2205f94d45e38",
-          "input:rust-liballoc-85247acc020adff6",
-          "input:rust-libcore-5cc9b44b3cc93987",
-          "input:rust-libcompiler_builtins-ea8da5fbd1b77660",
+          "input:rust-libstd-4bd8b0308e1f99f0",
+          "input:rust-libpanic_unwind-072a34c08bc12667",
+          "input:rust-libobject-4bcd85facf037eba",
+          "input:rust-libmemchr-1fec00c701673c1f",
+          "input:rust-libaddr2line-8a038b7c45db2de3",
+          "input:rust-libgimli-f25cf4fe518f4ef1",
+          "input:rust-libcfg_if-3f78c2c1d6f4bf9b",
+          "input:rust-librustc_demangle-2dc77173c5a00d1a",
+          "input:rust-libstd_detect-b61a9821b16fd66e",
+          "input:rust-libhashbrown-0c4ccf5e6051bbdf",
+          "input:rust-librustc_std_workspace_alloc-0f74389fd2281667",
+          "input:rust-libminiz_oxide-36f9af426a2a3c5c",
+          "input:rust-libadler2-a392137aa95cb54e",
+          "input:rust-libunwind-fab0de4ea00c3e56",
+          "input:rust-liblibc-c019e9cc1f859970",
+          "input:rust-librustc_std_workspace_core-cf0c0bcf0b147c19",
+          "input:rust-liballoc-9bca7f26d7d58ece",
+          "input:rust-libcore-66dcf66899dde14b",
+          "input:rust-libcompiler_builtins-71eea97a2e2810b5",
           "input:proof-link-libgcc-s-so",
           "input:proof-link-libgcc-s-so-1",
           "input:proof-link-libgcc-a",
@@ -1338,7 +1338,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-judge-registration 0.1.53"
+      "expected_version": "chrono-judge-registration 0.1.57"
     },
     {
       "id": "chrono-judge-mixed",
@@ -1411,7 +1411,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-ci 0.1.40"
+      "expected_version": "chrono-ci 0.1.43"
     },
     {
       "id": "verus",
@@ -1420,7 +1420,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "Verus\n  Version: 0.2026.11.29.f823b28\n  Profile: release\n  Platform: linux_x86_64\n  Toolchain: 1.100.0-x86_64-unknown-linux-gnu (overridden by environment variable RUSTUP_TOOLCHAIN)"
+      "expected_version": "Verus\n  Version: 0.2026.12.13.c2ee748\n  Profile: release\n  Platform: linux_x86_64\n  Toolchain: 1.100.1-x86_64-unknown-linux-gnu (overridden by environment variable RUSTUP_TOOLCHAIN)"
     },
     {
       "id": "bash",
@@ -1447,7 +1447,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-judge-workflow 0.1.16"
+      "expected_version": "chrono-judge-workflow 0.1.19"
     },
     {
       "id": "chrono-inputs",
@@ -1503,7 +1503,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "2026.11.12 linux-x64 (2026-11-21)"
+      "expected_version": "2026.12.13 linux-x64 (2026-12-19)"
     }
   ],
   "semantic_fields": [],
