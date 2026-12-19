@@ -2,7 +2,7 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
-## [Unreleased]
+## [2.0.17] - 2026-12-20
 
 - Linux 和 macOS 的原生检查升级到 mise 2026.12.13。下游请先合入已登记 mise 2026.11.12 下载地址和摘要的模板版本，再升级到本版。原生检查需要从基线提交恢复旧工具。
 - 阅读助手升级至 Nyx SDK 0.4.0。新建临时语音通话使用转发服务的 Live 默认模型。自托管用户请先升级转发服务，见[发布指南](PUBLISHING.md)。
