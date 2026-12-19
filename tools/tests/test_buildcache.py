@@ -124,6 +124,19 @@ def quiet(fn, *args, **kwargs):
 
 
 class KeyTests(unittest.TestCase):
+    def test_local_test_inputs_ignore_remote_links_and_figure_prose(self):
+        remote = "[source](https://github.com/owner/repo/blob/main/tests/cases.rs)"
+        for path, text, expected in (
+            ("en/chapter.md", remote, False),
+            ("en/chapter.md", remote + "[fixture](../viz/%74ests/demo.test.mjs)", True),
+            ("figures/phase.py", '"""The tests are rays."""\nlabel = "five tests link one chain"', False),
+            ("figures/read.py", 'p = root / "viz" / "tests" / name', True),
+            ("figures/read.py", 'p = f"viz/tests/{name}"', True),
+            ("figures/read.py", 'p = "viz/tests/" + ', True),
+        ):
+            with self.subTest(path=path, text=text):
+                self.assertEqual(buildcache.book_viz_test_reader(path, ("en",), lambda: text), expected)
+
     def test_key_follows_the_files_git_would_commit(self):
         with Scratch(git_repo=True) as s:
             write(s.root / ".gitignore", "/src/ignored/\n*.log\n")
@@ -326,6 +339,9 @@ class KeyTests(unittest.TestCase):
             for name, expected in changes.items():
                 with self.subTest(path=name):
                     assert_change(s.root / name, expected)
+            assert_change(test_path, set())
+            write(chapter, "[source](https://example.org/repo/tests/cases.rs)\n")
+            write(book_dir / "figures/phase.py", 'label = "five tests link one chain"\n')
             assert_change(test_path, set())
             assert_change(fixture, set(keys()))
             write(book_dir / "slides/intro/slides.md", "# Slides\n\n[Fixture](../../viz/tests/demo.test.mjs)\n")
