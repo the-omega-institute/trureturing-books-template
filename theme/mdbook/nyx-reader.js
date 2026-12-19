@@ -53,8 +53,8 @@
   document.body.append(widget);
 
   const script = document.createElement("script");
-  script.src = "https://cdn.jsdelivr.net/gh/ChronoAIProject/nyx-assistant-sdk@v0.3.1/browser/nyx-widget.js";
-  script.integrity = "sha384-MZcN/NamvCvGejQa0ktMmj+FXVwd0HuZSa6mGe0N+0Rg2jhSueo02s/ZaDYJWDex";
+  script.src = "https://cdn.jsdelivr.net/gh/ChronoAIProject/nyx-assistant-sdk@v0.4.0/browser/nyx-widget.js";
+  script.integrity = "sha384-i+OpxM14sgVsISEHVWbbLqLc95Sf7Y0Qr5hfH36SlI0llV8zlCEDjrXhFWttmSxE";
   script.crossOrigin = "anonymous";
   document.head.append(script);
 })();
