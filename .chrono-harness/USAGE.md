@@ -8,6 +8,8 @@ Use `main` for both development and stable releases. This repository selects `ca
 
 On first checkout, run `mise trust` and `mise run harness-setup`. The default installation policy is `stable`, so each installation selects the latest stable release of each tool. Set individual tool channels or exact tags under `tool_versions` in the Copier answers. For a one-time override, run `CHRONO_TOOL_CHANNEL=preview mise run harness-setup` to install the latest preview of each selected organization tool. You can also use `stable` or an exact `v` tag. Run setup without the override to restore the repository's choices. Copier v0.2.6 records the selection in `.chrono-harness/installer/request.json`. Setup uses your authenticated GitHub CLI or the supplied CI credentials to resolve releases. Book CI installs the tools selected for each job. The Books template publisher checks its installation and host binding on Ubuntu when it publishes a tag. [Pinned recipes](../.config/mise/conf.d/chrono-harness.toml)
 
+Copier v0.2.6 pins the Distribution v0.1.16-alpha.1 bootstrap by SHA-256 to bind the installation receipt to the request and recipe. The installed Distribution command follows the same stable selection as the other commands. Check the resolved versions and platform digests in `.chrono-harness/state/tool-selection/versions.toml`.
+
 Refresh the root guide with `mise run harness-setup`. In `.chrono-harness/rules.json`, select rule IDs using `all` with optional `exclude`, `only` with `include`, or `off` to disable inheritance.
 
 Run `mise exec -- chrono-pr pr-reminders` to view local reminders. Run `mise exec -- chrono-pr pr-status --pr NUMBER --head-sha SHA` to query GitHub for an exact PR candidate.
