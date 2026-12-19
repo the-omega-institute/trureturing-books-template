@@ -18,7 +18,7 @@ from urllib.request import urlopen
 
 SEMVER = r"[0-9]+\.[0-9]+\.[0-9]+"
 CONFIG = ".config/mise/conf.d/chrono-harness.toml"
-PINS = ".chrono-harness/install-tools.sh"
+PINS = ".chrono-harness/installer/request.json"
 
 
 @functools.cache
@@ -122,10 +122,14 @@ def verification(c):
 
 def harness_tools(c):
     tools = tomllib.loads(c.read(CONFIG))["tools"]
-    lines = re.findall(r"^(chrono-[\w-]+) (chrono-harness/[\w-]+) stable$", c.read(PINS), re.MULTILINE)
-    if {cmd for cmd, _ in lines} != {k[5:] for k in tools if k.startswith("http:chrono-")}:
+    rows = json.loads(c.read(PINS))["tools"]
+    commands = {k[5:] for k in tools if k.startswith("http:chrono-")}
+    if (len(rows) != len(commands) or {row["command"] for row in rows} != commands
+            or any(row["selector"] != "stable" or not re.fullmatch(r"chrono-harness/[\w-]+", row["repository"])
+                   for row in rows)):
         raise ValueError("Harness stable selections and installed tools differ")
-    for command, repo in lines:
+    for row in rows:
+        command, repo = row["command"], row["repository"]
         entry = tools["http:" + command]
         new, info = stable(repo)
         for platform, arch in (("linux-x64", "linux-x86_64"), ("macos-arm64", "macos-aarch64")):

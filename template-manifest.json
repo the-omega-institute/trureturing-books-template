@@ -8,11 +8,11 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "c3689a4002ea9ce5738e7fab48c920f62eeb8ec521891b1e5ba831e9963ea91a",
+      "sha256": "30f733da0dbfffb7b636704641b4e9411a904047879a742345838047c995abac",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
-      "sha256": "b336e7787639467c5121f2636ebe558229b5c8406441bb953c84b7cdfa933147",
+      "sha256": "8e7783f0f038ed7fcc480fc033739c2061bdb4f68b59c9bb66f46db40652644d",
       "mode": "100644"
     },
     ".chrono-harness/check-template-host.sh": {
@@ -36,11 +36,11 @@
       "mode": "100644"
     },
     ".chrono-harness/config-linux-x86_64.json": {
-      "sha256": "415c4538550f81a862d73fe78a760a10d60cc77d402d6513d6afed844f70e930",
+      "sha256": "7c53fb8b31890aa5362860fb147d82734953f2d59c245fe89b2a403c69314aac",
       "mode": "100644"
     },
     ".chrono-harness/config-macos-aarch64.json": {
-      "sha256": "7b12edd1dd80996b85d9b5eac02faf3053dee24b233d0d93a3a3bc82cf2acdb1",
+      "sha256": "b108e01ea3d72bfe9859fafd61a22fa84e910cc4fd0bbb2f22fb5d0ca9c72aaf",
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
@@ -48,15 +48,23 @@
       "mode": "100644"
     },
     ".chrono-harness/install-tools.sh": {
-      "sha256": "2de5a303189258d379cd48f7114f58e9883f2875832993475ae5f92a64d13fdd",
+      "sha256": "b9fe500e4a89de0b824c63f6f48425fb753e50cdb8dadcf66ce4dc22461b6568",
+      "mode": "100644"
+    },
+    ".chrono-harness/installer/fetch.sh": {
+      "sha256": "85a1ffdd09d1ee4bc069af0311ea6e4821f1993f27b92cc41ff9f0b3b6cec100",
+      "mode": "100644"
+    },
+    ".chrono-harness/installer/request.json": {
+      "sha256": "2645e4c75cd25007832349ed8b2c0df5100ddb64e04c3c9523261b78cae893d0",
       "mode": "100644"
     },
     ".chrono-harness/judges-linux-x86_64.json": {
-      "sha256": "f1d19bac5a2eeee136e6a0955d25d127542c6a641250db25af75ee746823f393",
+      "sha256": "b76313283b1a21fa49dec29d99e2f99c01e11f2bc17b853836234f11d4f370cd",
       "mode": "100644"
     },
     ".chrono-harness/judges-macos-aarch64.json": {
-      "sha256": "35998e63b638f67d17c38d1db806ff00a1111084b4162f1a852de4428b1d88e7",
+      "sha256": "4231957ad27ea33e5260299310f16288fc1f89d22d62098d605994b57b8ccccd",
       "mode": "100644"
     },
     ".chrono-harness/pr-policy.json": {
@@ -76,15 +84,15 @@
       "mode": "100755"
     },
     ".chrono-harness/template-answers.yml": {
-      "sha256": "60df0fb7281d1603311f2096c8265f612481d4787e26c303090eb1ce5ff93e35",
+      "sha256": "945dbd11a43590255b3b9993a0d6330350f7b94f79a6ad7b8dfc0182d1257da6",
       "mode": "100644"
     },
     ".chrono-harness/verification/README.md": {
-      "sha256": "6b3b838a972560bbdd1d249f6444e2f065e9f2d5dadb56464afec4641c690ef2",
+      "sha256": "b333b8d88e073b66c0ed02513a1df25f12d8d39a081cbd34373ec08b1f956be0",
       "mode": "100644"
     },
     ".chrono-harness/verification/check-copier.py": {
-      "sha256": "2cfe4402e0db1ec4e86caa80a9ab3bce35278ec40137adb20b74069f0bcf35f7",
+      "sha256": "36ee7ad2a116aa614dc3212ea78675e2e98cd55559d242c0e7cca4bbf92ea60c",
       "mode": "100644"
     },
     ".chrono-harness/verification/check.sh": {
@@ -96,7 +104,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
-      "sha256": "ecfadba5695f3f348ed3fb05a971bf9ddbb53cd9f0f2eac3a326d7e506985537",
+      "sha256": "a7ba29a1b2445835b653c28ea25a3d65c557384a32b50051512a638174502ca6",
       "mode": "100644"
     },
     ".chrono-harness/verification/markup.rs": {
@@ -140,7 +148,7 @@
       "mode": "100644"
     },
     ".config/mise/conf.d/chrono-harness.toml": {
-      "sha256": "001ef61e77a819baca61a58fd597d63e14870601a40eb3215761b951111ae819",
+      "sha256": "e05549766b033cbb8563791414a011928642cc64f69a854242cca2bc77eb27dd",
       "mode": "100644"
     },
     ".config/mise/conf.d/selected-chrono-harness.toml": {
@@ -208,7 +216,7 @@
       "mode": "100644"
     },
     ".github/roadmap.cjs": {
-      "sha256": "e658d175ae45dd926038baeea0431ed0795d752c79d3413c1fd03dc0e9703ed0",
+      "sha256": "42758eb3b762093ec764d7c1b83e5c3d67122eee1379e4d9838839557ac6345b",
       "mode": "100644"
     },
     ".github/workflows/book-exports.yml": {
@@ -220,7 +228,7 @@
       "mode": "100644"
     },
     ".github/workflows/dependabot-auto-merge.yml": {
-      "sha256": "525013b8e3cdee7f9f777577ee7de3f61d88c181dbe1bd1256b22a26a89390e3",
+      "sha256": "d1cefef8b51fd262f04acf8c3828ddd97bf00ea38d45b43e2c67bdd3ce1507a4",
       "mode": "100644"
     },
     ".github/workflows/file-checks.yml": {
@@ -228,7 +236,7 @@
       "mode": "100644"
     },
     ".github/workflows/issue-roadmap.yml": {
-      "sha256": "a9b0991d11b35639de80a59f444d4535036914cd76c84d3467c68bb85a7080af",
+      "sha256": "40d13e165a19a452f5153f2095659baea651b20d128910f68cf7cdf63973e551",
       "mode": "100644"
     },
     ".github/workflows/lean-verify.yml": {
@@ -280,7 +288,7 @@
       "mode": "120000"
     },
     "CLAUDE.md": {
-      "sha256": "b9fd88b19be0c52d9567332dfcfba372928405e3ea0abfba5af525d3b352d444",
+      "sha256": "0989f5a865b778619ebe56e0307985a4f2b18d01ca79b8633a0e189ab57e0869",
       "mode": "100644"
     },
     "CONTRIBUTING.md": {
@@ -296,7 +304,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "7e43efd63e3e864c8a1b57580a071981db92e5f7031e9e4d9e04fe02e734c65f",
+      "sha256": "29db6667730521265707e50e55be17863ac761289e2e01e241927ec6d9f9b70d",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -844,7 +852,7 @@
       "mode": "100644"
     },
     "tools/ci/tool_releases.py": {
-      "sha256": "94dcc6b0424e2baf152c9685ed20cc0b50db3de985e38cfbf0a553b730887bba",
+      "sha256": "8a6b0dd34db0d221f748724777c0a2e20e22bccfa0717e9b6bc0807219df6ba5",
       "mode": "100644"
     },
     "tools/ci/trusted_cache.py": {
@@ -1396,7 +1404,7 @@
       "mode": "100644"
     },
     "tools/tests/test_stable_dependencies.py": {
-      "sha256": "47782b189a8878814e78f839e07f8eb37994bfdb577618ab7f9e2728cffc886b",
+      "sha256": "d99c8de635fa903a68f68d59100180c4432f46d1739899835533df7950334a5a",
       "mode": "100644"
     },
     "tools/tests/test_stats.py": {

@@ -16,14 +16,10 @@ SELECTED_TOOLS = Path(".config/mise/conf.d/selected-chrono-harness.toml")
 ROADMAP = Path(".github/roadmap.cjs")
 DEPENDABOT = Path(".github/workflows/dependabot-auto-merge.yml")
 PROJECTIONS = {
-    (): "install-target.jinja",
-    ("--selection",): ".chrono-harness/install-policy.sh",
     ("--render-selection",): "render-selection.jinja",
-    ("--self-install-target",): ".chrono-harness/install-target.sh",
-    ("--delivery",): ".github/delivery_decisions.py",
 }
-REFERENCE_COMMIT = "0b5037f2cf8ee42df59c5b2ea3994b7a18ebfaac"
-REFERENCE_TAG = "v0.1.73"
+REFERENCE_COMMIT = "33beebf4331bbc6ea2cff63c95b8e42d9392b7fd"
+REFERENCE_TAG = "v0.2.3"
 COPIER_SOURCE = "gh:chrono-harness/chrono-harness-copier"
 
 
@@ -42,7 +38,8 @@ def compare_projections(source, binary):
 def compare_host(source, destination, answers, *, vcs_ref=None):
     run_copy(str(source), destination, vcs_ref=vcs_ref, data=answers, defaults=True,
              quiet=True, skip_tasks=True, settings=Settings())
-    for path in (INSTALLER, SELECTED_TOOLS):
+    for path in (INSTALLER, INSTALLER.parent / "installer/fetch.sh",
+                 INSTALLER.parent / "installer/request.json", SELECTED_TOOLS):
         if (destination / path).read_bytes() != (HOST / path).read_bytes():
             raise SystemExit(f"Installed file differs from the selected Copier render: {path}")
     # The book workflow also refreshes the manifest from the trusted base when
@@ -125,7 +122,7 @@ def main():
         if answers.get("manage_roadmap") and (installed / ROADMAP).read_bytes() != (HOST / ROADMAP).read_bytes():
             raise SystemExit(f"Installed file differs from the selected Copier render: {ROADMAP}")
     verify_scheduled_update()
-    print("Released Copier installer: five projections match, installer, selected mise tools and Dependabot admission match")
+    print("Copier selection projection, installer, request, selected mise tools and Dependabot admission match")
 
 
 if __name__ == "__main__":

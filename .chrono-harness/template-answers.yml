@@ -1,6 +1,7 @@
-_commit: v0.1.73
+_commit: v0.2.3
 _src_path: gh:chrono-harness/chrono-harness-copier
 dependabot_auto_merge: true
+dependabot_compatible_only: false
 dependabot_updates:
 -   commit-message:
         prefix: ci(deps)
@@ -87,6 +88,8 @@ release_plan: {}
 repository: "the-omega-institute/trureturing-books-template"
 required_check: Check
 roadmap_actions_lock: false
+rust_contracts: false
 strict_host_adapters: {}
 tool_install_channels: stable
 tool_versions: {}
+worktree_maintenance: false
