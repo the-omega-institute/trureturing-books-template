@@ -2,7 +2,7 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
-## [Unreleased]
+## [2.0.16] - 2026-12-20
 
 - 幻灯片升级至 Slidev 53.5.1。同步封面元数据结束行、代码围栏和片段导入规则。需要手动操作的用户请将 Node 更新至 22.22.0 或以上，运行 `npm ci` 并安装 Playwright 1.66.1 对应的 Chromium。
 - 更新 PDF 检查、影片依赖、字体来源、Nyx 阅读助手与发布工作流。重新安装两个环境各自的 `requirements.txt`。在 Apple Silicon 上可用 `PANDOC` 指定原生 Pandoc 3.9，`./tbook doctor` 与 PDF、EPUB 导出检查同一程序。
