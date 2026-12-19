@@ -31,6 +31,8 @@
 
 读者可以点“讲解本页”或“带我导读”填入问题，也可以选中正文再提问。语音导读能把读者带到对应段落；读者主动共享标签页后，助手还能查看跳转后的画面。书库在 `theme/mdbook/nyx-reader.js` 启用 SDK 的 `data-page-guide`，由 SDK 读取选区、分页列出或读取段落、定位原文并跟随读者滚动。书库通过 `data-nyx-guide-target` 将定理卡加入导读，在 `nyx-ready` 中注册 `read_evidence`，返回本书的证据状态、公式及来源。[Nyx Assistant SDK](https://github.com/ChronoAIProject/nyx-assistant-sdk)
 
+从 [Nyx SDK 0.4.0](https://github.com/ChronoAIProject/nyx-assistant-sdk/blob/v0.4.0/README.md) 起，临时语音通话使用转发服务选择的 Live 模型。使用官方服务的站点无需指定模型。自托管站点请先升级[转发服务](https://github.com/ChronoAIProject/nyx-assistant-sdk/blob/v0.4.0/server/README.md)。拨号只请求麦克风。共享摄像头和共享标签页需要读者分别操作。语音、图像和委派请求可能产生费用。通话失败后不会自动换模型重拨，读者可以返回文字对话。结束通话请点挂断，关闭面板仍可能保留语音连接。
+
 EPUB 保留原生 MathML。超宽公式与表格在各自容器内横向滚动，保留完整内容和阅读字号；页面本身应随阅读栏宽度重排。EPUBCheck 验证结构，不能代替已知版面问题处的阅读检查；浏览器原生 MathML 的检查也不等于 Apple Books 实测认证。
 
 默认情况下，视频与其他产物一样随站点构建：站点在 `_site/<slug>/films/<name>/<文件>` 同源托管视频（Content-Type 与按字节范围请求都正确，iOS Safari 需要这两点；Release 附件的地址在那里不能播放），不再为单个视频发 Release；视频计入 GitHub Pages 站点 1 GB 的上限。只构建、托管 `film.json` 的 `outputs` 所列的文件：默认只有 720p 旁白版与封面，50 秒的示例视频共约 6.5 MB（视频 6.1 MB、封面 0.5 MB，另有提交的海报 0.16 MB），约合每分钟 8 MB；同时列出 1080p 旁白版、1080p 与 720p 纯配乐时约 70 MB（每分钟约 84 MB）。渲染视频需要视频工具链（`bash theme/film/setup.sh` 与系统的 ffmpeg）。环境变量 `TBOOK_FILMS` 决定缓存未命中时怎么办：`auto`（默认）有工具链就渲染，没有则警告，站点不含该视频；`require` 无法渲染即构建失败；`skip` 从不渲染。三种情况下缓存命中的视频都照常恢复。

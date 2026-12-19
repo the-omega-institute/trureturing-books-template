@@ -2,6 +2,10 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
+## [Unreleased]
+
+- 阅读助手升级至 Nyx SDK 0.4.0。新建临时语音通话使用转发服务的 Live 默认模型。自托管用户请先升级转发服务，见[发布指南](PUBLISHING.md)。
+
 ## [2.0.16] - 2026-12-20
 
 - 幻灯片升级至 Slidev 53.5.1。同步封面元数据结束行、代码围栏和片段导入规则。需要手动操作的用户请将 Node 更新至 22.22.0 或以上，运行 `npm ci` 并安装 Playwright 1.66.1 对应的 Chromium。
