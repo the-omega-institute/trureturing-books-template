@@ -121,6 +121,7 @@ fn main() {
         (".chrono-harness/check-template-host.sh", include_bytes!("../check-template-host.sh").as_slice()),
         (".chrono-harness/ci/bootstrap.sh", include_bytes!("../ci/bootstrap.sh").as_slice()),
         (".chrono-harness/install-tools.sh", include_bytes!("../install-tools.sh").as_slice()),
+        (".chrono-harness/installer/fetch.sh", include_bytes!("../installer/fetch.sh").as_slice()),
         (".chrono-harness/setup.sh", include_bytes!("../setup.sh").as_slice()),
         (".chrono-harness/verification/check-copier.py", include_bytes!("check-copier.py").as_slice()),
         (".chrono-harness/verification/template_setup.rs", include_bytes!("template_setup.rs").as_slice()),

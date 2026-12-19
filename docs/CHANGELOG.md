@@ -2,6 +2,10 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
+## [Unreleased]
+
+- Chrono Harness Copier 升至 v0.2.3。安装器使用独立的下载脚本和 JSON 工具清单。稳定版更新和发布校验读取同一份清单。下游更新时保留本库仓库名和默认分支，运行 `mise run harness-setup` 刷新工具。
+
 ## [2.0.13] - 2026-12-19
 
 - Pages 验收会核对后续部署中的目录层级、章节顺序和文件登记，可接受保留原有条目的增补。

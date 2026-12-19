@@ -33,9 +33,9 @@ The file inventory proof checks the publication planner’s classification of th
 ## Copier installer and Dependabot
 
 The Books publisher runs the setup projection and Copier replay in its existing Ubuntu release job.
-The release job fetches Copier v0.1.73 and verifies its Git commit is
-`0b5037f2cf8ee42df59c5b2ea3994b7a18ebfaac`. It compiles the strict Verus proof
-from that source and compares all five projections with the files at the pinned commit.
+The release job fetches Copier v0.2.3 and verifies its Git commit is
+`33beebf4331bbc6ea2cff63c95b8e42d9392b7fd`. It compiles the strict Verus proof
+and compares its selection output with `render-selection.jinja` at the pinned commit.
 Book upgrades also check that their template status identifies edits to managed programs.
 
 The replay uses the installed Copier 9.19.1 and the checkout's
@@ -43,10 +43,10 @@ The replay uses the installed Copier 9.19.1 and the checkout's
 byte for byte. When the host selects a later stable Copier tag, the replay also
 renders that exact official release and checks the installed bytes and workflow
 against both renders. The newer tag requires access to the official Copier
-repository. The five verified projections refer to the pinned source above.
+repository. The byte comparison covers the entry script, fetch helper, JSON request and selected mise tools.
 It compares the real Dependabot admission expression with the
 render, then checks the book-only manifest refresh and the head passed to
-`gh pr merge`. The scheduled stable update has its own workflow and Python
+the GraphQL auto-merge mutation. The scheduled stable update has its own workflow and Python
 boundary checks. The registered verification operation creates a fresh Python environment and installs the wheels pinned in `copier-requirements.txt`. Pip checks the SHA-256 of every wheel before the installer replay.
 The replay creates its render and executables in one temporary directory and
 removes it on exit.

@@ -1,6 +1,7 @@
 """Stable release selection and safe rendering of dependency PR manifests."""
 import hashlib
 import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,6 +12,28 @@ from tbook.template import Manifest
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_harness_tools_follow_the_installer_request(self):
+        changes = tool_releases.Changes()
+        request = json.loads(changes.read(".chrono-harness/installer/request.json"))
+        with patch.object(tool_releases, "stable", return_value=("1.2.3", {})) as release, \
+                patch.object(tool_releases, "asset_hash", return_value="b" * 64):
+            tool_releases.harness_tools(changes)
+        self.assertEqual([call.args[0] for call in release.call_args_list],
+                         [row["repository"] for row in request["tools"]])
+        self.assertIn("v1.2.3/chrono-pr-linux-x86_64", changes.read(tool_releases.CONFIG))
+        self.assertIn("v1.2.3/chrono-pr-macos-aarch64", changes.read(tool_releases.CONFIG))
+
+    def test_incomplete_unstable_or_duplicate_request_stops_before_download(self):
+        path = ".chrono-harness/installer/request.json"
+        changes = tool_releases.Changes()
+        rows = json.loads(changes.read(path))["tools"]
+        with patch.object(tool_releases, "stable") as release:
+            for invalid in (rows[1:], rows + rows[:1], [dict(rows[0], selector="preview"), *rows[1:]]):
+                changes.files[path] = json.dumps({"tools": invalid}).encode()
+                with self.assertRaisesRegex(ValueError, "Harness stable selections"):
+                    tool_releases.harness_tools(changes)
+            release.assert_not_called()
+
     def test_stable_versions_and_tag_order(self):
         self.assertGreater(harness_release.version("v1.10.0"), harness_release.version("v1.9.12"))
         for tag in ("v1.2.3-rc.1", "main", "v01.2.3", "v1.2.3\n"):
@@ -80,7 +103,6 @@ class DownloadTests(unittest.TestCase):
             self.assertIn(f"{hashlib.sha256(b'OTTOtest').hexdigest()}  NotoSansSC-{weight}.otf", sums)
 
     def test_skip_previews_and_drafts_in_release_series(self):
-        import json
         data = [[{"tag_name": "Sans2.020", "draft": True, "prerelease": False},
                  {"tag_name": "Sans2.019", "draft": False, "prerelease": True},
                  {"tag_name": "Sans2.018-rc1", "draft": False, "prerelease": False}],
