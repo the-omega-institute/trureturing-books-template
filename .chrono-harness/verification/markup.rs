@@ -50,7 +50,9 @@ pub fn verify() {
     use std::{io::Write, process::{Command, Stdio}};
     let inputs: &[(&str, &[u8])] = &[
         ("tools/tbook/pandoc.py", include_bytes!("../../tools/tbook/pandoc.py")),
+        ("tools/tbook/mathrender.py", include_bytes!("../../tools/tbook/mathrender.py")),
         ("tools/tbook/slides.py", include_bytes!("../../tools/tbook/slides.py")),
+        ("tools/tests/test_slides.py", include_bytes!("../../tools/tests/test_slides.py")),
         ("tools/node/slides-lib.mjs", include_bytes!("../../tools/node/slides-lib.mjs")),
         ("tools/node/slides-build.mjs", include_bytes!("../../tools/node/slides-build.mjs")),
         ("tools/tests/markup_boundaries.py", include_bytes!("../../tools/tests/markup_boundaries.py")),

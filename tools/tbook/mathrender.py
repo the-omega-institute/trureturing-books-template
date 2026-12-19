@@ -406,7 +406,7 @@ def splice(text: str, spans: list[MathSpan], rendered: list[str]) -> str:
 def node_binary() -> str:
     node = os.environ.get("NODE") or shutil.which("node")
     if not node:
-        raise MathError("node is not installed (Node >= 22.12 is required to render math with KaTeX)")
+        raise MathError("node is not installed (install Node >= 22.22 for the book toolchain)")
     return node
 
 

@@ -161,6 +161,21 @@ UNICODE_EDGES = [
 
 
 class SplitTest(unittest.TestCase):
+    def test_frontmatter_closes_only_on_a_delimiter_line(self):
+        slide = slides.split_slides("---\ntitle: a---b\n---\ufeff\nbody")[0]
+        self.assertEqual((slide.frontmatter, slide.content), ({"title": "a---b"}, "body"))
+        malformed = slides.split_slides(UNICODE_EDGES[3])[1]
+        self.assertEqual(malformed.frontmatter, {"layout": "cover", "---\x85\nb": None})
+        self.assertTrue(malformed.error)
+
+    def test_fence_boundaries_around_slide_separator(self):
+        for opening, closing, count in [
+            ("  ```ts", "````\t", 1), ("~~~", "   ~~~", 1), ("~~~", "~~~ trailing", 2),
+            ("```a`b", "```", 2), ("    ```", " ```", 2), ("    ```", "    ```", 1),
+        ]:
+            with self.subTest(opening=opening, closing=closing):
+                self.assertEqual(len(slides.split_slides(f"{opening}\n---\n\n{closing}")), count)
+
     def test_tricky_counts_and_frontmatter(self):
         got = slides.split_slides(TRICKY)
         self.assertEqual(len(got), 5)
@@ -1029,7 +1044,7 @@ FENCE_CASES = [
     # Slidev's own block rules
     ("a <<< snippet import is code and ends a paragraph", "text\n<<< ./snippet.ts\n<span>\n```\nx\n```\n</span>",
      {1}),
-    ("<<< … {monaco-write} is an editor, not code", "<<< ./snippet.ts {monaco-write}", set()),
+    ("Slidev imports a {monaco-write} snippet as a fence", "<<< ./snippet.ts {monaco-write}", {0}),
     ("::slot:: ends a paragraph", "text\n::right::\n<span>\n```\nx\n```\n</span>", set()),
     ("``` inside a $$ math block is not a fence", '$$\n```\n$$\n<LeanBadge gid="x" />\n```\ny\n```', {4, 5, 6}),
     ("a $$ block that its quote ends takes the next line too", '> $$\n> a\n```\n<LeanBadge gid="x" />\n```\n', {4}),

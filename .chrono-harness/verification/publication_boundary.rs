@@ -141,6 +141,7 @@ fn verify_boundary() {
         ("tools/tests/test_core.py", include_bytes!("../../tools/tests/test_core.py")),
         ("tools/tbook/html.py", include_bytes!("../../tools/tbook/html.py")),
         ("theme/mdbook/tr-book.js", include_bytes!("../../theme/mdbook/tr-book.js")),
+        ("theme/mdbook/nyx-reader.js", include_bytes!("../../theme/mdbook/nyx-reader.js")),
         ("tools/ci/harness_accept.py", acceptance_bytes),
         ("tools/tests/test_harness.py", include_bytes!("../../tools/tests/test_harness.py")),
         ("tools/tbook/mdscan.py", include_bytes!("../../tools/tbook/mdscan.py")),
