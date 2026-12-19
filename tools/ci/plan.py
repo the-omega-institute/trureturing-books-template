@@ -231,7 +231,7 @@ def imports(tree, *sources):
     return seen
 
 
-def suite_inputs(tree, slug, book, suite):
+def suite_inputs(tree, slug, book, suite, *, expand_citations=True):
     """Implicit own inputs plus the existing complete extra-read contract.
 
     Imports of declared runtime modules count too, so a new module reached by
@@ -250,7 +250,8 @@ def suite_inputs(tree, slug, book, suite):
         patterns.remove(base + 'visualizations.json')
     if "@citations" in patterns:
         patterns.remove("@citations")
-        patterns.extend(citation_inputs(tree, slug, ident))
+        if expand_citations:
+            patterns.extend(citation_inputs(tree, slug, ident))
     roots = [suite, *(p for p in tree.files if p.endswith((".js", ".mjs")) and
                       any(fnmatch.fnmatchcase(p, pat) for pat in patterns))]
     return patterns, imports(tree, *roots)
@@ -276,23 +277,37 @@ def registry_entry(tree, slug, ident):
     return tree._registry_entries[name].get(ident)
 
 
-def citation_inputs(tree, slug, ident):
-    """Use the publication block parser, including comments and fences, for chapter readers."""
+def chapter_citations(tree, slug, path):
+    """Compare ordered embed blocks, independent of line numbers and surrounding prose."""
     from tbook import mdscan, model
+    if (tree is None or path not in tree.files or not path.endswith(".md")
+            or not path.startswith(f"books/{slug}/") or PurePosixPath(path).name == "SUMMARY.md"):
+        return {}
+    if not hasattr(tree, "_chapter_citations"):
+        tree._chapter_citations = {}
+    if path not in tree._chapter_citations:
+        data = {}
+        tree._chapter_citations[path] = data
+        meta = tree.toml(f"books/{slug}/book.toml")
+        langs = meta.get("book", {}).get("editions") or tree.toml("site.toml").get("site", {}).get("languages", ["zh", "en"])
+        if path.split("/")[2] in langs:
+            lines = tree.read(path).split("\n")
+            for node in mdscan.walk(mdscan.parse_blocks(mdscan.scan_blocks(lines))):
+                if isinstance(node, mdscan.Div) and model.kind_of(node) == "viz":
+                    ident = (node.attrs.get("src") or "").strip()
+                    data.setdefault(ident, []).append(lines[node.start - 1:node.end or None])
+    return tree._chapter_citations[path]
+
+
+def citation_inputs(tree, slug, ident):
+    """Full input sets are still needed for workload provenance and summary changes."""
     if not hasattr(tree, "_citation_inputs"):
         tree._citation_inputs = {}
     if slug not in tree._citation_inputs:
         data = {}
-        meta = tree.toml(f"books/{slug}/book.toml")
-        langs = meta.get("book", {}).get("editions") or tree.toml("site.toml").get("site", {}).get("languages", ["zh", "en"])
         for p in sorted(tree.files):
-            if not any(p.startswith(f"books/{slug}/{lang}/") for lang in langs) or not p.endswith(".md"):
-                continue
-            if PurePosixPath(p).name == "SUMMARY.md":
-                continue
-            for node in mdscan.walk(mdscan.parse_blocks(tree.read(p))):
-                if isinstance(node, mdscan.Div) and model.kind_of(node) == "viz":
-                    data.setdefault((node.attrs.get("src") or "").strip(), set()).add(p)
+            for reader in chapter_citations(tree, slug, p):
+                data.setdefault(reader, set()).add(p)
         tree._citation_inputs[slug] = data
     return sorted(tree._citation_inputs[slug].get(ident, ()))
 
@@ -798,7 +813,7 @@ def impact(current, previous, paths, *, full=False, template=False, repo=None, v
     for tree, books in ((current, now), (previous, old)):
         if tree is not None and paths:
             readers.append((tree, books,
-                {s: suite_inputs(tree, slug, b, s) for slug, b in books.items() for s in b["suites"]},
+                {s: suite_inputs(tree, slug, b, s, expand_citations=False) for slug, b in books.items() for s in b["suites"]},
                 {f: film_reads(tree, slug, f, m, verify_live_players=verify_live_players)
                  for slug, b in books.items() for f, m in b["films"].items()}))
     uncertain_films = set()
@@ -819,6 +834,14 @@ def impact(current, previous, paths, *, full=False, template=False, repo=None, v
                 if suite in all_suites and (p in closure or any(fnmatch.fnmatchcase(p, pat) for pat in patterns)):
                     matched_suites.add(suite)
             for slug, book in books.items():
+                if p.startswith(f"books/{slug}/") and p.endswith(".md"):
+                    before = chapter_citations(previous, slug, p) if slug in old else {}
+                    after = chapter_citations(current, slug, p) if slug in now else {}
+                    for ident in before.keys() | after.keys():
+                        suite = f"books/{slug}/viz/tests/{ident}.test.mjs"
+                        if (suite in all_suites and "@citations" in book["deps"].get(suite, [])
+                                and before.get(ident) != after.get(ident)):
+                            matched_suites.add(suite)
                 if PurePosixPath(p).match(f"books/{slug}/*/SUMMARY.md"):
                     for suite in book["suites"]:
                         if suite in all_suites and "@citations" in book["deps"].get(suite, []):

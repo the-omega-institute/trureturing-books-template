@@ -256,6 +256,42 @@ class BrowserPlanningTests(unittest.TestCase):
                                toml=lambda name: planner.tomllib.loads(files.get(name, "")),
                                json=lambda name: json.loads(files[name]))
 
+    def test_only_changed_citation_blocks_replay_their_reader(self):
+        book = "books/one/"
+        path = book + "zh/chapter.md"
+        first = '::: {.viz src="a" preset="one" height="500"}\n:::\n'
+        second = first.replace("one", "two")
+        other = first.replace('src="a"', 'src="b"')
+        original = first + second + other
+
+        def view(source, direct=False):
+            return self.tree(extra={
+                book + "book.toml": "",
+                book + "viz/tests/a.test.mjs": "",
+                book + "viz/tests/b.test.mjs": "",
+                book + "viz/tests/dependencies.json": json.dumps({"schema": planner.DEPENDENCIES, "suites": {
+                    "a.test.mjs": ["@citations"], "b.test.mjs": ["@citations"] + ([path] if direct else [])}}),
+                path: source,
+            })
+
+        for source, expected in (
+            ("# Edited prose\n" + original, ""),
+            (original.replace("500", "620", 1), "a"),
+            (original.replace("two", "three"), "a"),
+            (second + first + other, "a"),
+            (first + original, "a"),
+            (other, "a"),
+            (original.replace('src="a"', 'src="b"', 1), "ab"),
+            (original + '::: {.viz src="a"}\n', "a"),
+        ):
+            with self.subTest(source=source):
+                for current, previous in ((source, original), (original, source)):
+                    result = planner.impact(view(current), view(previous), [path])
+                    self.assertEqual(result["suites"], [book + f"viz/tests/{s}.test.mjs" for s in expected])
+                    self.assertTrue(result["checks"]["structure"] and result["exports"] and result["site"])
+        self.assertEqual(planner.impact(view("# Edited\n" + original), view(original, True), [path])["suites"],
+                         [book + "viz/tests/b.test.mjs"])
+
     def test_hidden_unused_and_source_regressions(self):
         tree = self.tree()
         path = self.monograph + "figures/model.py"
@@ -595,7 +631,7 @@ class SelectionTests(unittest.TestCase):
         head, old = self.views()
         selected = planner.impact(head, old, [path])
         self.assertEqual(selected["suites"], [f"books/one/viz/tests/{x}.test.mjs" for x in ("a", "b")])
-        selected = planner.impact(head, head, [path])
+        selected = planner.impact(head, None, [path])
         self.assertEqual(selected["suites"], ["books/one/viz/tests/b.test.mjs"])
 
     def test_summary_selects_changed_citation_order_and_explicit_readers(self):

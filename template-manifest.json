@@ -1,14 +1,14 @@
 {
   "schema": "trureturing-books.template-manifest.v1",
   "template": "trureturing-books-template",
-  "version": "2.0.13",
+  "version": "2.0.14",
   "files": {
     ".chrono-harness/.gitignore": {
       "sha256": "dd4c1cc5a0ee9c56d696e84976634b38a9a50383af3dfad575d544bc5071ff24",
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "30f733da0dbfffb7b636704641b4e9411a904047879a742345838047c995abac",
+      "sha256": "98b4cd60e48bf83b9185f3ef860ca8466ee341d42cb606202c18c0c0517a49db",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -104,7 +104,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
-      "sha256": "a7ba29a1b2445835b653c28ea25a3d65c557384a32b50051512a638174502ca6",
+      "sha256": "d0f2ed5f8d33dddcc77e12277ec0e2d61eb30de542d4151ece9a6e4ad8ada690",
       "mode": "100644"
     },
     ".chrono-harness/verification/markup.rs": {
@@ -304,7 +304,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "29db6667730521265707e50e55be17863ac761289e2e01e241927ec6d9f9b70d",
+      "sha256": "435261fc2f180a84a82b13cdcdfd6659f57ab0f5addd771be49936c3a70be91c",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -320,7 +320,7 @@
       "mode": "100644"
     },
     "docs/PUBLISHING.md": {
-      "sha256": "8bbcef2fdde9fc931f6e8e1c775b49455d598f582de058616a53505830ae04c1",
+      "sha256": "69a801b24c523a4a99323a89118ef305c63aa663de0f3fc6d2077d0051d65c83",
       "mode": "100644"
     },
     "docs/SOURCE-ONLY.md": {
@@ -828,7 +828,7 @@
       "mode": "100644"
     },
     "tools/ci/plan.py": {
-      "sha256": "e709d666ba7bd0ea515085c358cdfdb426e5566547eaf34f346952de28683139",
+      "sha256": "e02663f8944215ed118ac03263c4e77e5c6a5fb8584f78ea85e6038c6d8fd047",
       "mode": "100644"
     },
     "tools/ci/pr_conventions.py": {
@@ -1240,7 +1240,7 @@
       "mode": "100644"
     },
     "tools/tests/test_ci_testing.py": {
-      "sha256": "f0acf9ec15c71e396e9a7929db3e513b67cce1d0e5ddb000a1f544be2b8f6071",
+      "sha256": "d8afa536fd338329110e37801baca8732a92be626b30609729bf7c3e59db2d01",
       "mode": "100644"
     },
     "tools/tests/test_ci_transport.py": {
