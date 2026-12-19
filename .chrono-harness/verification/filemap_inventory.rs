@@ -131,6 +131,7 @@ fn main() {
         (".github/workflows/dependabot-auto-merge.yml", include_bytes!("../../.github/workflows/dependabot-auto-merge.yml").as_slice()),
         (".github/workflows/stable-dependencies.yml", include_bytes!("../../.github/workflows/stable-dependencies.yml").as_slice()),
         ("tools/ci/harness_release.py", include_bytes!("../../tools/ci/harness_release.py").as_slice()),
+        ("tools/ci/tool_releases.py", include_bytes!("../../tools/ci/tool_releases.py").as_slice()),
         ("tools/tests/test_stable_dependencies.py", include_bytes!("../../tools/tests/test_stable_dependencies.py").as_slice()),
     ];
     let mut observation = std::process::Command::new("python3");
