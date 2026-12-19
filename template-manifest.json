@@ -60,11 +60,11 @@
       "mode": "100644"
     },
     ".chrono-harness/judges-linux-x86_64.json": {
-      "sha256": "edaefdd383791f49bcf79f4a88a5da40343848aa86186afd1adcae85ef5eccdd",
+      "sha256": "b76313283b1a21fa49dec29d99e2f99c01e11f2bc17b853836234f11d4f370cd",
       "mode": "100644"
     },
     ".chrono-harness/judges-macos-aarch64.json": {
-      "sha256": "ed5661f31daaeef100f41de5974b27edb87d4da0bb2af329add0206382ed5dd5",
+      "sha256": "4231957ad27ea33e5260299310f16288fc1f89d22d62098d605994b57b8ccccd",
       "mode": "100644"
     },
     ".chrono-harness/pr-policy.json": {
