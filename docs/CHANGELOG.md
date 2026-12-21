@@ -2,6 +2,11 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
+## [2.0.20] - 2026-12-22
+
+- 空书库的原生检查只从标准输出读取缓存键，解释器诊断仍写入标准错误。
+- CI 和 Pages 选择工具链镜像时明确拒绝空白、截短或格式错误的摘要，兼容 Bash 3.2。没有对应镜像时继续使用原生安装。
+
 ## [2.0.19] - 2026-12-21
 
 - 升级 Chrono Harness Copier 至 v0.2.8、Runner 至 v0.2.1。Linux 和 macOS 原生检查使用 v5 配置和 v2 判官登记，由运行时采集工具版本和摘要。安装时继续校验发行文件的 SHA-256。下游运行 `./tbook template update` 后，使用 `mise run harness-setup` 安装各工具的最新正式版。
