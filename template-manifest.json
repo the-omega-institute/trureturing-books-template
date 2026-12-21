@@ -8,11 +8,11 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "8d43cd23e112b6fd472a4e73db19918ff7b2e3bd9f1bb1cc61c5ece40d7ce3e1",
+      "sha256": "18dad69aad58505cd385d825941bd5d4dfbaafb5ca40db74e203ba3fdd9ab5c0",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
-      "sha256": "e8965a131ac3444fe31bc7b7720d9f61cf3d54b3acb72f2a911bca09172987ef",
+      "sha256": "05909ca28c6ba0169c03af5c1b14a6c91e3d0fc44a959202884e3f4bc09282b1",
       "mode": "100644"
     },
     ".chrono-harness/check-template-host.sh": {
@@ -32,15 +32,15 @@
       "mode": "100644"
     },
     ".chrono-harness/ci/github.json": {
-      "sha256": "0fc3bf4b8a0229661f69aa972725c23bb57afdcac66a7e979c4b65a6b87f4e24",
+      "sha256": "d5e2d89e5e4ecfda226a35326f0382267dcb2ab546124011dc6b75bf31262f63",
       "mode": "100644"
     },
     ".chrono-harness/config-linux-x86_64.json": {
-      "sha256": "10b33fb03c8e79030645904da619a8da533179c85a5e9f97a3d394238cb1ab7f",
+      "sha256": "19fd10ea59f7cdb5eb8fe514a6c1828f0c585f063e49385dff4bd798137e0cf8",
       "mode": "100644"
     },
     ".chrono-harness/config-macos-aarch64.json": {
-      "sha256": "087a1a8943e5c929fb7963d8e5c49842317189f1ece3a03bb592374fbe318a1c",
+      "sha256": "2883d5dd0357704acc83595841b4269308e37d30099ab09d7750976501f14a4b",
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
@@ -60,11 +60,11 @@
       "mode": "100644"
     },
     ".chrono-harness/judges-linux-x86_64.json": {
-      "sha256": "0e594bba9d94040cef3f5306b52be6c00217a0e7bd6ed2595cc21cf1605fbe7d",
+      "sha256": "7117ba19db4391e0f017500c8746d8ad3ef8d0b1074fb7fabea6a985974fded2",
       "mode": "100644"
     },
     ".chrono-harness/judges-macos-aarch64.json": {
-      "sha256": "e27c4231b5a1c8b8fc8d7aad2fc19e350aeb27dc9c6b2cf2435d097e5551f583",
+      "sha256": "7117ba19db4391e0f017500c8746d8ad3ef8d0b1074fb7fabea6a985974fded2",
       "mode": "100644"
     },
     ".chrono-harness/pr-policy.json": {
@@ -304,7 +304,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "2f22b3c654cab6bc489785e263be76f3a4e7de05e71282ef2f087f327ee595d2",
+      "sha256": "f1840a3c24d3675948c3c70554d1acef5beb6b9199f31d6512719241a7fc5cd8",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -816,7 +816,7 @@
       "mode": "100755"
     },
     "tools/ci/harness_release.py": {
-      "sha256": "579a8c01788fe0acf2cf3c6db0be19565a8445ed26b818c23ea5a22da28c31f1",
+      "sha256": "cde09088018800d0917a43b8044785995aeeba096b46b6ecdbc12dc113257ccb",
       "mode": "100644"
     },
     "tools/ci/pages_rate.py": {
@@ -852,7 +852,7 @@
       "mode": "100644"
     },
     "tools/ci/tool_releases.py": {
-      "sha256": "dc1b424375b1aa142bbb9f3a6afed2c1477b2e02df8e62b84918a92d634b37ac",
+      "sha256": "8a6b0dd34db0d221f748724777c0a2e20e22bccfa0717e9b6bc0807219df6ba5",
       "mode": "100644"
     },
     "tools/ci/trusted_cache.py": {
@@ -1404,7 +1404,7 @@
       "mode": "100644"
     },
     "tools/tests/test_stable_dependencies.py": {
-      "sha256": "91ab873b4d5e53e013bd568e7162f8e36c5bd1b9c3c4aa8f30cf7be69834a6e0",
+      "sha256": "d99c8de635fa903a68f68d59100180c4432f46d1739899835533df7950334a5a",
       "mode": "100644"
     },
     "tools/tests/test_stats.py": {

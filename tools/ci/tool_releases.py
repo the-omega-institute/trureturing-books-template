@@ -43,13 +43,12 @@ def asset_hash(info, name):
 
 class Changes:
     """Resolve a whole dependency group before writing any of its files."""
-    def __init__(self, root=Path(".")):
-        self.root = root
+    def __init__(self):
         self.files = {}
 
     def read(self, name):
         if name not in self.files:
-            self.files[name] = (self.root / name).read_bytes()
+            self.files[name] = Path(name).read_bytes()
         return self.files[name].decode()
 
     def replace(self, name, old, new):
@@ -66,8 +65,8 @@ class Changes:
 
     def save(self):
         for name, data in self.files.items():
-            if (self.root / name).read_bytes() != data:
-                (self.root / name).write_bytes(data)
+            if Path(name).read_bytes() != data:
+                Path(name).write_bytes(data)
                 print(name)
 
 
@@ -142,39 +141,6 @@ def harness_tools(c):
                       f'url = "{new_url}", checksum = "sha256:{digest}"')
         c.replace(CONFIG, f'[tools."http:{command}"]\nversion = "{entry["version"]}"',
                   f'[tools."http:{command}"]\nversion = "{new}"')
-    sync_native_tools(c)
-
-
-def sync_native_tools(c):
-    tools = tomllib.loads(c.read(CONFIG))["tools"]
-    commands = [name[5:] for name in tools if name.startswith("http:chrono-")]
-    for platform, recipe in (("linux-x86_64", "linux-x64"), ("macos-aarch64", "macos-arm64")):
-        update_native_tools(c, platform, {
-            f".chrono-harness/bin/{name}": {
-                "version": tools[f"http:{name}"]["version"],
-                "sha256": tools[f"http:{name}"]["platforms"][recipe]["checksum"].removeprefix("sha256:"),
-            } for name in commands
-        })
-
-
-def update_native_tools(c, platform, pins):
-    config_path = f".chrono-harness/config-{platform}.json"
-    config = json.loads(c.read(config_path))
-    judges_path = f".chrono-harness/judges-{platform}.json"
-    if config["registries"]["judges"] != judges_path:
-        raise ValueError(f"{config_path}: expected judge registry {judges_path}")
-    judges = json.loads(c.read(judges_path))
-    config["runner"].update(pins[config["runner"]["path"]])
-    for judge in judges["judges"]:
-        judge.update(pins[judge["executable"]])
-    for tool in config["tools"]:
-        if tool["program"] in pins:
-            tool["expected_version"] = f'{tool["id"]} {pins[tool["program"]]["version"]}'
-    for item in config["environment"]["inputs"]:
-        if item["location"] in pins:
-            item["sha256"] = pins[item["location"]]["sha256"]
-    for path, data in ((config_path, config), (judges_path, judges)):
-        c.files[path] = (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode()
 
 
 def release_series(repo, pattern):

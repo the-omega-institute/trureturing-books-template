@@ -4,7 +4,7 @@
 
 ## [2.0.19] - 2026-12-21
 
-- 升级 Chrono Harness Copier 至 v0.2.8、Runner 至 v0.2.1。每日工具升级会同步 Linux 和 macOS 原生检查使用的版本和 SHA-256。下游运行 `./tbook template update` 后，使用 `mise run harness-setup` 安装各工具的最新正式版。
+- 升级 Chrono Harness Copier 至 v0.2.8、Runner 至 v0.2.1。Linux 和 macOS 原生检查使用 v5 配置和 v2 判官登记，由运行时采集工具版本和摘要。安装时继续校验发行文件的 SHA-256。下游运行 `./tbook template update` 后，使用 `mise run harness-setup` 安装各工具的最新正式版。
 
 ## [2.0.18] - 2026-12-20
 

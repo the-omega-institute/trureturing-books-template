@@ -8,7 +8,6 @@ import tempfile
 import tomllib
 from pathlib import Path
 
-from ci import tool_releases
 from tbook.template import TemplateConfig, parse_semver
 
 REPOSITORY = "chrono-harness/chrono-harness-copier"
@@ -69,11 +68,6 @@ def apply(root: Path, old: str, new: str) -> None:
                 parts = 4 if tool == "http:verus" else 3
                 if tuple(map(int, proposed.split(".")[:parts])) < tuple(map(int, previous.split(".")[:parts])):
                     raise ValueError(f"Copier update would downgrade {tool} from {previous} to {proposed}")
-            if before != after or PINS in paths:
-                changes = tool_releases.Changes(stage)
-                tool_releases.sync_native_tools(changes)
-                changes.save()
-                git(stage, "add", "-u", "--", ".chrono-harness")
             patch = git(stage, "diff", "--cached", "--binary")
             if patch:
                 subprocess.run(["git", "-C", str(root), "apply", "--index", "-"], input=patch, check=True)
