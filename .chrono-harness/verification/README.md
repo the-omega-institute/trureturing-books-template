@@ -33,8 +33,8 @@ The file inventory proof checks the publication planner’s classification of th
 ## Copier installer and Dependabot
 
 The Books publisher runs the setup projection and Copier replay in its existing Ubuntu release job.
-The release job fetches Copier v0.2.6 and verifies its Git commit is
-`f88d29fafbf8a6964983cd5df52f4d20b7068b85`. It compiles the strict Verus proof
+The release job fetches Copier v0.2.8 and verifies its Git commit is
+`e0d2304125012e007ea1a0d6f480d0441b97230e`. It compiles the strict Verus proof
 and compares its selection output with `render-selection.jinja` at the pinned commit.
 Book upgrades also check that their template status identifies edits to managed programs.
 

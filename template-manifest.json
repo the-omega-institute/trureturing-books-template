@@ -1,7 +1,7 @@
 {
   "schema": "trureturing-books.template-manifest.v1",
   "template": "trureturing-books-template",
-  "version": "2.0.18",
+  "version": "2.0.19",
   "files": {
     ".chrono-harness/.gitignore": {
       "sha256": "dd4c1cc5a0ee9c56d696e84976634b38a9a50383af3dfad575d544bc5071ff24",
@@ -12,7 +12,7 @@
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
-      "sha256": "26304839069c3c93ede00476665229c6eb0ec5bffd01a0ee027816168933d11d",
+      "sha256": "05909ca28c6ba0169c03af5c1b14a6c91e3d0fc44a959202884e3f4bc09282b1",
       "mode": "100644"
     },
     ".chrono-harness/check-template-host.sh": {
@@ -32,15 +32,15 @@
       "mode": "100644"
     },
     ".chrono-harness/ci/github.json": {
-      "sha256": "0fc3bf4b8a0229661f69aa972725c23bb57afdcac66a7e979c4b65a6b87f4e24",
+      "sha256": "d5e2d89e5e4ecfda226a35326f0382267dcb2ab546124011dc6b75bf31262f63",
       "mode": "100644"
     },
     ".chrono-harness/config-linux-x86_64.json": {
-      "sha256": "51482f57564d6a5cd3eb5bb87db2461a339519926c3d488e42738438c9e5a201",
+      "sha256": "19fd10ea59f7cdb5eb8fe514a6c1828f0c585f063e49385dff4bd798137e0cf8",
       "mode": "100644"
     },
     ".chrono-harness/config-macos-aarch64.json": {
-      "sha256": "7582e452870fabfe7ebd00ded79bcd4f27909e4075af5757094bf42d82200eee",
+      "sha256": "2883d5dd0357704acc83595841b4269308e37d30099ab09d7750976501f14a4b",
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
@@ -60,11 +60,11 @@
       "mode": "100644"
     },
     ".chrono-harness/judges-linux-x86_64.json": {
-      "sha256": "d02cf1375a6acbd2447381e4f3e896a3213fcfa5a3d7731b7162a4ac3754bb27",
+      "sha256": "7117ba19db4391e0f017500c8746d8ad3ef8d0b1074fb7fabea6a985974fded2",
       "mode": "100644"
     },
     ".chrono-harness/judges-macos-aarch64.json": {
-      "sha256": "cf6aed4647359ac2462f05dfb51b44f37036be0cac22cfa87443e822f1e54fed",
+      "sha256": "7117ba19db4391e0f017500c8746d8ad3ef8d0b1074fb7fabea6a985974fded2",
       "mode": "100644"
     },
     ".chrono-harness/pr-policy.json": {
@@ -84,15 +84,15 @@
       "mode": "100755"
     },
     ".chrono-harness/template-answers.yml": {
-      "sha256": "273d127d8137dca5db56bf09ef45b2d95715fc8822e3d548a28833067cffe3a0",
+      "sha256": "76fd48b63fda0674ddc0e034933df21321cb7ad6bf56b83dd16f3c91221eebf9",
       "mode": "100644"
     },
     ".chrono-harness/verification/README.md": {
-      "sha256": "f0bdc0701f61d7fb314272dbf0cdacb192c30407321bf5db6ee027a64c51bfc2",
+      "sha256": "2522f975ea0628e708d0768ae0e8bfc515369e1c2fdaff375dfaeabb0ad20457",
       "mode": "100644"
     },
     ".chrono-harness/verification/check-copier.py": {
-      "sha256": "2263e00c43cc88f02b7edc0fda387e3624e06267b28c386fea89faa2bf4604bb",
+      "sha256": "21f1e3257984512b90dafa259e5b3142a2c2062a4834908f3041693ec69bfbf9",
       "mode": "100644"
     },
     ".chrono-harness/verification/check.sh": {
@@ -128,7 +128,7 @@
       "mode": "100644"
     },
     ".chrono-harness/workflow.json": {
-      "sha256": "63f23aee8e341050f176f38d236a2bfef5bcf6019bbf0e6058dc2fd2f4729c88",
+      "sha256": "992d28fd40fee83eb5e1dc481e3267b3c63a06ddf4c5a71f4a8bd3c9df82e1c0",
       "mode": "100644"
     },
     ".chrono-harness/worktree.json": {
@@ -148,7 +148,7 @@
       "mode": "100644"
     },
     ".config/mise/conf.d/chrono-harness.toml": {
-      "sha256": "50b849562c592e7f6124d22fe5b71f59a1d7bce0c5fb8d6be429896cfbf616e7",
+      "sha256": "7c67fc936862756b13a68cebf1265b1caff94928c1956da27e865243e8964ac7",
       "mode": "100644"
     },
     ".config/mise/conf.d/selected-chrono-harness.toml": {
@@ -288,7 +288,7 @@
       "mode": "120000"
     },
     "CLAUDE.md": {
-      "sha256": "aacf7d7ce52616f3c950cef36d329a0b10be2a686fd58918c96f1d839dabfd66",
+      "sha256": "af42699e5c2e774ffa3b866b7c4766143a629ba72c2484ebb485e3fc5c189f5e",
       "mode": "100644"
     },
     "CONTRIBUTING.md": {
@@ -304,7 +304,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "b06b995b046b23f936faf0e086f3b54fef18bec41c376d8fab93eb43561994fc",
+      "sha256": "3460fde2556170aef28a77ab8ed16a6fd65851e4dfdd2227daa2a042be1b1e6e",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {

@@ -2,8 +2,9 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
-## [Unreleased]
+## [2.0.19] - 2026-12-21
 
+- 升级 Chrono Harness Copier 至 v0.2.8、Runner 至 v0.2.1。Linux 和 macOS 原生检查使用 v5 配置和 v2 判官登记，由运行时采集工具版本和摘要。安装时继续校验发行文件的 SHA-256。下游运行 `./tbook template update` 后，使用 `mise run harness-setup` 安装各工具的最新正式版。
 - 修复实体曲面从半透明切回不透明时背面变暗的问题。回看同一时刻可恢复原有光照。
 
 ## [2.0.18] - 2026-12-20
