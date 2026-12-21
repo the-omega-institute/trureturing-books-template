@@ -1531,13 +1531,17 @@ docker() {
 """
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "output"
-            for case, value, ok in [("published", digest, True), ("missing", "", True), ("invalid", "bad", False)]:
+            for case, value, ok in [("published", digest, True), ("missing", "", True),
+                                    ("invalid", "bad", False), ("empty", "", False),
+                                    ("short", digest[:-1], False)]:
                 with self.subTest(case=case):
                     output.write_text("")
                     result = subprocess.run(["bash", "-eu", "-c", mocks + script], capture_output=True,
                                             env=dict(os.environ, GITHUB_OUTPUT=str(output), IMAGE=image, KEY=key,
                                                      DIGEST=value, CASE=case))
                     self.assertEqual(result.returncode == 0, ok, result.stderr)
+                    if not ok:
+                        self.assertIn(b"Invalid toolchain image digest", result.stderr)
                     if case == "published":
                         name, payload = output.read_text().strip().split("=", 1)
                         self.assertEqual(name, "container")

@@ -1574,7 +1574,7 @@ class NoBooksTests(unittest.TestCase):
     def run_ok(self, root: Path, *cmd: str) -> str:
         r = subprocess.run(list(cmd), cwd=root, env=self.env, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, f"{' '.join(cmd)}:\n{r.stdout}{r.stderr}")
-        return r.stdout + r.stderr
+        return r.stdout
 
     def test_ci_and_pages_commands(self):
         root = self.repository("zero")
@@ -1587,7 +1587,9 @@ class NoBooksTests(unittest.TestCase):
         self.assertTrue((root / "_site" / "index.html").is_file())
         # the build cache: .github/actions/build-cache (save) and release.yml (export)
         self.run_ok(root, tbook, "cache", "prune")
-        self.assertRegex(self.run_ok(root, tbook, "cache", "key").strip(), r"^build-cache-v1-[0-9a-f]{64}$")
+        with mock.patch.dict(self.env, TBOOK_NATIVE_BOOK_CHECK="1"):
+            key = self.run_ok(root, tbook, "cache", "key")
+        self.assertRegex(key.strip(), r"^build-cache-v1-[0-9a-f]{64}$")
         self.run_ok(root, tbook, "cache", "export", str(root / "release" / "cache"))
         manifest = json.loads((root / "release" / "cache" / "build-cache.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["entries"], [])
