@@ -35,6 +35,49 @@ def row(path, target="test:tbook"):
 
 
 class ProofRuntimeTests(unittest.TestCase):
+    def test_registered_proof_shell(self):
+        registry = check.ROOT / ".chrono-harness"
+        def registered_shell(platform):
+            config = json.loads((registry / f"config-{platform}.json").read_text())
+            return next(t for t in config["tools"] if t["id"] == "sh")
+
+        linux = registered_shell("linux-x86_64")
+        probe = linux["version_argv"]
+        host = registered_shell("macos-aarch64") if os.uname().sysname == "Darwin" else linux
+        projects = json.loads((registry / "projects.json").read_text())["projects"]
+        actions = next(p for p in projects if p["id"] == "tbook")["actions"]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shell = root / "selected shell"
+            shell.symlink_to(host["program"])
+            mock = root / "mock"
+            mock.write_text(f'#!{host["program"]}\n' + Path(__file__).with_name("proof-shell.sh").read_text())
+            mock.chmod(0o755)
+            for command in ("readlink", "sh", "verus", "mktemp", "rm", "python"):
+                (root / command).symlink_to(mock)
+            env = dict(PATH=directory, TBOOK_PYTHON=str(root / "python"), SELECTED=str(shell))
+            for alias in ("/another/shell", "/usr/bin/dash"):
+                with self.subTest(alias=alias):
+                    result = subprocess.run([shell, *probe], env=dict(env, ALIAS=alias), capture_output=True)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertTrue(result.stdout.strip())
+            with self.subTest(capability="invalid trap signal"):
+                broken = [arg.replace("EXIT", "INVALID_SIGNAL") for arg in probe]
+                result = subprocess.run([shell, *broken], env=env, capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+            for action, role in (("exercise_filemap_inventory", "filemap-inventory"),
+                                 ("publication_check", "harness-projections")):
+                with self.subTest(role=role):
+                    self.assertEqual(actions[action]["tool"], "sh")
+                    result = subprocess.run([shell, *actions[action]["argv"]], cwd=check.ROOT,
+                                            env=dict(env, ROLE=role), capture_output=True)
+                    self.assertEqual(result.returncode, 42, result.stderr)
+                    self.assertEqual(result.stderr, b"proof failed\n")
+                    relative = subprocess.run([shell, *actions[action]["argv"], "sh"], cwd=check.ROOT,
+                                              env=dict(env, ROLE=role), capture_output=True)
+                    self.assertEqual(relative.returncode, 2, relative.stderr)
+                    self.assertIn(b"absolute shell path", relative.stderr)
+
     def test_tbook_requires_the_documented_minimum_python_before_loading_the_cli(self):
         import tbook
         with patch.object(tbook.sys, "version_info", (3, 10, 19)):
@@ -67,8 +110,9 @@ class ProofRuntimeTests(unittest.TestCase):
                       patch.dict(os.environ, PATH=str(prefix), clear=True)):
                     if expected:
                         os.environ["TBOOK_REPLAY_PYTHON_SHA256"] = expected
-                    self.assertEqual(run("filemap-inventory", ["sh", "proof"]), 0)
-                    self.assertEqual(child.call_args.args[0], ["sh", "proof"])
+                    command = [str(prefix / "selected shell"), "-ec", "proof"]
+                    self.assertEqual(run("filemap-inventory", command), 0)
+                    self.assertEqual(child.call_args.args[0], command)
                     self.assertTrue(child.call_args.kwargs["env"]["TBOOK_PYTHON"].endswith("/bin/python"))
                     actual = stderr.getvalue().split("TBOOK_REPLAY_PYTHON_SHA256=")[-1].strip()
                     self.assertRegex(actual, "^[a-f0-9]{64}$")
@@ -79,7 +123,7 @@ class ProofRuntimeTests(unittest.TestCase):
                             path.write_bytes(original + b" drift")
                             child.reset_mock()
                             with self.assertRaisesRegex(ValueError, "expected SHA-256"):
-                                run("filemap-inventory", ["sh", "proof"])
+                                run("filemap-inventory", command)
                             child.assert_not_called()
                             path.write_bytes(original)
                     expected = actual

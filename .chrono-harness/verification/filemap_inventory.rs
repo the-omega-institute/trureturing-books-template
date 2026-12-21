@@ -159,6 +159,7 @@ fn main() {
         (".github/workflows/release.yml", include_bytes!("../../.github/workflows/release.yml").as_slice()),
         (".chrono-harness/verification/check.sh", include_bytes!("check.sh").as_slice()),
         (".chrono-harness/verification/proof-runtime.sh", include_bytes!("proof-runtime.sh").as_slice()),
+        ("tools/tests/proof-shell.sh", include_bytes!("../../tools/tests/proof-shell.sh").as_slice()),
         (".chrono-harness/verification/proof-python.py", include_bytes!("proof-python.py").as_slice()),
         (".github/workflows/book-exports.yml", include_bytes!("../../.github/workflows/book-exports.yml").as_slice()),
         ("tools/ci/book_exports.py", include_bytes!("../../tools/ci/book_exports.py").as_slice()),
