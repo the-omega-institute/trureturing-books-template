@@ -207,7 +207,14 @@ export function createScene(o) {
     const m = it.mesh.material, bc = s.back ? col(s.back) : new T.Color(0, 0, 0);
     m.userData.back.value.set(bc.r, bc.g, bc.b); m.userData.backMix.value = s.back ? 1 : dark ? 0.5 : 0.35;
     m.opacity = typeof s.alpha === 'number' ? s.alpha : 1; opaque = opaque && m.opacity >= 1;
-    m.transparent = !opaque; m.depthWrite = opaque;
+    // A transparent double-sided draw finishes with a single-sided shader.
+    // Reconsider the shader variant when the next frame changes modes.
+    const transparent = !opaque;
+    if (m.transparent !== transparent) {
+      m.transparent = transparent;
+      m.needsUpdate = true;
+    }
+    m.depthWrite = opaque;
     const ln = it.lines, gr = s.grid === true ? {} : s.grid;
     ln.visible = !!gr;
     if (gr) {   // every ku-th u-line and kv-th v-line, kept on top of the faces they bound by the faces' polygon offset
