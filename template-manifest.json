@@ -304,7 +304,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "2662a689411a96474e673523b9c7ab27a159b811cdda7e74ef6f60f62be0f61c",
+      "sha256": "b06b995b046b23f936faf0e086f3b54fef18bec41c376d8fab93eb43561994fc",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -764,7 +764,7 @@
       "mode": "100644"
     },
     "theme/viz/solid-core.js": {
-      "sha256": "df28ec9cde46be988bc3084d1862f889d7927e436a7a781acc53f70a1da06df6",
+      "sha256": "28bda900b956d8a211644670d1636a7eb840050976b0ebde56462285192f7b6c",
       "mode": "100644"
     },
     "theme/viz/theme.css": {
@@ -1440,7 +1440,7 @@
       "mode": "100644"
     },
     "tools/tests/test_viz_solid.py": {
-      "sha256": "31c83525dc798657f296a6c20c136c691b048bef40d441e74807321e39491b0c",
+      "sha256": "c8fa21cfda8ae05c92ca4e23fe37d13303ff0903d4085af3ef66011120784bd5",
       "mode": "100644"
     },
     "tools/tests/test_written_proof.py": {
@@ -1468,7 +1468,7 @@
       "mode": "100644"
     },
     "tools/tests/viz_solid_program_harness.mjs": {
-      "sha256": "0b0ab8f54ae54a0794b6b4ff062599a0bf2771f4872623d3b17c970a31712420",
+      "sha256": "b82d38ab8a9dbaa687910652f76107f6c577c08d8cd1d20488db1f6759d5ad33",
       "mode": "100644"
     }
   }

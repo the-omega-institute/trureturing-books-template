@@ -122,11 +122,29 @@ const core = await page.evaluate(async () => {
   res.undrawn = [];                             // the same frame built six times and never drawn
   for (let i = 0; i < 6; i++) res.undrawn.push(run(47, 1, false)[0]);
   res.redrawn = run(43, 1)[0];                  // then drawn again: the state of the first frame of res.back
+  // A two-pass transparent draw must not leave a single-sided shader on the next opaque frame.
+  sc.camera({ W: 300, H: 200, unit: 80, yaw: 0, pitch: 1.3 });
+  const sheet = (sign, alpha) => {
+    sc.begin();
+    sc.surface('sheet' + sign, (u, v) => [sign * (2 * u - 1), 2 * v - 1, 0], { nu: 10, nv: 10, color: P.cyan, alpha });
+    sc.end();
+    sc.render(r);
+    return pix();
+  };
+  for (const sign of [1, -1]) {
+    const [before, faded, after] = [1, 0.25, 1].map(a => sheet(sign, a));
+    res[sign === 1 ? 'front' : 'backFace'] = { before, faded, after };
+  }
   sc.dispose();
   res.disposed = { mats: mats(), geos: r.info.memory.geometries };
   return res;
 });
 const links = (rows) => rows.map((x) => x.link);
+for (const side of ['front', 'backFace']) {
+  const { before, faded, after } = core[side];
+  out('core: restored opacity restores the ' + side + ' pixels',
+    before.ink > 0.1 && before.h !== faded.h && before.h === after.h, JSON.stringify(core[side]));
+}
 const sum = (a) => a.reduce((s, x) => s + x, 0);
 const allDrawn = (rows) => rows.every((x) => x.draws >= 12 && x.calls >= 12 && x.px.ink > 0.04);
 out('core: the first frame links the programs it needs (the counter sees links)', core.warm[0].link > 0 && allDrawn(core.warm), `links ${links(core.warm)}, draws ${core.warm.map((x) => x.draws)}`);

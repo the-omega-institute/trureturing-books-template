@@ -160,6 +160,10 @@ class SolidProgramsInTheBrowser(BrowserHarness):
     drawn for real; the counts are of WebGL calls, not of time."""
     harness = "viz_solid_program_harness.mjs"
 
+    def test_surface_shading_after_restoring_opacity(self):
+        self.expect("core: restored opacity restores the front pixels")
+        self.expect("core: restored opacity restores the backFace pixels")
+
     def test_frames_reuse_the_programs_of_the_frame_before(self):
         self.expect("core: the first frame links the programs it needs (the counter sees links)")
         self.expect("core: after one cycle, frames that draw the same kinds of primitive link no program")
