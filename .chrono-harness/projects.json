@@ -128,20 +128,16 @@
           "operation": "exercise.filemap-inventory",
           "tool": "sh",
           "argv": [
-            ".chrono-harness/verification/proof-runtime.sh",
-            "filemap-inventory",
             "-ec",
-            "verus --no-cheating --no-external-by-default --compile --edition=2021 -o .chrono-harness/state/filemap-proofs/filemap-inventory .chrono-harness/verification/filemap_inventory.rs && .chrono-harness/state/filemap-proofs/filemap-inventory"
+            ". ./.chrono-harness/verification/proof-runtime.sh\nrun_proof filemap-inventory 'verus --no-cheating --no-external-by-default --compile --edition=2021 -o .chrono-harness/state/filemap-proofs/filemap-inventory .chrono-harness/verification/filemap_inventory.rs && .chrono-harness/state/filemap-proofs/filemap-inventory'"
           ]
         },
         "publication_check": {
           "operation": "verify.publication-projection",
           "tool": "sh",
           "argv": [
-            ".chrono-harness/verification/proof-runtime.sh",
-            "harness-projections",
             "-ec",
-            "stage=$(mktemp -d \".chrono-harness/state/template-proof/publication.XXXXXXXX\")\ntrap 'rm -rf -- \"$stage\"' EXIT\ntrap 'exit 1' HUP INT TERM\nverus --no-cheating --no-external-by-default --compile --edition=2021 -o \"$stage/check\" .chrono-harness/verification/publication_boundary.rs\n\"$stage/check\""
+            ". ./.chrono-harness/verification/proof-runtime.sh\nrun_proof harness-projections 'stage=$(mktemp -d \".chrono-harness/state/template-proof/publication.XXXXXXXX\")\ncleanup() { rm -rf -- \"$stage\"; }\ntrap cleanup EXIT\ntrap \"exit 1\" HUP INT TERM\nverus --no-cheating --no-external-by-default --compile --edition=2021 -o \"$stage/check\" .chrono-harness/verification/publication_boundary.rs\n\"$stage/check\"'"
           ]
         }
       }

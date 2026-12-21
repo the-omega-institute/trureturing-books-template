@@ -1274,8 +1274,8 @@
       "program": "/usr/bin/dash",
       "resolution": "PATH-once",
       "version_argv": [
-        "-c",
-        "test \"$(readlink -f /bin/sh)\" = /usr/bin/dash && exec dpkg-query -W dash"
+        "-ec",
+        "set -u\nobserved=$(trap 'printf \"%s\" \"$0\"' EXIT)\ntest \"$observed\" = \"$0\"\nprintf \"%s\\n\" \"$observed\""
       ]
     },
     {

@@ -2,6 +2,11 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
+## [2.0.21] - 2026-12-22
+
+- Linux 原生检查直接探测已登记 shell 的脚本执行和退出处理能力，取消对 `/bin/sh` 链接和 Debian 包数据库的依赖。
+- Linux 和 macOS 的文件清单与发布投影证明在 Python 环境内继续使用本次选定的 shell，避免从 `PATH` 另选解释器。
+
 ## [2.0.20] - 2026-12-22
 
 - 空书库的原生检查只从标准输出读取缓存键，解释器诊断仍写入标准错误。
