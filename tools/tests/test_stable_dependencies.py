@@ -22,6 +22,31 @@ class ReleaseTests(unittest.TestCase):
                          [row["repository"] for row in request["tools"]])
         self.assertIn("v1.2.3/chrono-pr-linux-x86_64", changes.read(tool_releases.CONFIG))
         self.assertIn("v1.2.3/chrono-pr-macos-aarch64", changes.read(tool_releases.CONFIG))
+        for platform in ("linux-x86_64", "macos-aarch64"):
+            config = json.loads(changes.read(f".chrono-harness/config-{platform}.json"))
+            judges = json.loads(changes.read(f".chrono-harness/judges-{platform}.json"))
+            self.assertEqual(config["runner"]["version"], "1.2.3")
+            self.assertEqual(config["runner"]["sha256"], "b" * 64)
+            for judge in judges["judges"]:
+                self.assertEqual((judge["version"], judge["sha256"]), ("1.2.3", "b" * 64))
+            for tool in config["tools"]:
+                if tool["id"].startswith("chrono-"):
+                    self.assertEqual(tool["expected_version"], f'{tool["id"]} 1.2.3')
+            for item in config["environment"]["inputs"]:
+                if item["location"].startswith(".chrono-harness/bin/chrono-"):
+                    self.assertEqual(item["sha256"], "b" * 64)
+        first = changes.files.copy()
+        with patch.object(tool_releases, "stable", return_value=("1.2.3", {})), \
+                patch.object(tool_releases, "asset_hash", return_value="b" * 64):
+            tool_releases.harness_tools(changes)
+        self.assertEqual(changes.files, first)
+
+    def test_native_update_rejects_cross_platform_judge_registry(self):
+        changes = tool_releases.Changes()
+        name = ".chrono-harness/config-linux-x86_64.json"
+        changes.replace(name, "judges-linux-x86_64.json", "judges-macos-aarch64.json")
+        with self.assertRaisesRegex(ValueError, "expected judge registry"):
+            tool_releases.sync_native_tools(changes)
 
     def test_incomplete_unstable_or_duplicate_request_stops_before_download(self):
         path = ".chrono-harness/installer/request.json"

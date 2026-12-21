@@ -59,6 +59,8 @@ When handing work to a newcomer, start with who did what and what the reader can
 
 Protect existing work in an authorized isolated workspace. In the dev workflow, branch from the latest dev and choose by impact. Default to feature/ for a single feature, fix or documentation change that can be verified and shipped independently, including independent parts of cross-repository work. Use a fresh integration/ branch first to validate changes to stability, rules or gates, or to verify changes that must be checked together. A repository name or routine check alone does not determine the branch. Reassess when scope changes. If integration becomes necessary, move the affected changes to a fresh integration/ branch for validation. Run all required checks on either branch. Pin the baseline and net changes. A moving checkout provides no fixed evidence. Immediately before authorized deletion, recheck target identity, locks and declared eligibility.
 
+Keep the primary checkout on the default branch named by the registered remote’s HEAD. Develop in separate worktrees. The host triggers synchronization at task start and completion. It may also sync immediately after a confirmed push or merge to the default branch. Each time, verify the default branch and commit with the registered remote. Proceed only if the primary checkout is clean and idle and no other worktree holds the default branch. Switch back if needed and fast-forward to the verified commit. Read back the branch and commit and compare both with the remote. If there are local changes, unique commits at risk, diverged histories, contention or insufficient evidence, leave the checkout untouched and explain why. Never force a switch, reset, automatically stash or stage changes, or rewrite a task worktree during synchronization.
+
 ## reuse.search
 
 Audit before extending. Default to established, proven software engineering practices; apply KISS, YAGNI and DRY through existing owners, sufficient simplicity, current needs and reuse. Compare requirements, current SPEC, real consumers, existing capabilities and retained evidence; check ownership, explicitly registered dependency impact and validation, CI and storage costs. Search the repo, pinned direct dependencies and allowed external sources, including private definitions and valid failure findings; verify interfaces, assumptions and scope. Scope audits and tests to actual risks and explicit dependencies. Invisible is not absent; global consideration does not require a whole-repo audit or test run for every change.
@@ -110,6 +112,8 @@ Keep projects small and independent. Build production projects independently unl
 ## method.development-languages
 
 By default, develop only in Rust, formally verify Rust code with Verus, and write scripts only in `sh`. Apply the same defaults to tests, helper tools and one-off scripts. Do not use Python or other languages by default.
+
+Give every production Rust function a checkable behavioral postcondition. Use strict Verus to prove the implementation callers execute. Limit trusted boundaries to necessary external operations. Explain each boundary, bind it to the current source digest and retain behavior tests. Prove decisions and control flow. Check the full inventory at adoption and on registration changes. For ordinary changes select by impact at both endpoints. Require merge checks to reject missing or vacuous contracts, unscheduled proofs, proof failures and missing original evidence. Generating a guide does not run these checks.
 
 ## method.host-tools
 
