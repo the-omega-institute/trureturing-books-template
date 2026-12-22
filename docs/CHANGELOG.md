@@ -2,9 +2,10 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
-## [Unreleased]
+## [2.0.24] - 2026-12-22
 
-- 在 PDF 和 EPUB 中保留分组内旧式数学字体声明，支持带标点的下标、非 ASCII 字符、粗体及花体。
+- PDF 与 EPUB 遇到 Pandoc 的公式回退时终止导出并保留诊断。书稿使用发布工具支持的公式语法。
+- PR 的冷缓存结构检查并行读取不同模块的冻结状态，保留逐条引用核验和诊断顺序，并记录阶段耗时。
 
 ## [2.0.23] - 2026-12-22
 
