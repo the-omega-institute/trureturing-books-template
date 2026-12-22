@@ -188,6 +188,7 @@ fn main() {
         ("tools/tests/test_buildcache.py", include_bytes!("../../tools/tests/test_buildcache.py").as_slice()),
         ("tools/tests/test_ci_testing.py", include_bytes!("../../tools/tests/test_ci_testing.py").as_slice()),
         ("tools/tbook/github.py", include_bytes!("../../tools/tbook/github.py").as_slice()),
+        ("tools/tbook/check.py", include_bytes!("../../tools/tbook/check.py").as_slice()),
         ("tools/tbook/lean.py", include_bytes!("../../tools/tbook/lean.py").as_slice()),
         ("tools/tbook/requests.py", include_bytes!("../../tools/tbook/requests.py").as_slice()),
         ("tools/tests/test_github.py", include_bytes!("../../tools/tests/test_github.py").as_slice()),
@@ -251,6 +252,7 @@ fn main() {
     let toolchain = std::process::Command::new("python3")
         .args(["-B", "-m", "unittest",
             "test_github.EvidenceRequestsTest", "test_harness.ProofRuntimeTests",
+            "test_verification.PullRequestCacheTests.test_parallel_frozen_reads",
             "test_verification.BuildCacheWorkflowTests.test_pr_toolchain_uses_a_published_digest_and_falls_back_for_missing_inputs",
             "test_verification.BuildCacheWorkflowTests.test_image_build_prepares_stills_for_the_example_tests",
             "test_verification.BuildCacheWorkflowTests.test_pdf_and_epub_jobs_see_the_same_system_fonts",

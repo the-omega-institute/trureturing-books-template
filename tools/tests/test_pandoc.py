@@ -237,6 +237,27 @@ def fixture_site() -> config.Site:
     return dataclasses.replace(config.load_site(), base_url=BASE_URL)
 
 
+class PandocMathFallbackTest(unittest.TestCase):
+    def test_ship_only_converted_pdf_and_epub_math(self):
+        diagnostic = "[WARNING] Could not convert TeX math x^\\unsupported, rendering as TeX:"
+        result = subprocess.CompletedProcess(["pandoc"], 0, "fallback output", diagnostic)
+        with patch.object(tp, "pandoc_path", return_value="pandoc"), patch.object(tp.subprocess, "run", return_value=result):
+            for args, options, target in (
+                (["--to", "typst"], {"math_output": "Typst"}, "Typst"),
+                (["--to", "epub3", "--mathml"], {}, "MathML"),
+            ):
+                with self.subTest(target=target):
+                    with self.assertRaises(tp.PandocError) as failure:
+                        tp.run_pandoc(args, cwd=Path("."), **options)
+                    self.assertIn(f"{target} conversion failed", str(failure.exception))
+                    self.assertIn(diagnostic, str(failure.exception))
+
+    def test_valid_math_with_an_unrelated_warning_is_kept(self):
+        result = subprocess.CompletedProcess(["pandoc"], 0, "native math", "[WARNING] Duplicate link reference")
+        with patch.object(tp, "pandoc_path", return_value="pandoc"), patch.object(tp.subprocess, "run", return_value=result):
+            self.assertEqual(tp.run_pandoc(["--to", "typst"], cwd=Path("."), math_output="Typst"), "native math")
+
+
 class SourceCacheTest(unittest.TestCase):
     """Expensive shared inputs survive fresh staging directories; EPUB keeps its own converter."""
 
@@ -248,8 +269,9 @@ class SourceCacheTest(unittest.TestCase):
             model = load_edition(edition)
             stages = []
 
-            def convert(args, *, cwd, env):
+            def convert(args, *, cwd, env, math_output):
                 self.assertEqual(args[args.index("--to") + 1], "typst")
+                self.assertEqual(math_output, "Typst")
                 (cwd / "main.typ").write_text('Converted ' + (cwd / "book.md").read_text(), encoding="utf-8")
 
             def compile(main, output, **kwargs):

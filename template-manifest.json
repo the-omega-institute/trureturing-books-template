@@ -1,14 +1,14 @@
 {
   "schema": "trureturing-books.template-manifest.v1",
   "template": "trureturing-books-template",
-  "version": "2.0.23",
+  "version": "2.0.24",
   "files": {
     ".chrono-harness/.gitignore": {
       "sha256": "dd4c1cc5a0ee9c56d696e84976634b38a9a50383af3dfad575d544bc5071ff24",
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "a9cf8afe10608ea87361667e35a668319053594d9c028584583ee3bcc34db5f4",
+      "sha256": "0a6d994da16cc78125b6687fd42928a11d3fa2ad72b14e94f5a2456d723380d0",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -104,7 +104,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
-      "sha256": "d498e8e08c5991c23b5343d5f34fe122cd49531fd71aa2b6ae88309e9f3ed61b",
+      "sha256": "53521a5f3d5b64b4649189e3541387658cf7c7202dd487cd5a3704195553ee04",
       "mode": "100644"
     },
     ".chrono-harness/verification/markup.rs": {
@@ -288,7 +288,7 @@
       "mode": "120000"
     },
     "CLAUDE.md": {
-      "sha256": "af42699e5c2e774ffa3b866b7c4766143a629ba72c2484ebb485e3fc5c189f5e",
+      "sha256": "420b194a665101080983b27519858954c0a90c41100ecb96d9550ebefab0559c",
       "mode": "100644"
     },
     "CONTRIBUTING.md": {
@@ -304,7 +304,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "8318efa13e5bef6d40dbe51a14cb307f8f75bb96926e49913e9f09ffcf576af4",
+      "sha256": "f2f7f40d27ff04cb435fbbb1e488a4efdadf6569c76662601ebede07e208f0a3",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -320,7 +320,7 @@
       "mode": "100644"
     },
     "docs/PUBLISHING.md": {
-      "sha256": "17150c313bde48c95470cc773f64a3d8ef46b6db80ed6f7fa0e872d450ad16aa",
+      "sha256": "d8fff8c22d3ab905b194440c36efe1c65dfa30cf2d00911fae7c991172f56d2c",
       "mode": "100644"
     },
     "docs/SOURCE-ONLY.md": {
@@ -356,7 +356,7 @@
       "mode": "100644"
     },
     "skills/book-export/SKILL.md": {
-      "sha256": "b25f2f4f2a490db52f02a10b8c242dacb3569c3b63195984220c9261a9e021a7",
+      "sha256": "bcee4673a4b486a9c951be4f5e9381ed9697b0645de389fa6cf459bf75ebd62d",
       "mode": "100644"
     },
     "skills/book-figure/SKILL.md": {
@@ -896,7 +896,7 @@
       "mode": "100644"
     },
     "tools/filters/typst-compat.lua": {
-      "sha256": "ee9e5f2bb748102996fcc13b72837b43f5bc1b27ba32a6a233290b9f73ac8cf3",
+      "sha256": "f0dde1c976c00dfae8966045cfb2b5d5918d446fee31c1d1a47e332c4ab325fc",
       "mode": "100644"
     },
     "tools/install-tectonic.sh": {
@@ -1024,7 +1024,7 @@
       "mode": "100644"
     },
     "tools/tbook/check.py": {
-      "sha256": "db43cbb2d18f087f3d225d28a9741d7046a056fa31da1890b00434e5557e82c5",
+      "sha256": "9440259d0364988e37082fd91d4ef0d52b57bf37663d96cac8c05ad2445e6767",
       "mode": "100644"
     },
     "tools/tbook/cli.py": {
@@ -1108,7 +1108,7 @@
       "mode": "100644"
     },
     "tools/tbook/pandoc.py": {
-      "sha256": "05e6d708caa2bb5efbd7cca479da5d77050e4b1af129a3287a75f6fcb1b914e3",
+      "sha256": "c10c10924a26104f345e336bb74f0e33de7ec3d47e693964e12d3e441329af48",
       "mode": "100644"
     },
     "tools/tbook/paths.py": {
@@ -1364,7 +1364,7 @@
       "mode": "100644"
     },
     "tools/tests/test_pandoc.py": {
-      "sha256": "17635e669cb1cbca7ad1a25c55c2fb77ce8ae95a3ea8058b5f62747762a84317",
+      "sha256": "96cef39f69105ba7d7d58d369b6dab4f47cac0ae1158a8dc757ef38bac6968db",
       "mode": "100644"
     },
     "tools/tests/test_pdf_layout.py": {
@@ -1428,7 +1428,7 @@
       "mode": "100644"
     },
     "tools/tests/test_verification.py": {
-      "sha256": "6793ad4f746187e5fa61023da97381e54f5b11bddf3c4b4f4c119216558c59ac",
+      "sha256": "82f9f3d0bee9cb7435f265b2e31af0b488eef45b57c49e58b19f82cfefc11de3",
       "mode": "100644"
     },
     "tools/tests/test_viz.py": {

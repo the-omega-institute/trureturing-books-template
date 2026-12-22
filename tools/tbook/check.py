@@ -13,9 +13,13 @@ must give every chapter the same number.
 from __future__ import annotations
 
 import importlib
+import os
 import re
 import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from time import monotonic
 
 from . import config, evidence, lean, mdscan, pandoc, paths, render, viz
 from .model import (DEFINITION, FORMAL, MEDIA, NUMBERED, OPEN, PROOF, WRITTEN_PROOF, EditionModel, Issue, load_book_models, kind_of,
@@ -572,16 +576,18 @@ def check_lean(models_by_book: dict[str, dict[str, EditionModel]], lock: lean.Lo
         (_err if lean.ancestry_required(offline) else _warn)(
             issues, paths.LOCK_FILE, 0,
             f"could not verify that pinned commit {lock.commit[:12]} is on {where}: {anc.detail}")
-    for gid, uses in sorted(cited.items()):
+
+    def check_gid(gid: str, issues: list[Issue]) -> None:
+        uses = cited[gid]
         path, line, _ = uses[0]
         try:
             res = lock.get(gid)
         except lean.LeanError as exc:
             _err(issues, paths.LOCK_FILE, 0, str(exc))
-            continue
+            return
         if res is None:
             _err(issues, path, line, f"{gid} is not in trureturing.lock.json; run ./tbook pin --refresh")
-            continue
+            return
         if res.kind not in lean.FORMAL_KINDS:
             for fpath, fline, formal in uses:  # at each theorem-like environment, not at a media citation
                 if formal:
@@ -594,13 +600,40 @@ def check_lean(models_by_book: dict[str, dict[str, EditionModel]], lock: lean.Lo
                 _warn(issues, path, line, f"{gid}: not re-verified offline ({exc})")
             else:
                 _err(issues, path, line, str(exc))
-            continue
+            return
         for fld in ("name", "kind", "module", "statement_id", "axioms"):
             if getattr(live, fld) != getattr(res, fld):
                 _err(issues, paths.LOCK_FILE, 0,
                      f"{gid}: lock says {fld}={getattr(res, fld)!r} but {lock.repo_name}@{lock.commit[:12]} says "
                      f"{getattr(live, fld)!r}; run ./tbook pin --refresh")
                 break
+
+    ordered = sorted(cited)
+    if not offline and mode == "frozen-state" and not lean.cache_trusted() and ledger.checkout is None:
+        # Only the cold PR path. One worker owns each (commit, parsed module), so
+        # Ledger.state still shares successes and 404s and retries failed reads as before.
+        modules: dict[str, list[str]] = {}
+        for gid in ordered:
+            modules.setdefault(lean.parse_gid(gid, mode=mode).module, []).append(gid)
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            print(f"check: {len(ordered)} cited GIDs in {len(modules)} frozen-state modules", file=sys.stderr, flush=True)
+
+        def check_module(gids: list[str]) -> dict[str, list[Issue]]:
+            found: dict[str, list[Issue]] = {}
+            for gid in gids:
+                found[gid] = []
+                check_gid(gid, found[gid])
+            return found
+
+        results = {}
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            for group in pool.map(check_module, modules.values()):
+                results.update(group)
+        for gid in ordered:
+            issues.extend(results[gid])
+    else:
+        for gid in ordered:
+            check_gid(gid, issues)
     if cited_elsewhere is None:
         return
     for gid in sorted(set(lock.declarations) - set(cited) - set(cited_elsewhere)):
@@ -648,6 +681,7 @@ def check_theme(issues: list[Issue]) -> None:
 
 def run(books: list[config.Book], *, offline: bool = False) -> list[Issue]:
     from . import theme
+    started = monotonic()
     theme.write()
     site = config.load_site()
     issues: list[Issue] = []
@@ -721,9 +755,17 @@ def run(books: list[config.Book], *, offline: bool = False) -> list[Issue]:
                 pass
     extra = [c for book in books for c in media_cited_gids(book)]
     from . import requests
+    books_done = monotonic()
     issues.extend(requests.check((m for editions in models_by_book.values() for m in editions.values()), site, offline=offline))
+    requests_done = monotonic()
     check_cache(issues)
+    elsewhere = _cited_by_other_books(books)
+    lean_start = monotonic()
     check_lean(models_by_book, lock, site, issues, offline=offline, extra_cited=extra,
-               cited_elsewhere=_cited_by_other_books(books))
+               cited_elsewhere=elsewhere)
+    if not offline and os.environ.get("GITHUB_ACTIONS") == "true" and not lean.cache_trusted():
+        print(f"check timings: books={books_done - started:.2f}s requests={requests_done - books_done:.2f}s "
+              f"cache+other-books={lean_start - requests_done:.2f}s lean={monotonic() - lean_start:.2f}s",
+              file=sys.stderr, flush=True)
     check_theme(issues)
     return issues
