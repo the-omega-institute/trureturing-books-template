@@ -249,6 +249,17 @@ class PdfMathTest(unittest.TestCase):
         w = self.widths({"beside": r"E \to_{LLLL} E", "plain": r"E \to E"})
         self.assertGreater(w["beside"], w["plain"] + 1.0)
 
+    def test_labelled_maps_and_inverse_limits(self):
+        tex = r"""\begin{aligned}
+x &\xmapsto[f]{g} y \xmapsto{r_{\mathrm{new}}} z\\
+\varprojlim_n^m A_n &= \gamma_{\!\rm E}\hbox{and}B
+\end{aligned}"""
+        code = typst_code([tex], display=True)[0]
+        for fragment in ("stretch(mapsto)_f^g", "stretch(mapsto)^(r_(upright(n e w)))",
+                         "limits(lim)_arrow.l", "_n^m", "gamma_(#h(-0.1667em) upright(E))", 'upright("and")'):
+            self.assertIn(fragment, code)
+        self.widths({"aligned": tex}, display=True)
+
     def test_symbols_the_writer_gets_wrong(self):
         codes = typst_code([r"(a \gg i)\,\&\,1", r"G \succeq 0 \preceq H", r"a \succcurlyeq b",
                             r"E_a \backslash E_b", r"a \longrightarrow b \longmapsto c"])

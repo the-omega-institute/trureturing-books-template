@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "353641bd61a0cbd71dd8ccca1ec7769e243bbf6273d845beee01ff0a98e0f3b3",
+      "sha256": "a9cf8afe10608ea87361667e35a668319053594d9c028584583ee3bcc34db5f4",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -120,7 +120,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/publication_boundary.rs": {
-      "sha256": "b19dfe18504298cb30c556f3933be772a1dd636334d65133ac2ba3296002e374",
+      "sha256": "f47e90b119954b56c8bd54eb027c23d2ee628294a160948b5cbafa77dac1b9c0",
       "mode": "100644"
     },
     ".chrono-harness/verification/template_setup.rs": {
@@ -304,7 +304,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "7a36c57517b35068e99f6951658c03486aabd01ed0dc7e1ad02989cc9c26f5c2",
+      "sha256": "861350ade4e97dfc134cb9d97a8ec1ef48082adebfdacfaa56d2148372b06e74",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -884,7 +884,7 @@
       "mode": "100755"
     },
     "tools/filters/epub-math.lua": {
-      "sha256": "efaee823fcc95730ad66e8176157afc1fa0f7551d24e07fd7641212fc5669a5f",
+      "sha256": "387ab8f584366117bd4d06ba63fe8da1abbd12b965fc62c3ace58ed5c8f6b1be",
       "mode": "100644"
     },
     "tools/filters/tr-book.lua": {
@@ -896,7 +896,7 @@
       "mode": "100644"
     },
     "tools/filters/typst-compat.lua": {
-      "sha256": "57e0dd6bc73577945d838a67314bfc5e8d25760149670ce6d0adc695401f1cbf",
+      "sha256": "f0dde1c976c00dfae8966045cfb2b5d5918d446fee31c1d1a47e332c4ab325fc",
       "mode": "100644"
     },
     "tools/install-tectonic.sh": {
@@ -1364,7 +1364,7 @@
       "mode": "100644"
     },
     "tools/tests/test_pandoc.py": {
-      "sha256": "f7d8209e6ed8c3c002cd41f51d17535f9da8bba9146f02e1d9d1f8151a013f90",
+      "sha256": "3ffe0505cc7c6c6ad8998b1329e9446dee10033eb931f354d623b416db03ccbd",
       "mode": "100644"
     },
     "tools/tests/test_pdf_layout.py": {
@@ -1372,7 +1372,7 @@
       "mode": "100644"
     },
     "tools/tests/test_pdf_math.py": {
-      "sha256": "4fdfd96b77e0a1665c25e388b3ae78783c9f63c06b100c3ae6b306030cda427c",
+      "sha256": "4796317c7b00e1886a06e0fdb250b6461875b168a4362291625383964f6d106d",
       "mode": "100644"
     },
     "tools/tests/test_pin_sources.py": {
