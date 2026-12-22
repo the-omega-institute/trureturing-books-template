@@ -51,7 +51,8 @@ def push_run(repo, branch, sha, workflow):
 
 def run_jobs(repo, run):
     url = f"repos/{repo}/actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs"
-    pages = json.loads(subprocess.check_output(["gh", "api", "--paginate", "--slurp", url + "?per_page=100"]))
+    # Large sharded runs can return 502 when GitHub includes 100 jobs and their steps on a page.
+    pages = json.loads(subprocess.check_output(["gh", "api", "--paginate", "--slurp", url + "?per_page=30"]))
     return [job for page in pages for job in page["jobs"]]
 
 
