@@ -1906,7 +1906,7 @@ class ReleaseFilmShardTest(unittest.TestCase):
         path = Path(__file__).resolve().parents[2] / ".github/workflows/release.yml"
         text = path.read_text(encoding="utf-8")
         jobs = workflow_jobs(path)
-        self.assertRegex(text, r"(?m)^  build:\n(?:    .*\n)*?    needs: \[plan, lean-verify, films\]$")
+        self.assertRegex(text, r"(?m)^  build:\n(?:    .*\n)*?    needs: \[plan, lean-verify, films, prebuilt-pdf\]$")
         self.assertRegex(text, r"(?m)^  TBOOK_BUILD_RELEASE: '1'$", "the export lists the MP4 units")
         shard = [s.get("run", "") for s in jobs["films"]]
         self.assertTrue(any("tools/ci/films.py --release --selection-env CI_ITEMS" in r for r in shard))

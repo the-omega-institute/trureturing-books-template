@@ -28,7 +28,7 @@ tag 是什么、哪种 tag 触发发版、推送后发生什么、与“从 Rele
 1. 选定要发布的书 `<slug>`，确认 `./tbook check` 0 错误、`./tbook build all` 成功。
 2. 更新 `books/<slug>/book.toml` 的 `version`（语义化版本），必要时更新 `date`。
 3. （建议）手动运行 `lean-verify` 工作流，或把仓库变量 `REQUIRE_LEAN_VERIFY` 设为 `true`，让 Release 前强制深度验证。
-4. 提交并合入 `main`，然后在 `main` 的提交上打 tag 并推送（只推送 tag，不要在 GitHub 网页上用 “Draft a new release” 建发布）：
+4. 提交并合入 `main`，然后在 `main` 的提交上打 tag 并推送。若 `site.toml` 设置 `[release].pdf_source = "draft"`，正式标签按 `docs/PUBLISHING.md` §6.7 使用相同提交、站点根 URL 和 Lean 锁准备整站 PDF，先上传草稿再推标签。
    ```bash
    git fetch origin
    git tag -a <slug>-v<version> origin/main -m "<slug> <version>"
