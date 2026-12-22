@@ -46,12 +46,11 @@ checks that.
 local M = {}
 
 -- Pandoc's math writers accept \mathrm but reject the legacy font declaration
--- in a braced label. Keep the group so a whole subscript or accent argument
--- still belongs to its preceding operator.
+-- in a braced label. Keep the group and any leading \! inside the script.
 function M.roman_label(element)
-  element.text = element.text:gsub([[(\*){%s*\rm%s+([%w]+)%s*}]], function(slashes, label)
-    if #slashes % 2 == 0 then
-      return slashes .. [[{\mathrm{]] .. label .. "}}"
+  element.text = element.text:gsub([[(\*){%s*([\!]*)%s*\rm%s+([%w]+)%s*}]], function(slashes, space, label)
+    if #slashes % 2 == 0 and (space == "" or space == [[\!]]) then
+      return slashes .. "{" .. space .. [[\mathrm{]] .. label .. "}}"
     end
   end)
   return element
@@ -114,7 +113,7 @@ local GROUP = {
   scripts = 15,
 }
 local TOKEN = { stretch = 1, matrix = 2, smallmatrix = 3, vmatrix = 4, Vmatrix = 5, limits = 6, nolimits = 7,
-                aligned = 8, matrixleft = 9, matrixright = 10 }
+                aligned = 8, matrixleft = 9, matrixright = 10, xmapsto = 11 }
 -- Environments whose rows are pairs of columns (right-aligned, left-aligned); TeX sets a quad between pairs.
 local ALIGNED = { aligned = true, align = true, ["align*"] = true, split = true }
 -- Matrix environments the writer sets as bare rows (or, for the bars, with a delimiter Typst rejects): they
@@ -141,6 +140,7 @@ local SYMBOLS = {
   { "longleftrightarrow", "arrow.l.r.long" }, { "Longrightarrow", "arrow.r.double.long" },
   { "Longleftarrow", "arrow.l.double.long" }, { "Longleftrightarrow", "arrow.l.r.double.long" },
   { "longmapsto", "arrow.r.long.bar" },
+  { "varprojlim", "op(limits(lim)_arrow.l, limits: #true)" },
   { "implies", "arrow.r.double.long", true }, { "impliedby", "arrow.l.double.long", true },
   { "iff", "arrow.l.r.double.long", true },
   { "backslash", 'class("normal", backslash)' },   -- the writer sets the set difference
@@ -417,7 +417,7 @@ function rewrite(tex, display)
       elseif TEXT[word] then
         local k = skip_blank(tex, j)
         if tex:sub(k, k) == "{" then
-          i = text_group("\\" .. word, k)
+          i = text_group(word == "hbox" and "\\text" or "\\" .. word, k)
         else
           emit(tex:sub(i, j - 1))
           i = j
@@ -509,7 +509,11 @@ function rewrite(tex, display)
         -- (The outer group keeps a script that follows beside the whole: \underset{n}{A}^2.)
         group("scripts", "\\" .. word .. "{" .. inner(a1, a2) .. "}{" .. carrier("limits", inner(b1, b2)) .. "}")
         i = after2
-      elseif word:match("^x[A-Za-z]+arrow$") or word == "xmapsto" then
+      elseif word == "xmapsto" then
+        -- Let texmath parse both labels of \xrightarrow, then restore the bar.
+        emit(mark(MARK_TOKEN, TOKEN.xmapsto) .. "\\xrightarrow")
+        i = j
+      elseif word:match("^x[A-Za-z]+arrow$") then
         emit(mark(MARK_TOKEN, TOKEN.stretch) .. "\\" .. word)   -- the arrow has to grow with its label
         i = j
       elseif word == "pmod" then
@@ -921,6 +925,8 @@ function M.rename(code)
           tok.out = (kind == TOKEN.limits and "limits(" or "scripts(") .. t[p].out .. ")"
           for w = p, k - 1 do t[w].out = "" end
         end
+      elseif d and kind == TOKEN.xmapsto and t[d].text == "arrow.r" then
+        t[d].out = "stretch(mapsto)"
       elseif d and kind == TOKEN.stretch and t[d].kind == "name" then
         t[d].out = "stretch(" .. t[d].out .. ")"   -- \xrightarrow{f}: arrow.r^f
       elseif MATRIX_DELIMITER[kind] and call and call.close and (t[d].text == "mat" or t[d].text == "vec") then

@@ -2,6 +2,10 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
+## [Unreleased]
+
+- 修复 Pandoc 导出 EPUB 和 PDF 时将 `\xmapsto`、`\varprojlim`、`\hbox` 和 `\gamma_{\!\rm E}` 等公式退回 TeX 源码的问题，保留箭头上下标签和逆极限符号。
+
 ## [2.0.22] - 2026-12-22
 
 - 为示例专著的书籍元数据和学术 Beamer 源补上出版数据验证分类，避免只修改这些输入时被原生清单检查误报为缺少 Verus 覆盖。
