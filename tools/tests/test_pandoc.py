@@ -966,6 +966,32 @@ class MetadataTest(unittest.TestCase):
             self.assertIn(b"<title>One two</title>", z.read("EPUB/text/ch001.xhtml"))
             self.assertTrue(all(i.date_time == (2026, 1, 2, 0, 0, 0) for i in infos))
 
+    def test_finalize_epub_normalizes_line_breaks_and_sized_slashes(self):
+        from xml.etree import ElementTree as ET
+
+        raw = self.tmp / "epub-xhtml-input.epub"
+        chapter = (
+            b'<html xmlns="http://www.w3.org/1999/xhtml"><body>'
+            b'<table><tr><td>Text<br><code>sample &lt;br&gt;</code><br /></td></tr></table>'
+            b'<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow>'
+            b'<mi>x</mi><mi minsize="120%" maxsize="120%" stretchy="true">/</mi><mi>y</mi>'
+            b'<mi>/</mi></mrow></math></body></html>'
+        )
+        with zipfile.ZipFile(raw, "w") as z:
+            z.writestr("EPUB/text/ch001.xhtml", chapter)
+        out = tp.finalize_epub(raw, self.tmp / "epub-xhtml-output.epub",
+                               specified_fonts=False, epoch=1767312000)
+        with zipfile.ZipFile(out) as z:
+            root = ET.fromstring(z.read("EPUB/text/ch001.xhtml"))
+        xhtml = "{http://www.w3.org/1999/xhtml}"
+        mathml = "{http://www.w3.org/1998/Math/MathML}"
+        self.assertEqual(len(list(root.iter(xhtml + "br"))), 2)
+        self.assertEqual(next(root.iter(xhtml + "code")).text, "sample <br>")
+        slash = next(root.iter(mathml + "mo"))
+        self.assertEqual(slash.text, "/")
+        self.assertEqual(slash.attrib, {"minsize": "120%", "maxsize": "120%", "stretchy": "true"})
+        self.assertEqual([element.text for element in root.iter(mathml + "mi")], ["x", "y", "/"])
+
     def test_finalize_epub_declares_mathml_in_nav(self):
         # Pandoc copies heading MathML into nav.xhtml but declares `mathml` only for chapters
         # (epubcheck OPF-014).
