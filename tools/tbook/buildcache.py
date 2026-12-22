@@ -444,10 +444,21 @@ def _dated(inputs: Inputs) -> Inputs:
 
 def pdf_unit(site: config.Site, book: config.Book, lang: str, variant: str, out_file: Path, *,
              lock: Any = _DEFAULT_LOCK, model: Any = None) -> Unit:
+    name = f"{book.slug}/{lang}/{variant}"
+    if directory := os.environ.get("TBOOK_RELEASE_PDF_DIR"):
+        from . import release_pdf
+
+        manifest = release_pdf.load(Path(directory))
+        asset = book.artifact(lang, "pdf", variant)
+        # The declared producer and verified artifact are the inputs in this mode.
+        inputs = (Inputs().text("prebuilt PDF", manifest["files"][asset])
+                  .text("producer", {key: value for key, value in manifest.items() if key != "files"}))
+        return Unit("pdf", name, inputs, [Path(out_file)])
+
     source = typst_unit(site, book, lang, Path(out_file), lock=lock, model=model)
     inputs = Inputs().text("typst source", source.key).add(_staged_typst_theme()).add(_fonts())
     inputs.text("typst", series(package_version("typst")))
-    return Unit("pdf", f"{book.slug}/{lang}/{variant}", _dated(inputs), [Path(out_file)])
+    return Unit("pdf", name, _dated(inputs), [Path(out_file)])
 
 
 def _publication_model_key(book: config.Book, lang: str, model: Any, inputs_key: str) -> str:
@@ -625,13 +636,14 @@ def units(site: config.Site, books: Iterable[config.Book]) -> list[Unit]:
         out.extend(cover.units(site, book))
         out.extend(viz_units(book))
         pdf = book.outputs_pdf if site.build_release_pdfs else ()
+        render_pdf = pdf and not os.environ.get("TBOOK_RELEASE_PDF_DIR")
         epub = book.outputs_epub and site.build_release_epubs
         for ed in book.editions:
             if book.outputs_html:
                 out.append(html_unit(site, book, ed.lang, build.html_dir(book.slug, ed.lang)))
-            if pdf or epub:
+            if render_pdf or epub:
                 out.append(pandoc_unit(site, book, ed.lang, pandoc.stage_dir_for(book, ed)))
-            if pdf:
+            if render_pdf:
                 out.append(typst_unit(site, book, ed.lang, pandoc.stage_dir_for(book, ed) / "main.typ"))
             for variant in pdf:
                 out.append(pdf_unit(site, book, ed.lang, variant,

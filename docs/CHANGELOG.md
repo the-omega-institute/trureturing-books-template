@@ -2,6 +2,10 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
+## [2.1.0] - 2026-12-23
+
+- 正式标签发版可配置为从草稿导入本地生成的书籍 PDF。工作流验证源码提交、站点地址、Lean 锁及 PDF 摘要，继续生成其余发行附件和整站构建缓存。
+
 ## [2.0.24] - 2026-12-22
 
 - PDF 与 EPUB 遇到 Pandoc 的公式回退时终止导出并保留诊断。书稿使用发布工具支持的公式语法。

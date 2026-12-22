@@ -236,7 +236,7 @@ tag（标签）是给某一个提交起的固定名字。分支（如 `main`）�
 
 注意：
 
-- 不要在 GitHub 网页上用 “Draft a new release” 建发布。那样会先发布一个没有附件的 Release，随后运行的工作流遇到已发布的 Release 只更新标题与说明，PDF 与缓存文件就附不上去。
+- 默认直接推送 tag，由工作流创建草稿并上传完整附件。使用本地生成的书籍 PDF 时，按 §6.7 先上传到草稿。
 - tag 打错了（名字或提交不对）而 Release 还没发布时，删掉重打：`git push origin :refs/tags/<tag>` 删除远端 tag，`git tag -d <tag>` 删除本地 tag，并在 Releases 页删除留下的草稿。已发布的版本不要复用 tag，发一个新的补丁版本。
 - 推送 tag 需要对仓库有写权限；只能推送分支的环境（例如受限的自动化会话）推不了 tag，由有权限的人推送。
 
@@ -254,6 +254,31 @@ GitHub Actions 每天 03:17 UTC 检查指定分支。该分支须包含支持此
 每个 UTC 日最多发布一次，每个提交最多预览一次。tag 为 `preview-<完整提交 SHA>`，`dev` 分支继续使用 `preview-dev-<完整提交 SHA>`。当日已发布、提交已有预览或分支尚未建立时，工作流会跳过构建。
 
 在 Actions 的 **Release** 页面可从默认分支手动触发同一流程。构建使用启动时预览分支的确切提交，按 §6.3 检查并生成所有可见书籍的 PDF、EPUB、幻灯片 PDF 与构建缓存。附件齐全后发布为 GitHub pre-release。读者在对应的 Releases 页面下载预览。启用相应的 Release 发布选项后，官网的 PDF 和 EPUB 下载链接来自版本发行附件。
+
+### 6.7 使用本地生成的书籍 PDF
+
+如果正式发版的运行器无法渲染所需的书籍 PDF，在书库的 `site.toml` 中设置。
+
+```toml
+[release]
+pdf_source = "draft"
+```
+
+正式标签使用该设置。语义化预发布和每日预览继续在 Actions 渲染。启用后，每次推正式标签前在对应的干净检出中准备 PDF。即使只发布一本书，也要生成所有可见书籍声明的各语言和版式 PDF，供整站构建缓存使用。准备环境使用和 Actions 一致的站点根 URL 及锁定的 Lean 提交。若 `site.toml` 的 `[site].base_url` 为空，在本地设置 `TBOOK_BASE_URL` 为真实 Pages 根地址。
+
+```bash
+commit="$(git rev-parse HEAD)"
+bundle="$(mktemp -d)"
+PYTHONPATH=tools python3 -m tbook.release_pdf prepare --tag "$tag" --dir "$bundle"
+PYTHONPATH=tools python3 -m tbook.release_pdf verify --tag "$tag" --dir "$bundle"
+gh release create "$tag" --draft --target "$commit" --title "$tag" --notes "" "$bundle"/*
+git tag -a "$tag" "$commit" -m "$tag"
+git push origin "refs/tags/$tag"
+```
+
+`tag` 使用 §6.2 的正式标签格式。用已安装出版依赖的 Python 运行以上命令。保留本地目录到发行完成。标准 Release 工作流先验证草稿对应的标签、提交、站点 URL 和 Lean 提交，再核对每份 PDF 的大小和 SHA-256。验证通过后，工作流导入这些 PDF，继续构建 EPUB、幻灯片和影片并导出整站缓存。正式 Release 保留 `prebuilt-pdf.json` 供核对来源。
+
+如果发布任务在清理暂存 PDF 时中断，仍是草稿且发布工件可用时，可单独重跑发布任务。若需从头重跑，先将缺失的暂存文件从保留目录上传到原草稿，再重跑工作流。
 
 ## 7. 学术报告 PDF
 

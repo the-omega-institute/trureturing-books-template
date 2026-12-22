@@ -30,7 +30,7 @@ MDBOOK = os.environ.get("MDBOOK") or shutil.which("mdbook")
 NODE = shutil.which("node")
 CACHE_ENV = ("TBOOK_CACHE", "TBOOK_CACHE_REMOTE", "GITHUB_TOKEN", "GH_TOKEN", "GITHUB_API_URL", "TBOOK_ROOT",
              "TBOOK_REPO", "TBOOK_BASE_URL", "GITHUB_REPOSITORY", "SOURCE_DATE_EPOCH", "GITHUB_EVENT_NAME",
-             "TBOOK_CI_RELEASE_INDEX")
+             "TBOOK_CI_RELEASE_INDEX", "TBOOK_RELEASE_PDF_DIR")
 
 
 def write(path: Path, data: str | bytes) -> Path:
@@ -124,6 +124,34 @@ def quiet(fn, *args, **kwargs):
 
 
 class KeyTests(unittest.TestCase):
+    def test_prebuilt_pdf_uses_declared_bytes_and_never_renders(self):
+        from tbook import build, pandoc, release_pdf
+
+        book = SimpleNamespace(slug="example", artifact=lambda lang, format, variant: "example-en-screen.pdf")
+        edition = SimpleNamespace(lang="en")
+        contents = b"%PDF-1.7\nfixture\n%%EOF\n"
+        entry = {"sha256": hashlib.sha256(contents).hexdigest(), "size": len(contents)}
+        manifest = {"commit": "a" * 40, "files": {"example-en-screen.pdf": entry}}
+        with Scratch() as scratch:
+            directory = scratch.root / "draft"
+            source = write(release_pdf.pdf_path(directory, "example-en-screen.pdf"), contents)
+            out = scratch.root / "build" / "example-en-screen.pdf"
+            os.environ["TBOOK_RELEASE_PDF_DIR"] = str(directory)
+            with (mock.patch.object(release_pdf, "load", return_value=manifest),
+                  mock.patch.object(pandoc, "build_pdf") as render):
+                valid_key = buildcache.pdf_unit(None, book, "en", "screen", out).key
+                self.assertEqual(build._pdf(None, book, edition, None, None, "screen", out), out)
+                self.assertEqual(out.read_bytes(), contents)
+
+                entry["sha256"] = "0" * 64
+                self.assertNotEqual(buildcache.pdf_unit(None, book, "en", "screen", out).key, valid_key)
+                invalid_out = out.with_name("unexpected.pdf")
+                with self.assertRaises(ValueError):
+                    build._pdf(None, book, edition, None, None, "screen", invalid_out)
+                self.assertFalse(invalid_out.exists())
+                self.assertEqual(source.read_bytes(), contents)
+                render.assert_not_called()
+
     def test_local_test_inputs_ignore_remote_links_and_figure_prose(self):
         remote = "[source](https://github.com/owner/repo/blob/main/tests/cases.rs)"
         for path, text, expected in (

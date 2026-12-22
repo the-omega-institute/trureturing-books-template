@@ -18,6 +18,7 @@ building it again.
 
 from __future__ import annotations
 
+import os
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -70,6 +71,25 @@ def _cached(make_unit, build_fn, out: Path) -> Path:
     is reported as a failure of this step."""
     buildcache.run(make_unit(), build_fn)
     return out
+
+
+def _pdf(site, book, edition, model, lock, variant: str, out: Path) -> Path:
+    from . import pandoc
+
+    def materialize() -> None:
+        if directory := os.environ.get("TBOOK_RELEASE_PDF_DIR"):
+            from . import release_pdf
+
+            root = Path(directory)
+            asset = book.artifact(edition.lang, "pdf", variant)
+            source = release_pdf.pdf_path(root, asset)
+            release_pdf.verify_file(source, release_pdf.load(root)["files"][asset])
+            buildcache._place(source, out)
+        else:
+            pandoc.build_pdf(site, book, edition, model, lock, variant, out)
+
+    return _cached(lambda: buildcache.pdf_unit(site, book, edition.lang, variant, out, lock=lock, model=model),
+                   materialize, out)
 
 
 def _figures(book: config.Book) -> None:
@@ -149,15 +169,12 @@ def build(targets: list[str], books: list[config.Book], langs: list[str] | None 
                     lambda: buildcache.html_unit(site, book, ed.lang, o, lock=lock, model=model),
                     lambda: html.build_edition(site, book, ed, model, lock, o), o), result)
             if "pdf" in want:
-                from . import pandoc
-
                 for variant in book.outputs_pdf:
                     if pdf_variants and variant not in pdf_variants:
                         continue
                     out = dist_dir(book.slug) / book.artifact(ed.lang, "pdf", variant)
-                    _timed(f"pdf {ed.key} {variant}", lambda v=variant, o=out: _cached(
-                        lambda: buildcache.pdf_unit(site, book, ed.lang, v, o, lock=lock, model=model),
-                        lambda: pandoc.build_pdf(site, book, ed, model, lock, v, o), o), result)
+                    _timed(f"pdf {ed.key} {variant}",
+                           lambda v=variant, o=out: _pdf(site, book, ed, model, lock, v, o), result)
             if "epub" in want and book.outputs_epub:
                 from . import pandoc
 

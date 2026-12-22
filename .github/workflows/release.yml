@@ -22,6 +22,8 @@
 # The release carries, per book, the PDFs (screen + print), the EPUB of every edition and the slide PDFs
 # (<slug>-<deck>-<lang>.pdf); its notes list each book's version, editions, theorem count and the pinned
 # trureturing commit.
+# With [release].pdf_source = "draft", stable tags use verified local book PDFs
+# from the matching draft. Previews and pre-releases keep building their PDFs.
 #
 # Every release is also a restore point of the build cache (docs/PUBLISHING.md §5): whatever the tag, the
 # build job builds the whole site (./tbook build all, films included), restoring unchanged units from the
@@ -144,6 +146,7 @@ jobs:
       books: ${{ steps.plan.outputs.books }}
       title: ${{ steps.plan.outputs.title }}
       prerelease: ${{ steps.plan.outputs.prerelease }}
+      pdf_source: ${{ steps.plan.outputs.pdf_source }}
       films: ${{ steps.films.outputs.films }}
       film_matrix: ${{ steps.films.outputs.matrix }}
     steps:
@@ -277,6 +280,8 @@ jobs:
           emit("books", " ".join(b.slug for b in selected))
           emit("title", title.replace("\n", " "))
           emit("prerelease", "true" if prerelease else "false")
+          if not prerelease and config.load_site().raw.get("release", {}).get("pdf_source") == "draft":
+              emit("pdf_source", "draft")
           print(f"release {tag}: {', '.join(b.slug for b in selected)}")
           PY
 
@@ -386,13 +391,57 @@ jobs:
           if-no-files-found: warn
           retention-days: 1
 
+  prebuilt-pdf:
+    name: Stage book PDFs from the release draft
+    needs: plan
+    if: >-
+      !cancelled() && github.event_name == 'push' && github.ref_type == 'tag' &&
+      needs.plan.result == 'success' && needs.plan.outputs.skip != 'true' &&
+      needs.plan.outputs.prerelease == 'false' && needs.plan.outputs.pdf_source == 'draft'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # Viewing draft releases requires push access. No checkout or repository code here.
+    permissions:
+      contents: write
+    outputs:
+      artifact_id: ${{ steps.transfer.outputs.artifact-id }}
+    steps:
+      - name: Download the draft inputs for this tag and commit
+        id: draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" --json isDraft,tagName,targetCommitish |
+            jq -e --arg tag "$TAG" --arg sha "$GITHUB_SHA" '
+              .isDraft == true and .tagName == $tag and .targetCommitish == $sha
+            ' >/dev/null || { echo "::error::Expected a release draft for this tag and commit"; exit 1; }
+          directory="$(mktemp -d "${RUNNER_TEMP:?}/release-pdf.XXXXXXXX")"
+          gh release download "$TAG" --dir "$directory" --pattern 'prebuilt-pdf.json' --pattern 'prebuilt-pdf-*.pdf'
+          test -s "$directory/prebuilt-pdf.json"
+          echo "directory=$directory" >> "$GITHUB_OUTPUT"
+
+      - name: Transfer this draft to the read-only build
+        id: transfer
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-pdf-${{ github.run_attempt }}
+          path: ${{ steps.draft.outputs.directory }}
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+
   build:
     name: Build the site and export the build cache
-    needs: [plan, lean-verify, films]
+    needs: [plan, lean-verify, films, prebuilt-pdf]
     if: >-
       !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.skip != 'true' &&
       (needs.lean-verify.result == 'success' || needs.lean-verify.result == 'skipped') &&
-      (needs.films.result == 'success' || needs.films.result == 'skipped')
+      (needs.films.result == 'success' || needs.films.result == 'skipped') &&
+      (needs.prebuilt-pdf.result == 'success' ||
+       (needs.prebuilt-pdf.result == 'skipped' && needs.plan.outputs.pdf_source != 'draft'))
     runs-on: ubuntu-24.04
     # Rendering a film that no cache holds takes long (frames, narration, encoding).
     timeout-minutes: 240
@@ -467,6 +516,26 @@ jobs:
           # Optional repository secret for a private trureturing (raw files and the compare API).
           TRURETURING_TOKEN: ${{ secrets.TRURETURING_TOKEN }}
         run: ./tbook check
+
+      - name: Download the book PDFs staged by this run
+        if: needs.plan.outputs.pdf_source == 'draft'
+        uses: actions/download-artifact@v8
+        with:
+          # Never fall back to downloading every artifact on an empty ID.
+          artifact-ids: ${{ needs.prebuilt-pdf.outputs.artifact_id || 'missing' }}
+          path: ${{ runner.temp }}/release-pdf
+          merge-multiple: true
+
+      - name: Verify prebuilt book PDFs from the release draft
+        if: needs.plan.outputs.pdf_source == 'draft'
+        env:
+          TAG: ${{ needs.plan.outputs.tag }}
+          PYTHONPATH: tools
+        run: |
+          set -euo pipefail
+          directory="${RUNNER_TEMP:?}/release-pdf"
+          python -m tbook.release_pdf verify --tag "$TAG" --dir "$directory"
+          echo "TBOOK_RELEASE_PDF_DIR=$directory" >> "$GITHUB_ENV"
 
       - name: Build everything
         env:
@@ -571,6 +640,10 @@ jobs:
               notes += ["---", "",
                         f"{both(lambda l: config.s(l, 'ui.pinned_at'))}: [`{lock.commit[:12]}`]({lock.tree_url}) "
                         f"· `{lock.repo}` · {lock.branch} · {lock.pinned_at}"]
+          if pdf_dir := os.environ.get("TBOOK_RELEASE_PDF_DIR"):
+              shutil.copy2(Path(pdf_dir) / "prebuilt-pdf.json", assets / "prebuilt-pdf.json")
+              notes += ["", "书籍 PDF 在本地生成，来源见 `prebuilt-pdf.json`。 · "
+                            "Book PDFs were built locally. See `prebuilt-pdf.json` for provenance."]
           if os.environ.get("LEAN_VERIFY") == "success":
               notes += ["", f"✓ {both(lambda l: loc(l, 'deep'))}"]
           notes += ["", f"`build-cache.json`, `cache-*.tar`: {both(lambda l: loc(l, 'cache'))}"]
@@ -629,6 +702,7 @@ jobs:
           TAG: ${{ needs.plan.outputs.tag }}
           TITLE: ${{ needs.plan.outputs.title }}
           PRERELEASE: ${{ needs.plan.outputs.prerelease }}
+          PDF_SOURCE: ${{ needs.plan.outputs.pdf_source }}
         run: |
           set -euo pipefail
           if [ ! -f release/cache/build-cache.json ]; then
@@ -638,11 +712,42 @@ jobs:
           # Reader downloads and the build cache (one tar per unit, build-cache.json).
           files=()
           while IFS= read -r file; do
+            # The validated manifest is already on the draft. Never remove it with --clobber.
+            if [[ "${PDF_SOURCE:-}" == draft && "$file" == release/assets/prebuilt-pdf.json ]]; then continue; fi
             files+=("$file")
           done < <(find release/assets release/cache -maxdepth 1 -type f | sort)
           printf 'asset: %s\n' "${files[@]}"
-          if draft="$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null)"; then
-            gh release edit "$TAG" --title "$TITLE" --notes-file release/notes.md
+          if [[ "${PDF_SOURCE:-}" == draft ]]; then
+            # Recheck the binding in the publishing job before touching any asset.
+            manifest=release/assets/prebuilt-pdf.json
+            test -s "$manifest"
+            release_names="$(printf '%s\n' "${files[@]##*/}" prebuilt-pdf.json | jq -Rsc 'split("\n")[:-1]')"
+            state="$(gh release view "$TAG" --json isDraft,tagName,targetCommitish,assets)"
+            # Derive the allowlist from the verified build. On a publish retry some
+            # copies may already be gone. Reject unexpected names before any edit.
+            copies="$(jq -ce --slurpfile source "$manifest" --arg tag "$TAG" --arg sha "$GITHUB_SHA" \
+              --arg repo "$GITHUB_REPOSITORY" --argjson release_names "$release_names" '
+              select(.isDraft == true and .tagName == $tag and .targetCommitish == $sha)
+              | select((.assets | type) == "array" and ($source | length) == 1)
+              | $source[0] as $m
+              | select($m.tag == $tag and $m.commit == $sha and $m.repository == $repo and ($m.files | type) == "object")
+              | ($m.files | keys) as $names
+              | select(all($names[]; test("\\A[A-Za-z0-9][A-Za-z0-9._+-]*\\.pdf\\z")))
+              | ($names | map("prebuilt-pdf-" + .)) as $expected
+              | [.assets[].name | select(startswith("prebuilt-pdf-") and endswith(".pdf"))] as $present
+              | select(([.assets[].name] - ($expected + $release_names)) == [])
+              | select(($present - $expected) == [] and ($present | unique | length) == ($present | length))
+              | $present
+            ' <<< "$state")" || { echo "::error::Unexpected release draft or PDF inputs"; exit 1; }
+            gh release download "$TAG" --pattern 'prebuilt-pdf.json' --output - | cmp - "$manifest"
+            jq -r '.[]' <<< "$copies" | while IFS= read -r name; do
+              [[ ! -e "release/assets/$name" ]] || { echo "::error::PDF input collides with a release asset"; exit 1; }
+            done
+            draft=true
+          elif ! draft="$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null)"; then
+            draft=
+          fi
+          if [[ -n "$draft" ]]; then
             if [ "$draft" != "true" ]; then
               # A published release is final (immutable where the repository enables it): tag a new version.
               echo "::warning title=Release::release $TAG is already published; its files are left as they are"
@@ -650,7 +755,17 @@ jobs:
               exit 0
             fi
             # The draft of an earlier attempt: replace its files.
+            gh release edit "$TAG" --title "$TITLE" --notes-file release/notes.md
             gh release upload "$TAG" "${files[@]}" --clobber
+            if [[ "${PDF_SOURCE:-}" == draft ]]; then
+              jq -r '.[]' <<< "$copies" | while IFS= read -r name; do
+                gh release delete-asset "$TAG" "$name" --yes
+              done
+              gh release view "$TAG" --json assets |
+                jq -e --argjson names "$release_names" '
+                  all(.assets[]; .state == "uploaded") and (([.assets[].name] | sort) == ($names | sort))
+                ' >/dev/null
+            fi
           else
             target=(--verify-tag)
             if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
@@ -661,6 +776,7 @@ jobs:
           # Publish after every file is in place.
           flags=(--draft=false)
           if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease); fi
+          if [[ "${PDF_SOURCE:-}" == draft ]]; then flags+=(--prerelease=false); fi
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then flags+=(--latest=false); fi
           gh release edit "$TAG" "${flags[@]}"
           echo "Release: https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
