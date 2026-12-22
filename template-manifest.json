@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "353641bd61a0cbd71dd8ccca1ec7769e243bbf6273d845beee01ff0a98e0f3b3",
+      "sha256": "a9cf8afe10608ea87361667e35a668319053594d9c028584583ee3bcc34db5f4",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -120,7 +120,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/publication_boundary.rs": {
-      "sha256": "b19dfe18504298cb30c556f3933be772a1dd636334d65133ac2ba3296002e374",
+      "sha256": "f47e90b119954b56c8bd54eb027c23d2ee628294a160948b5cbafa77dac1b9c0",
       "mode": "100644"
     },
     ".chrono-harness/verification/template_setup.rs": {
@@ -884,7 +884,7 @@
       "mode": "100755"
     },
     "tools/filters/epub-math.lua": {
-      "sha256": "f6030e0d40b01cbada91fd3e9fb08c0b9a27a5894c270d6030ccfb768908af3e",
+      "sha256": "387ab8f584366117bd4d06ba63fe8da1abbd12b965fc62c3ace58ed5c8f6b1be",
       "mode": "100644"
     },
     "tools/filters/tr-book.lua": {
@@ -1364,7 +1364,7 @@
       "mode": "100644"
     },
     "tools/tests/test_pandoc.py": {
-      "sha256": "e8d8c4209d2c3e10eb3f25ef8f0cbc41443369eeca4e574af4bf635f4710d9ca",
+      "sha256": "3ffe0505cc7c6c6ad8998b1329e9446dee10033eb931f354d623b416db03ccbd",
       "mode": "100644"
     },
     "tools/tests/test_pdf_layout.py": {

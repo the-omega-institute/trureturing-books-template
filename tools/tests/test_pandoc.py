@@ -679,6 +679,46 @@ class LuaFilterTest(unittest.TestCase):
             self.assertIn('<mi mathvariant="normal">E</mi>', out)
             self.assertGreaterEqual(out.count('<mi mathvariant="normal">M</mi>'), 2)
 
+    def test_mathml_map_labels_respect_tex_groups(self):
+        from xml.etree import ElementTree as ET
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+
+            def presentation(tex, display=False):
+                delimiter = "$$" if display else "$"
+                (path / "map.md").write_text(delimiter + tex + delimiter, encoding="utf-8")
+                out = tp.run_pandoc(["map.md", "--from", tp.READER, "--to", "html5", "--mathml",
+                                     "--wrap", "none", *tp._filters(), "--lua-filter",
+                                     str(tp.FILTERS / "epub-math.lua")], cwd=path)
+                return ET.fromstring(out).find(".//{*}semantics")[0]
+
+            def parts(node):
+                return ["".join(child.itertext()).strip() for child in node]
+
+            for lower, shown in [(r"\text{a]b}", "a]b"), (r"{\left[0,1\right)}", "[0,1)"),
+                                 (r"\text{a\}b]c}", "a}b]c")]:
+                with self.subTest(lower=lower):
+                    row = presentation(r"x\xmapsto[" + lower + "]{g}y")
+                    self.assertEqual(parts(row), ["x", "↦" + shown + "g", "y"])
+                    self.assertEqual(parts(row.find("{*}munderover")), ["↦", shown, "g"])
+
+            row = presentation(r"x\xmapsto[{q\xmapsto[\text{a]b}]{u}r}]{g}y\xmapsto{v}z")
+            outer = row.find("{*}munderover")
+            self.assertEqual(parts(outer), ["↦", "q↦a]bur", "g"])
+            self.assertEqual(parts(outer[1].find("{*}munderover")), ["↦", "a]b", "u"])
+            self.assertEqual(parts(row.find("{*}mover")), ["↦", "v"])
+
+            # A row break before the letters xmapsto is not a command.
+            table = presentation(r"\begin{aligned}a&=b\\xmapsto[f]{g}&=u\\\xmapsto[\text{a]b}]{g}y&=z\end{aligned}",
+                                 display=True)
+            self.assertEqual(parts(table[1]), ["xmapsto[f]g", "=u"])
+            self.assertEqual(parts(table[2]), ["↦a]bgy", "=z"])
+
+            for broken in (r"x\xmapsto[\text{a]b}{g}y", r"x\xmapsto[f]", r"x\xmapsto[f]{g", r"x\xmapstoX[f]{g}"):
+                with self.subTest(broken=broken), self.assertRaisesRegex(tp.PandocError, "MathML conversion failed"):
+                    presentation(broken)
+
     def test_utf8_titles_do_not_depend_on_locale_whitespace(self):
         # These final UTF-8 bytes include A0, which some locales classify as whitespace.
         source = ('# 旋量自折叠 {.tr-chapter}\n\n'
