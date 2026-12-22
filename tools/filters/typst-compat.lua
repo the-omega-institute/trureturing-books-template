@@ -45,6 +45,17 @@ checks that.
 
 local M = {}
 
+-- Pandoc's math writers accept \mathrm but reject the legacy font declaration
+-- in a braced label. Keep the group and any leading \! inside the script.
+function M.roman_label(element)
+  element.text = element.text:gsub([[(\*){%s*([\!]*)%s*\rm%s+([%w]+)%s*}]], function(slashes, space, label)
+    if #slashes % 2 == 0 and (space == "" or space == [[\!]]) then
+      return slashes .. "{" .. space .. [[\mathrm{]] .. label .. "}}"
+    end
+  end)
+  return element
+end
+
 -- {name Pandoc writes, name Typst knows}; matched as whole names (a longer name is not touched), and the
 -- modifiers that follow (sect.big → inter.big) are kept.
 M.RENAMES = {
@@ -162,8 +173,6 @@ local function group_end(s, i)
     local c = s:sub(i, i)
     if c == "\\" then
       i = i + 2
-    elseif c == "%" then
-      i = (s:find("\n", i + 1, true) or n) + 1
     else
       if c == "{" then
         depth = depth + 1
@@ -175,64 +184,6 @@ local function group_end(s, i)
     end
   end
   error(MALFORMED, 0)
-end
-
-local LEGACY_MATH_FONTS = { rm = "mathrm", bf = "mathbf", cal = "mathcal" }
-
--- A legacy font declaration changes the rest of its group until another
--- declaration. Pandoc's math writers accept commands with explicit arguments.
-local function rewrite_math_fonts(tex, first, last, braced)
-  local out, i, active_font = {}, first, false
-  while i <= last do
-    local char = tex:sub(i, i)
-    if char == "\\" then
-      local word, after = tex:match("^\\([A-Za-z]+)()", i)
-      local font = braced and LEGACY_MATH_FONTS[word]
-      if font then
-        if active_font then out[#out + 1] = "}" end
-        out[#out + 1] = "\\" .. font .. "{"
-        active_font, i = true, skip_blank(tex, after)
-      else
-        local next_token = after or i + 2
-        if TEXT[word] then
-          local argument_start = skip_blank(tex, next_token)
-          if tex:sub(argument_start, argument_start) == "{" then
-            next_token = group_end(tex, argument_start) + 1
-          end
-        end
-        out[#out + 1] = tex:sub(i, next_token - 1)
-        i = next_token
-      end
-    elseif char == "%" then
-      local line_end = tex:find("\n", i + 1, true) or last
-      out[#out + 1] = tex:sub(i, line_end)
-      i = line_end + 1
-    elseif char == "{" then
-      local close = group_end(tex, i)
-      out[#out + 1] = "{" .. rewrite_math_fonts(tex, i + 1, close - 1, true) .. "}"
-      i = close + 1
-    else
-      out[#out + 1] = char
-      i = i + 1
-    end
-  end
-  if active_font then out[#out + 1] = "}" end
-  return table.concat(out)
-end
-
--- Keep the entry point shared by the body and heading filters.
-function M.roman_label(element)
-  local tex = element.text
-  if not (tex:find([[\rm]], 1, true) or tex:find([[\bf]], 1, true) or tex:find([[\cal]], 1, true)) then
-    return element
-  end
-  local ok, result = pcall(rewrite_math_fonts, tex, 1, #tex, false)
-  if ok then
-    element.text = result
-  elseif result ~= MALFORMED then
-    error(result, 0)
-  end
-  return element
 end
 
 -- The dimension at s[i…] (after \hspace, \kern, …): its width in 18ths of an em and the index after it.

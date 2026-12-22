@@ -197,15 +197,17 @@ _PANDOC_NOISE = (
 )
 
 
-def run_pandoc(args: list[str], *, cwd: Path, env: dict | None = None) -> str:
+def run_pandoc(args: list[str], *, cwd: Path, env: dict | None = None,
+               math_output: str | None = None) -> str:
     cmd = [pandoc_path(), *args]
     proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env={**os.environ, **(env or {})})
     lines = [ln for ln in proc.stderr.splitlines()
              if ln.strip() and not any(p.search(ln) for p in _PANDOC_NOISE) and not ln.startswith("  ")]
     if proc.returncode != 0:
         raise PandocError(f"pandoc failed ({proc.returncode}) in {paths.rel(cwd)}:\n{proc.stderr.strip()}")
-    if "--mathml" in args and "[WARNING] Could not convert TeX math" in proc.stderr:
-        raise PandocError(f"MathML conversion failed in {paths.rel(cwd)}:\n{proc.stderr.strip()}")
+    target = math_output or ("MathML" if "--mathml" in args else None)
+    if target and "[WARNING] Could not convert TeX math" in proc.stderr:
+        raise PandocError(f"{target} conversion failed in {paths.rel(cwd)}:\n{proc.stderr.strip()}")
     for ln in lines:
         print(f"  pandoc: {ln}", file=sys.stderr)
     return proc.stdout
@@ -1733,7 +1735,7 @@ def typst_source(site, book, edition, model, lock, staged: Stage | None = None,
             "--output", "main.typ", "--wrap", "preserve",
             "--metadata", f"lang={edition.bcp47}",
             *_filter_meta(edition.lang), *_filters(),
-        ], cwd=staged.dir, env={"SOURCE_DATE_EPOCH": str(source_date_epoch(book))})
+        ], cwd=staged.dir, env={"SOURCE_DATE_EPOCH": str(source_date_epoch(book))}, math_output="Typst")
 
     if shared:
         unit = buildcache.typst_unit(site, book, edition.lang, staged.dir / "main.typ", lock=lock, model=model)
