@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "079faeeedd4986ef8a8a744c62119776e6ae4e2cfc35a10fb51f70221271ba47",
+      "sha256": "0295f577ed0d04adcf4f66de5cc6f3b06359f0e6e2a9cea294fca6005f867989",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -256,7 +256,7 @@
       "mode": "100644"
     },
     ".github/workflows/release.yml": {
-      "sha256": "6ad465687a1299750bee2f4569a6beb4a68ed9ce6058ebd5e83a76ffa29c3d54",
+      "sha256": "945e294e5ce827e0dd418456125f8965413d7813d1ede17887e18445d4a39f19",
       "mode": "100644"
     },
     ".github/workflows/stable-dependencies.yml": {
@@ -320,7 +320,7 @@
       "mode": "100644"
     },
     "docs/PUBLISHING.md": {
-      "sha256": "6e6fc0c897a5940a436a2053f575d61764988228203c4c45f2872a212cf10b6f",
+      "sha256": "823695a18a09c4cffd15bb26260763a5a62f9abc8a514e4b2c308382f87cd7ba",
       "mode": "100644"
     },
     "docs/SOURCE-ONLY.md": {

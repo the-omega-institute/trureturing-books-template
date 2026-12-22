@@ -271,12 +271,14 @@ commit="$(git rev-parse HEAD)"
 bundle="$(mktemp -d)"
 PYTHONPATH=tools python3 -m tbook.release_pdf prepare --tag "$tag" --dir "$bundle"
 PYTHONPATH=tools python3 -m tbook.release_pdf verify --tag "$tag" --dir "$bundle"
-gh release create "$tag" --draft --target "$commit" --title "$tag" "$bundle"/*
+gh release create "$tag" --draft --target "$commit" --title "$tag" --notes "" "$bundle"/*
 git tag -a "$tag" "$commit" -m "$tag"
 git push origin "refs/tags/$tag"
 ```
 
-`tag` 使用 §6.2 的正式标签格式。用已安装出版依赖的 Python 运行以上命令。保留本地目录到发行完成，以便上传中断时使用同一批文件重试。标准 Release 工作流先验证草稿对应的标签、提交、站点 URL 和 Lean 提交，再核对每份 PDF 的大小和 SHA-256。验证通过后，工作流导入这些 PDF，继续构建 EPUB、幻灯片和影片并导出整站缓存。正式 Release 保留 `prebuilt-pdf.json` 供核对来源。
+`tag` 使用 §6.2 的正式标签格式。用已安装出版依赖的 Python 运行以上命令。保留本地目录到发行完成。标准 Release 工作流先验证草稿对应的标签、提交、站点 URL 和 Lean 提交，再核对每份 PDF 的大小和 SHA-256。验证通过后，工作流导入这些 PDF，继续构建 EPUB、幻灯片和影片并导出整站缓存。正式 Release 保留 `prebuilt-pdf.json` 供核对来源。
+
+如果发布任务在清理暂存 PDF 时中断，仍是草稿且发布工件可用时，可单独重跑发布任务。若需从头重跑，先将缺失的暂存文件从保留目录上传到原草稿，再重跑工作流。
 
 ## 7. 学术报告 PDF
 

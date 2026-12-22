@@ -721,11 +721,12 @@ jobs:
             # Recheck the binding in the publishing job before touching any asset.
             manifest=release/assets/prebuilt-pdf.json
             test -s "$manifest"
+            release_names="$(printf '%s\n' "${files[@]##*/}" prebuilt-pdf.json | jq -Rsc 'split("\n")[:-1]')"
             state="$(gh release view "$TAG" --json isDraft,tagName,targetCommitish,assets)"
             # Derive the allowlist from the verified build. On a publish retry some
             # copies may already be gone. Reject unexpected names before any edit.
             copies="$(jq -ce --slurpfile source "$manifest" --arg tag "$TAG" --arg sha "$GITHUB_SHA" \
-              --arg repo "$GITHUB_REPOSITORY" '
+              --arg repo "$GITHUB_REPOSITORY" --argjson release_names "$release_names" '
               select(.isDraft == true and .tagName == $tag and .targetCommitish == $sha)
               | select((.assets | type) == "array" and ($source | length) == 1)
               | $source[0] as $m
@@ -734,6 +735,7 @@ jobs:
               | select(all($names[]; test("\\A[A-Za-z0-9][A-Za-z0-9._+-]*\\.pdf\\z")))
               | ($names | map("prebuilt-pdf-" + .)) as $expected
               | [.assets[].name | select(startswith("prebuilt-pdf-") and endswith(".pdf"))] as $present
+              | select(([.assets[].name] - ($expected + $release_names)) == [])
               | select(($present - $expected) == [] and ($present | unique | length) == ($present | length))
               | $present
             ' <<< "$state")" || { echo "::error::Unexpected release draft or PDF inputs"; exit 1; }
@@ -759,6 +761,10 @@ jobs:
               jq -r '.[]' <<< "$copies" | while IFS= read -r name; do
                 gh release delete-asset "$TAG" "$name" --yes
               done
+              gh release view "$TAG" --json assets |
+                jq -e --argjson names "$release_names" '
+                  all(.assets[]; .state == "uploaded") and (([.assets[].name] | sort) == ($names | sort))
+                ' >/dev/null
             fi
           else
             target=(--verify-tag)
