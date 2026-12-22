@@ -269,8 +269,9 @@ class SourceCacheTest(unittest.TestCase):
             model = load_edition(edition)
             stages = []
 
-            def convert(args, *, cwd, env):
+            def convert(args, *, cwd, env, math_output):
                 self.assertEqual(args[args.index("--to") + 1], "typst")
+                self.assertEqual(math_output, "Typst")
                 (cwd / "main.typ").write_text('Converted ' + (cwd / "book.md").read_text(), encoding="utf-8")
 
             def compile(main, output, **kwargs):

@@ -1364,7 +1364,7 @@
       "mode": "100644"
     },
     "tools/tests/test_pandoc.py": {
-      "sha256": "aca0d3bb4930bfbe5b5961c88a7811e96d00d45fef2477008fef4e9e2fbd47fe",
+      "sha256": "96cef39f69105ba7d7d58d369b6dab4f47cac0ae1158a8dc757ef38bac6968db",
       "mode": "100644"
     },
     "tools/tests/test_pdf_layout.py": {
