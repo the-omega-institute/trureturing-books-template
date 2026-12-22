@@ -304,7 +304,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "b9f34a10533bfdc85bec5d7f849033ef323e026434585959fa3302d31a2ebd88",
+      "sha256": "8318efa13e5bef6d40dbe51a14cb307f8f75bb96926e49913e9f09ffcf576af4",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -896,7 +896,7 @@
       "mode": "100644"
     },
     "tools/filters/typst-compat.lua": {
-      "sha256": "f0dde1c976c00dfae8966045cfb2b5d5918d446fee31c1d1a47e332c4ab325fc",
+      "sha256": "ee9e5f2bb748102996fcc13b72837b43f5bc1b27ba32a6a233290b9f73ac8cf3",
       "mode": "100644"
     },
     "tools/install-tectonic.sh": {

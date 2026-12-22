@@ -2,6 +2,10 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
+## [Unreleased]
+
+- 在 PDF 和 EPUB 中保留分组内旧式数学字体声明，支持带标点的下标、非 ASCII 字符、粗体及花体。
+
 ## [2.0.23] - 2026-12-22
 
 - 将 EPUB 中的裸换行序列化为有效 XHTML，并把带尺寸的斜线保留为合法的 MathML 运算符。
