@@ -618,7 +618,7 @@ class AcceptanceTests(unittest.TestCase):
                     tree.assert_not_called()
                     verify.assert_not_called()
                 gh.assert_called_once_with(["gh", "api", "--paginate", "--slurp",
-                                            "repos/owner/books/actions/runs/10/attempts/2/jobs?per_page=100"])
+                                            "repos/owner/books/actions/runs/10/attempts/2/jobs?per_page=30"])
 
     def test_pr_acceptance_checks_deployment_and_registered_native_jobs(self):
         repo, sha = "owner/books", "a" * 40
@@ -663,17 +663,17 @@ class AcceptanceTests(unittest.TestCase):
         repo, sha = "owner/books", "a" * 40
         run = {"id": 321, "run_attempt": 2, "head_sha": sha, "event": "schedule",
                "html_url": "https://github.com/owner/books/actions/runs/321"}
-        jobs = [{"name": "Deploy", "conclusion": "success"}]
+        jobs = [{"name": "Build the site", "conclusion": "success"}, {"name": "Deploy", "conclusion": "success"}]
         with (patch.object(accept, "gh_json", return_value=run) as read,
               patch.object(accept, "judge") as judge,
               patch.object(accept.subprocess, "check_output",
-                           return_value=json.dumps([{"jobs": jobs}]).encode()) as command):
+                           return_value=json.dumps([{"jobs": [job]} for job in jobs]).encode()) as command):
             result = accept.verify_run(repo, "main", sha, "pages.yml", "Deploy",
                                        "Deploy to GitHub Pages", run_id=321)
             self.assertEqual(result, run["html_url"] + "/attempts/2")
             read.assert_called_once_with(f"repos/{repo}/actions/runs/321")
             command.assert_called_once_with(["gh", "api", "--paginate", "--slurp",
-                                             f"repos/{repo}/actions/runs/321/attempts/2/jobs?per_page=100"])
+                                             f"repos/{repo}/actions/runs/321/attempts/2/jobs?per_page=30"])
             self.assertEqual(judge.call_args_list, [
                 call("template-run-v1", dict(repository=repo, branch="main", sha=sha,
                                              workflow="pages.yml", run=run)),
