@@ -76,7 +76,7 @@ local function parse_inlines(text)
   if ok then
     for _, block in ipairs(doc.blocks) do
       if block.t == "Para" or block.t == "Plain" then
-        return block.content:walk({ Math = compat.legacy_math_fonts })
+        return block.content:walk({ Math = compat.roman_label })
       end
       if block.t ~= "RawBlock" then break end
     end

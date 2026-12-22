@@ -888,15 +888,15 @@
       "mode": "100644"
     },
     "tools/filters/tr-book.lua": {
-      "sha256": "7e9e3f81b98d23b12ce7ff8a629c2017a79718ab478f0913b3fac7dc83ef382e",
+      "sha256": "6897a0691ff33c44f7b56ac309e2796dae3ac092ba6b37db80863884320dac55",
       "mode": "100644"
     },
     "tools/filters/tr-env.lua": {
-      "sha256": "f8d2238144f75e40e7c28f637db30d82870f09a94a7dd8244129c40c257fd510",
+      "sha256": "51cf49e01a500dbcc963b960a667ba5c3c82fde0a33887c37ab4d2b2c2eb0468",
       "mode": "100644"
     },
     "tools/filters/typst-compat.lua": {
-      "sha256": "14ea68e13328eca35a156743d18019e428b1cea904b4feb0eb7b503a31d8a05f",
+      "sha256": "ee9e5f2bb748102996fcc13b72837b43f5bc1b27ba32a6a233290b9f73ac8cf3",
       "mode": "100644"
     },
     "tools/install-tectonic.sh": {

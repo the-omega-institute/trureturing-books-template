@@ -220,7 +220,8 @@ local function rewrite_math_fonts(tex, first, last, braced)
   return table.concat(out)
 end
 
-function M.legacy_math_fonts(element)
+-- Keep the entry point shared by the body and heading filters.
+function M.roman_label(element)
   local tex = element.text
   if not (tex:find([[\rm]], 1, true) or tex:find([[\bf]], 1, true) or tex:find([[\cal]], 1, true)) then
     return element
