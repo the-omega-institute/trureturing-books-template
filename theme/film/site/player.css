@@ -65,6 +65,13 @@ media-controller[mediahasplayed] #start { display: none; }
   color: var(--tr-ink); font: .85rem/1.35 var(--tr-font-body);
 }
 #evidence summary { cursor: pointer; }
+/* Leave the canvas's centred evidence banner visible in a small embedded player. */
+@media (max-width: 539px) {
+  #evidence:not([open]) summary {
+    display: block; max-width: 4em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  #evidence:not([open]) summary::-webkit-details-marker { display: none; }
+}
 #evidence a { color: var(--tr-cyan); }
 #evidence ul { margin: .35em 0; padding-inline-start: 1.3em; }
 @media (max-width: 480px) { media-volume-range { display: none; } }

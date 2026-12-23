@@ -2,6 +2,10 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
+## [Unreleased]
+
+- 窄屏影片播放器收起来源入口时缩短标签，露出画面中央的证据标识。展开后仍显示完整标题和原有链接。
+
 ## [2.1.0] - 2026-12-23
 
 - 正式标签发版可配置为从草稿导入本地生成的书籍 PDF。工作流验证源码提交、站点地址、Lean 锁及 PDF 摘要，继续生成其余发行附件和整站构建缓存。
