@@ -252,6 +252,7 @@ fn main() {
     let toolchain = std::process::Command::new("python3")
         .args(["-B", "-m", "unittest",
             "test_github.EvidenceRequestsTest", "test_harness.ProofRuntimeTests",
+            "test_verification.GitSourceReadTests",
             "test_verification.PullRequestCacheTests.test_parallel_frozen_reads",
             "test_verification.BuildCacheWorkflowTests.test_pr_toolchain_uses_a_published_digest_and_falls_back_for_missing_inputs",
             "test_verification.BuildCacheWorkflowTests.test_image_build_prepares_stills_for_the_example_tests",

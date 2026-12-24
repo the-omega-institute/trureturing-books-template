@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "0295f577ed0d04adcf4f66de5cc6f3b06359f0e6e2a9cea294fca6005f867989",
+      "sha256": "da8ab0dbb21cf1201da5b5679a08ecc057e17aad4e464a1d69d3ac0def898210",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -104,7 +104,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
-      "sha256": "53521a5f3d5b64b4649189e3541387658cf7c7202dd487cd5a3704195553ee04",
+      "sha256": "117d21f7120b6c49c371f9c6c92788ea2862ca5a668a5f242cfc67fca07b6d3e",
       "mode": "100644"
     },
     ".chrono-harness/verification/markup.rs": {
