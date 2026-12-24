@@ -212,6 +212,73 @@ class GitAncestryTests(unittest.TestCase):
             self.assertFalse(lean._same_repo(url, TRU), url)
 
 
+class GitSourceReadTests(unittest.TestCase):
+    commit = "1" * 40
+    path = "Golden/Frozen/state/Example.lean.json"
+
+    def test_show_failure_checks_tree_before_reporting_absence(self):
+        command = ["git", "-C", "/checkout"]
+        show = [*command, "show", f"{self.commit}:{self.path}"]
+        tree = [*command, "--literal-pathspecs", "ls-tree", "--full-tree", "-z",
+                self.commit, "--", self.path]
+        tree_entry = f"100644 blob {'2' * 40}\t{self.path}\0".encode()
+        cases = (
+            ("missing blob", 0, tree_entry, None),
+            ("missing path", 0, b"", b""),
+            ("unreadable tree", 128, b"", None),
+        )
+        for name, tree_exit, tree_output, expected in cases:
+            with self.subTest(name=name), mock.patch.object(lean.subprocess, "run") as run:
+                run.side_effect = (
+                    subprocess.CompletedProcess(command, 0, b"", b""),
+                    subprocess.CompletedProcess(show, 128, b"", b"fatal: failed to read object"),
+                    subprocess.CompletedProcess(tree, tree_exit, tree_output, b""),
+                )
+                source = lean.GitSource(Path("/checkout"))
+                self.assertEqual(source.read(self.commit, self.path), expected)
+                self.assertEqual(run.call_args_list, [
+                    mock.call([*command, "cat-file", "-e", f"{self.commit}^{{commit}}"],
+                              capture_output=True),
+                    mock.call(show, capture_output=True),
+                    mock.call(tree, capture_output=True),
+                ])
+
+    def test_ledger_reads_fallback_when_frozen_blob_is_unreadable(self):
+        payload = b'{"statement_id":"sha256:abc"}'
+        tree_entry = f"100644 blob {'2' * 40}\t{self.path}\0".encode()
+        for cached in (True, False):
+            with self.subTest(cached=cached):
+                ledger = lean.Ledger(TRU, offline=True)
+                ledger.cache = mock.Mock(spec=lean.CacheSource)
+                ledger.cache.read.return_value = payload if cached else None
+                ledger.sources = [lean.GitSource(Path("/checkout")), ledger.cache, lean.HttpSource(TRU)]
+                with mock.patch.object(lean.urllib.request, "urlopen", return_value=io.BytesIO(payload)) as http, \
+                     mock.patch.object(lean.subprocess, "run", side_effect=(
+                         subprocess.CompletedProcess([], 0, b"", b""),
+                         subprocess.CompletedProcess([], 128, b"", b"fatal: bad object"),
+                         subprocess.CompletedProcess([], 0, tree_entry, b""),
+                     )):
+                    self.assertEqual(ledger.state(self.commit, "Example"), {"statement_id": "sha256:abc"})
+                ledger.cache.read.assert_called_once_with(self.commit, self.path)
+                if cached:
+                    http.assert_not_called()
+                    ledger.cache.store.assert_not_called()
+                else:
+                    http.assert_called_once()
+                    self.assertEqual(http.call_args.args[0].full_url,
+                                     f"https://raw.githubusercontent.com/{TRU}/{self.commit}/{self.path}")
+                    ledger.cache.store.assert_called_once_with(self.commit, self.path, payload)
+
+    def test_readable_blob_uses_only_show_after_commit_check(self):
+        source = lean.GitSource(Path("/checkout"))
+        with mock.patch.object(lean.subprocess, "run", side_effect=(
+            subprocess.CompletedProcess([], 0, b"", b""),
+            subprocess.CompletedProcess([], 0, b"frozen state", b""),
+        )) as run:
+            self.assertEqual(source.read(self.commit, self.path), b"frozen state")
+        self.assertEqual(run.call_count, 2)
+
+
 class LedgerAncestryTests(unittest.TestCase):
     def setUp(self):
         self.repo = CoreRepo().__enter__()
