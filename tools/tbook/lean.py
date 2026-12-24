@@ -293,8 +293,16 @@ class GitSource(Source):
     def read(self, commit: str, path: str) -> bytes | None:
         if not self.has_commit(commit):
             return None
-        r = subprocess.run(["git", "-C", str(self.dir), "show", f"{commit}:{path}"], capture_output=True)
-        return r.stdout if r.returncode == 0 else b""  # b"" = definitely absent at this commit
+        git = ["git", "-C", str(self.dir)]
+        result = subprocess.run([*git, "show", f"{commit}:{path}"], capture_output=True)
+        if result.returncode == 0:
+            return result.stdout
+        # A partial checkout can know the tree entry without having the blob.
+        tree = subprocess.run([*git, "--literal-pathspecs", "ls-tree", "--full-tree", "-z",
+                               commit, "--", path], capture_output=True)
+        if tree.returncode == 0 and not tree.stdout:
+            return b""
+        return None
 
 
 class CacheSource(Source):

@@ -70,6 +70,8 @@ trureturing 的冻结律（其 `CLAUDE.md` §1.3）规定：**模块的状态片
 
 状态片的来源依次为：本地 trureturing checkout（`$TRURETURING_DIR` 或 `../trureturing`，用 `git show <commit>:<path>`）、缓存 `.cache/trureturing/<commit>/`、`raw.githubusercontent.com/<repo>/<commit>/<path>`。因为路径中带着完整 SHA，读到的内容不可变。
 
+本地读取失败时，只有提交树确认路径不存在才会判为缺失。路径存在但对象不可读，或提交树无法读取时，工具继续尝试后续来源。
+
 分支可达性的判定依次为：
 
 1. 缓存 `.cache/trureturing/<commit>/.tbook-on-branch-v2.json` 中的肯定结果。旧版工具写的 `.tbook-on-branch.json` 不再读取：旧版会把形如 describe 输出的名字当作分支。
