@@ -2,7 +2,7 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
-## [Unreleased]
+## [2.1.1] - 2026-12-24
 
 - 修复本地 Git 对象缺失时把已冻结声明误报为未冻结的问题。无法读取对象时继续从缓存或同一提交的远端读取。
 - 窄屏影片播放器收起来源入口时缩短标签，露出画面中央的证据标识。展开后仍显示完整标题和原有链接。
