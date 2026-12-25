@@ -12,7 +12,7 @@
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
-      "sha256": "05909ca28c6ba0169c03af5c1b14a6c91e3d0fc44a959202884e3f4bc09282b1",
+      "sha256": "8978f30ba30f38c262db995f7702015daae739519724f8c803318b8381790d94",
       "mode": "100644"
     },
     ".chrono-harness/check-template-host.sh": {
@@ -84,15 +84,15 @@
       "mode": "100755"
     },
     ".chrono-harness/template-answers.yml": {
-      "sha256": "76fd48b63fda0674ddc0e034933df21321cb7ad6bf56b83dd16f3c91221eebf9",
+      "sha256": "d0d1d8ff6816025ac496435e3f57f52eb21c66ca0984683258280aa88326c9af",
       "mode": "100644"
     },
     ".chrono-harness/verification/README.md": {
-      "sha256": "2522f975ea0628e708d0768ae0e8bfc515369e1c2fdaff375dfaeabb0ad20457",
+      "sha256": "c4f2949f2baa77abb896c3084263ac96e7ad701d9a606314896f1826fd5a5a47",
       "mode": "100644"
     },
     ".chrono-harness/verification/check-copier.py": {
-      "sha256": "21f1e3257984512b90dafa259e5b3142a2c2062a4834908f3041693ec69bfbf9",
+      "sha256": "5b59879a35af4494bfee7bcae9cf5f6e278cce717861c359ae298223f8bdd5cf",
       "mode": "100644"
     },
     ".chrono-harness/verification/check.sh": {
@@ -148,7 +148,7 @@
       "mode": "100644"
     },
     ".config/mise/conf.d/chrono-harness.toml": {
-      "sha256": "7c67fc936862756b13a68cebf1265b1caff94928c1956da27e865243e8964ac7",
+      "sha256": "95ae871afa53f3658d73257f899f9555569197863231321f5dcfc50366ad8189",
       "mode": "100644"
     },
     ".config/mise/conf.d/selected-chrono-harness.toml": {
@@ -288,7 +288,7 @@
       "mode": "120000"
     },
     "CLAUDE.md": {
-      "sha256": "420b194a665101080983b27519858954c0a90c41100ecb96d9550ebefab0559c",
+      "sha256": "362a4d928051775ba37394b79ca5743c6d7fd14303e29421cda07ee7d016f28f",
       "mode": "100644"
     },
     "CONTRIBUTING.md": {
@@ -304,7 +304,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "cc3e5c2283371887e63f5ac000509bd40ee2b517acbb970426e0f8152207a327",
+      "sha256": "dbc81213430e00b2172fb2278408c2150150dc1c6c674ff4d0ece9078c5f7205",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {

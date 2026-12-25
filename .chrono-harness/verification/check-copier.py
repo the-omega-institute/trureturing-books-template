@@ -18,8 +18,8 @@ DEPENDABOT = Path(".github/workflows/dependabot-auto-merge.yml")
 PROJECTIONS = {
     ("--render-selection",): "render-selection.jinja",
 }
-REFERENCE_COMMIT = "e0d2304125012e007ea1a0d6f480d0441b97230e"
-REFERENCE_TAG = "v0.2.8"
+REFERENCE_COMMIT = "84e90d7f11058c220eb311bc27f02ed5e842e87a"
+REFERENCE_TAG = "v0.2.10"
 COPIER_SOURCE = "gh:chrono-harness/chrono-harness-copier"
 
 
