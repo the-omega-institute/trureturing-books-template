@@ -15,7 +15,7 @@ from urllib.parse import quote, urlencode
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
-from tbook import pandoc
+from tbook import config, pandoc
 from tbook.mdscan import Div, Text, parse_blocks, refdef, scan_blocks
 from tbook.model import FORMAL
 from tbook.summary import SummaryError, parse_summary
@@ -632,8 +632,11 @@ def main():
     args = parser.parse_args()
     if args.pages_run is not None and args.pages_run <= 0:
         parser.error("--pages-run requires a positive GitHub Actions run ID")
-    host = json.loads(Path(".chrono-harness/pr.json").read_text())
-    repo, branch = host["repository"], host["base"]
+    policy = json.loads(Path(".chrono-harness/pr-policy.json").read_text())
+    repo = config._git_remote_repo(Path.cwd())
+    if not repo:
+        raise ValueError("cannot resolve the GitHub repository from the origin remote")
+    branch = gh_json(f"repos/{repo}")["default_branch"]
     if args.landed:
         if args.release or args.pages_sha or args.pages_run is not None:
             parser.error("--release, --pages-sha, and --pages-run require --pr")
@@ -644,7 +647,7 @@ def main():
         raise ValueError(f"PR #{args.pr} has not landed on {repo}/{branch}")
     sha = pr["merge_commit_sha"]
     result = {"pr": pr["html_url"], "head": pr["head"]["sha"], "landed": sha}
-    if "check" in host["required_checks"]:
+    if "check" in policy["required_checks"]:
         result["file_checks"] = verify_run(repo, branch, sha, "file-checks.yml", "check", "Require native result and assigned shard jobs")
     deployed = args.pages_sha or sha
     recovered_deploy_failure = False
