@@ -15,7 +15,7 @@ from urllib.parse import quote, urlencode, urlsplit
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
-from tbook import pandoc
+from tbook import mathrender, pandoc
 from tbook.mdscan import (
     Div, Text, _escaped, _table_cols, _table_head_cols, hidden_spans, parse_blocks, refdef, scan_blocks,
 )
@@ -594,9 +594,11 @@ def covers_filemap_additions(before, landed, deployed):
 
 
 TABLE_LINK = re.compile(
-    r" · \[([^\[\]\\<>`*_~&!|\x00-\x1f]+)\]"
+    r" · \[([^\[\]\\<>`*_~&!|$\x00-\x1f]+)\]"
     r"\(((?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.md#[A-Za-z][A-Za-z0-9_-]*)\)"
 )
+TABLE_DELIMITER = re.compile(r"\|(?:[ \t]*:?-+:?[ \t]*\|){2,}")
+TABLE_INLINE_HTML = re.compile(r'<br>|<a id="[A-Za-z][A-Za-z0-9_-]*"></a>')
 
 
 def _appended_table_links(previous, following, columns):
@@ -621,7 +623,7 @@ def _appended_table_links(previous, following, columns):
         return False
     if original_cell.count("[") != original_cell.count("]"):
         return False
-    return not any(start <= len(stem) + 3 < stop for start, stop in hidden_spans(following))
+    return not any(stop > len(stem) for _, stop in hidden_spans(following))
 
 
 def covers_table_link_appends(before, landed, deployed):
@@ -651,7 +653,7 @@ def covers_table_link_appends(before, landed, deployed):
         header = delimiter - 1
         if delimiter < 2 or header not in text_lines or delimiter not in text_lines:
             continue
-        if original[header - 1].strip() or not line.startswith("|"):
+        if original[header - 1].strip() or not TABLE_DELIMITER.fullmatch(line):
             continue
         columns = _table_head_cols(line)
         if columns < 2 or not original[header].startswith("|") or _table_cols(original[header]) != columns:
@@ -665,6 +667,14 @@ def covers_table_link_appends(before, landed, deployed):
             continue
         if original.count(original[header]) != 1:
             return False
+        for index in range(header, end):
+            safe_line = TABLE_INLINE_HTML.sub("", original[index])
+            hidden = hidden_spans(safe_line)
+            if any(
+                not any(start <= tag.start() < stop for start, stop in hidden)
+                for tag in RAW_HTML.finditer(safe_line)
+            ):
+                return False
         keys = Counter(original[index].split("|", 2)[1].strip() for index in rows)
         for index in edited:
             key = original[index].split("|", 2)[1].strip()
@@ -674,7 +684,19 @@ def covers_table_link_appends(before, landed, deployed):
             if any(old != new and not _appended_table_links(old, new, columns) for old, new in steps):
                 return False
         changes.difference_update(edited)
-    return not changes
+    if changes:
+        return False
+
+    def math_trace(source):
+        spans, notes = mathrender.find_math(source)
+        located = [
+            (span.line, span.start - source.rfind("\n", 0, span.start),
+             span.tex, span.display, span.block, span.prefix)
+            for span in spans
+        ]
+        return located, notes
+
+    return math_trace(before) == math_trace(landed) == math_trace(deployed)
 
 
 def covers_chapter_changes(landed, deployed, path):

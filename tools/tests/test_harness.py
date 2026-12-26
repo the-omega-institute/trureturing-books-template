@@ -808,6 +808,25 @@ class AcceptanceTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, path):
                     verify(wrap(before), wrap(merged), wrap(live))
         with self.assertRaisesRegex(ValueError, path):
+            verify(
+                before.replace("[Old](old.md#start)", "Cost $x"),
+                merged.replace("[Old](old.md#start)" + added, "Cost $x · [New result$](chapter.md#proof)"),
+                live.replace("[Old](old.md#start)" + added, "Cost $x · [New result$](chapter.md#proof)"),
+            )
+        for old, bad in (
+            ("| :--- | --- | ---: |", "| -:- | --- | ---: |"),
+            ("Fixed content", "<textarea>"),
+            ("| More", "| <script>More"),
+        ):
+            with self.subTest(original=bad):
+                with self.assertRaisesRegex(ValueError, path):
+                    verify(*(source.replace(old, bad) for source in (before, merged, live)))
+        with self.assertRaisesRegex(ValueError, path):
+            verify(*(
+                source.replace("[Old](old.md#start)", "$x").replace("| More", "| y$")
+                for source in (before, merged, live)
+            ))
+        with self.assertRaisesRegex(ValueError, path):
             verify(before, merged, live, release=True)
 
 
