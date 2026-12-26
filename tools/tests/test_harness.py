@@ -749,6 +749,96 @@ class AcceptanceTests(unittest.TestCase):
             self.assertEqual(diff.call_args_list[0].args[0][-3:], [landed + "^1", landed, "--"])
             self.assertEqual(diff.call_args_list[1].args[0][-3:], [landed, deployed, "--"])
 
+    def test_covering_pages_verifies_inline_links_appended_to_table_rows(self):
+        landed, deployed = "a" * 40, "b" * 40
+        path = "books/example/en/appendix.md"
+        before = (
+            "# Appendix\n\n::: {.remark #scope}\n"
+            "An ordinary table.\n\n"
+            "| ID | Note | Related chapters |\n"
+            "| :--- | --- | ---: |\n"
+            "| First | Fixed content | [Old](old.md#start) |\n"
+            "| Second | Separate content | More |\n\n"
+            ":::\n"
+        )
+        added = " · [New result](chapter.md#proof)"
+        merged = before.replace("[Old](old.md#start) |", "[Old](old.md#start)" + added + " |")
+        live = merged.replace("| More |", "| More · [Later](later.md#later) |")
+
+        def verify(original, accepted, current, *, release=False):
+            source = dict(zip((landed + "^1", landed, deployed), (original, accepted, current)))
+
+            def git(command):
+                if command[1] == "diff":
+                    return (path + "\0").encode()
+                self.assertEqual(command[1], "show")
+                revision, fetched_path = command[2].split(":", 1)
+                self.assertEqual(fetched_path, path)
+                return source[revision].encode()
+
+            with (patch.object(accept.subprocess, "run", return_value=SimpleNamespace(returncode=0)),
+                  patch.object(accept.subprocess, "check_output", side_effect=git)):
+                accept.verify_covering_tree(landed, deployed, release=release)
+
+        verify(before, merged, live)
+        verify(before, merged, live.replace(added, added + " · [Sibling](sibling.md#point)"))
+        for changed in (
+            live.replace(added, ""),
+            live.replace("chapter.md#proof", "chapter.md#different"),
+            live.replace("Fixed content", "Changed text"),
+            live.replace(added, added * 2),
+            live.replace("| Second ", "| First "),
+            live.replace(" | More", " | extra | More"),
+            live.replace("| :--- | --- | ---: |", "| :--- | --- |"),
+            live.replace("[Later](later.md#later)", "[Later](../later.md#later)"),
+            live.replace("[Later](later.md#later)", "[Later](https://example.org/)"),
+        ):
+            with self.subTest(deployed=changed):
+                with self.assertRaisesRegex(ValueError, path):
+                    verify(before, merged, changed)
+        for opening, closing in (
+            ("```markdown", "```"),
+            ("<!--", "-->"),
+            ("<div>", "</div>"),
+        ):
+            def wrap(source):
+                return source.replace("::: {.remark #scope}", opening).replace(":::\n", closing + "\n")
+
+            with self.subTest(opening=opening):
+                with self.assertRaisesRegex(ValueError, path):
+                    verify(wrap(before), wrap(merged), wrap(live))
+        with self.assertRaisesRegex(ValueError, path):
+            verify(
+                before.replace("[Old](old.md#start)", "Cost $x"),
+                merged.replace("[Old](old.md#start)" + added, "Cost $x · [New result$](chapter.md#proof)"),
+                live.replace("[Old](old.md#start)" + added, "Cost $x · [New result$](chapter.md#proof)"),
+            )
+        for old, bad in (
+            ("| :--- | --- | ---: |", "| -:- | --- | ---: |"),
+            ("Fixed content", "<textarea>"),
+            ("Fixed content", "``<textarea>`<br>`"),
+            ("| More", "| <script>More"),
+        ):
+            with self.subTest(original=bad):
+                with self.assertRaisesRegex(ValueError, path):
+                    verify(*(source.replace(old, bad) for source in (before, merged, live)))
+        with self.assertRaisesRegex(ValueError, path):
+            verify(*(
+                source.replace("[Old](old.md#start)", "$x").replace("| More", "| y$")
+                for source in (before, merged, live)
+            ))
+        with self.assertRaisesRegex(ValueError, path):
+            verify(*("Preamble <textarea>\n\n" + source + "\nEnd </textarea>\n"
+                     for source in (before, merged, live)))
+        with self.assertRaisesRegex(ValueError, path):
+            verify(*("Preamble <textarea\n>\n\n" + source + "\nEnd </textarea\n>\n"
+                     for source in (before, merged, live)))
+        with self.assertRaisesRegex(ValueError, path):
+            verify(*("Preamble <textarea\n tabindex=0>\n\n" + source
+                     for source in (before, merged, live)))
+        with self.assertRaisesRegex(ValueError, path):
+            verify(before, merged, live, release=True)
+
 
     def test_covering_pages_accepts_later_summary_and_filemap_additions(self):
         landed, deployed = "a" * 40, "b" * 40

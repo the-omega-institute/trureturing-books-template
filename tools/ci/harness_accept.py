@@ -15,8 +15,10 @@ from urllib.parse import quote, urlencode, urlsplit
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
-from tbook import pandoc
-from tbook.mdscan import Div, Text, parse_blocks, refdef, scan_blocks
+from tbook import mathrender, pandoc
+from tbook.mdscan import (
+    Div, Text, _escaped, _table_cols, _table_head_cols, hidden_spans, parse_blocks, refdef, scan_blocks,
+)
 from tbook.model import FORMAL
 from tbook.summary import SummaryError, parse_summary
 
@@ -591,6 +593,128 @@ def covers_filemap_additions(before, landed, deployed):
     return len(set(config)) == 1 and old.items() < accepted.items() <= live.items()
 
 
+TABLE_LINK = re.compile(
+    r" · \[([^\[\]\\<>`*_~&!|$\x00-\x1f]+)\]"
+    r"\(((?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.md#[A-Za-z][A-Za-z0-9_-]*)\)"
+)
+TABLE_DELIMITER = re.compile(r"\|(?:[ \t]*:?-+:?[ \t]*\|){2,}")
+TABLE_INLINE_HTML = re.compile(r'<br>|<a id="[A-Za-z][A-Za-z0-9_-]*"></a>')
+
+
+def _appended_table_links(previous, following, columns, mask):
+    if not previous.endswith(" |") or not following.endswith(" |"):
+        return False
+    stem = previous[:-2]
+    if not following.startswith(stem):
+        return False
+    if _table_cols(previous) != columns or _table_cols(following) != columns:
+        return False
+    suffix = following[len(stem):-2]
+    links = tuple(TABLE_LINK.finditer(suffix))
+    if not links or "".join(link[0] for link in links) != suffix:
+        return False
+    if any(mask[len(stem) + link.start() + len(" · ")] for link in links):
+        return False
+    targets = {link[2] for link in links}
+    if len(targets) != len(links) or any(f"]({target})" in stem for target in targets):
+        return False
+
+    last_separator = max(index for index, char in enumerate(stem) if char == "|" and not _escaped(stem, index))
+    original_cell = stem[last_separator + 1:].replace("<br>", "")
+    if RAW_HTML.search(original_cell) or _escaped(following, len(stem)):
+        return False
+    if original_cell.count("[") != original_cell.count("]"):
+        return False
+    return not any(stop > len(stem) for _, stop in hidden_spans(following))
+
+
+def covers_table_link_appends(before, landed, deployed):
+    """Allow passive chapter links appended to the last cell of a stable pipe table."""
+    original, accepted, current = (text.split("\n") for text in (before, landed, deployed))
+    if not len(original) == len(accepted) == len(current) or original == accepted:
+        return False
+    if "\r" in before:
+        return False
+    scan = scan_blocks(original)
+    # Raw HTML outside the table can still contain it. Check tag locations in the
+    # original source so that removing a safe tag cannot change inline-code parsing.
+    if any("\n" in tag[0] for tag in mathrender.TAG_RE.finditer(before)):
+        return False
+    for line, hidden, carry in zip(original, scan.hidden, scan.carry):
+        if hidden:
+            continue
+        tags = list(RAW_HTML.finditer(line))
+        if not tags:
+            continue
+        permitted = hidden_spans(line, carry) + [match.span() for match in TABLE_INLINE_HTML.finditer(line)]
+        if any(not any(start <= tag.start() and tag.end() <= stop for start, stop in permitted) for tag in tags):
+            return False
+    nodes = parse_blocks(scan)
+    remarks = [node for node in nodes if isinstance(node, Div) and node.end and node.classes == ["remark"]]
+    visible = nodes + [child for remark in remarks for child in remark.children]
+    text_lines = {
+        index
+        for node in visible
+        if isinstance(node, Text)
+        for index in range(node.start - 1, node.start - 1 + len(node.lines))
+        if not scan.contained[index] and not any(scan.carry[index]) and not scan.cont[index]
+    }
+    changes = {
+        index for index, lines in enumerate(zip(original, accepted, current))
+        if lines[0] != lines[1] or lines[1] != lines[2]
+    }
+    masks = []
+    for source, lines in ((landed, accepted), (deployed, current)):
+        mask, _ = mathrender._mask(source)
+        offset, rows = 0, []
+        for line in lines:
+            rows.append(mask[offset:offset + len(line)])
+            offset += len(line) + 1
+        masks.append(rows)
+    for delimiter, line in enumerate(original):
+        header = delimiter - 1
+        if delimiter < 2 or header not in text_lines or delimiter not in text_lines:
+            continue
+        if original[header - 1].strip() or not TABLE_DELIMITER.fullmatch(line):
+            continue
+        columns = _table_head_cols(line)
+        if columns < 2 or not original[header].startswith("|") or _table_cols(original[header]) != columns:
+            continue
+        end = delimiter + 1
+        while end in text_lines and original[end].startswith("|"):
+            end += 1
+        rows = range(delimiter + 1, end)
+        edited = changes.intersection(rows)
+        if not edited:
+            continue
+        if original.count(original[header]) != 1:
+            return False
+        keys = Counter(original[index].split("|", 2)[1].strip() for index in rows)
+        for index in edited:
+            key = original[index].split("|", 2)[1].strip()
+            if not key or key.endswith("\\") or keys[key] != 1:
+                return False
+            steps = ((original[index], accepted[index], masks[0][index]),
+                     (accepted[index], current[index], masks[1][index]))
+            if any(old != new and not _appended_table_links(old, new, columns, mask)
+                   for old, new, mask in steps):
+                return False
+        changes.difference_update(edited)
+    if changes:
+        return False
+
+    def math_trace(source):
+        spans, notes = mathrender.find_math(source)
+        located = [
+            (span.line, span.start - source.rfind("\n", 0, span.start),
+             span.tex, span.display, span.block, span.prefix)
+            for span in spans
+        ]
+        return located, notes
+
+    return math_trace(before) == math_trace(landed) == math_trace(deployed)
+
+
 def covers_chapter_changes(landed, deployed, path):
     revisions = (landed + "^1", landed, deployed)
     try:
@@ -603,7 +727,8 @@ def covers_chapter_changes(landed, deployed, path):
     if path.startswith(".chrono-harness/"):
         return covers_filemap_additions(*texts)
     return (
-        covers_lean_citations(*texts)
+        covers_table_link_appends(*texts)
+        or covers_lean_citations(*texts)
         or covers_citation_with_proof_rewrite(*texts)
         or covers_prose_edits(*texts)
         or covers_proof_block_edits(*texts)
