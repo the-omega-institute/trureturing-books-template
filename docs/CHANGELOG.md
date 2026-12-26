@@ -4,6 +4,7 @@
 
 ## [Unreleased]
 
+- 修复 Lean 声明类型中的局部 `let` 赋值截断声明签名的问题。源码模式用修正后的声明头计算摘要，冻结模式保留原有冻结摘要。
 - 修复 `harness-accept` 在当前模板中找不到 PR 绑定的问题。命令以 `origin` 的 GitHub 仓库及其默认分支为准，读取 `.chrono-harness/pr-policy.json` 中的检查要求。
 - 将 Chrono Harness Copier 升至 v0.2.10，同步 Linux 和 macOS 的稳定工具版本与发行摘要。更新后运行 `mise run harness-setup`。新版 `chrono-pr` 直接向 GitHub 查询 PR 状态。
 - 共享指南要求变更回归防护前取得针对该项变更的明确授权，补充跨仓工作树管理和离线读取机器公共名的规则。

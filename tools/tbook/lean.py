@@ -775,7 +775,7 @@ class Resolution:
     kind: str  # theorem | def | inductive | constructor | recursor | opaque
     statement_id: str  # frozen module digest or normalized source signature digest
     line: int = 0  # line of the declaration in the .lean source (0 = unknown)
-    signature: str = ""  # declaration header up to ':=' (best effort, informational)
+    signature: str = ""  # declaration header before its body (best effort, informational)
     axioms: list[str] | None = None
 
     @property
@@ -836,6 +836,10 @@ _SECTION_RE = re.compile(r"^\s*(?:@\[[^\]]*\]\s*)*(?:(?:public|private|noncomput
 _MUTUAL_RE = re.compile(r"^\s*mutual\b")
 _END_RE = re.compile(r"^\s*end\b(?:[ \t]+(?P<name>\S+))?")
 _ATTR_LINE_RE = re.compile(r"^\s*@\[[^\]]*\]\s*$")
+_HEADER_TOKEN_RE = re.compile(
+    r"""«[^»]*»|(?<![\w'])'(?:\\[^'\n]+|[^'\\\n])'"""
+    r"""|[()\[\]{}⦃⦄⟨⟩]|:=|(?<![\w.'!?])(?:let|where)(?![\w.'!?])"""
+)
 
 
 def _blank_comments(text: str) -> str:
@@ -874,16 +878,16 @@ def _blank_comments(text: str) -> str:
 
 
 def _declarations_with_kind(
-        text: str, *, include_private: bool = True,
+        masked: str,
 ) -> tuple[list[tuple[int, int, list[str], list[str], str]], bool]:
-    """Declaration headers as (offset, line, full name, written name, kind), and
+    """Declaration headers in masked source as (offset, line, full name, written name, kind), and
     whether its ``namespace`` / ``section`` / ``mutual`` / ``end`` scopes could not be followed."""
     scopes: list[tuple[str, str | None]] = []  # ("ns", component) | ("section", name) | ("mutual", None)
     decls: list[tuple[int, int, list[str], list[str], str]] = []
     confused = False
     offset = 0
     attr: tuple[int, int] | None = None  # an attribute alone on the line(s) before a declaration
-    for lineno, line in enumerate(_blank_comments(text).split("\n"), 1):
+    for lineno, line in enumerate(masked.split("\n"), 1):
         start, offset = offset, offset + len(line) + 1
         if not line.strip():
             continue
@@ -928,8 +932,6 @@ def _declarations_with_kind(
         if not m:
             continue
         private = "private" in m.group("mods").split()
-        if private and not include_private:
-            continue
         try:
             written = name_components(m.group("name").rstrip("."))
         except LeanError:
@@ -946,15 +948,33 @@ def _declarations_with_kind(
     return decls, confused
 
 
-def _declarations(text: str) -> tuple[list[tuple[int, int, list[str], list[str]]], bool]:
-    decls, confused = _declarations_with_kind(text, include_private=False)
-    return [(start, line, full, written) for start, line, full, written, _ in decls], confused
-
-
 def _written_matches(decls: list[tuple], target: list[str]) -> list:
     fits = [d for d in decls if len(d[3]) <= len(target) and target[-len(d[3]):] == d[3]]
     longest = max((len(d[3]) for d in fits), default=0)
     return [d for d in fits if len(d[3]) == longest]
+
+
+def _declaration_signature(text: str, body: str, start: int) -> str:
+    """Read the header from source using offsets in its masked declaration body."""
+    depth = pending_lets = 0
+    end = min(len(body), 400)
+    for match in _HEADER_TOKEN_RE.finditer(body):
+        if match.start() > 2000:
+            break
+        token = match.group()
+        if token in ("(", "[", "{", "⦃", "⟨"):
+            depth += 1
+        elif token in (")", "]", "}", "⦄", "⟩"):
+            depth -= 1
+        elif depth == 0:
+            if token == "let":
+                pending_lets += 1
+            elif token == ":=" and pending_lets:
+                pending_lets -= 1  # local binding inside the result type
+            elif token in (":=", "where"):
+                end = match.start()
+                break
+    return re.sub(r"\s+", " ", text[start:start + end]).strip()
 
 
 def _resolve_source(ledger: Ledger, commit: str, gid: Gid) -> Resolution:
@@ -963,7 +983,8 @@ def _resolve_source(ledger: Ledger, commit: str, gid: Gid) -> Resolution:
     if not data:
         raise LeanError(f"{gid.text}: source {src_path} not found at {commit[:12]}")
     text = data.decode("utf-8", "replace")
-    decls, confused = _declarations_with_kind(text)
+    masked = _blank_comments(text)
+    decls, confused = _declarations_with_kind(masked)
     want = gid.parts
     public = [d for d in decls if not is_private(d[2])]
     matches = [d for d in public if d[2][-len(want):] == want]
@@ -976,12 +997,10 @@ def _resolve_source(ledger: Ledger, commit: str, gid: Gid) -> Resolution:
         raise LeanError(f"{gid.text}: ambiguous, matches {names}; write a longer name suffix")
     start, lineno, full, _, kind = matches[0]
     next_start = next((d[0] for d in decls if d[0] > start), len(text))
-    body = _blank_comments(text)[start:next_start]
+    body = masked[start:next_start]
     if re.search(r"(?<![A-Za-z0-9_'])(?:sorry|admit)(?![A-Za-z0-9_'])", body):
         raise LeanError(f"{gid.text}: declaration uses sorry/admit at {src_path}:{lineno}")
-    delimiter = re.search(r":=|\bwhere\b", body)
-    end = delimiter.start() if delimiter and delimiter.start() <= 2000 else min(len(body), 400)
-    signature = re.sub(r"\s+", " ", text[start:start + end]).strip()
+    signature = _declaration_signature(text, body, start)
     statement_id = "sha256:" + hashlib.sha256(signature.encode("utf-8")).hexdigest()
     return Resolution(gid.text, gid.module, name_to_str(full), kind, statement_id, lineno, signature[:600])
 
@@ -1008,18 +1027,17 @@ def locate(ledger: Ledger, commit: str, res: Resolution) -> None:
         target = name_components(res.name)
     except LeanError:
         return
-    decls, confused = _declarations(text)
-    picks = [d for d in decls if d[2] == target]
+    masked = _blank_comments(text)
+    decls, confused = _declarations_with_kind(masked)
+    public = [d for d in decls if not is_private(d[2])]
+    picks = [d for d in public if d[2] == target]
     if not picks and confused:
-        picks = _written_matches(decls, target)
+        picks = _written_matches(public, target)
     if len(picks) != 1:
         return
     start, res.line = picks[0][0], picks[0][1]
-    end = text.find(":=", start)
-    if end < 0 or end - start > 2000:
-        end = min(len(text), start + 400)
-    sig = re.sub(r"\s+", " ", text[start:end]).strip()
-    res.signature = sig[:600]
+    next_start = next((d[0] for d in decls if d[0] > start), len(text))
+    res.signature = _declaration_signature(text, masked[start:next_start], start)[:600]
 
 
 # --------------------------------------------------------------------------- lock file

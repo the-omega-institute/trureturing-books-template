@@ -304,7 +304,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "82bcb4725b4cbd383e142de440cc9383bb11b9fb6c6138b858a1ea0fcea77a7d",
+      "sha256": "2cde6419e22895a67956317a089b64f7cf91f7e464ece998ffa3186294d8a238",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -1076,7 +1076,7 @@
       "mode": "100644"
     },
     "tools/tbook/lean.py": {
-      "sha256": "6ffc99fdc4f7cbbdecf23ae5c701b8a87c32387e6df93721c60ea2c3c0577310",
+      "sha256": "99a1edb801a71a4632510aa943e4933d108247cb9c892183ee7c2ec45fd02bbc",
       "mode": "100644"
     },
     "tools/tbook/leanverify.py": {
@@ -1336,7 +1336,7 @@
       "mode": "100644"
     },
     "tools/tests/test_lean_source.py": {
-      "sha256": "a8d8f6c11079668ae8732d747fb19962b840416c2e5bd34842005efc6ae35c55",
+      "sha256": "d2e1e3841d19f1052ef6bdc0cfb39049f7fee503b8fd4661508aedd0aaaa2150",
       "mode": "100644"
     },
     "tools/tests/test_links.py": {
