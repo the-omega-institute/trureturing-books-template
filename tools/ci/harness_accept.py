@@ -631,10 +631,20 @@ def covers_table_link_appends(before, landed, deployed):
     original, accepted, current = (text.split("\n") for text in (before, landed, deployed))
     if not len(original) == len(accepted) == len(current) or original == accepted:
         return False
-    # Ordinary raw HTML blocks may suppress Markdown parsing of a whole table.
-    if any("\r" in line or re.match(r"^\s*<(?:/?[A-Za-z]|[!?])", line) for line in original):
+    if "\r" in before:
         return False
     scan = scan_blocks(original)
+    # Raw HTML outside the table can still contain it. Check tag locations in the
+    # original source so that removing a safe tag cannot change inline-code parsing.
+    for line, hidden, carry in zip(original, scan.hidden, scan.carry):
+        if hidden:
+            continue
+        tags = list(RAW_HTML.finditer(line))
+        if not tags:
+            continue
+        permitted = hidden_spans(line, carry) + [match.span() for match in TABLE_INLINE_HTML.finditer(line)]
+        if any(not any(start <= tag.start() and tag.end() <= stop for start, stop in permitted) for tag in tags):
+            return False
     nodes = parse_blocks(scan)
     remarks = [node for node in nodes if isinstance(node, Div) and node.end and node.classes == ["remark"]]
     visible = nodes + [child for remark in remarks for child in remark.children]
@@ -667,14 +677,6 @@ def covers_table_link_appends(before, landed, deployed):
             continue
         if original.count(original[header]) != 1:
             return False
-        for index in range(header, end):
-            table_line = original[index]
-            permitted = hidden_spans(table_line) + [match.span() for match in TABLE_INLINE_HTML.finditer(table_line)]
-            if any(
-                not any(start <= tag.start() and tag.end() <= stop for start, stop in permitted)
-                for tag in RAW_HTML.finditer(table_line)
-            ):
-                return False
         keys = Counter(original[index].split("|", 2)[1].strip() for index in rows)
         for index in edited:
             key = original[index].split("|", 2)[1].strip()

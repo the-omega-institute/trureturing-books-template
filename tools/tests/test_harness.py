@@ -828,6 +828,9 @@ class AcceptanceTests(unittest.TestCase):
                 for source in (before, merged, live)
             ))
         with self.assertRaisesRegex(ValueError, path):
+            verify(*("Preamble <textarea>\n\n" + source + "\nEnd </textarea>\n"
+                     for source in (before, merged, live)))
+        with self.assertRaisesRegex(ValueError, path):
             verify(before, merged, live, release=True)
 
 
