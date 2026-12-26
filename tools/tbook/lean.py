@@ -838,7 +838,8 @@ _END_RE = re.compile(r"^\s*end\b(?:[ \t]+(?P<name>\S+))?")
 _ATTR_LINE_RE = re.compile(r"^\s*@\[[^\]]*\]\s*$")
 _HEADER_TOKEN_RE = re.compile(
     r"""«[^»]*»|(?<![\w'])'(?:\\[^'\n]+|[^'\\\n])'"""
-    r"""|[()\[\]{}⦃⦄⟨⟩]|:=|(?<![<|])\|(?![|>])|(?<![\w.'!?])(?:let|where)(?![\w.'!?])"""
+    r"""|[()\[\]{}⦃⦄⟨⟩]|:=|(?<![<|])\|(?![|>])"""
+    r"""|(?<![\w.'!?])(?:let|match|where)(?![\w.'!?])"""
 )
 
 
@@ -956,7 +957,8 @@ def _written_matches(decls: list[tuple], target: list[str]) -> list:
 
 def _declaration_signature(text: str, body: str, start: int) -> str:
     """Read the header from source using offsets in its masked declaration body."""
-    depth = pending_lets = 0
+    depth = 0
+    let_has_match: list[bool] = []
     end = min(len(body), 400)
     for match in _HEADER_TOKEN_RE.finditer(body):
         if match.start() > 2000:
@@ -968,9 +970,11 @@ def _declaration_signature(text: str, body: str, start: int) -> str:
             depth -= 1
         elif depth == 0:
             if token == "let":
-                pending_lets += 1
-            elif token in (":=", "|") and pending_lets:
-                pending_lets -= 1  # a local binding or its first equation
+                let_has_match.append(False)
+            elif token == "match" and let_has_match:
+                let_has_match[-1] = True  # bars can belong to a match in the binding's type
+            elif let_has_match and (token == ":=" or (token == "|" and not let_has_match[-1])):
+                let_has_match.pop()
             elif token in (":=", "where"):
                 end = match.start()
                 break
