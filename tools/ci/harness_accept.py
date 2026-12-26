@@ -16,7 +16,9 @@ from urllib.parse import quote, urlencode, urlsplit
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
 from tbook import pandoc
-from tbook.mdscan import Div, Text, parse_blocks, refdef, scan_blocks
+from tbook.mdscan import (
+    Div, Text, _escaped, _table_cols, _table_head_cols, hidden_spans, parse_blocks, refdef, scan_blocks,
+)
 from tbook.model import FORMAL
 from tbook.summary import SummaryError, parse_summary
 
@@ -591,6 +593,90 @@ def covers_filemap_additions(before, landed, deployed):
     return len(set(config)) == 1 and old.items() < accepted.items() <= live.items()
 
 
+TABLE_LINK = re.compile(
+    r" · \[([^\[\]\\<>`*_~&!|\x00-\x1f]+)\]"
+    r"\(((?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.md#[A-Za-z][A-Za-z0-9_-]*)\)"
+)
+
+
+def _appended_table_links(previous, following, columns):
+    if not previous.endswith(" |") or not following.endswith(" |"):
+        return False
+    stem = previous[:-2]
+    if not following.startswith(stem):
+        return False
+    if _table_cols(previous) != columns or _table_cols(following) != columns:
+        return False
+    suffix = following[len(stem):-2]
+    links = tuple(TABLE_LINK.finditer(suffix))
+    if not links or "".join(link[0] for link in links) != suffix:
+        return False
+    targets = {link[2] for link in links}
+    if len(targets) != len(links) or any(f"]({target})" in stem for target in targets):
+        return False
+
+    last_separator = max(index for index, char in enumerate(stem) if char == "|" and not _escaped(stem, index))
+    original_cell = stem[last_separator + 1:].replace("<br>", "")
+    if RAW_HTML.search(original_cell) or _escaped(following, len(stem)):
+        return False
+    if original_cell.count("[") != original_cell.count("]"):
+        return False
+    return not any(start <= len(stem) + 3 < stop for start, stop in hidden_spans(following))
+
+
+def covers_table_link_appends(before, landed, deployed):
+    """Allow passive chapter links appended to the last cell of a stable pipe table."""
+    original, accepted, current = (text.split("\n") for text in (before, landed, deployed))
+    if not len(original) == len(accepted) == len(current) or original == accepted:
+        return False
+    # Ordinary raw HTML blocks may suppress Markdown parsing of a whole table.
+    if any("\r" in line or re.match(r"^\s*<(?:/?[A-Za-z]|[!?])", line) for line in original):
+        return False
+    scan = scan_blocks(original)
+    nodes = parse_blocks(scan)
+    remarks = [node for node in nodes if isinstance(node, Div) and node.end and node.classes == ["remark"]]
+    visible = nodes + [child for remark in remarks for child in remark.children]
+    text_lines = {
+        index
+        for node in visible
+        if isinstance(node, Text)
+        for index in range(node.start - 1, node.start - 1 + len(node.lines))
+        if not scan.contained[index] and not any(scan.carry[index]) and not scan.cont[index]
+    }
+    changes = {
+        index for index, lines in enumerate(zip(original, accepted, current))
+        if lines[0] != lines[1] or lines[1] != lines[2]
+    }
+    for delimiter, line in enumerate(original):
+        header = delimiter - 1
+        if delimiter < 2 or header not in text_lines or delimiter not in text_lines:
+            continue
+        if original[header - 1].strip() or not line.startswith("|"):
+            continue
+        columns = _table_head_cols(line)
+        if columns < 2 or not original[header].startswith("|") or _table_cols(original[header]) != columns:
+            continue
+        end = delimiter + 1
+        while end in text_lines and original[end].startswith("|"):
+            end += 1
+        rows = range(delimiter + 1, end)
+        edited = changes.intersection(rows)
+        if not edited:
+            continue
+        if original.count(original[header]) != 1:
+            return False
+        keys = Counter(original[index].split("|", 2)[1].strip() for index in rows)
+        for index in edited:
+            key = original[index].split("|", 2)[1].strip()
+            if not key or key.endswith("\\") or keys[key] != 1:
+                return False
+            steps = ((original[index], accepted[index]), (accepted[index], current[index]))
+            if any(old != new and not _appended_table_links(old, new, columns) for old, new in steps):
+                return False
+        changes.difference_update(edited)
+    return not changes
+
+
 def covers_chapter_changes(landed, deployed, path):
     revisions = (landed + "^1", landed, deployed)
     try:
@@ -603,7 +689,8 @@ def covers_chapter_changes(landed, deployed, path):
     if path.startswith(".chrono-harness/"):
         return covers_filemap_additions(*texts)
     return (
-        covers_lean_citations(*texts)
+        covers_table_link_appends(*texts)
+        or covers_lean_citations(*texts)
         or covers_citation_with_proof_rewrite(*texts)
         or covers_prose_edits(*texts)
         or covers_proof_block_edits(*texts)
