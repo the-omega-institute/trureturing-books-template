@@ -772,7 +772,7 @@
       "mode": "100644"
     },
     "theme/viz/vendor/README.md": {
-      "sha256": "a9a5d9b56b952be33b625a45e850d094806763686ba42311dc9d0bf79b125bd6",
+      "sha256": "83732e023728c9dbd07592231860d8a27f6fcbecba5ded8bea34c1e098622b66",
       "mode": "100644"
     },
     "theme/viz/vendor/three.LICENSE": {
@@ -780,11 +780,11 @@
       "mode": "100644"
     },
     "theme/viz/vendor/three.core.min.js": {
-      "sha256": "c12f5887bcd767cc3120425fcab79a626a373e61423db79aee94d50268d1dfe8",
+      "sha256": "2777be196e78b12d9fb4f45c60daaf38d26dad14ad887b7564afc03006d1635d",
       "mode": "100644"
     },
     "theme/viz/vendor/three.module.min.js": {
-      "sha256": "201d1e2633322537a7f6c70b659faea41f4184579a3c6a246edc5551cbbffb2b",
+      "sha256": "e69e5e0f7e67eaf328aea55a641caf8b6e341f82a87ccbb2ce6668418f6d3633",
       "mode": "100644"
     },
     "tools/ci/book_exports.py": {
