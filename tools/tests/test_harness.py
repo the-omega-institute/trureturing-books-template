@@ -575,9 +575,31 @@ class FilemapTests(unittest.TestCase):
 
 
 class AcceptanceTests(unittest.TestCase):
+    def test_acceptance_binding_uses_the_origin_host_and_canonical_repository(self):
+        origins = ["https://GitHub.COM/Owner/Books.git", "git@github.com:Owner/Books.git",
+                   "ssh://git@ssh.github.com:443/Owner/Books.git/"]
+        for origin in origins:
+            with (self.subTest(origin=origin),
+                  patch.object(accept.Path, "read_text", autospec=True,
+                               return_value='{"required_checks":["Check"]}') as policy,
+                  patch.object(accept.subprocess, "check_output", return_value=origin + "\n") as git,
+                  patch.object(accept, "gh_json",
+                               return_value={"full_name": "owner/books", "default_branch": "trunk"}) as github):
+                self.assertEqual(accept.acceptance_binding(), ("owner/books", "trunk", ["Check"]))
+                git.assert_called_once_with(["git", "remote", "get-url", "origin"], text=True)
+                github.assert_called_once_with("repos/Owner/Books")
+                policy.assert_called_once_with(Path(".chrono-harness/pr-policy.json"), encoding="utf-8")
+
+        with (patch.object(accept.Path, "read_text", return_value='{"required_checks":["Check"]}'),
+              patch.object(accept.subprocess, "check_output",
+                           return_value="https://example.org/github.com/Owner/Books.git"),
+              patch.object(accept, "gh_json") as github):
+            with self.assertRaisesRegex(ValueError, "origin remote"):
+                accept.acceptance_binding()
+            github.assert_not_called()
+
     def test_covering_pages_can_recover_only_a_failed_deploy_after_successful_assembly(self):
         repo, landed, deployed = "owner/books", "a" * 40, "b" * 40
-        policy = json.dumps({"required_checks": []})
         pr = {"merged": True, "base": {"ref": "main", "repo": {"full_name": repo}},
               "merge_commit_sha": landed, "html_url": "pr", "head": {"sha": "c" * 40}}
         original = {"id": 10, "run_attempt": 2, "status": "completed", "conclusion": "failure",
@@ -597,10 +619,9 @@ class AcceptanceTests(unittest.TestCase):
                  ([good_jobs[0], job("Deploy", "failure", "Recheck the live revision"), good_jobs[2]], False),
                  ([*good_jobs, job("Prepare publication films (1)", "failure", "Build films")], False)]
         for jobs, recover in cases:
-            with (self.subTest(jobs=jobs), patch.object(accept.Path, "read_text", return_value=policy),
+            with (self.subTest(jobs=jobs), patch.object(accept, "acceptance_binding", return_value=(repo, "main", [])),
                   patch.object(accept.sys, "argv", ["harness-accept", "--pr", "7", "--pages-sha", deployed]),
-                  patch.object(accept.config, "_git_remote_repo", return_value=repo),
-                  patch.object(accept, "gh_json", side_effect=[{"default_branch": "main"}, pr]),
+                  patch.object(accept, "gh_json", return_value=pr),
                   patch.object(accept, "push_run", return_value=original),
                   patch.object(accept.subprocess, "check_output", return_value=json.dumps([{"jobs": jobs}])) as gh,
                   patch.object(accept, "verify_covering_tree") as tree,
@@ -625,20 +646,23 @@ class AcceptanceTests(unittest.TestCase):
         repo, branch, sha = "owner/books", "trunk", "a" * 40
         pr = {"merged": True, "base": {"ref": branch, "repo": {"full_name": repo}},
               "merge_commit_sha": sha, "html_url": "pr", "head": {"sha": "b" * 40}}
-        for checks in (["Check"], ["Check", "check"]):
-            policy = json.dumps({"required_checks": checks})
-            metadata = {"default_branch": branch}
-            with (self.subTest(checks=checks),
+        for common, supplemental, native in ((["Check"], {}, False),
+                                               (["Check", "check"], {}, True),
+                                               (["Check"], {"OWNER/BOOKS": ["check"]}, True),
+                                               (["Check"], {"owner/other": ["check"]}, False)):
+            policy = json.dumps({"required_checks": common, "additional_required_checks_by_repository": supplemental})
+            metadata = {"full_name": repo, "default_branch": branch}
+            with (self.subTest(common=common, supplemental=supplemental),
                   patch.object(accept.Path, "read_text", autospec=True, return_value=policy) as read,
                   patch.object(accept.sys, "argv", ["harness-accept", "--pr", "7"]),
-                  patch.object(accept.config, "_git_remote_repo", return_value=repo),
+                  patch.object(accept.subprocess, "check_output", return_value="git@github.com:owner/books.git\n"),
                   patch.object(accept, "gh_json", side_effect=[metadata, pr, metadata]) as github,
                   patch("builtins.print"),
                   patch.object(accept, "verify_run", return_value="success") as verify):
                 accept.main()
                 jobs = [entry.args[4] for entry in verify.call_args_list]
-                self.assertEqual(jobs, (["check"] if "check" in checks else []) + ["Deploy"])
-                read.assert_called_once_with(Path(".chrono-harness/pr-policy.json"))
+                self.assertEqual(jobs, (["check"] if native else []) + ["Deploy"])
+                read.assert_called_once_with(Path(".chrono-harness/pr-policy.json"), encoding="utf-8")
                 verify.reset_mock()
                 with patch.object(accept.sys, "argv", ["harness-accept", "--landed", sha]):
                     accept.main()
@@ -649,14 +673,12 @@ class AcceptanceTests(unittest.TestCase):
 
     def test_selected_pages_run_keeps_canceled_same_commit_push_in_receipt(self):
         repo, sha = "owner/books", "a" * 40
-        policy = json.dumps({"required_checks": ["check"]})
         pr = {"merged": True, "base": {"ref": "main", "repo": {"full_name": repo}},
               "merge_commit_sha": sha, "html_url": "pr", "head": {"sha": "b" * 40}}
         original = {"html_url": "original-page", "conclusion": "cancelled"}
-        with (patch.object(accept.Path, "read_text", return_value=policy),
+        with (patch.object(accept, "acceptance_binding", return_value=(repo, "main", ["check"])),
               patch.object(accept.sys, "argv", ["harness-accept", "--pr", "7", "--pages-run", "321"]),
-              patch.object(accept.config, "_git_remote_repo", return_value=repo),
-              patch.object(accept, "gh_json", side_effect=[{"default_branch": "main"}, pr]),
+              patch.object(accept, "gh_json", return_value=pr),
               patch.object(accept, "push_run", return_value=original) as push,
               patch.object(accept, "verify_run", side_effect=["file-check", "deployed"]) as verify,
               patch("builtins.print") as output):

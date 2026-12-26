@@ -11,11 +11,11 @@ import re
 import subprocess
 import sys
 import tomllib
-from urllib.parse import quote, urlencode
+from urllib.parse import quote, urlencode, urlsplit
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
-from tbook import config, pandoc
+from tbook import pandoc
 from tbook.mdscan import Div, Text, parse_blocks, refdef, scan_blocks
 from tbook.model import FORMAL
 from tbook.summary import SummaryError, parse_summary
@@ -26,10 +26,48 @@ NAMED_ENTITY = re.compile(r"&([A-Za-z][A-Za-z0-9]*;)")
 INLINE_HEADING_SYNTAX = re.compile(r"[\\`*_~\[\]<>^{}$]|&#")
 SIMPLE_HEADING_ID = re.compile(r"[ \t]+\{#([A-Za-z][A-Za-z0-9_-]*)\}[ \t]*$")
 RAW_HTML = re.compile(r"<(?:/?[A-Za-z][A-Za-z0-9-]*(?:>|[ \t\r\n/][^<>]*>)|[!?])")
+GITHUB_REPOSITORY = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*/(?:\.github|[A-Za-z0-9][A-Za-z0-9_.-]*)")
 
 
 def gh_json(endpoint):
     return json.loads(subprocess.check_output(["gh", "api", endpoint]))
+
+
+def valid_check_names(names):
+    return isinstance(names, list) and all(
+        isinstance(name, str) and name.strip() and
+        not any(ord(char) < 32 or 127 <= ord(char) < 160 for char in name)
+        for name in names
+    )
+
+
+def acceptance_binding():
+    policy_path = Path(".chrono-harness/pr-policy.json")
+    policy = json.loads(policy_path.read_text(encoding="utf-8"))
+    origin = subprocess.check_output(["git", "remote", "get-url", "origin"], text=True).strip()
+    if "://" not in origin:
+        authority, separator, path = origin.partition(":")
+        origin = f"ssh://{authority}/{path}" if separator else ""
+    url = urlsplit(origin)
+    repo = url.path.rstrip("/").removesuffix(".git").lstrip("/")
+    if (url.scheme not in {"http", "https", "git", "ssh"} or
+            (url.hostname != "github.com" and (url.scheme, url.hostname) != ("ssh", "ssh.github.com")) or
+            url.query or url.fragment or not GITHUB_REPOSITORY.fullmatch(repo)):
+        raise ValueError("cannot resolve the GitHub repository from the origin remote")
+    repository = gh_json(f"repos/{repo}")
+    repo, branch = repository["full_name"], repository["default_branch"]
+    checks = policy["required_checks"]
+    scoped = policy.get("additional_required_checks_by_repository", {})
+    if not valid_check_names(checks) or not isinstance(scoped, dict):
+        raise ValueError(f"{policy_path}: invalid required checks")
+    names = set()
+    for name, additional in scoped.items():
+        if not GITHUB_REPOSITORY.fullmatch(name) or name.lower() in names or not valid_check_names(additional):
+            raise ValueError(f"{policy_path}: invalid checks for {name}")
+        names.add(name.lower())
+        if name.lower() == repo.lower():
+            checks = checks + additional
+    return repo, branch, checks
 
 
 def judge(operation, evidence):
@@ -632,11 +670,7 @@ def main():
     args = parser.parse_args()
     if args.pages_run is not None and args.pages_run <= 0:
         parser.error("--pages-run requires a positive GitHub Actions run ID")
-    policy = json.loads(Path(".chrono-harness/pr-policy.json").read_text())
-    repo = config._git_remote_repo(Path.cwd())
-    if not repo:
-        raise ValueError("cannot resolve the GitHub repository from the origin remote")
-    branch = gh_json(f"repos/{repo}")["default_branch"]
+    repo, branch, checks = acceptance_binding()
     if args.landed:
         if args.release or args.pages_sha or args.pages_run is not None:
             parser.error("--release, --pages-sha, and --pages-run require --pr")
@@ -647,7 +681,7 @@ def main():
         raise ValueError(f"PR #{args.pr} has not landed on {repo}/{branch}")
     sha = pr["merge_commit_sha"]
     result = {"pr": pr["html_url"], "head": pr["head"]["sha"], "landed": sha}
-    if "check" in policy["required_checks"]:
+    if "check" in checks:
         result["file_checks"] = verify_run(repo, branch, sha, "file-checks.yml", "check", "Require native result and assigned shard jobs")
     deployed = args.pages_sha or sha
     recovered_deploy_failure = False
