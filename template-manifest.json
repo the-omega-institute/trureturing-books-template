@@ -148,7 +148,7 @@
       "mode": "100644"
     },
     ".config/mise/conf.d/chrono-harness.toml": {
-      "sha256": "95ae871afa53f3658d73257f899f9555569197863231321f5dcfc50366ad8189",
+      "sha256": "8ca48236c965d57ffa1b094accdded1d855058c891d3c62d6bc8e50643389473",
       "mode": "100644"
     },
     ".config/mise/conf.d/selected-chrono-harness.toml": {
