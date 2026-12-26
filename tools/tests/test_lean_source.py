@@ -13,7 +13,7 @@ from pathlib import Path
 from unittest import mock
 
 from tbook import check, config, film, lean, leanverify, ledger, model, paths, pin, render, viz
-from test_core import CoreRepo, messages, write
+from test_core import CoreRepo, FakeLedger, messages, name_key, write
 
 
 REPO = "the-omega-institute/riemann-hypothesis"
@@ -130,6 +130,70 @@ class SourceSettingsTests(unittest.TestCase):
                     dest.write_text(json.dumps(expected | fields))
                     with self.assertRaises(lean.LeanError):
                         lean.Lock.read_spec(dest)
+
+
+class DeclarationHeaderTests(unittest.TestCase):
+    def test_local_binding_in_theorem_type(self):
+        module = "D5/S1/Example"
+        gid = f"{module}.sample"
+        commit = "a" * 40
+        frozen_id = "sha256:frozen"
+        statement_ids = []
+        for result, proof in [("p", "trivial"), ("p ∧ True", "exact ⟨trivial, trivial⟩")]:
+            header = f"theorem sample : let p := True; {result}"
+            ledger = FakeLedger(
+                {module: {"statement_id": frozen_id,
+                          "declarations": [{"declaration_name_key": name_key("sample"), "kind": "theorem"}]}},
+                sources={f"{module}.lean": f"/-- Example. -/\n{header} := by {proof}\n"},
+            )
+            with self.subTest(result=result, mode="frozen-state"):
+                frozen = lean.resolve(ledger, commit, gid)
+                lean.locate(ledger, commit, frozen)
+                self.assertEqual((frozen.line, frozen.signature, frozen.statement_id), (2, header, frozen_id))
+            with self.subTest(result=result, mode="lean-source"):
+                ledger.mode = "lean-source"
+                ledger.source_root = ""
+                source = lean.resolve(ledger, commit, gid)
+                statement_ids.append(source.statement_id)
+                self.assertEqual((source.line, source.signature), (2, header))
+        self.assertNotEqual(*statement_ids)
+
+    def test_body_delimiters_outside_the_header(self):
+        module = "D5/S1/Example"
+        gid = f"{module}.sample"
+        commit = "a" * 40
+        cases = [
+            ("theorem", "theorem sample (n : Nat := 0) : (let p := n = n; p) /- := where -/",
+             " := by rfl"),
+            ("theorem", 'theorem sample : "where :=" = "where :="', " := rfl"),
+            ("theorem", "theorem sample : let p := True\n    let q := True\n    p ∧ q",
+             " := by exact ⟨trivial, trivial⟩"),
+            ("theorem", "theorem sample : let f\n    | true => (0 : Nat)\n    | false => 1\n  f true = 0",
+             " := rfl"),
+            ("theorem", "theorem sample : let f : Bool → Nat | true => 0 | false => 1; f true = 0",
+             " := rfl"),
+            ("theorem", "theorem sample : let p : match true with | true => Prop | false => Prop := True; p",
+             " := trivial"),
+            ("theorem", "theorem sample : let p : ∀ _ : Nat, True := fun _ => trivial; True",
+             " := trivial"),
+            ("theorem", "theorem sample : let p : id <| Prop := True; p", " := trivial"),
+            ("def", "def sample : Inhabited Nat", " where\n  default := 0"),
+        ]
+        for kind, header, body in cases:
+            ledger = FakeLedger(
+                {module: {"statement_id": "sha256:frozen",
+                          "declarations": [{"declaration_name_key": name_key("sample"), "kind": kind}]}},
+                sources={f"{module}.lean": f"{header}{body}\n"},
+            )
+            expected = " ".join(header.split())
+            with self.subTest(header=header, mode="frozen-state"):
+                frozen = lean.resolve(ledger, commit, gid)
+                lean.locate(ledger, commit, frozen)
+                self.assertEqual(frozen.signature, expected)
+            with self.subTest(header=header, mode="lean-source"):
+                ledger.mode = "lean-source"
+                ledger.source_root = ""
+                self.assertEqual(lean.resolve(ledger, commit, gid).signature, expected)
 
 
 class LeanSourceTests(unittest.TestCase):

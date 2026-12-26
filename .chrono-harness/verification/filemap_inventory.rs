@@ -194,6 +194,7 @@ fn main() {
         ("tools/tests/test_github.py", include_bytes!("../../tools/tests/test_github.py").as_slice()),
         ("tools/ci/testing.py", include_bytes!("../../tools/ci/testing.py").as_slice()),
         ("tools/tests/test_harness.py", include_bytes!("../../tools/tests/test_harness.py").as_slice()),
+        ("tools/tests/test_lean_source.py", include_bytes!("../../tools/tests/test_lean_source.py").as_slice()),
         ("tools/tests/test_verification.py", include_bytes!("../../tools/tests/test_verification.py").as_slice()),
     ] {
         assert_eq!(std::fs::read(path).expect(path).as_slice(), compiled, "{path} changed since compilation");
@@ -252,6 +253,7 @@ fn main() {
     let toolchain = std::process::Command::new("python3")
         .args(["-B", "-m", "unittest",
             "test_github.EvidenceRequestsTest", "test_harness.ProofRuntimeTests",
+            "test_lean_source.DeclarationHeaderTests",
             "test_verification.GitSourceReadTests",
             "test_verification.PullRequestCacheTests.test_parallel_frozen_reads",
             "test_verification.BuildCacheWorkflowTests.test_pr_toolchain_uses_a_published_digest_and_falls_back_for_missing_inputs",
