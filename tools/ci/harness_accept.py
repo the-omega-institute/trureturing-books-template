@@ -638,6 +638,8 @@ def covers_table_link_appends(before, landed, deployed):
     scan = scan_blocks(original)
     # Raw HTML outside the table can still contain it. Check tag locations in the
     # original source so that removing a safe tag cannot change inline-code parsing.
+    if any("\n" in tag[0] for tag in mathrender.TAG_RE.finditer(before)):
+        return False
     for line, hidden, carry in zip(original, scan.hidden, scan.carry):
         if hidden:
             continue
