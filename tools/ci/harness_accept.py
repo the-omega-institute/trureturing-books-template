@@ -601,7 +601,7 @@ TABLE_DELIMITER = re.compile(r"\|(?:[ \t]*:?-+:?[ \t]*\|){2,}")
 TABLE_INLINE_HTML = re.compile(r'<br>|<a id="[A-Za-z][A-Za-z0-9_-]*"></a>')
 
 
-def _appended_table_links(previous, following, columns):
+def _appended_table_links(previous, following, columns, mask):
     if not previous.endswith(" |") or not following.endswith(" |"):
         return False
     stem = previous[:-2]
@@ -612,6 +612,8 @@ def _appended_table_links(previous, following, columns):
     suffix = following[len(stem):-2]
     links = tuple(TABLE_LINK.finditer(suffix))
     if not links or "".join(link[0] for link in links) != suffix:
+        return False
+    if any(mask[len(stem) + link.start() + len(" · ")] for link in links):
         return False
     targets = {link[2] for link in links}
     if len(targets) != len(links) or any(f"]({target})" in stem for target in targets):
@@ -659,6 +661,14 @@ def covers_table_link_appends(before, landed, deployed):
         index for index, lines in enumerate(zip(original, accepted, current))
         if lines[0] != lines[1] or lines[1] != lines[2]
     }
+    masks = []
+    for source, lines in ((landed, accepted), (deployed, current)):
+        mask, _ = mathrender._mask(source)
+        offset, rows = 0, []
+        for line in lines:
+            rows.append(mask[offset:offset + len(line)])
+            offset += len(line) + 1
+        masks.append(rows)
     for delimiter, line in enumerate(original):
         header = delimiter - 1
         if delimiter < 2 or header not in text_lines or delimiter not in text_lines:
@@ -682,8 +692,10 @@ def covers_table_link_appends(before, landed, deployed):
             key = original[index].split("|", 2)[1].strip()
             if not key or key.endswith("\\") or keys[key] != 1:
                 return False
-            steps = ((original[index], accepted[index]), (accepted[index], current[index]))
-            if any(old != new and not _appended_table_links(old, new, columns) for old, new in steps):
+            steps = ((original[index], accepted[index], masks[0][index]),
+                     (accepted[index], current[index], masks[1][index]))
+            if any(old != new and not _appended_table_links(old, new, columns, mask)
+                   for old, new, mask in steps):
                 return False
         changes.difference_update(edited)
     if changes:
