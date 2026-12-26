@@ -668,11 +668,11 @@ def covers_table_link_appends(before, landed, deployed):
         if original.count(original[header]) != 1:
             return False
         for index in range(header, end):
-            safe_line = TABLE_INLINE_HTML.sub("", original[index])
-            hidden = hidden_spans(safe_line)
+            table_line = original[index]
+            permitted = hidden_spans(table_line) + [match.span() for match in TABLE_INLINE_HTML.finditer(table_line)]
             if any(
-                not any(start <= tag.start() < stop for start, stop in hidden)
-                for tag in RAW_HTML.finditer(safe_line)
+                not any(start <= tag.start() and tag.end() <= stop for start, stop in permitted)
+                for tag in RAW_HTML.finditer(table_line)
             ):
                 return False
         keys = Counter(original[index].split("|", 2)[1].strip() for index in rows)

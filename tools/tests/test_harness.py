@@ -816,6 +816,7 @@ class AcceptanceTests(unittest.TestCase):
         for old, bad in (
             ("| :--- | --- | ---: |", "| -:- | --- | ---: |"),
             ("Fixed content", "<textarea>"),
+            ("Fixed content", "``<textarea>`<br>`"),
             ("| More", "| <script>More"),
         ):
             with self.subTest(original=bad):
