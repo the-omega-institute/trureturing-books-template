@@ -168,6 +168,11 @@ class DeclarationHeaderTests(unittest.TestCase):
             ("theorem", 'theorem sample : "where :=" = "where :="', " := rfl"),
             ("theorem", "theorem sample : let p := True\n    let q := True\n    p ∧ q",
              " := by exact ⟨trivial, trivial⟩"),
+            ("theorem", "theorem sample : let f\n    | true => (0 : Nat)\n    | false => 1\n  f true = 0",
+             " := rfl"),
+            ("theorem", "theorem sample : let p : ∀ _ : Nat, True := fun _ => trivial; True",
+             " := trivial"),
+            ("theorem", "theorem sample : let p : id <| Prop := True; p", " := trivial"),
             ("def", "def sample : Inhabited Nat", " where\n  default := 0"),
         ]
         for kind, header, body in cases:

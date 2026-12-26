@@ -838,7 +838,7 @@ _END_RE = re.compile(r"^\s*end\b(?:[ \t]+(?P<name>\S+))?")
 _ATTR_LINE_RE = re.compile(r"^\s*@\[[^\]]*\]\s*$")
 _HEADER_TOKEN_RE = re.compile(
     r"""«[^»]*»|(?<![\w'])'(?:\\[^'\n]+|[^'\\\n])'"""
-    r"""|[()\[\]{}⦃⦄⟨⟩]|:=|(?<![\w.'!?])(?:let|where)(?![\w.'!?])"""
+    r"""|[()\[\]{}⦃⦄⟨⟩]|:=|(?<![<|])\|(?![|>])|(?<![\w.'!?])(?:let|where)(?![\w.'!?])"""
 )
 
 
@@ -969,8 +969,8 @@ def _declaration_signature(text: str, body: str, start: int) -> str:
         elif depth == 0:
             if token == "let":
                 pending_lets += 1
-            elif token == ":=" and pending_lets:
-                pending_lets -= 1  # local binding inside the result type
+            elif token in (":=", "|") and pending_lets:
+                pending_lets -= 1  # a local binding or its first equation
             elif token in (":=", "where"):
                 end = match.start()
                 break
