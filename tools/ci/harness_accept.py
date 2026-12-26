@@ -55,6 +55,8 @@ def acceptance_binding():
             url.query or url.fragment or not GITHUB_REPOSITORY.fullmatch(repo)):
         raise ValueError("cannot resolve the GitHub repository from the origin remote")
     repository = gh_json(f"repos/{repo}")
+    if repository["full_name"].lower() != repo.lower():
+        raise ValueError("GitHub repository no longer matches the origin remote")
     repo, branch = repository["full_name"], repository["default_branch"]
     checks = policy["required_checks"]
     scoped = policy.get("additional_required_checks_by_repository", {})

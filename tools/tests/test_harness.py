@@ -598,6 +598,14 @@ class AcceptanceTests(unittest.TestCase):
                 accept.acceptance_binding()
             github.assert_not_called()
 
+        with (patch.object(accept.Path, "read_text", return_value='{"required_checks":["Check"]}'),
+              patch.object(accept.subprocess, "check_output", return_value="https://github.com/owner/old.git"),
+              patch.object(accept, "gh_json",
+                           return_value={"full_name": "owner/books", "default_branch": "trunk"}) as github):
+            with self.assertRaisesRegex(ValueError, "no longer matches the origin remote"):
+                accept.acceptance_binding()
+            github.assert_called_once_with("repos/owner/old")
+
     def test_covering_pages_can_recover_only_a_failed_deploy_after_successful_assembly(self):
         repo, landed, deployed = "owner/books", "a" * 40, "b" * 40
         pr = {"merged": True, "base": {"ref": "main", "repo": {"full_name": repo}},
