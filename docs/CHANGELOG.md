@@ -4,6 +4,7 @@
 
 ## [Unreleased]
 
+- 修复本地 `feature/` 工作树原生检查误报 `E_BRANCH_CONTEXT` 的问题。主线更新后，请从新建的工作树继续检查。原有工作树的创建凭据保留旧角色，`integration/` 分支的证据要求保持不变。
 - 修复 Lean 声明类型中的局部 `let` 赋值截断声明签名的问题。源码模式用修正后的声明头计算摘要，冻结模式保留原有冻结摘要。
 - 修复 `harness-accept` 在当前模板中找不到 PR 绑定的问题。命令以 `origin` 的 GitHub 仓库及其默认分支为准，读取 `.chrono-harness/pr-policy.json` 中的检查要求。
 - 将 Chrono Harness Copier 升至 v0.2.10，同步 Linux 和 macOS 的稳定工具版本与发行摘要。更新后运行 `mise run harness-setup`。新版 `chrono-pr` 直接向 GitHub 查询 PR 状态。
