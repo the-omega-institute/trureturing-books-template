@@ -132,7 +132,7 @@
       "mode": "100644"
     },
     ".chrono-harness/worktree.json": {
-      "sha256": "28676037d6713e9a5ce0bd2195d356bb6bb42f05f7fa95b4a0cc28c17d295561",
+      "sha256": "598c3621a319cc1102c897ca96afe4b53bd9f5308a8126cac496a5a9046a4df8",
       "mode": "100644"
     },
     ".claude/skills": {
@@ -304,7 +304,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "2cde6419e22895a67956317a089b64f7cf91f7e464ece998ffa3186294d8a238",
+      "sha256": "28438224f1a188d1d401102db56f448302aa2a42db8f87a532e5501ed1e7c137",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
