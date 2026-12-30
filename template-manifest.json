@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "0516dfb803bd6a4be71dc0f9a7c1692d00aea4ae4a8eaca07f37ef797e9e9a87",
+      "sha256": "bd3bc9e014cfa6d0ed12557eea0be469b554641ac2e5df63e719e0d1f678a4ef",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -104,7 +104,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
-      "sha256": "0c088a7eef4c95cbb107b94c6545d570a51b7fd74a4a7c8bca264da2f2396495",
+      "sha256": "b64f6bb778932c94d73687e9d066e8c99f9bd4fa8a782b434947d2e1a6c42cf2",
       "mode": "100644"
     },
     ".chrono-harness/verification/markup.rs": {
@@ -304,7 +304,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "28438224f1a188d1d401102db56f448302aa2a42db8f87a532e5501ed1e7c137",
+      "sha256": "4affc7d83d2fff36774feb4bbde213ee724170fe8d5b628a0604d8f184e30c35",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -1260,7 +1260,7 @@
       "mode": "100644"
     },
     "tools/tests/test_ci_viz_slow.py": {
-      "sha256": "155b964dacb893bbed964a2ac398e1d3a76b9f6c661f153344c0ed8855dd9873",
+      "sha256": "5f7cb2a6ce4afb4192f682c4c525031125805c68c78f58c31210de987824ff37",
       "mode": "100644"
     },
     "tools/tests/test_container.py": {
@@ -1436,7 +1436,7 @@
       "mode": "100644"
     },
     "tools/tests/test_verification.py": {
-      "sha256": "56e258d7eacd24bc8c651205f1ac7aefccda9a4a6c10dcead35f8abe26a3baac",
+      "sha256": "c27492edad6b3eb29758c5de3782a5386a220777b7bcd92d981d61dbb856ca01",
       "mode": "100644"
     },
     "tools/tests/test_viz.py": {
