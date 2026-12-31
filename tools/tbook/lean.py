@@ -288,8 +288,12 @@ class GitSource(Source):
     def close(self) -> None:
         batch, self._batch = self._batch, None
         if batch is not None:
-            with batch:
-                pass  # Close the pipes and reap the idle local reader.
+            try:
+                with batch:
+                    pass
+            except BrokenPipeError:
+                # Popen reaps the child even if closing its buffered input fails.
+                pass
 
     def __del__(self) -> None:
         self.close()

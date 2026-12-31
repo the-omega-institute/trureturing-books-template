@@ -334,6 +334,32 @@ class GitSourceReadTests(unittest.TestCase):
         popen.assert_called_once()
         self.assertEqual([call.args[0][3] for call in run.call_args_list], ["cat-file", "show", "show"])
 
+    def test_closed_batch_input_does_not_interrupt_git_fallback(self):
+        source = lean.GitSource(Path("/checkout"))
+        read_end, write_end = os.pipe()
+        os.close(read_end)
+        process = mock.MagicMock()
+        process.stdin = os.fdopen(write_end, "wb")
+        process.stdout = io.BytesIO()
+
+        def exit_reader(*_):
+            try:
+                process.stdin.close()
+            finally:
+                process.wait()
+
+        process.__exit__.side_effect = exit_reader
+        responses = (
+            subprocess.CompletedProcess([], 0, b"", b""),
+            subprocess.CompletedProcess([], 0, b"complete source", b""),
+        )
+        with mock.patch.object(lean.subprocess, "run", side_effect=responses) as run, \
+             mock.patch.object(lean.subprocess, "Popen", return_value=process):
+            self.assertEqual(source.read(self.commit, self.path), b"complete source")
+        self.assertEqual(run.call_count, 2)
+        self.assertTrue(process.stdin.closed)
+        process.wait.assert_called_once()
+
 
 class LedgerAncestryTests(unittest.TestCase):
     def setUp(self):
