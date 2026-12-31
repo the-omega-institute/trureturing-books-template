@@ -344,11 +344,11 @@
       "mode": "100644"
     },
     "package-lock.json": {
-      "sha256": "b4b636521e614bf32f45d9aa851b4911c15db474851562d83f2b516722a6aa91",
+      "sha256": "10811a4b9669f6b6c6b5a0a78039276766bb346fef8d686c9af7daae31c0b70e",
       "mode": "100644"
     },
     "package.json": {
-      "sha256": "e5bc009f1efcd0afa06e673b37562a033e0a97d612ea964e935b544391dd0592",
+      "sha256": "60b79695661006692bbe4a77196d3972566bb17bb51fad4ce5283cdd4dd4ca5a",
       "mode": "100644"
     },
     "requirements.txt": {
