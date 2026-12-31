@@ -1076,7 +1076,7 @@
       "mode": "100644"
     },
     "tools/tbook/lean.py": {
-      "sha256": "ea28835d99feca96238195fe9d69f04524c78b994812e423c8438d9f1df1cd58",
+      "sha256": "48a2974182d30f7eeeab9a7d6af9b38516af81eaf24bead070150a26450eea59",
       "mode": "100644"
     },
     "tools/tbook/leanverify.py": {
@@ -1436,7 +1436,7 @@
       "mode": "100644"
     },
     "tools/tests/test_verification.py": {
-      "sha256": "c27492edad6b3eb29758c5de3782a5386a220777b7bcd92d981d61dbb856ca01",
+      "sha256": "6012327f5ddd11f3180b92d368f9f13691f013917430a3ca958d22a8b46e3973",
       "mode": "100644"
     },
     "tools/tests/test_viz.py": {

@@ -14,9 +14,9 @@ or ``«…»``-escaped ones); its components are matched against the module's fr
 declarations exactly or as a suffix; exactly one match is required (as in trureturing's
 LeanReferenceResolver).
 
-Files are read from, in order: a local checkout (``$TRURETURING_DIR`` or the sibling
-named after the repository) via ``git show <commit>:<path>``; the cache under
-``.cache/trureturing/<commit>/``; ``raw.githubusercontent.com`` at the commit. A pull
+Files are read from a local Git checkout (``$TRURETURING_DIR`` or the sibling
+named after the repository), then the cache under ``.cache/trureturing/<commit>/``,
+then ``raw.githubusercontent.com`` at the commit. A pull
 request's GitHub Actions run never reads the cache (``cache_trusted``): the cache it
 restores may have been saved by an earlier run of the same pull request, i.e. by its code.
 
@@ -282,6 +282,21 @@ class GitSource(Source):
         self.dir = repo_dir
         self.label = f"git checkout {repo_dir}"
         self._has: dict[str, bool] = {}
+        self._batch: subprocess.Popen[bytes] | None = None
+        self._batch_enabled = True
+
+    def close(self) -> None:
+        batch, self._batch = self._batch, None
+        if batch is not None:
+            try:
+                with batch:
+                    pass
+            except BrokenPipeError:
+                # Popen reaps the child even if closing its buffered input fails.
+                pass
+
+    def __del__(self) -> None:
+        self.close()
 
     def has_commit(self, commit: str) -> bool:
         if commit not in self._has:
@@ -290,11 +305,44 @@ class GitSource(Source):
             self._has[commit] = r.returncode == 0
         return self._has[commit]
 
+    def _read_blob(self, git: list[str], expression: str) -> bytes | None:
+        request = os.fsencode(expression)
+        if not self._batch_enabled or any(c in request for c in (b"\0", b"\n", b"\r")):
+            return None
+        try:
+            if self._batch is None:
+                self._batch = subprocess.Popen([*git, "cat-file", "--batch", "-z"],
+                                               stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                               stderr=subprocess.DEVNULL)
+            reader = self._batch
+            assert reader.stdin is not None and reader.stdout is not None
+            reader.stdin.write(request + b"\0")
+            reader.stdin.flush()
+            header = reader.stdout.readline()
+            if header == request + b" missing\n":
+                return None
+            fields = header.split()
+            if len(fields) != 3 or fields[1] != b"blob" or not fields[2].isdigit():
+                raise ValueError("unexpected Git batch header")
+            size = int(fields[2])
+            data = reader.stdout.read(size)
+            if len(data) != size or reader.stdout.read(1) != b"\n":
+                raise ValueError("truncated Git batch blob")
+            return data
+        except (OSError, ValueError):
+            self._batch_enabled = False
+            self.close()
+            return None
+
     def read(self, commit: str, path: str) -> bytes | None:
         if not self.has_commit(commit):
             return None
         git = ["git", "-C", str(self.dir)]
-        result = subprocess.run([*git, "show", f"{commit}:{path}"], capture_output=True)
+        expression = f"{commit}:{path}"
+        data = self._read_blob(git, expression)
+        if data is not None:
+            return data
+        result = subprocess.run([*git, "show", expression], capture_output=True)
         if result.returncode == 0:
             return result.stdout
         # A partial checkout can know the tree entry without having the blob.
