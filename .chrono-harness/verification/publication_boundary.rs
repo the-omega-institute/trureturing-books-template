@@ -126,6 +126,7 @@ fn verify_boundary() {
     let acceptance_bytes = include_bytes!("../../tools/ci/harness_accept.py");
     let sources: &[(&str, &[u8])] = &[
         ("tools/node/viz-server.mjs", include_bytes!("../../tools/node/viz-server.mjs")),
+        ("tools/node/viz-testkit.mjs", include_bytes!("../../tools/node/viz-testkit.mjs")),
         ("tools/node/viz-common.mjs", include_bytes!("../../tools/node/viz-common.mjs")),
         ("tools/node/trureturing-lock.mjs", include_bytes!("../../tools/node/trureturing-lock.mjs")),
         ("tools/node/lean-gid.mjs", include_bytes!("../../tools/node/lean-gid.mjs")),
@@ -196,6 +197,7 @@ fn verify_boundary() {
             "test_site.SiteBuildTest.test_only_rebuilds_media",
             "test_harness.AcceptanceTests",
             "test_template.TestWorkflowSelection",
+            "test_still_cache.StillCacheTests.test_link_only_capture_ignores_lock_but_ordinary_capture_keeps_full_dependency",
         ])
         .status()
         .expect("run site publication tests");

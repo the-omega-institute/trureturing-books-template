@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "bd3bc9e014cfa6d0ed12557eea0be469b554641ac2e5df63e719e0d1f678a4ef",
+      "sha256": "e05521b271c2cd49567081b25e4f187d5dd328cf01b210c1a94ce685c1463317",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -120,7 +120,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/publication_boundary.rs": {
-      "sha256": "15f18fd856765e58148baf3e546b4bf90928a2e835c0e5ced162381ed4501214",
+      "sha256": "31440cc97be3edc62ab82b331dc38241383f5feddd7bcf106844bf4f0793d5e2",
       "mode": "100644"
     },
     ".chrono-harness/verification/template_setup.rs": {
@@ -988,7 +988,7 @@
       "mode": "100644"
     },
     "tools/node/viz-testkit.mjs": {
-      "sha256": "a7677b95a0298f898d3ae256198295742c5f98ec4950e4992c9609636808fe3b",
+      "sha256": "37079109078d100aa3a8e44a87587400ef7c076ca90971500a7737e9d27f5a31",
       "mode": "100644"
     },
     "tools/node/viz-thumbs.mjs": {
