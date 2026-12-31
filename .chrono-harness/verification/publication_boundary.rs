@@ -126,6 +126,7 @@ fn verify_boundary() {
     let acceptance_bytes = include_bytes!("../../tools/ci/harness_accept.py");
     let sources: &[(&str, &[u8])] = &[
         ("tools/node/viz-server.mjs", include_bytes!("../../tools/node/viz-server.mjs")),
+        ("tools/node/viz-testkit.mjs", include_bytes!("../../tools/node/viz-testkit.mjs")),
         ("tools/node/viz-common.mjs", include_bytes!("../../tools/node/viz-common.mjs")),
         ("tools/node/trureturing-lock.mjs", include_bytes!("../../tools/node/trureturing-lock.mjs")),
         ("tools/node/lean-gid.mjs", include_bytes!("../../tools/node/lean-gid.mjs")),

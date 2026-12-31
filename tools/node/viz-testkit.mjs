@@ -602,6 +602,13 @@ async function railChecks(T, slug, id, lang, wait = 120) {
   if (!at || !at.hit) return unusable('the slider cannot be pressed');
   const start = await railState(page);
   check(`${tag}: the slider runs from 0 over a finite positive range`, railDomain(start), JSON.stringify({ min: start.min, max: start.max, value: start.value }));
+  // Establish a stopped clock using the reader's controls. Pressing the
+  // current discrete stop with the pointer need not emit an input event.
+  await page.locator(RAIL_RANGE).focus();
+  await page.keyboard.press('End'); await page.keyboard.press('Home'); await settle(page);
+  await page.locator(RAIL_RANGE).blur();
+  const ready = await railState(page);
+  if (!railDomain(ready) || ready.value !== 0 || ready.focused) return unusable('the unfocused slider did not settle at zero before dragging');
   await page.mouse.move(at.x25, at.y); await page.mouse.down(); await settle(page);
   const a = await railState(page);
   await page.mouse.move(at.x70, at.y, { steps: 6 }); await page.mouse.up(); await settle(page);
