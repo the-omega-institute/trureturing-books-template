@@ -228,7 +228,8 @@ class GitSourceReadTests(unittest.TestCase):
             ("unreadable tree", 128, b"", None),
         )
         for name, tree_exit, tree_output, expected in cases:
-            with self.subTest(name=name), mock.patch.object(lean.subprocess, "run") as run:
+            with self.subTest(name=name), mock.patch.object(lean.subprocess, "run") as run, \
+                 mock.patch.object(lean.subprocess, "Popen", side_effect=OSError("batch unavailable")):
                 run.side_effect = (
                     subprocess.CompletedProcess(command, 0, b"", b""),
                     subprocess.CompletedProcess(show, 128, b"", b"fatal: failed to read object"),
@@ -253,6 +254,7 @@ class GitSourceReadTests(unittest.TestCase):
                 ledger.cache.read.return_value = payload if cached else None
                 ledger.sources = [lean.GitSource(Path("/checkout")), ledger.cache, lean.HttpSource(TRU)]
                 with mock.patch.object(lean.urllib.request, "urlopen", return_value=io.BytesIO(payload)) as http, \
+                     mock.patch.object(lean.subprocess, "Popen", side_effect=OSError("batch unavailable")), \
                      mock.patch.object(lean.subprocess, "run", side_effect=(
                          subprocess.CompletedProcess([], 0, b"", b""),
                          subprocess.CompletedProcess([], 128, b"", b"fatal: bad object"),
@@ -269,14 +271,68 @@ class GitSourceReadTests(unittest.TestCase):
                                      f"https://raw.githubusercontent.com/{TRU}/{self.commit}/{self.path}")
                     ledger.cache.store.assert_called_once_with(self.commit, self.path, payload)
 
-    def test_readable_blob_uses_only_show_after_commit_check(self):
+    def test_local_blob_reads_share_one_batch_process(self):
         source = lean.GitSource(Path("/checkout"))
-        with mock.patch.object(lean.subprocess, "run", side_effect=(
+        process = mock.MagicMock()
+        process.stdin = io.BytesIO()
+        payload = b"state\0\n"
+        oid = b"2" * 40
+        process.stdout = io.BytesIO(
+            oid + b" blob 7\n" + payload + b"\n" + oid + b" blob 0\n\n"
+        )
+        another = "D5/S0/Example.lean"
+        with mock.patch.object(lean.subprocess, "run",
+                               return_value=subprocess.CompletedProcess([], 0, b"", b"")) as run, \
+             mock.patch.object(lean.subprocess, "Popen", return_value=process) as popen:
+            self.assertEqual(source.read(self.commit, self.path), payload)
+            self.assertEqual(source.read(self.commit, another), b"")
+            self.assertEqual(process.stdin.getvalue(),
+                             f"{self.commit}:{self.path}\0{self.commit}:{another}\0".encode())
+            source.close()
+        run.assert_called_once_with(
+            ["git", "-C", "/checkout", "cat-file", "-e", f"{self.commit}^{{commit}}"],
+            capture_output=True,
+        )
+        popen.assert_called_once_with(["git", "-C", "/checkout", "cat-file", "--batch", "-z"],
+                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        process.__exit__.assert_called_once_with(None, None, None)
+
+    def test_batch_missing_does_not_report_authoritative_absence(self):
+        source = lean.GitSource(Path("/checkout"))
+        process = mock.MagicMock()
+        process.stdin = io.BytesIO()
+        request = f"{self.commit}:{self.path}".encode()
+        process.stdout = io.BytesIO(request + b" missing\n" + b"2" * 40 + b" blob 1\nx\n")
+        tree_entry = f"100644 blob {'2' * 40}\t{self.path}\0".encode()
+        responses = (
             subprocess.CompletedProcess([], 0, b"", b""),
-            subprocess.CompletedProcess([], 0, b"frozen state", b""),
-        )) as run:
-            self.assertEqual(source.read(self.commit, self.path), b"frozen state")
-        self.assertEqual(run.call_count, 2)
+            subprocess.CompletedProcess([], 128, b"", b"unreadable blob"),
+            subprocess.CompletedProcess([], 0, tree_entry, b""),
+        )
+        with mock.patch.object(lean.subprocess, "run", side_effect=responses) as run, \
+             mock.patch.object(lean.subprocess, "Popen", return_value=process):
+            self.assertIsNone(source.read(self.commit, self.path))
+            self.assertEqual(source.read(self.commit, "D5/S0/Example.lean"), b"x")
+            self.assertEqual(run.call_count, 3)
+            source.close()
+
+    def test_short_batch_blob_falls_back_to_original_git_read(self):
+        source = lean.GitSource(Path("/checkout"))
+        process = mock.MagicMock()
+        process.stdin = io.BytesIO()
+        process.stdout = io.BytesIO(b"2" * 40 + b" blob 7\nshort")
+        responses = (
+            subprocess.CompletedProcess([], 0, b"", b""),
+            subprocess.CompletedProcess([], 0, b"first complete source", b""),
+            subprocess.CompletedProcess([], 0, b"second complete source", b""),
+        )
+        with mock.patch.object(lean.subprocess, "run", side_effect=responses) as run, \
+             mock.patch.object(lean.subprocess, "Popen", return_value=process) as popen:
+            self.assertEqual(source.read(self.commit, self.path), b"first complete source")
+            self.assertEqual(source.read(self.commit, "D5/S0/Example.lean"), b"second complete source")
+        process.__exit__.assert_called_once_with(None, None, None)
+        popen.assert_called_once()
+        self.assertEqual([call.args[0][3] for call in run.call_args_list], ["cat-file", "show", "show"])
 
 
 class LedgerAncestryTests(unittest.TestCase):
