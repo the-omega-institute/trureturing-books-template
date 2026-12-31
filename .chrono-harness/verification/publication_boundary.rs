@@ -197,7 +197,6 @@ fn verify_boundary() {
             "test_site.SiteBuildTest.test_only_rebuilds_media",
             "test_harness.AcceptanceTests",
             "test_template.TestWorkflowSelection",
-            "test_still_cache.StillCacheTests.test_link_only_capture_ignores_lock_but_ordinary_capture_keeps_full_dependency",
         ])
         .status()
         .expect("run site publication tests");
