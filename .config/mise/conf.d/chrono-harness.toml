@@ -167,12 +167,12 @@ profile = "minimal"
 
 
 [tools."http:verus"]
-version = "0.2026.12.13.c2ee748"
+version = "0.2026.12.27.fb52791"
 strip_components = 1
 bin_path = "."
 [tools."http:verus".platforms]
-linux-x64 = { url = "https://github.com/verus-lang/verus/releases/download/release/0.2026.12.13.c2ee748/verus-0.2026.12.13.c2ee748-x86-linux.zip", checksum = "sha256:89abcab3d7c28414c3f6b8a438e67a5d1f45d4432e67a6f565130be60d76e865" }
-macos-arm64 = { url = "https://github.com/verus-lang/verus/releases/download/release/0.2026.12.13.c2ee748/verus-0.2026.12.13.c2ee748-arm64-macos.zip", checksum = "sha256:cd4dadc450ecead8bc9b52a7e14f8da43d9d38d4fc57f157a23fc06a08afa6e3" }
+linux-x64 = { url = "https://github.com/verus-lang/verus/releases/download/release/0.2026.12.27.fb52791/verus-0.2026.12.27.fb52791-x86-linux.zip", checksum = "sha256:5ba9497f2f90cf652b3aced4b5cb259cac6345b69f47c4c704c6a8702e78ac75" }
+macos-arm64 = { url = "https://github.com/verus-lang/verus/releases/download/release/0.2026.12.27.fb52791/verus-0.2026.12.27.fb52791-arm64-macos.zip", checksum = "sha256:9aa31006c93e010339b03eabcee58125ea1e92fdf31816a2d50788462eb720cd" }
 
 
 
